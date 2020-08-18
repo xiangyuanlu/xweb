@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package bizmod;
+
+message Resource {
+    // @RoutingKey
+    string resource_id = 1 [json_name = "resource_id"];
+    // @RoutingKey
+    string parent_id = 2 [json_name = "parent_id"];
+    int64 version = 3;
+    int32 deleted = 4;
+    string attributes = 5;
+}
+
+//easyjson:json
+message ResourceAttributes {
+    string name = 1;
+    string description = 2;
+    string unit = 3;
+    string access = 4;
+    string ci_type = 5;
+    string value_type = 6;
+    string data_source = 7;
+    // @NoOmitempty
+    string mapper = 8;
+    string space_type = 9;
+    string import_type = 10;
+    string spot_type = 11;
+    repeated string input_params = 12;
+    string device_type = 13;
+    string board_type = 24;
+    repeated string board_id = 14;
+    repeated string board_template = 15;
+    ResourceAttributesTemplatePage template_page = 16;
+    repeated string event_rules = 17;
+    string filter = 20;
+    string id = 21;
+    string precision = 23;
+    string original_id = 25;
+
+    string location = 18;
+    map<string, string> internal = 19;
+}
+
+message ResourceAttributesTemplatePage {
+    string templateType = 1;
+    string equipType = 2;
+}
+
+message RootAttributes {
+    string guid = 1;
+    string name = 2;
+    int32 system_type = 3;
+    string system_name = 5;
+    string addr = 4;
+    string hardware_info = 10;
+    string transfer = 6;
+    string config_id = 7;
+    string template_uri = 8;
+    map<string, bool> not_support_interface = 9;
+
+    int64 resources_update_time = 11;
+    // Deprecated:
+    int32 subsystem_type = 20;
+    // Deprecated:
+    int32 is_subsystem = 21;
+}
+
+enum SystemType {
+    Unknown             = 0;
+    V6                  = 1;
+    AUorGUorKE          = 2;
+    V7                  = 3;
+    AUO                 = 4;
+    AUv2                = 5;
+    CommonThirdParty    = 10;
+}

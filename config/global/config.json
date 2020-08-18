@@ -1,0 +1,41 @@
+{
+    "logger": {
+        "dir": "/xbrother/data/log",
+        "level": 3,
+        "stderr": false,
+        "size": 1,
+        "count": 2,
+        "ttl": 10
+    },
+    "global": {
+        "dir_web_root": "web_frontend",
+        "dir_license": "/xbrother/app/license",
+        "dir_driver_upload": "/tmp/driver_upload",
+        "dir_protocol_upload": "/tmp/protocol_upload",
+        "dir_drivers": "config/drivers",
+        "dir_cmdb": "/xbrother/app/xtemplate/cmdb",
+        "dir_protocol": "config/protocol",
+        "dir_plugins":  "/xbrother/app/xtemplate/plugins",
+        "dir_sys": "config/sys",
+        "dir_menu": "config/menu",
+        "dir_config_root": "config",
+        "dir_templates": "config/templates",
+
+        "file_oplog": "/xbrother/data/oplog.db",
+        "file_config_ui": "config/templates/config_ui.json",
+        "file_com_io": "config/global/comIoSelect.json",
+        "file_time_zone": "config/global/timezone.json",
+        "file_auth": "config/global/auth.json",
+        "file_protocols": "/xbrother/app/xtemplate/protocols.json",
+        "file_agents": "/xbrother/app/xtemplate/agents.json",
+        "addr_xbroker": "127.0.0.1:6000",
+        "addr_xnorth": "127.0.0.1:6000",
+        "addr_xboard": "127.0.0.1:6100"
+    },
+    "xcmdb": {
+        "port": 6500
+    },
+    "server": {
+        "port": 80
+    }
+}

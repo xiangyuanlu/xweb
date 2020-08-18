@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link href="operation_record.css" rel="stylesheet">
+    <title>Title</title>
+    <script src="../../js/plugin/require/require.js"></script>
+    <script src="operation_record.js"></script>
+</head>
+<body>
+<div id="opSearch" class="opSearch" transition="opSearch">
+    <!--<div class="opRecord">-->
+        <!--<div id="searchOption">-->
+            <!--<form id="opSearchForm">-->
+                <!--<p></p>-->
+                <!--<div><label>{{ i18n.rzlx}}</label>:<span id="titleName">{{ i18n.czrz}}</span></div>-->
+                <!--<div><label for="content">{{ i18n.rznr}}</label>:<input type="text" id="content" v-model="content" class="inputTest"></div>-->
+                <!--<div><label for="startDate">{{ i18n.kssj}}</label>:-->
+                    <!--<input type="text" class="Wdate" id="startDate" v-model="startDate"-->
+                           <!--onfocus="WdatePicker({readOnly:true,dateFmt:'yyyy-MM-dd HH:mm:ss',maxDate:'#F{$dp.$D(\'endDate\',{d:0})||\'%y-%M-{%d}\'}'})"/>-->
+                <!--</div>-->
+                <!--<div><label for="endDate">{{ i18n.jsss}}</label>:-->
+                    <!--<input type="text" class="Wdate" id="endDate" v-model="endDate"-->
+                           <!--onfocus="WdatePicker({readOnly:true,dateFmt:'yyyy-MM-dd HH:mm:ss',minDate:'#F{$dp.$D(\'startDate\',{d:0})}',maxDate:'%y-%M-{%d}'})">-->
+                <!--</div>-->
+                <!--<div><label for="opUser">{{ i18n.czry}}</label>:<input type="text" id="opUser" v-model="opUser" class="inputTest"></div>-->
+                <!--<div class="buttonStyle">-->
+                    <!--<button @click.prevent="clear" class="clearBtn">{{ i18n.clear }}</button>-->
+                    <!--<button @click.prevent="search">{{ i18n.search }}</button>-->
+                <!--</div>-->
+            <!--</form>-->
+            <!--<span class="left__toggle" @click="toggleLeft"></span>-->
+        <!--</div>-->
+    <!--</div>-->
+    <div class="recordInfo">
+        <span class="p-title">{{i18n.czrz}}</span>
+        <!--<label>{{ i18n.searchResult}}</label><label>{{ i18n.total}}</label>{{ recordTotal }}<label>{{ i18n.record}}</label>{{ totalPage }}<label>{{i18n.page}}</label>-->
+        <div class="search-item">
+            <label for="content">{{ i18n.rznr}}</label>:<input type="text" id="content" v-model="content" class="inputTest">
+        </div>
+        <div class="search-item">
+            <label for="startDate">{{ i18n.czsj}}</label>:
+            <input type="text" class="Wdate" id="startDate" v-model="startDate"
+                   onfocus="WdatePicker({readOnly:true,dateFmt:'yyyy-MM-dd HH:mm:ss',maxDate:'#F{$dp.$D(\'endDate\',{d:0})||\'%y-%M-{%d}\'}'})"/>
+        </div>
+        <div class="search-item">
+            <label for="endDate" class="search-item-time">{{ i18n.to}}</label>
+            <input type="text" class="Wdate" id="endDate" v-model="endDate"
+                   onfocus="WdatePicker({readOnly:true,dateFmt:'yyyy-MM-dd HH:mm:ss',minDate:'#F{$dp.$D(\'startDate\',{d:0})}',maxDate:'%y-%M-{%d}'})">
+        </div>
+        <!--<div class="buttonStyle">-->
+            <button @click.prevent="search">{{ i18n.search }}</button>
+            <button @click.prevent="clear" class="clearBtn">{{ i18n.clear }}</button>
+            <!--<button @click.prevent="exportLogs">{{i18n.export}}</button>-->
+        <!--</div>-->
+    </div>
+    <table id="op_table" class="display" cellspacing="0"></table>
+    <div class="pageTool">
+        {{ i18n.onePageShow }}
+        <select v-model="item.itemN">
+            <option v-for="itemNum in item.itemNums" :value="itemNum">{{ itemNum }}</option>
+        </select>
+        {{ i18n.itemData }}
+        <div id="warn-strategy-panigition" v-el:panigition></div>
+    </div>
+</div>
+</body>
+</html>

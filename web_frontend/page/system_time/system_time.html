@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="system_time.css">
+    <link rel="stylesheet" href="../../js/component/checkbox/checkbox.css">
+    <script src="../../path.config.js"></script>
+    <script src="../../js/plugin/My97DatePicker/WdatePicker.js"></script>
+    <script src="../system_time/Time.js"></script>
+    <title>Title</title>
+</head>
+<body>
+<div class="system-config">
+    <div id="system_time" v-cloak>
+        <h1 data-i18n="systemtime"></h1>
+        <div class="p-item">
+            <span class="p-item-label" data-i18n="timeDate"></span>
+            <div class="p-item-content">
+                {{ system_time_now}}
+            </div>
+        </div>
+        <div class="p-item">
+            <span class="p-item-label" data-i18n="timeZone"></span>
+            <div class="p-item-content">
+                {{ zoneInfo}}
+            </div>
+        </div>
+        <div class="p-item p-item-button">
+            <button type="button" id="timeDate" @click="timeDate" data-i18n="edit"></button>
+        </div>
+    </div>
+    <div :class="{wrapmask : true,wrapmaskShow : showMask}" v-cloak id="wrapmask">
+        <div class="mask">
+            <div class="title">
+                <h3 data-i18n="changeTime"></h3>
+                <span @click="close()">X</span>
+            </div>
+            <div class="tree">
+                <div class="mask-tab">
+                <span :class="{tabActive : setDate}" @click="chooseDate()" data-i18n="timedate"></span>
+                    <span :class="{tabActive : autoUpdata}" @click="chooseUpdata()" data-i18n="autosync"></span>
+                </div>
+                <template v-if="setDate">
+                    <div id="date_picker"></div>
+                    <select v-model="time_zone" class="mask-zone">
+                        <option v-for="(key,value) in windowsTime" value="{{ key }}">{{ value }}</option>
+                    </select>
+                    <p data-i18n="tips" class="mask-tips"></p>
+                </template>
+                <template v-if="autoUpdata">
+                    <div class="table">
+                        <div class="row auto-async"><label>
+                            <input class="c-checkbox" type="checkbox" id="autoAsync" value="1" v-model="autoUpdateTime">
+                            <label class="c-checkbox__label" for="autoAsync"></label>
+                            {{ i18n.autoAsync}}
+                        </label></div>
+                        <div class="row">
+                            <div style="height:20px;width:100%;display: none"></div>
+                            <span class="cell" style="width:150px;text-align:right;"><span style="color:red;">*</span>{{i18n.serverip}}</span>
+                        <span class="cell"><input type="text"
+                                                  style="margin-left:10px;height:30px;padding-left:4px;border-radius:2px;"
+                                                  v-model="time_server"/></span>
+                        <span class="cell"><button class="button btn"
+                                                   style="height:30px;min-width:100px;padding:0 10px;border-radius:5px;line-height:30px;"
+                                                   type="button"
+                                                   @click="updata(true)">{{i18n.updatanow}}</button></span>
+                        </div>
+                        <div class="row">
+                            <div style="height:20px;width:100%;"></div>
+                            <span class="cell" style="width:190px;text-align:right;">{{i18n.lastupdatetime}}</span>
+                            <span class="cell" style="margin-left:10px;">{{last_update_time}}</span>
+                            <span class="cell">
+                                <span v-if="update_status == '1'" style="margin-left:40px;color:#4EA6ED;">{{i18n.success}}</span>
+                                <span v-if="update_status == '0'"
+                                      style="margin-left:40px;color:red;">{{i18n.failed}}</span>
+                            </span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+            <div class="button">
+                <button class="btn btn-cancel" type="button" @click="close()" data-i18n="cancel"></button>
+                <button class="btn" type="button" @click="confirm()" data-i18n="confirm"></button>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="system_time.js"></script>
+</body>
+</html>

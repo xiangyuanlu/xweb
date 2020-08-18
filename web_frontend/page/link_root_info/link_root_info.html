@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>监控系统概览</title>
+    <link href="../../css/component/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css"/>
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link href="../../css/common/common.css" rel="stylesheet">
+    <link rel="stylesheet" href="link_root_info.css">
+</head>
+<body v-cloak>
+    <div class="table-thead">
+        <table>
+            <thead>
+            <tr>
+                <th width="10%">{{ i18n.deviceId }}</th>
+                <th width="10%">{{ i18n.xtmc }}</th>
+                <th width="5%">{{ i18n.status }}</th>
+                <th width="25%">{{ i18n.params }}</th>
+                <th width="15%">{{ i18n.cz }}</th>
+                <th width="7px"></th>
+            </tr>
+            </thead>
+        </table>
+    </div>
+    <section>
+        <template v-for="group in groups">
+            <div class="p-template-status-item">
+                <div class="p-template-status-item_title" @click.stop="toggleTable(group.id)">
+                    <span  class="p-template-status-item_title_text">{{group.title}}</span>
+                    <span class="p-template-status-item_title_icon icon-chevron-right"></span>
+                </div>
+                <div class="p-template-status-item_table" group-order="{{group.id}}" id="{{group.id}}"></div>
+            </div>
+        </template>
+    </section>
+    <!--<div class="p-count">-->
+        <!--&lt;!&ndash;<span>{{i18n.deviceNum}}:</span>&ndash;&gt;-->
+        <!--&lt;!&ndash;<span class="p-count-number">{{deviceNumber}}</span>&ndash;&gt;-->
+        <!--&lt;!&ndash;<span>{{i18n.spotNum}}:</span>&ndash;&gt;-->
+        <!--&lt;!&ndash;<span class="p-count-number">{{spotNumber}}</span>&ndash;&gt;-->
+    <!--</div>-->
+    <script src="../../js/plugin/require/require.js"></script>
+    <script src="link_root_info.js"></script>
+</body>
+</html>

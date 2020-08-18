@@ -1,0 +1,349 @@
+'use strict';
+
+require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog', 'simple_dialog', 'zTree', 'iview', 'iview/locale', 'zTree-hide', 'commandTree', 'cTreeUtil'], function ($, vars, Vue, alertDialog, simpleDialog, zTree, iview, locale, ztreHide, commandTree, cTreeUtil) {
+
+    var START_CAPTURE_URL = '/api/v3/project/device/task'; // 启动抓包 地址  post
+    var CAPTURE_CONFIG_URL = '/api/v3/project/device/task'; // 获取抓包配置 get
+    var CAPTURE_COMMAND_URL = '/api/v3/project/device/task/command'; // 获取抓包命令 tree get
+
+    var IP_regx = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/;
+    var PORT_regx = /^([0-9]|[1-9]\d|[1-9]\d{2}|[1-9]\d{3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/;
+    var DURATION_regx = /^[1-9]\d*$/;
+
+    // tree 设置
+    var treeSetting = {
+        view: {
+            nameIsHTML: false
+            // showIcon: false,
+            // showLine: false
+        },
+        check: {
+            enable: true
+        },
+        edit: {
+            enable: false,
+            drag: {
+                isCopy: false,
+                isMove: false
+            }
+        },
+        data: {
+            simpleData: {
+                idKey: "id",
+                enable: true,
+                pIdKey: "pid"
+            }
+        },
+        callback: {
+            onCheck: nodeCheckHandle
+        }
+    };
+
+    // tree 对象
+    var tree = null;
+
+    Vue.use(iview, { locale: locale['default'] });
+    var vm = new Vue({
+        el: '#app',
+        data: function data() {
+            return {
+                i18n: vars,
+                resource_id: '',
+                searchCommands: '', // unuse
+                selectedCommands: [],
+                isValidParam: false,
+                pageModel: {
+                    ip: '', // string  接收抓包数据端IP
+                    port: '', // int 接收抓包数据端端口
+                    duration: '', // 抓包持续时间
+                    commands: '', // 抓包的命令
+                    status: 0 // 状态；1，启动；0，停止；null，未初始化
+                },
+                ruleValidate: {
+                    ip: [{ validator: this.validIP, trigger: 'blur' }],
+                    port: [{ validator: this.validIPort, trigger: 'blur' }],
+                    duration: [{ validator: this.validDuration, trigger: 'blur' }]
+                },
+                treeObj: null,
+                commandsTree: null,
+                searchConfig: {
+                    model: '',
+                    loading: false,
+                    options: []
+                }
+            };
+        },
+        watch: {
+            'pageModel': {
+                handler: function handler() {
+                    this.isValidParam = this.validParam();
+                },
+                deep: true
+            },
+            'selectedCommands': function selectedCommands() {
+                this.isValidParam = this.validParam();
+            }
+        },
+        mounted: function mounted() {
+            this.commandsTree = [{ id: 'root', pid: 'parent', name: this.i18n.all, open: true }];
+            this.resource_id = this.getQueryString('resource_id');
+            this.initTree();
+        },
+        methods: {
+            // 初始化当前设备抓包参数
+            initConfig: function initConfig() {
+                var _this = this;
+
+                this.getCaptureConfig(this.resource_id).then(function (response) {
+                    // 使用当前  返回值中data 和 commands判断设备初始化有无设置抓包参数
+                    if (response.data.ip !== '' && response.data.commands !== '') {
+                        _this.setPageModel(response.data);
+                        _this.initCheckNode(response.data.commands);
+                    }
+                })['catch'](function () {
+                    // simpleDialog.error(this.i18n.initParamError)
+                });
+            },
+            setPageModel: function setPageModel(obj) {
+                Object.assign(this.pageModel, obj);
+            },
+            initCheckNode: function initCheckNode(commands) {
+                var _this2 = this;
+
+                if (commands) {
+                    if (commands.includes(',')) {
+                        commands.split(',').forEach(function (item) {
+                            var node = _this2.treeObj.getNodeByParam('id', item, null);
+                            _this2.treeObj.checkNode(node, true, true);
+                            _this2.selectedCommands.push(node);
+                        });
+                    } else {
+                        var node = this.treeObj.getNodeByParam('id', commands, null);
+                        this.treeObj.checkNode(node, true, true);
+                        this.treeObj.expandNode(node, true);
+                        this.selectedCommands.push(node);
+                    }
+                }
+            },
+            getCaptureConfig: function getCaptureConfig(resource_id) {
+                return new Promise(function (resolve, reject) {
+                    $.ajax({
+                        url: CAPTURE_CONFIG_URL,
+                        type: 'GET',
+                        data: { resource_id: resource_id },
+                        success: function success(response) {
+                            resolve(response);
+                        },
+                        error: function error() {
+                            reject('error');
+                        }
+                    });
+                });
+            },
+            onChangeItem: function onChangeItem(option) {
+                this.handleSearch(option);
+            },
+            remoteMethod: function remoteMethod(query) {
+                var _this3 = this;
+
+                if (query !== '') {
+                    this.searchConfig.loading = true;
+                    setTimeout(function () {
+                        _this3.searchConfig.loading = false;
+                        var treeObj = $.fn.zTree.getZTreeObj('tree');
+                        var nodes = treeObj.transformToArray(treeObj.getNodes());
+                        var list = nodes.map(function (item) {
+                            return {
+                                value: item.name,
+                                label: item.name
+                            };
+                        });
+                        _this3.searchConfig.options = list.filter(function (item) {
+                            return item.label.toLowerCase().indexOf(query.toLowerCase()) > -1;
+                        });
+                    }, 200);
+                } else {
+                    this.options = [];
+                }
+            },
+            // 获取 上层传递参数
+            getQueryString: function getQueryString(key) {
+                var reValue = "";
+                var search = document.location.search;
+                var tmp = search.substr(1).split("&");
+                for (var i = 0; i < tmp.length; i++) {
+                    var param = tmp[i].split("=");
+                    if (param[0] == key && param[1] != "") {
+                        reValue = param[1];
+                        break;
+                    }
+                }
+                return reValue;
+            },
+            // 初始化指令树
+            initTree: function initTree() {
+                var _this4 = this;
+
+                this.getTestTreeData(this.resource_id).then(function (response) {
+                    if (response.data && response.data.commands && response.data.commands.length) {
+                        _this4.buildTreeData(response.data.commands);
+                        _this4.treeObj = $.fn.zTree.init($('#tree'), treeSetting, _this4.commandsTree);
+                        tree = _this4.treeObj;
+                        _this4.initConfig();
+                    }
+                })['catch'](function () {
+                    simpleDialog.error(_this4.i18n.initCommandTreeError);
+                });
+            },
+            getTestTreeData: function getTestTreeData(resource_id) {
+                return new Promise(function (resolve, reject) {
+                    $.ajax({
+                        url: CAPTURE_COMMAND_URL,
+                        type: 'GET',
+                        data: { resource_id: resource_id },
+                        success: function success(response) {
+                            resolve(response);
+                        },
+                        error: function error() {
+                            reject('error');
+                        }
+                    });
+                });
+            },
+            // 构建树数据  simpleData
+            buildTreeData: function buildTreeData(origin) {
+                var _this5 = this;
+
+                if (Array.isArray(origin)) {
+                    origin.forEach(function (item) {
+                        var node = { id: item.id, pid: 'root', name: item.desc, resource: JSON.parse(JSON.stringify(item)) };
+                        _this5.commandsTree.push(node);
+                        var spots = item.spots && item.spots.length ? item.spots : [];
+                        spots.forEach(function (spot, i) {
+                            var detail = { id: spot + '__' + i, pid: node.id, name: spot, nocheck: true };
+                            _this5.commandsTree.push(detail);
+                        });
+                    });
+                }
+            },
+            // 搜索指令
+            handleSearch: function handleSearch(name) {
+                var treeObj = $.fn.zTree.getZTreeObj('tree');
+                if (name) {
+                    var node = treeObj.getNodeByParam("name", name);
+                    treeObj.selectNode(node);
+                    if (node.pid != 'root') {
+                        var _parent = treeObj.getNodeByParam("pid", node.pid);
+                        treeObj.expandNode(_parent, true);
+                    } else {
+                        treeObj.expandNode(node, true);
+                    }
+                }
+            },
+            // 启动 or 停止
+            handleStart: function handleStart() {
+                var _this6 = this;
+
+                if (!this.isValidParam) {
+                    simpleDialog.error(this.i18n.valid);
+                    return;
+                }
+                this.selectedCommands = this.treeObj.getCheckedNodes(true);
+                var params = {
+                    resource_id: this.resource_id,
+                    ip: this.pageModel.ip,
+                    port: this.pageModel.port,
+                    duration: this.pageModel.duration,
+                    // 过滤掉 root 根节点不是有效的测点
+                    commands: this.selectedCommands.filter(function (node) {
+                        return node.id != 'root';
+                    }).map(function (item) {
+                        return item.id;
+                    }).join(','),
+                    status: this.pageModel.status ? 0 : 1 // 如果是启动  对应这个就是去停止 如果停止的那就是去启动
+                };
+                this.save(params).then(function (response) {
+                    if (response && response.error_code === '00') {
+                        if (!_this6.pageModel.status) {
+                            _this6.pageModel.status = 1;
+                            simpleDialog.success(_this6.i18n.started);
+                        } else {
+                            simpleDialog.success(_this6.i18n.toStop);
+                            _this6.pageModel.status = 0;
+                        }
+                    } else {
+                        simpleDialog.error((_this6.pageModel.status ? _this6.i18n.stopError : _this6.i18n.startError) + ' \n                            ' + _this6.i18n.message + ' ' + response.error_code + ' ~ ' + response.error_msg);
+                    }
+                })['catch'](function (error) {
+                    if (!_this6.pageModel.status) {
+                        simpleDialog.error(_this6.i18n.startError);
+                    } else {
+                        simpleDialog.error(_this6.i18n.stopError);
+                    }
+                });
+            },
+            save: function save(params) {
+                return new Promise(function (resolve, reject) {
+                    $.ajax({
+                        url: START_CAPTURE_URL,
+                        type: 'POST',
+                        data: JSON.stringify(params),
+                        success: function success(response) {
+                            resolve(response);
+                        },
+                        error: function error(_error) {
+                            reject(_error);
+                        }
+                    });
+                });
+            },
+            validIP: function validIP(rule, value, callback) {
+                if (!value) {
+                    return callback(new Error(this.i18n.ipInputEmpty));
+                } else if (!IP_regx.test(value)) {
+                    callback(new Error(this.i18n.ipInputError));
+                } else {
+                    callback();
+                }
+            },
+            validIPort: function validIPort(rule, value, callback) {
+                if (!value) {
+                    return callback(new Error(this.i18n.portInputEmpty));
+                } else if (!PORT_regx.test(value)) {
+                    callback(new Error(this.i18n.portInputError));
+                } else {
+                    callback();
+                }
+            },
+            validDuration: function validDuration(rule, value, callback) {
+                if (!value) {
+                    return callback(new Error(this.i18n.durationEmpty));
+                } else if (!DURATION_regx.test(value)) {
+                    callback(new Error(this.i18n.durationInputError));
+                } else {
+                    callback();
+                }
+            },
+            validParam: function validParam() {
+                var ipValid = this.pageModel.ip && IP_regx.test(this.pageModel.ip);
+                var portValid = this.pageModel.port && PORT_regx.test(this.pageModel.port);
+                var durationValid = this.pageModel.duration && DURATION_regx.test(this.pageModel.duration);
+                var commandsValid = this.selectedCommands.length != 0;
+                return ipValid && portValid && durationValid && commandsValid;
+            }
+        }
+    });
+
+    function nodeCheckHandle(event, treeId, treeNode) {
+        if (treeNode.checked) {
+            vm.$data.selectedCommands.push(treeNode);
+        } else {
+            var index = vm.$data.selectedCommands.findIndex(function (item) {
+                return item.id === treeNode.id;
+            });
+            vm.$data.selectedCommands.splice(index, 1);
+        }
+    }
+});
+
+//# sourceMappingURL=link_capture.js.map

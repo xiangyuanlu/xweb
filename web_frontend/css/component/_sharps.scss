@@ -1,0 +1,65 @@
+@mixin circle($size: 10px) {
+  display: inline-block;
+  width: $size; height: $size;
+  border-radius: 50%;
+}
+
+@mixin triangle($dir, $size: 10px, $color: #000) {
+  display: inline-block;
+  vertical-align: middle;
+  width: 0;
+  height: 0;
+  border: {
+    width: $size;
+    style: solid;
+    color: transparent;
+  };
+  @if $dir == bottom {
+    border-top-color: $color;
+  }@else if $dir == top {
+    border-bottom-color: $color;
+  }@else if $dir == right{
+    border-left-color: $color;
+  }@else {
+    border-right-color: $color;
+  }
+}
+
+%iconDir-triangle {
+  position: absolute;
+  content: '';
+  width: 0;
+  height: 0;
+  @include transition(transform .5s ease-in-out);
+  border-color: transparent;
+  border-style: solid;
+}
+@mixin iconDir($size, $dir:left) {
+  $half: $size / 2;
+  position: relative;
+  display: inline-block;
+  width: $size;
+  height: $size;
+  cursor: pointer;
+  @include transition(transform .3s linear);
+  @if $dir == bottom {
+    @include transform(rotate(270deg));
+  }@else if $dir == top {
+    @include transform(rotate(90deg));
+  }@else if $dir == right{
+    @include transform(rotate(180deg));
+  }
+  &::before {
+    @extend %iconDir-triangle;
+    left: -$half;
+    border-width: $half;
+    border-right-color: #000;
+  }
+  &::after {
+    @extend %iconDir-triangle;
+    left: -($half - 2px);
+    top: 1px;
+    border-width: $half - 1px;
+    border-right-color: #fff;
+  }
+}

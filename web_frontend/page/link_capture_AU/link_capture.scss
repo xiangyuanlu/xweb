@@ -1,0 +1,127 @@
+@import "../../css/util/themeVar";
+
+[v-cloak] {
+  display: none !important;
+}
+
+html {
+  background-color: #ffffff;
+  font-size: 16px;
+  font-family: Arial, "Microsoft YaHei", sans-serif;
+  padding: 10px;
+  overflow-y: auto;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+}
+.p-link-capture {
+  .capture-item {
+    display: flex;
+    border: 1px solid #BAC1C3;
+    .item-label {
+      min-height: 72px;
+      line-height: 72px;
+      text-align: center;
+      width: 250px;
+      background-color: #EFF5F9;
+      border-right: 1px solid #BAC1C3;
+    }
+    .item-content {
+      padding: 20px;
+      width: 100%;
+      .param-input {
+        display: inline-block;
+        width: 325px;
+        height: 32px;
+        outline: none;
+        padding: 5px;
+        font-size: 16px;
+      }
+      .i-form-input {
+        width: 325px;
+      }
+      .ivu-form-item-label {
+        display: none;
+      }
+      .ivu-form-item {
+        margin-bottom: 0;
+      }
+      .search-box {
+        position: relative;
+        width: 325px;
+        height: 32px;
+        input {
+          padding-right: 32px;
+          border-radius: 4px;
+          font-size: 12px;
+        }
+        .search-icon {
+          position: absolute;
+          cursor: pointer;
+          right: 0;
+          top: 0;
+          z-index: 3;
+          display: inline-block;
+          width: 32px;
+          height: 32px;
+
+        }
+        .fa-search:before {
+          font-size: 20px;
+          position: relative;
+          top: 6px;
+          left: 7px;
+        }
+      }
+    }
+    .tree-content {
+      height: 425px;
+      overflow-y: auto;
+      .tree-box {
+        position: relative;
+        min-height: calc(100% - 52px);
+        .ztree {
+          height: 100%;
+          overflow: visible !important;
+        }
+      }
+    }
+  }
+  .nbb {
+    border-bottom: none;
+  }
+}
+.op-btn {
+  height: 50px;
+  text-align: center;
+  margin-top: 20px;
+  button[disabled] {
+    background-color: #e0e0e0 !important;
+    outline-color: #e0e0e0 !important;
+    border: 1px solid #e0e0e0 !important;
+    color: #fff !important;
+  }
+  .ivu-btn:hover {
+    background-color: #57a3f3 !important;
+    color: #fff !important;
+  }
+  .disabled-btn:hover {
+    background-color: #e0e0e0 !important;
+    outline-color: #e0e0e0 !important;
+    border: 1px solid #e0e0e0 !important;
+    color: #fff !important;
+  }
+  .ivu-btn:focus {
+    outline: -webkit-focus-ring-color auto 5px;
+  }
+  button {
+    width: 100px;
+    height: 30px;
+    border: none;
+    color: #fff;
+    border-radius: 2px;
+    background-color: #4EA6ED;
+  }
+}

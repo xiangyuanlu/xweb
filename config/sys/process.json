@@ -1,0 +1,22 @@
+{
+	"data": {
+		"information": [{
+			"id": "2",
+			"time": "2019-07-30 10:06:39",
+			"module": "System",
+			"type": 0,
+			"info": "Start To Upgrade."
+		},
+		{
+			"id": "3",
+			"time": "2019-07-30 10:06:39",
+			"module": "xremotecontrol",
+			"type": 0,
+			"info": "Copy Module xremotecontrol Version 2.1.9 Package Success"
+		}],
+		"step": 3,
+		"total": 3
+	},
+	"error_code": "00",
+	"error_msg": "Succeed"
+}

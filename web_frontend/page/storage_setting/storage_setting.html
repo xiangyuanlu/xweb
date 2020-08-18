@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" class="link_test">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="storage_setting.css">
+    <title>storage_setting</title>
+</head>
+<body>
+<div id="app" v-cloak>
+    <div class="p-header">{{ i18n.storageConfig }} <button type="button" @click="save">{{ i18n.save }}</button></div>
+    <div class="p-link-capture nbt">
+        <div class="capture-item nbb">
+            <div class="item-label">{{ i18n.isOpen }}</div>
+            <div class="item-content">
+                <select v-model="storageWith" >
+                    <option v-for="item in storageWithArr" :value="item.value"> {{item.label}}</option>
+                </select>
+            </div>
+        </div>
+        <div class="capture-item nbb">
+            <div class="item-label">{{ i18n.storageCycle }}</div>
+            <div class="item-content">
+                <select v-model="period" :disabled="storageWith === 0">
+                    <option v-for="item in storage_cycle" :value="item"> {{item}}</option>
+                </select>
+                {{ i18n.minute }}
+            </div>
+        </div>
+        <div class="capture-item nbb">
+            <div class="item-label">{{ i18n.storageTime }}</div>
+            <div class="item-content">
+                <select v-model="time_select" :disabled="storageWith === 0">
+                    <option v-for="item in storage_time" :value="item"> {{item}}</option>
+                </select>
+                {{ i18n.month }}
+            </div>
+        </div>
+        <div class="capture-item nbb">
+            <div class="item-label">{{ i18n.tfcards }}</div>
+            <div class="item-content" v-show="tf_volume !== 0">
+                <span>{{tf_volume}}{{i18n.MB}} {{ i18n.historyTime}}<span :class="[Number(use_volume) > Number(tf_volume )? 'highlight' : '']">{{ use_volume }}{{i18n.MB}} </span>）</span>
+            </div>
+            <div class="item-content" v-show="tf_volume === 0">
+                <span >{{ i18n.noTf}}</span>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="../../path.config.js"></script>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="storage_setting.js"></script>
+</body>
+</html>

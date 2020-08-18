@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>License</title>
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="../../js/plugin/fonts/css/font-awesome.min.css">
+    <link rel="shortcut icon" id="shortIcon" href="./logo-tab.png" type="image/*">
+    <link rel="stylesheet" href="license.css">
+    <script src="../../path.config.js"></script>
+    <script src="../../js/plugin/require/require.js" data-main="main"></script>
+</head>
+<body>
+        <div class="main">
+            <span class="p-alert" data-i18n="alert"></span><br>
+            <div class="content">
+                <div class="row">
+                    <label data-i18n="serialNumber">序列号 :</label>
+                    <input id="serialNumber" type="text" disabled="disabled" />
+                </div>
+                <br class="clear"/>
+                <div class="row">
+                    <label data-i18n="lj" for="upload_path"></label>
+                    <input id="upload_path" type="text" disabled="disabled" />
+                    <button type="button" id="btnUpload" data-i18n="xz"></button>
+                </div>
+                <br class="clear"/>
+                <form id="form1" method="post" enctype="multipart/form-data">
+                    <input type="file" id="uploadFileUpload" name="upload_file" accept=".key" />
+                </form>
+                <button type="button" id="btnSave" data-i18n="sc"></button>
+            </div>
+
+        </div>
+        <script src="../../js/plugin/require/require.js"></script>
+        <script src="license.js"></script>
+</body>
+</html>

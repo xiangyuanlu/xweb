@@ -1,0 +1,65 @@
+.c-hTable {
+  $row-height: 40px;
+  $border: 1px solid #d2dadd;
+
+  border: {
+    top: $border;
+    left: $border;
+  }
+  &__row {
+    height: $row-height;
+    font-size: 0;
+    > span {
+      display: inline-block;
+      height: 100%;
+      line-height: $row-height;
+      font-size: 1.2rem;
+      border: {
+        right: $border;
+        bottom: $border;
+      }
+    }
+    &-th {
+      width: 30%;
+      padding-right: 1rem;
+      text-align: right;
+      background: #eff5f9;
+    }
+    &-td {
+      width: 70%;
+      padding-left: 1rem;
+    }
+  }
+
+  > table {
+    width: 100%;
+    color: #6c6c6d;
+    font-size: 1.4rem;
+    border-collapse: collapse;
+    tr {
+      height: $row-height;
+      line-height: $row-height;
+    }
+    th {
+      width: 30%;
+      padding-right: 1rem;
+      font-weight: normal;
+      background: #eff5f9;
+      text-align: right;
+      border: {
+        right: $border;
+        bottom: $border;
+      };
+    }
+    td {
+      width: 70%;
+      text-indent: 1rem;
+      text-align: left;
+      border: {
+        right: $border;
+        bottom: $border;
+      };
+      @extend .u-cellEllipsis;
+    }
+  }
+}

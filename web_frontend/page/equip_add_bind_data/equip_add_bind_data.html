@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link href="../../css/common/normalize.css" rel="stylesheet">
+    <link href="../../css/common/common.css" rel="stylesheet">
+    <link href="../../js/component/checkbox/checkbox.css" rel="stylesheet">
+    <link href="equip_add_bind_data.css" rel="stylesheet">
+    <title>equip_add_bind_data</title>
+</head>
+<script>
+    parent.parent.loading.init({target: ".right-panel"});
+</script>
+<body>
+<div class="p-bind-data clearfix" transition="p-bind-data">
+    <ul class="p-bind-data_left">
+        <li track-by="$index"
+            v-for="item in devices"
+            class="p-bind-data_left-item"
+            @click="toggleItem($index)"
+            :class="{'p-bind-data_left-item--current': $index == left.current}">
+            {{item.device.name}}
+        </li>
+    </ul>
+    <div class="p-bind-data_right">
+        <div class="p-add_way">
+            <span>{{i18n.bkcj}}</span>
+            <input class="c-checkbox" type="checkbox" id="board-create">
+            <label class="c-checkbox__label" for="board-create"></label>
+            <span class="mr20 p-edit-btn">{{i18n.bjbkcs}}</span>
+        </div>
+        <div class="p-spot-content" v-el:table></div>
+    </div>
+</div>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="equip_add_bind_data.js"></script>
+</body>
+</html>

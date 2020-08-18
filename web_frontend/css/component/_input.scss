@@ -1,0 +1,13 @@
+@mixin input($width: 200px) {
+  width: $width;
+  height: 30px;
+  border: 1px solid #e1e1e1;
+  border-radius: 4px;
+  text-indent: 1rem;
+}
+.c-input {
+  @include input();
+}
+.c-select {
+  @include input();
+}

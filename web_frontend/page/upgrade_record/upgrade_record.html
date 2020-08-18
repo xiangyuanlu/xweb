@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upgrade Record</title>
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="upgrade_record.css">
+</head>
+<body>
+    <section class="container" v-cloak>
+        <div class="upgrade-record" :style="tableHeight" v-el:table></div>
+        <div class="no-record" v-if="showNoRecord">
+            <label>{{i18n.noRecord}}</label>
+        </div>
+        <div class="upgrade-panigition" v-if="showPanigition" v-el:panigition></div>
+    </section>
+    <script src="../../js/plugin/require/require.js"></script>
+    <script src="upgrade_record.js"></script>
+</body>
+</html>

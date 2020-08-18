@@ -1,0 +1,18 @@
+@mixin staggered($height: 20px, $time: .5s) {
+  .a-staggered {
+    &-transition {
+      height: $height;
+      margin: 0;
+      overflow: hidden;
+      -webkit-transition: all $time ease;
+      -moz-transition: all $time ease;
+      -o-transition: all $time ease;
+      transition: all $time ease;
+    }
+    &-enter, &-leave {
+      opacity: 0;
+      height: 0;
+    }
+  }
+}
+@include staggered();

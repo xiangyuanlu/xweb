@@ -1,0 +1,122 @@
+[v-cloak] {
+    display: none;
+}
+
+body {
+    padding: 20px;
+    background-color: #F5F6FA;
+}
+*{
+    font-family: "Microsoft Yahei";
+}
+
+#app {
+    width: 100%;
+    height: 100%;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+
+.p-header {
+    font-size: 14px;
+    font-weight: bolder;
+    height: 50px;
+    line-height: 50px;
+    padding-left: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.p-item {
+    height: 50px;
+    width: 100%;
+    border-bottom: 1px solid #ddd;
+}
+
+.p-item-label {
+    display: inline-block;
+    width: 160px;
+    text-align: right;
+    height: 50px;
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    border-right: 1px solid #ddd;
+    background: #EFF5F9;
+}
+
+.p-item-content{
+    display: inline-block;
+    width: calc(100% - 200px);
+    padding-left: 10px;
+    vertical-align: middle;
+}
+.p-button-authorization{
+    margin-left: 20px;
+}
+
+#uploadFileUpload {
+    width: calc(100% - 200px);
+    border-radius: 4px;
+}
+
+button {
+    background-color: #4ea6ed;
+    border-color: #4ea6ed;
+    font-size: 14px;
+}
+
+#btnsq {
+    margin-left: -80px;
+    margin-top: 10px;
+}
+
+.p-item-content .disk-space {
+}
+
+.disk-space .space-item {
+    display: inline-block;
+    padding-right: 20px;
+    overflow: hidden;
+}
+
+.space-item .label {
+    float: left;
+    padding-right: 8px;
+    line-height: 32px;
+}
+
+.space-item .progress-bar {
+    display: inline-block;
+    float: left;
+}
+
+.progress-bar .bar {
+    margin-top: 6px;
+    height: 10px;
+    background-color: #ddd;
+    width: 180px;
+    border-radius: 8px;
+    position: relative;
+}
+.progress-bar .bar .used {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    height: 10px;
+    /*background-color: forestgreen;*/
+    width: 100px;
+    border-radius: 8px;
+}
+.progress-bar .bg {
+    background-color: #4ea6ed;
+}
+
+.progress-bar .bg-warning {
+    background-color: red;
+}
+
+.progress-bar .text {
+    height: 16px;
+    font-size: 12px;
+}

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" class="link_test">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="link_capture.css">
+    <title>link_capture</title>
+</head>
+<body >
+<div id="app" v-cloak>
+
+    <div class="p-link-capture">
+        <i-form :model="pageModel"
+                ref="form"
+                :rules="ruleValidate"
+                label-position="left"
+                :label-width="0">
+        <div class="capture-item nbb">
+            <div class="item-label"><span style="color: red;">*</span> {{i18n.address}} :</div>
+            <div class="item-content">
+                <Form-item :label="i18n.terminal" prop="ip">
+                    <i-input
+                            class="i-form-input"
+                            v-model="pageModel.ip"
+                            :placeholder="i18n.inputIPTip"
+                    ></i-input>
+                </Form-item>
+            </div>
+        </div>
+        <div class="capture-item nbb">
+            <div class="item-label"><span style="color: red;">*</span> {{i18n.port}} :</div>
+            <div class="item-content">
+                <Form-item :label="i18n.port" prop="port">
+                    <i-input
+                            class="i-form-input"
+                            v-model="pageModel.port"
+                            :placeholder="i18n.inputPortTip"
+                    ></i-input>
+                </Form-item>
+            </div>
+        </div>
+        <div class="capture-item nbb">
+            <div class="item-label"><span style="color: red;">*</span> {{i18n.captureTime}} :</div>
+            <div class="item-content">
+                <Form-item :label="i18n.captureTime" prop="duration">
+                    <i-input
+                            class="i-form-input"
+                            v-model="pageModel.duration"
+                            :placeholder="i18n.inputTime"
+                    ></i-input> <span style="margin-left: 10px;">{{i18n.hour}}</span>
+                </Form-item>
+            </div>
+        </div>
+        </i-form>
+        <div class="capture-item">
+            <div class="item-label"><span style="color: red;">*</span> {{i18n.command}} :</div>
+            <div class="item-content tree-content">
+                <div class="search-box">
+                    <!--<input-->
+                            <!--type="text"-->
+                            <!--v-model="searchCommands"-->
+                            <!--class="param-input search"-->
+                            <!--:placeholder="i18n.commandTip"-->
+                            <!--@keydown.enter="handleSearch"-->
+                    <!--/>-->
+                    <i-select
+                            v-model="searchConfig.model"
+                            filterable
+                            remote
+                            clearable
+                            @on-change="onChangeItem"
+                            :remote-method="remoteMethod"
+                            :placeholder="i18n.commandTip"
+                            :loading="searchConfig.loading">
+                        <i-option v-for="option in searchConfig.options" :value="option.value" :key="new Date()">{{option.label}}</i-option>
+                    </i-select>
+                    <!--<i class="fa fa-search search-icon" @click="handleSearch"></i>-->
+                </div>
+                <div class="tree-box">
+                    <div id='tree' class="ztree"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="op-btn">
+        <i-button class="primary"
+                  @click="handleStart">{{pageModel.status === 1 ? i18n.stop : i18n.start}}</i-button>
+    </div>
+</div>
+<script src="../../path.config.js"></script>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="link_capture.js"></script>
+</body>
+</html>

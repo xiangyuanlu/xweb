@@ -1,0 +1,10 @@
+@mixin vue-fade() {
+  opacity: 0;
+  &-transition {
+    opacity: 1;
+    transition: opacity .5s ease;
+  }
+  &-enter {
+    opacity: 1;
+  }
+}

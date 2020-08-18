@@ -1,0 +1,246 @@
+#ifndef XWEB_CMDB_H
+#define XWEB_CMDB_H
+
+#include <list>
+#include <thread>
+#include "../utils.h"
+#include "http_client.h"
+#include "../oplog/oplog.h"
+
+#include "xshm.h"
+#include "proto/bizmod.v1/resource.pb.h"
+#include "proto/bizmod.v1/xbt_resource.pb.h"
+using namespace std;
+typedef struct DeviceSpot {
+    int id;
+    string resource_id;
+    string name;
+    string map_ids;
+    string spot_type;
+    string ci_type;
+    string value_type;
+    string unit;
+} S_DeviceSpot;
+
+typedef struct ID {
+    int id;
+    string resource_id;
+} S_ID;
+
+typedef struct Device {
+    int m_iId;
+    string m_sName;
+    string m_sResourceId;
+    string m_sDeviceType;
+    int m_iIsCollect; //0-stop, 1-start
+    string m_sProtocol;
+    string m_sTransfer;
+    string m_sAttributes;
+    int m_iVersion;
+    int m_iDeleted;
+    int m_iLimitInterval;
+    int m_iReadSpotCnt;
+
+    //以下不保存到数据库
+    int m_nTimeStamp;
+    string m_sRealValue;
+    string m_sStatusRule;
+} S_Device;
+
+typedef struct Driver {
+    string m_sDeviceType;
+    string m_sDeviceInfo;
+    string m_sProtocol;
+    int m_iUpTime;
+    string m_sFileName;
+    int m_iStatus;
+    int m_iReadSpotCnt;
+    string m_sAttributes;
+    int m_iDeleted;
+} S_Driver;
+
+typedef struct DriverSpot {
+    string m_sDeviceType;
+    string m_sSpotId;
+    string m_sExtern;
+    int m_iUpdatedAt;
+    int m_iDeleted;
+} S_DriverSpot;
+
+typedef struct Page {
+    int number;//页码
+    int size; //单页大小
+    int total;
+} S_Page;
+typedef struct Proto {
+    string m_sName;
+    string m_sDesc;
+    string m_sAgent;
+    string m_sVersion;
+    int m_iUpdatedAt;
+    int m_iBuiltin;
+} S_Proto;
+
+class CmdbManager {
+public:
+    CmdbManager(const CmdbManager &) = delete;
+
+    CmdbManager &operator=(const CmdbManager &) = delete;
+
+    static CmdbManager *Instance() {
+        if (m_pCmdb != nullptr) {
+            return m_pCmdb;
+        }
+        m_pCmdb = new CmdbManager();
+        return m_pCmdb;
+    }
+
+    E_ERROR InitDb(const string &dbFile);
+
+    E_ERROR SetXboardAddr(const string &param);
+
+    E_ERROR SetXnorthAddr(const string &param);
+
+    E_ERROR SetXbrokerAddr(const string &param);
+
+    void SetCmdbDir(const string &dir);
+
+    string GetCmdbJsonDriverPath(const string &device_type);
+
+    /*------------------------------------设备相关--------------------------------------------*/
+    E_ERROR NewDevices(const string &req_content, CJsonObject &device_array);
+
+    E_ERROR DeleteDevices(const std::vector<string> &vctDeviceId);
+
+    E_ERROR UpdateDevices(const string &req_content);
+
+    E_ERROR UpdateDevicesStatus(const std::vector<string> &vctResourceId, int is_collect);
+
+    /*设备列表*/
+    E_ERROR GetDeviceListByResourceId(const std::vector<string> &vctResourceId, std::list<S_Device> &devices);
+
+    E_ERROR GetDeviceListByDeviceType(const string &deviceType, std::list<S_Device> &devices);
+
+    E_ERROR GetDeviceListByPage(S_Page &page, std::list<S_Device> &devices);
+
+    E_ERROR GetDeviceList(std::list<S_Device> &devices);
+
+    E_ERROR GetDeviceCount(int &n);
+
+    E_ERROR DeviceConnectionTest(const string &resourceId, string &dataString);
+
+    E_ERROR GetLocalResourceByDevice(const S_Device &device, string &result, int deleted = -1);
+
+    E_ERROR GetLocalResourceDataByDevice(const S_Device &device, bizmod::ResourceBundle &result, int deleted = -1);
+
+    E_ERROR GetLocalResource(string &result, bool isAsync, string token = "");
+
+    E_ERROR GetReadSpotCntByDeviceTypeFromDriverTable(string &deviceType, int &readSpotCnt);
+
+    E_ERROR RefreshXnorth();
+
+    /*测点相关*/
+    E_ERROR GetDeviceReadSpotList(const string &resourceId, string &path);
+
+    E_ERROR GetDeviceSpotsStatus(const string &resourceId, CJsonObject &spotStatusArray);
+
+    int ControlSpotStatus(const string &resourceId, const string &value, string &errCode, string &errorMsg);
+
+    E_ERROR FindDeviceTypeByResourceId(const string &resource_id, string &device_type);
+
+    /*------------------------------------驱动相关--------------------------------------------*/
+    E_ERROR updateDriversToDb(std::list<S_Driver> &drivers);
+
+    E_ERROR getDrivers(const string &query, S_Page &page, std::list<S_Driver> &drivers);
+
+    E_ERROR getDrivers(std::list<S_Driver> &drivers);
+
+    E_ERROR getDriversByDeviceType(string &deviceType, std::list<S_Driver> &drivers);
+
+    E_ERROR RemoveDriver(string &deviceType);
+
+    /*------------------------------------驱动测点相关----------------------------------------*/
+    E_ERROR UpdateDriverSpotsToJsonFile(const string &deviceType);
+
+    E_ERROR GetDriverSpotsCJsonObject(string &deviceType, string &path);
+
+    //获取指定测点状态 guanty
+    E_ERROR GetSpotStatus(const string &resourceId, const string &contentBody, CJsonObject &spotStatusArray);
+
+    E_ERROR GetSpotValueType(const string &deviceType, const string &standardId, string &valueType);
+
+    //协议描述文件管理
+    E_ERROR InitProtocolsJsonFile(const string &protoDir, const string &protoFileName);
+
+    E_ERROR DelProtocolsJsonFile(const string &protoFileName, const string &protoName);
+
+    E_ERROR RemoveProtoFile(const string &protoFilePath, string &protoName);
+
+    E_ERROR ReadProtoFile(const string &protoFilePath, const string &fileName, std::list<S_Proto> &protocols);
+
+    //采集插件管理
+    E_ERROR DelAgentsJsonFile(const string &agentsFileName, const string &agentName, string &delName);
+
+    E_ERROR RemovePluginFile(const string &pluginFilePath, const string &delName);
+
+    E_ERROR DealConfigUiJson(const string &tmpConfigUiFileName, const string &dstConfigUiFileName, const string &dealName);
+
+private:
+    /*------------------------------------设备相关--------------------------------------------*/
+    E_ERROR newID(int n, std::list<S_ID> &idPairs);
+
+    E_ERROR askForDbIdList(int reqDeviceCnt, std::list<int> &ids);
+
+    E_ERROR askForDbDeviceList(int reqDeviceCnt, std::list<S_Device> &devices);
+
+    E_ERROR updateDevicesToDB(std::list<S_Device> &rs);
+
+    E_ERROR getValueType(const string &resource_id, int id, string &value_type);
+
+    E_ERROR getDeviceIsCollect(const string &resource_id, int &is_collect);
+
+    /*------------------------------------驱动相关--------------------------------------------*/
+    E_ERROR initDB();
+
+    E_ERROR initDrivers();
+
+    //通知采集进程
+    void notifyToXboard(HTTP_METHOD method, const string &uri, const string &data);
+
+    void notifyToXbroker(HTTP_METHOD method, const string &uri, const string &data);
+
+    void notifyToXnorth(HTTP_METHOD method, const string &uri, const string &data);
+
+    void initXnorthShm();
+
+    void writeXnorthShm(const string &data, string token = "");
+
+private:
+    E_ERROR checkUpgrade();
+
+    void sortSpotByMappId(CJsonObject &array, CJsonObject &newArray);
+
+private:
+    CmdbManager();
+
+    ~CmdbManager();
+
+    static CmdbManager *m_pCmdb;
+    string m_dbFile;
+    string m_sCmdbDir;
+    string m_sDriverJsonDir;
+
+    string m_sXboardIp;
+    unsigned int m_iXboardPort;
+
+    string m_sXbrokerIp;
+    unsigned int m_iXbrokerPort;
+
+    string m_sXnorthIp;
+    unsigned int m_iXnorthPort;
+
+    IShm *m_pShm;
+    string m_sShmNameXnorth;
+};
+
+#endif

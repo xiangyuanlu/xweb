@@ -1,0 +1,470 @@
+@import url(../../js/component/checkbox/checkbox.css);
+[v-cloak] {
+  display: none; }
+
+input.storage-config-section-special-option-content-input, input.storage-config-section-content-option-input, .theme-black input.storage-config-section-special-option-content-input, .theme-black input.storage-config-section-content-option-input, .theme-black2 input.storage-config-section-special-option-content-input, .theme-black2 input.storage-config-section-content-option-input, .theme-orange input.storage-config-section-special-option-content-input, .theme-orange input.storage-config-section-content-option-input, .theme-red input.storage-config-section-special-option-content-input, .theme-red input.storage-config-section-content-option-input, .theme-mazarine input.storage-config-section-special-option-content-input, .theme-mazarine input.storage-config-section-content-option-input, select.storage-config-section-special-option-content-input, select.storage-config-section-content-option-input, .theme-black select.storage-config-section-special-option-content-input, .theme-black select.storage-config-section-content-option-input, .theme-black2 select.storage-config-section-special-option-content-input, .theme-black2 select.storage-config-section-content-option-input, .theme-orange select.storage-config-section-special-option-content-input, .theme-orange select.storage-config-section-content-option-input, .theme-red select.storage-config-section-special-option-content-input, .theme-red select.storage-config-section-content-option-input, .theme-mazarine select.storage-config-section-special-option-content-input, .theme-mazarine select.storage-config-section-content-option-input {
+  height: 30px;
+  border-radius: 4px;
+  border: 1px solid #BCBCBC;
+  padding-left: 5px; }
+
+html {
+  height: 100%;
+  font-size: 14px;
+  font-family: "Microsoft YaHei"; }
+
+body {
+  height: calc(100% - 40px);
+  min-width: 1160px; }
+
+.storage-config {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #CDD6D9;
+  margin: 20px;
+  height: calc(100% - 10px); }
+  .storage-config header {
+    height: 50px;
+    line-height: 50px;
+    justify-content: space-between; }
+    .storage-config header span {
+      color: #333;
+      font-size: 16px;
+      padding-left: 20px; }
+    .storage-config header button {
+      height: 30px;
+      width: 100px;
+      color: #fff;
+      background: #4ea6ed;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      position: absolute;
+      right: 20px;
+      margin-right: 20px;
+      margin-top: 10px; }
+  .storage-config-section, .storage-config-section-special, .theme-black .storage-config-section-special, .theme-black2 .storage-config-section-special, .theme-orange .storage-config-section-special, .theme-red .storage-config-section-special, .theme-mazarine .storage-config-section-special {
+    display: flex;
+    border-top: 2px solid #CDD6D9; }
+    .storage-config-section-special {
+      flex-direction: column; }
+      .storage-config-section-special-option {
+        display: flex;
+        border-bottom: 1px solid #CDD6D9;
+        height: 50px;
+        line-height: 50px; }
+        .storage-config-section-special-option-content {
+          padding-left: 10px; }
+          .storage-config-section-special-option-content-input {
+            width: 100px; }
+        .storage-config-section-special-option:last-child {
+          border-bottom: none; }
+      .storage-config-section-special:last-child {
+        border-bottom: 1px solid #CDD6D9; }
+    .storage-config-section-title, .storage-config-section-title-special, .storage-config-section-title-normal, .theme-black .storage-config-section-title-special, .theme-black .storage-config-section-title-normal, .theme-black2 .storage-config-section-title-special, .theme-black2 .storage-config-section-title-normal, .theme-orange .storage-config-section-title-special, .theme-orange .storage-config-section-title-normal, .theme-red .storage-config-section-title-special, .theme-red .storage-config-section-title-normal, .theme-mazarine .storage-config-section-title-special, .theme-mazarine .storage-config-section-title-normal {
+      height: 50px;
+      line-height: 50px;
+      flex-basis: 140px;
+      text-align: right;
+      background: #eff5f9;
+      border-right: 1px solid #CDD6D9; }
+      @media screen and (max-width: 1030px) {
+        .storage-config-section-title, .storage-config-section-title-special, .storage-config-section-title-normal, .theme-black .storage-config-section-title-special, .theme-black .storage-config-section-title-normal, .theme-black2 .storage-config-section-title-special, .theme-black2 .storage-config-section-title-normal, .theme-orange .storage-config-section-title-special, .theme-orange .storage-config-section-title-normal, .theme-red .storage-config-section-title-special, .theme-red .storage-config-section-title-normal, .theme-mazarine .storage-config-section-title-special, .theme-mazarine .storage-config-section-title-normal {
+          flex-basis: 120px; } }
+      .storage-config-section-title-special {
+        height: 150px;
+        line-height: 150px; }
+      .storage-config-section-title-normal {
+        height: 50px;
+        line-height: 50px; }
+    .storage-config-section-content {
+      flex-grow: 1; }
+      .storage-config-section-content-option {
+        height: 50px;
+        line-height: 50px;
+        border-bottom: 1px solid #CDD6D9;
+        padding-left: 10px; }
+        .storage-config-section-content-option-input {
+          width: 80px; }
+          @media screen and (max-width: 1190px) {
+            .storage-config-section-content-option-input {
+              width: 60px; } }
+          @media screen and (max-width: 1030px) {
+            .storage-config-section-content-option-input {
+              width: 40px; } }
+        .storage-config-section-content-option-button {
+          height: 25px;
+          width: 80px;
+          color: #fff;
+          background: #4ea6ed;
+          border-radius: 4px;
+          border: none;
+          cursor: pointer; }
+        .storage-config-section-content-option:last-child {
+          border-bottom: none; }
+
+@media screen and (max-width: 1401px) {
+  .storage-config-section-content-option-input {
+    width: 4em; }
+
+  .storage-config-section-special-option-content-input {
+    width: 50px; }
+
+  span.longString {
+    margin-left: 5px;
+    margin-right: 5px; } }
+@media screen and (max-width: 1201px) {
+  * {
+    box-sizing: border-box; }
+
+  .storage-config-section-content-option-input {
+    width: 47px; }
+
+  .storage-config-section-content-option-input:not(select) {
+    width: 35px; }
+
+  input.c-checkbox, input.c-radio {
+    position: absolute; }
+
+  .changeStoragePercent-input {
+    width: 35px; }
+
+  span.longString {
+    margin-left: 2px;
+    margin-right: 2px; } }
+.c-radio__label::before {
+  width: 7px;
+  height: 7px;
+  margin: 3px auto 0; }
+
+.c-radio__label {
+  width: 15px;
+  height: 15px;
+  margin-right: 5px;
+  vertical-align: -.2ex; }
+
+.longString {
+  height: 25px;
+  border-right: 1px solid #CDD6D9;
+  margin-left: 20px;
+  margin-right: 20px; }
+  @media screen and (max-width: 1190px) {
+    .longString {
+      margin-left: 12px;
+      margin-right: 12px; } }
+  @media screen and (max-width: 1030px) {
+    .longString {
+      margin-left: 6px;
+      margin-right: 6px; } }
+
+.useSpace {
+  font-size: 24px;
+  font-weight: 500; }
+
+.disableInput {
+  color: #e0e0e0;
+  border: 1px solid #d6d7d8;
+  background: #fff; }
+
+.disableButton {
+  background: #e0e0e0; }
+
+.unuseSpace {
+  display: none; }
+
+.storage-config header button.disableButton {
+  background: #e0e0e0;
+  cursor: default;
+  border: none; }
+
+.theme-black input.storage-config-section-special-option-content-input, .theme-black input.storage-config-section-content-option-input, .theme-black select.storage-config-section-special-option-content-input, .theme-black select.storage-config-section-content-option-input {
+  border: 1px solid #bcbcbc;
+  color: #404347;
+  background: #fff; }
+.theme-black .storage-config {
+  border: 1px solid #a7b9c7;
+  background: #fff; }
+  .theme-black .storage-config header span {
+    color: #333; }
+  .theme-black .storage-config header button {
+    color: #fff;
+    background: #4ea6ed; }
+  .theme-black .storage-config-section, .theme-black .storage-config-section-special {
+    border-top: 2px solid #cdd6d9; }
+    .theme-black .storage-config-section-special-option {
+      border-bottom: 1px solid #cdd6d9;
+      color: #666; }
+      .theme-black .storage-config-section-special-option-content {
+        color: #666; }
+    .theme-black .storage-config-section-special:last-child {
+      border-bottom: 1px solid #a7b9c7; }
+    .theme-black .storage-config-section-title, .theme-black .storage-config-section-title-special, .theme-black .storage-config-section-title-normal {
+      background: #eff5f9;
+      border-right: 1px solid #cdd6d9; }
+      .theme-black .storage-config-section-title-special {
+        color: #333;
+        height: 152px;
+        line-height: 150px; }
+      .theme-black .storage-config-section-title-normal {
+        color: #333; }
+    .theme-black .storage-config-section-content {
+      color: #666; }
+      .theme-black .storage-config-section-content-option {
+        border-bottom: 1px solid #cdd6d9;
+        color: #666; }
+        .theme-black .storage-config-section-content-option-button {
+          color: #fff;
+          background: #4ea6ed; }
+  .theme-black .storage-config :checked + .c-checkbox__label, .theme-black .storage-config :checked + .c-checkbox__label:hover {
+    color: #4ea6ed;
+    background-color: #4ea6ed; }
+  .theme-black .storage-config .c-radio__label {
+    background-color: #fff; }
+  .theme-black .storage-config .c-radio__label::before {
+    background-color: #4ea6ed; }
+.theme-black .longString {
+  border-right: 1px solid #cdd6d9; }
+.theme-black .disableInput {
+  color: #e0e0e0;
+  border: 1px solid #d6d7d8;
+  background: #fff; }
+.theme-black .disableButton {
+  background: #e0e0e0; }
+.theme-black .storage-config header button.disableButton {
+  background: #e0e0e0; }
+.theme-black input, .theme-black button {
+  outline-color: #4ea6ed; }
+
+.theme-black2 input.storage-config-section-special-option-content-input, .theme-black2 input.storage-config-section-content-option-input, .theme-black2 select.storage-config-section-special-option-content-input, .theme-black2 select.storage-config-section-content-option-input {
+  border: 1px solid #bcbcbc;
+  color: #404347;
+  background: #fff; }
+.theme-black2 .storage-config {
+  border: 1px solid #a7b9c7;
+  background: #fff; }
+  .theme-black2 .storage-config header span {
+    color: #333; }
+  .theme-black2 .storage-config header button {
+    color: #fff;
+    background: #30b578; }
+  .theme-black2 .storage-config-section, .theme-black2 .storage-config-section-special {
+    border-top: 2px solid #cdd6d9; }
+    .theme-black2 .storage-config-section-special-option {
+      border-bottom: 1px solid #cdd6d9;
+      color: #666; }
+      .theme-black2 .storage-config-section-special-option-content {
+        color: #666; }
+    .theme-black2 .storage-config-section-special:last-child {
+      border-bottom: 1px solid #a7b9c7; }
+    .theme-black2 .storage-config-section-title, .theme-black2 .storage-config-section-title-special, .theme-black2 .storage-config-section-title-normal {
+      background: #eff5f9;
+      border-right: 1px solid #cdd6d9; }
+      .theme-black2 .storage-config-section-title-special {
+        color: #333;
+        height: 152px;
+        line-height: 150px; }
+      .theme-black2 .storage-config-section-title-normal {
+        color: #333; }
+    .theme-black2 .storage-config-section-content {
+      color: #666; }
+      .theme-black2 .storage-config-section-content-option {
+        border-bottom: 1px solid #cdd6d9;
+        color: #666; }
+        .theme-black2 .storage-config-section-content-option-button {
+          color: #fff;
+          background: #30b578; }
+  .theme-black2 .storage-config :checked + .c-checkbox__label, .theme-black2 .storage-config :checked + .c-checkbox__label:hover {
+    color: #30b578;
+    background-color: #30b578; }
+  .theme-black2 .storage-config .c-radio__label {
+    background-color: #fff; }
+  .theme-black2 .storage-config .c-radio__label::before {
+    background-color: #30b578; }
+.theme-black2 .longString {
+  border-right: 1px solid #cdd6d9; }
+.theme-black2 .disableInput {
+  color: #e0e0e0;
+  border: 1px solid #d6d7d8;
+  background: #fff; }
+.theme-black2 .disableButton {
+  background: #e0e0e0; }
+.theme-black2 .storage-config header button.disableButton {
+  background: #e0e0e0; }
+.theme-black2 input, .theme-black2 button {
+  outline-color: #30b578; }
+
+.theme-orange input.storage-config-section-special-option-content-input, .theme-orange input.storage-config-section-content-option-input, .theme-orange select.storage-config-section-special-option-content-input, .theme-orange select.storage-config-section-content-option-input {
+  border: 1px solid #bcbcbc;
+  color: #333;
+  background: #fff; }
+.theme-orange .storage-config {
+  border: 1px solid #a7b9c7;
+  background: #fff; }
+  .theme-orange .storage-config header span {
+    color: #333; }
+  .theme-orange .storage-config header button {
+    color: #fff;
+    background: #30b287; }
+  .theme-orange .storage-config-section, .theme-orange .storage-config-section-special {
+    border-top: 2px solid #cdd6d9; }
+    .theme-orange .storage-config-section-special-option {
+      border-bottom: 1px solid #cdd6d9;
+      color: #666; }
+      .theme-orange .storage-config-section-special-option-content {
+        color: #666; }
+    .theme-orange .storage-config-section-special:last-child {
+      border-bottom: 1px solid #a7b9c7; }
+    .theme-orange .storage-config-section-title, .theme-orange .storage-config-section-title-special, .theme-orange .storage-config-section-title-normal {
+      background: #eff0f0;
+      border-right: 1px solid #cdd6d9; }
+      .theme-orange .storage-config-section-title-special {
+        color: #333;
+        height: 152px;
+        line-height: 150px; }
+      .theme-orange .storage-config-section-title-normal {
+        color: #333; }
+    .theme-orange .storage-config-section-content {
+      color: #666; }
+      .theme-orange .storage-config-section-content-option {
+        border-bottom: 1px solid #cdd6d9;
+        color: #666; }
+        .theme-orange .storage-config-section-content-option-button {
+          color: #fff;
+          background: #30b287; }
+  .theme-orange .storage-config :checked + .c-checkbox__label, .theme-orange .storage-config :checked + .c-checkbox__label:hover {
+    color: #30b287;
+    background-color: #30b287; }
+  .theme-orange .storage-config .c-radio__label {
+    background-color: #fff; }
+  .theme-orange .storage-config .c-radio__label::before {
+    background-color: #30b287; }
+.theme-orange .longString {
+  border-right: 1px solid #cdd6d9; }
+.theme-orange .disableInput {
+  color: #e0e0e0;
+  border: 1px solid #d6d7d8;
+  background: #fff; }
+.theme-orange .disableButton {
+  background: #e0e0e0; }
+.theme-orange .storage-config header button.disableButton {
+  background: #e0e0e0; }
+.theme-orange input, .theme-orange button {
+  outline-color: #30b287; }
+
+.theme-red input.storage-config-section-special-option-content-input, .theme-red input.storage-config-section-content-option-input, .theme-red select.storage-config-section-special-option-content-input, .theme-red select.storage-config-section-content-option-input {
+  border: 1px solid #bcbcbc;
+  color: #333;
+  background: #fff; }
+.theme-red .storage-config {
+  border: 1px solid #a7b9c7;
+  background: #fff; }
+  .theme-red .storage-config header span {
+    color: #333; }
+  .theme-red .storage-config header button {
+    color: #fff;
+    background: #c4261d; }
+  .theme-red .storage-config-section, .theme-red .storage-config-section-special {
+    border-top: 2px solid #cdd6d9; }
+    .theme-red .storage-config-section-special-option {
+      border-bottom: 1px solid #cdd6d9;
+      color: #666; }
+      .theme-red .storage-config-section-special-option-content {
+        color: #666; }
+    .theme-red .storage-config-section-special:last-child {
+      border-bottom: 1px solid #a7b9c7; }
+    .theme-red .storage-config-section-title, .theme-red .storage-config-section-title-special, .theme-red .storage-config-section-title-normal {
+      background: #eff5f9;
+      border-right: 1px solid #cdd6d9; }
+      .theme-red .storage-config-section-title-special {
+        color: #333;
+        height: 152px;
+        line-height: 150px; }
+      .theme-red .storage-config-section-title-normal {
+        color: #333; }
+    .theme-red .storage-config-section-content {
+      color: #666; }
+      .theme-red .storage-config-section-content-option {
+        border-bottom: 1px solid #cdd6d9;
+        color: #666; }
+        .theme-red .storage-config-section-content-option-button {
+          color: #fff;
+          background: #c4261d; }
+  .theme-red .storage-config :checked + .c-checkbox__label, .theme-red .storage-config :checked + .c-checkbox__label:hover {
+    color: #c4261d;
+    background-color: #c4261d; }
+  .theme-red .storage-config .c-radio__label {
+    background-color: #fff; }
+  .theme-red .storage-config .c-radio__label::before {
+    background-color: #c4261d; }
+.theme-red .longString {
+  border-right: 1px solid #cdd6d9; }
+.theme-red .disableInput {
+  color: #e0e0e0;
+  border: 1px solid #d6d7d8;
+  background: #fff; }
+.theme-red .disableButton {
+  background: #e0e0e0; }
+.theme-red .storage-config header button.disableButton {
+  background: #e0e0e0; }
+.theme-red input, .theme-red button {
+  outline-color: #c4261d; }
+
+.theme-mazarine input.storage-config-section-special-option-content-input, .theme-mazarine input.storage-config-section-content-option-input, .theme-mazarine select.storage-config-section-special-option-content-input, .theme-mazarine select.storage-config-section-content-option-input {
+  border: 1px solid #bcbcbc;
+  color: #404347;
+  background: #fff; }
+.theme-mazarine .storage-config {
+  border: 1px solid #a7b9c7;
+  background: #fff; }
+  .theme-mazarine .storage-config header span {
+    color: #333; }
+  .theme-mazarine .storage-config header button {
+    color: #fff;
+    background: #4ea6ed; }
+  .theme-mazarine .storage-config-section, .theme-mazarine .storage-config-section-special {
+    border-top: 2px solid #cdd6d9; }
+    .theme-mazarine .storage-config-section-special-option {
+      border-bottom: 1px solid #cdd6d9;
+      color: #666; }
+      .theme-mazarine .storage-config-section-special-option-content {
+        color: #666; }
+    .theme-mazarine .storage-config-section-special:last-child {
+      border-bottom: 1px solid #a7b9c7; }
+    .theme-mazarine .storage-config-section-title, .theme-mazarine .storage-config-section-title-special, .theme-mazarine .storage-config-section-title-normal {
+      background: #eff5f9;
+      border-right: 1px solid #cdd6d9; }
+      .theme-mazarine .storage-config-section-title-special {
+        color: #333;
+        height: 152px;
+        line-height: 150px; }
+      .theme-mazarine .storage-config-section-title-normal {
+        color: #333; }
+    .theme-mazarine .storage-config-section-content {
+      color: #666; }
+      .theme-mazarine .storage-config-section-content-option {
+        border-bottom: 1px solid #cdd6d9;
+        color: #666; }
+        .theme-mazarine .storage-config-section-content-option-button {
+          color: #fff;
+          background: #4ea6ed; }
+  .theme-mazarine .storage-config :checked + .c-checkbox__label, .theme-mazarine .storage-config :checked + .c-checkbox__label:hover {
+    color: #4ea6ed;
+    background-color: #4ea6ed; }
+  .theme-mazarine .storage-config .c-radio__label {
+    background-color: #fff; }
+  .theme-mazarine .storage-config .c-radio__label::before {
+    background-color: #4ea6ed; }
+.theme-mazarine .longString {
+  border-right: 1px solid #cdd6d9; }
+.theme-mazarine .disableInput {
+  color: #e0e0e0;
+  border: 1px solid #d6d7d8;
+  background: #fff; }
+.theme-mazarine .disableButton {
+  background: #e0e0e0; }
+.theme-mazarine .storage-config header button.disableButton {
+  background: #e0e0e0; }
+.theme-mazarine input, .theme-mazarine button {
+  outline-color: #4ea6ed; }
+
+/*# sourceMappingURL=storage_config.css.map */

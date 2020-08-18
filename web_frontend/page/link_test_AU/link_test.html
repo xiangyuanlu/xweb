@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" class="link_test">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="link_test.css">
+    <script src="../../path.config.js"></script>
+    <title>link_test</title>
+</head>
+<body class="p-link-test">
+<div data-i18n="mlsc" class="p-link-test-title"></div>
+<section class="p-link-test-consle-board">
+    <ul >
+        <template v-for="command in commands" track-by="$index">
+            <li class="p-link-test-item p-link-test-command">{{i18n.tsml}}:{{command.command_id}}</li>
+            <li class="p-link-test-item" :class="command.error_code != 0? 'p-link-test-command':''">
+                <span class="p-link-test-code">error_code:</span>
+                <span class="p-link-test-msg">{{command.error_code}}</span>
+            </li>
+            <li class="p-link-test-item" :class="command.error_code != 0? 'p-link-test-command':''">
+                <span class="p-link-test-code">error_msg:</span>
+                <span class="p-link-test-msg">{{command.error_msg}}</span>
+            </li>
+            <template v-for="interact in command.interact" track-by="$index">
+                <li class="p-link-test-item">
+                    <span class="p-link-test-content p-link-test-send p-link-test-packet">{{interact.packet}}</span>
+                </li>
+            </template>
+            <template v-for="spot in command.spots" track-by="$index">
+                <li class="p-link-test-item">
+                    <span class="p-link-test-label">{{i18n.cd}}:</span>
+                    <span class="p-link-test-content">{{spot.resource_id}} {{spot.name}} {{spot.value}}</span>
+                </li>
+            </template>
+        </template>
+        <li class="loading-box">
+            <loading :show.sync="isLoading"></loading>
+        </li>
+    </ul>
+</section>
+<div class="p-btn-box">
+    <span class="p-link-test-counter" v-cloak>{{leaveTimes}}</span>
+    <button data-i18n="qdts" class="p-link-test-start btn-active" data-status="1"></button>
+    <button data-i18n="qktsxx" class="p-link-test-clear"></button>
+    <button data-i18n="dc" class="p-link-test-output"></button>
+    <a href="" class="my-btn-hide" download="test_info.txt"  id="download_save" ></a>
+</div>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="link_test.js"></script>
+</body>
+</html>

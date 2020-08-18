@@ -1,0 +1,32 @@
+{
+    "data": {
+        "resources": [
+            {
+                "attributes": {
+                    "alarm_bar_rule": "5",
+                    "area": "",
+                    "board_options": [],
+                    "charge_person": "",
+                    "ci_type": "1",
+                    "create_date": "",
+                    "creater_name": "",
+                    "description": "",
+                    "device_status_rule": "5",
+                    "device_type": "7",
+                    "location": "",
+                    "name": "\u533a\u57df",
+                    "position_types": [
+                        "1"
+                    ],
+                    "resource_id": "project_root",
+                    "space_type": "1"
+                },
+                "deleted": 0,
+                "resource_id": "project_root",
+                "version": 1
+            }
+        ]
+    },
+    "error_code": "00",
+    "error_msg": "Succeed"
+}

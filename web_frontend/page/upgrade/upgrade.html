@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>System Upgrade</title>
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="upgrade.css">
+</head>
+<body>
+<section id="app"
+         class="p-reportTemplate"
+         transition="p-reportTemplate" v-cloak>
+    <div class="p-reportTemplate__right">
+        <div class="p-reportTemplate__right-title u-clearfix" :data-title="i18n.xtsj">
+            <label class="p-reportTemplate__table-sum"></label>
+        </div>
+        <div class="p-reportTemplate__right-content">
+            <div class="p-reportTemplate__table">
+                <div class="config-content">
+                    <div class="up-first" style="margin-bottom: 10px;">
+                        <div class="up-first_head" v-for="info in versionInfo">
+                            <span class="up-first-name">{{info.name}}：</span>
+                            <span :title="i18n.dqbb + '：'+ info.version +'\n' + i18n.fbsj + '：'+ info.time">{{info.version}}</span>
+                            <i class="up-first_icon fa fa-arrow-circle-right fa-2x" v-show="info.scalable"></i>
+                            <span :title="i18n.nsjbb + '：'+ info.up_version +'\n' + i18n.fbsj + '：'+ info.up_time">{{info.up_version}}</span>
+                        </div>
+
+                        <div class=" button-group">
+                            <form id="form1" method="post" enctype="multipart/form-data">
+                                <input type="file" name="upload_file" id="fileField" size="28"
+                                       @change="uploadPatch($event)" accept=".patch">
+                            </form>
+                            <button class="button" onclick="$('#fileField').click()" :class="disabledUpload?'disabledBtn_upload':''" :disabled="disabledUpload">{{ i18n.uploadPackage }} </button>
+                            <button class="button" @click="aKeyUpgrade" :class="disabledUpgrade ? 'disabledBtn':''"  :disabled="disabledUpgrade">{{ i18n.aKeyUpgrade}}</button>
+                           <!-- <button class="button" @click="versionRollback" :class="disabledRollback?'disabledBtn':''" :disabled="disabledRollback">{{ i18n.versionRollback}}</button>-->
+                        </div>
+                    </div>
+                    <div class="up-second">
+                        <div class="up-table" v-el:table></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="upgrade.js"></script>
+</body>
+</html>

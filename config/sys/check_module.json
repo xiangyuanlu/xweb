@@ -1,0 +1,8 @@
+{
+	"error_code": "00",
+	"error_msg": "Succeed",
+	"data": {
+		"err_msg": "module not install",
+		"result": false
+	}
+}

@@ -1,0 +1,36 @@
+@import "../base/mixins";
+@mixin icon-remove($size: 38px) {
+  position: absolute;
+  height: $size;
+  width: $size;
+  line-height: $size;
+  top: 0;
+  right: 0;
+  cursor: pointer;
+  text-align: center;
+  &:before,
+  &:after {
+    position: absolute;
+    content: '';
+    width: $size * .5;
+    height: 1px;
+    background: #000;
+    @include transform(rotate(45deg));
+    top: 50%;
+    left: 25%;
+  }
+  &:after {
+    @include transform(rotate(-45deg));
+  }
+}
+.i-remove {
+  @include icon-remove(38px);
+}
+@mixin icon($size: 10px) {
+  [class^='i-'],
+  [class*=' i-']{
+    display: inline-block;
+    width: $size;
+    height: $size;
+  }
+}

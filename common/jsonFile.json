@@ -1,0 +1,18 @@
+{
+    "error_code": "00",
+    "error_msg": "Success",
+    "data": [
+        {
+            "resource_id": "0_101_1_1_0",
+            "status": 1,
+            "timestamp": 1563539035,
+            "real_value": 23.1
+        },
+        {
+            "spot_id": "0_101_2_1_0",
+            "status": 1,
+            "timestamp": 1563539035,
+            "real_value": 1
+        }
+    ]
+}

@@ -1,0 +1,337 @@
+html, body {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0; }
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0; }
+
+input::-webkit-input-placeholder {
+  color: #CCCCCC; }
+
+.equip-edit-basic {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0; }
+
+.equip-edit-basic-name {
+  float: left;
+  display: inline-block;
+  width: 160px;
+  height: 57px;
+  line-height: 57px;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid #CDD6D9;
+  background: #F0F5F9;
+  text-align: right;
+  font-size: 14px;
+  font-family: Microsoft YaHei, Arial;
+  color: #666666; }
+
+.equip-edit-basic-content {
+  float: left;
+  display: inline-block;
+  width: calc(100% - 161px);
+  height: 57px;
+  line-height: 57px;
+  margin: 0;
+  border-left: 1px solid #CDD6D9;
+  border-bottom: 1px solid #CDD6D9; }
+
+.equip-edit-basic-header-name {
+  float: left;
+  display: inline-block;
+  width: 160px;
+  height: 40px;
+  line-height: 40px;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid #CDD6D9;
+  background: #F0F5F9;
+  font-family: Microsoft YaHei, Arial;
+  color: #666666;
+  text-align: right;
+  font-size: 12px; }
+
+.equip-edit-basic-header-content {
+  float: left;
+  display: inline-block;
+  width: calc((100% - 485px) / 3);
+  height: 40px;
+  line-height: 40px;
+  margin: 0;
+  border-bottom: 1px solid #CDD6D9;
+  border-right: 1px solid #CDD6D9; }
+
+.equip-edit-basic-header-right-content {
+  float: left;
+  display: inline-block;
+  width: calc((100% - 484px) / 3);
+  height: 40px;
+  line-height: 40px;
+  margin: 0;
+  border-bottom: 1px solid #CDD6D9; }
+
+.equip-edit-basic-name-des {
+  float: left;
+  display: inline-block;
+  width: 160px;
+  height: 80px;
+  line-height: 55px;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid #CDD6D9;
+  background: #F0F5F9;
+  font-family: Microsoft YaHei, Arial;
+  color: #666666;
+  text-align: right;
+  font-size: 14px; }
+
+.equip-edit-basic-content-des {
+  float: left;
+  display: inline-block;
+  width: calc(100% - 161px);
+  height: 80px;
+  line-height: 80px;
+  margin: 0;
+  border-left: 1px solid #CDD6D9;
+  border-bottom: 1px solid #CDD6D9; }
+
+.equip-edit-basic-content-des > textarea {
+  margin-left: 8px;
+  height: 60px;
+  width: 360px;
+  font-size: 14px;
+  text-align: left;
+  padding: 2px 10px;
+  vertical-align: middle;
+  margin-bottom: 4px;
+  border-radius: 5px;
+  outline: none;
+  font-family: Microsoft YaHei, Arial;
+  color: #666666;
+  border: 1px solid #CCCCCC;
+  resize: none; }
+
+.colon {
+  width: 8px;
+  font-size: 12px;
+  text-align: center;
+  margin-right: 8px;
+  display: inline-block;
+  color: #7B7C80; }
+
+.equip-edit-basic-input-long {
+  margin-left: 8px;
+  height: 25px;
+  width: calc(100% - 40px);
+  font-size: 12px;
+  text-align: left;
+  padding: 0 10px;
+  vertical-align: middle;
+  margin-bottom: 4px;
+  border-radius: 2px;
+  outline: none;
+  font-family: Microsoft YaHei, Arial;
+  color: #666666;
+  border: 1px solid #CCCCCC; }
+
+.equip-edit-basic-input-short {
+  margin-left: 8px;
+  height: 30px;
+  width: 300px;
+  font-size: 14px;
+  text-align: left;
+  padding: 0 10px;
+  vertical-align: middle;
+  margin-bottom: 4px;
+  border-radius: 5px;
+  outline: none;
+  font-family: Microsoft YaHei, Arial;
+  color: #666666;
+  border: 1px solid #CCCCCC; }
+
+.equip-edit-basic-input-small {
+  margin-left: 8px;
+  height: 25px;
+  width: calc((25% - 80px) / 3);
+  font-size: 12px;
+  text-align: left;
+  padding: 0 10px;
+  vertical-align: middle;
+  margin-bottom: 4px;
+  border-radius: 2px;
+  outline: none;
+  font-family: "Microsoft YaHei";
+  color: #7B7C80;
+  border: 1px solid #CCCCCC; }
+
+.btn-save {
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  line-height: 30px;
+  background-color: #e0e0e0;
+  color: #fff;
+  border: none;
+  width: 100px;
+  height: 30px;
+  font-size: 14px;
+  font-family: "Microsoft YaHei";
+  border-radius: 4px;
+  outline: none; }
+
+.cut-line {
+  height: 30px;
+  line-height: 30px;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background: #D9DADF;
+  display: inline-block;
+  text-align: center;
+  color: #828386; }
+
+#select-custom {
+  border: 1px solid #f1f1f1;
+  background: #FFFFFF;
+  line-height: 30px;
+  position: absolute;
+  width: 321px;
+  height: 180px;
+  left: 168px;
+  top: 159px;
+  display: none; }
+
+.select-button {
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  top: 135px;
+  left: calc(338px + 130px);
+  border: 0;
+  outline: none;
+  background: none;
+  color: #057BDD; }
+
+.mbbs-select {
+  position: relative;
+  left: -45px;
+  font-size: 12px;
+  pointer-events: none;
+  color: #057bdd; }
+
+.mbbs-select-clear {
+  font-size: 12px;
+  color: #057bdd;
+  cursor: pointer; }
+
+.disable-btn {
+  background-color: #e0e0e0;
+  outline-color: #e0e0e0; }
+
+.enable-btn {
+  background-color: #4EA6ED;
+  outline-color: #4EA6ED; }
+
+.theme-black body .equip-edit-basic-content .mbbs-select {
+  color: #4ea6ed; }
+.theme-black body .equip-edit-basic-content .mbbs-select-clear {
+  color: #4ea6ed; }
+.theme-black body .select-button {
+  color: #0085f0; }
+.theme-black body .enable-btn {
+  background-color: #4ea6ed;
+  outline-color: #4ea6ed; }
+.theme-black body .equip-edit-basic-name {
+  background: #eff5f9;
+  border-bottom: 1px solid #CDD6D9; }
+.theme-black body .equip-edit-basic-content {
+  border-bottom: 1px solid #CDD6D9;
+  border-left: 1px solid #CDD6D9; }
+.theme-black body .equip-edit-basic-name-des {
+  background: #eff5f9;
+  border-bottom: 1px solid #CDD6D9; }
+.theme-black body .equip-edit-basic-content-des {
+  border-bottom: 1px solid #CDD6D9;
+  border-left: 1px solid #CDD6D9; }
+
+.theme-black2 body .equip-edit-basic-content .mbbs-select {
+  color: #30b578; }
+.theme-black2 body .equip-edit-basic-content .mbbs-select-clear {
+  color: #30b578; }
+.theme-black2 body .select-button {
+  color: #30b578; }
+.theme-black2 body .enable-btn {
+  background-color: #30b578;
+  outline-color: #30b578; }
+.theme-black2 body .equip-edit-basic-name {
+  background: #eff5f9;
+  border-bottom: 1px solid #cdd6d9; }
+.theme-black2 body .equip-edit-basic-content {
+  border-bottom: 1px solid #cdd6d9;
+  border-left: 1px solid #cdd6d9; }
+.theme-black2 body .equip-edit-basic-name-des {
+  background: #eff5f9;
+  border-bottom: 1px solid #cdd6d9; }
+.theme-black2 body .equip-edit-basic-content-des {
+  border-bottom: 1px solid #cdd6d9;
+  border-left: 1px solid #cdd6d9; }
+.theme-black2 body .cut-line {
+  background: #ddd8d4; }
+
+.theme-orange body .equip-edit-basic-content .mbbs-select {
+  color: #30b287; }
+.theme-orange body .equip-edit-basic-content .mbbs-select-clear {
+  color: #30b287; }
+.theme-orange body .select-button {
+  color: #42844d; }
+.theme-orange body .enable-btn {
+  background-color: #30b287;
+  outline-color: #30b287; }
+.theme-orange body .equip-edit-basic-name {
+  background: #eff0f0;
+  border-bottom: 1px solid #cdd6d9; }
+.theme-orange body .equip-edit-basic-content {
+  border-bottom: 1px solid #cdd6d9;
+  border-left: 1px solid #cdd6d9; }
+.theme-orange body .equip-edit-basic-name-des {
+  background: #eff0f0;
+  border-bottom: 1px solid #cdd6d9; }
+.theme-orange body .equip-edit-basic-content-des {
+  border-bottom: 1px solid #cdd6d9;
+  border-left: 1px solid #cdd6d9; }
+.theme-orange body .cut-line {
+  background: #ddd8d4; }
+
+.theme-red body .equip-edit-basic-content .mbbs-select {
+  color: #c4261d; }
+.theme-red body .equip-edit-basic-content .mbbs-select-clear {
+  color: #c4261d; }
+.theme-red body .select-button {
+  color: #666; }
+.theme-red body .enable-btn {
+  background-color: #c4261d;
+  outline-color: #c4261d; }
+.theme-red body .equip-edit-basic-name {
+  background: #eff5f9;
+  border-bottom: 1px solid #cdd6d9; }
+.theme-red body .equip-edit-basic-content {
+  border-bottom: 1px solid #cdd6d9;
+  border-left: 1px solid #cdd6d9; }
+.theme-red body .equip-edit-basic-name-des {
+  background: #eff5f9;
+  border-bottom: 1px solid #cdd6d9; }
+.theme-red body .equip-edit-basic-content-des {
+  border-bottom: 1px solid #cdd6d9;
+  border-left: 1px solid #cdd6d9; }
+
+/*# sourceMappingURL=equip_edit_basic.css.map */

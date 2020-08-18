@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="equip_add.css">
+    <!--<link rel="stylesheet" href="loading.css">-->
+    <title>equip_add</title>
+</head>
+<body>
+<div id="app" v-cloak>
+    <div class="p-title">{{i18n.createEquip}}</div>
+    <div class="p-steps">
+        <div v-for="step in steps.list" :key="step.value" class="p-step-item"
+             :class="{'p-step-current': steps.current == step.value, 'p-step-visited': steps.current > step.value}" @click="stepClickEvent($event,step)">
+            {{ step.label}}
+        </div>
+    </div>
+    <div class="p-content">
+        <div class="p-select-title" v-show="showSelectInfo">
+            <span class="p-select-has">{{i18n.hasSelected}}: </span> <span>{{ chooseInfo.desc }}</span>
+            <span v-show="chooseInfo.device_type" class="p-select-type">（{{i18n.boardType}}：{{ chooseInfo.device_type}}）</span>
+        </div>
+        <div v-show="showChoose">
+            <div class="p-item">
+                <span class="p-item-title">{{i18n.gjzss}}：</span>
+                <div class="p-item-content">
+                    <Icon type="search"></Icon>
+                    <input type="text" id="searchKey" v-model="searchWord" @focus.stop ="setListStatus('true')" @blur.stop ="setListStatus()">
+                    <Icon type="close" v-show="showCloseIcon"></Icon>
+                    <div class="p-list" v-show="showList">
+                        <p class="p-list-item" v-for="group in showListData" :key="group.device_type" :value="group.device_type" @click="chooseItem(group)">
+                            <span class="p-list-label" :title="group.desc">{{ group.desc}}</span>
+                            <span class="p-list-key" :title="group.device_type">{{ group.device_type }}</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-item">
+                <span class="p-item-title">{{i18n.cygjz}}：</span>
+                <span class="p-item-key" v-for="k in keys" :key="k" :id="k.value" @click="searchDevice(k.label)">{{k.label}}</span>
+            </div>
+            <div class="p-item">
+                <span class="p-item-title">{{i18n.tjsl}}：</span>
+                <select v-model="numberInfo.select" class="p-item-number">
+                    <option v-for="item in numberInfo.list" :value="item.value" :key="item">{{ item.label }}</option>
+                </select>
+            </div>
+        </div>
+        <div v-show="!showChoose" class="p-base">
+            <div class="p-unique_left">
+                <div v-for="(item, index) in deviceInfo.list" class="p-unique_left_unit" :class="deviceInfo.current == index?'p-unique_left_unit_active':''" @click="changeDevice(index)" :title="item.name+'#' +(index + 1)">{{ item.name }}#{{index + 1}}</div>
+            </div>
+            <div class="p-unique_right">
+                <form id="linkInfo">
+                    <p class="p-base-header">{{ i18n.baseInfo}}</p>
+                    <div class="p-base-item">
+                        <span class="p-base-title">{{i18n.boardType}}<span class="colon">:</span></span>
+                        <input type="text" v-model="driverTemplateInfo.device_type" class="p-base-input" disabled :title="driverTemplateInfo.device_type">
+                    </div>
+                    <div class="p-base-item">
+                        <span class="p-base-title">{{i18n.deviceDesc}}<span class="colon">:</span></span>
+                        <input type="text" v-model="driverTemplateInfo.desc" class="p-base-input" disabled :title="driverTemplateInfo.desc">
+                    </div>
+                    <div class="p-base-item">
+                        <span class="p-base-title"><i class="not-null">* </i>{{i18n.deviceName}}<span class="colon">:</span></span>
+                        <input type="text" v-model="currentInfo.name" class="p-base-input validate[required,maxSize[128],custom[normal]]" maxlength="128">
+                    </div>
+                    <div class="p-base-item">
+                        <span class="p-base-title"><i class="not-null">* </i>{{i18n.cjjg}}<span class="colon">:</span></span>
+                        <input type="number" v-model="currentInfo.limit_interval"  class="p-base-input validate[required, custom[onlyNumber]]">
+                    </div>
+                    <p class="p-base-header" v-if="showProtocol">{{ i18n.protoParam}}</p>
+                    <div class="protocol-param" v-if="showProtocol">
+
+                    </div>
+                    <p class="p-base-header">{{i18n.connectParam}}</p>
+                    <div class="p-base-item">
+                        <span class="p-base-title"><i class="not-null">* </i>{{i18n.txfs}}<span class="colon">:</span></span>
+                        <select v-model="connectMethod.current" filterable  class="p-base-input validate[required]" id="deviceNumber" @change="changeConnectMethod">
+                            <Option v-for="item in connectMethod.list" :value="item.id" :key="item.id">{{ item.title }}</Option>
+                        </select>
+                    </div>
+                    <div class="connect_param">
+
+                    </div>
+                    <!--<p class="p-base-header">{{i18n.txztlj}}</p>-->
+                    <!--<div class="p-base-item">-->
+                    <!--<span class="p-base-title">{{i18n.lxyccs}}</span>-->
+                    <!--</div>-->
+                    <!--<div class="p-base-item">-->
+                    <!--<span class="p-base-title">{{i18n.gzmc}}</span>-->
+                    <!--</div>-->
+                    <!--<div class="p-base-item">-->
+                    <!--<span class="p-base-title">{{i18n.gzdj}}</span>-->
+                    <!--<select name="" id="alarmLevel">-->
+                    <!--<option :value="level.level" v-for="level in alarmLevel">{{level.name}}</option>-->
+                    <!--</select>-->
+                    <!--</div>-->
+                    <div class="p-base-item p-base-smart" v-show="showSmartButton">
+                        <span class="p-base-title">{{i18n.capacityAdd}}</span>
+                        <button id="smartFill" @click="smartFillEvent" type="button">{{i18n.smartFill}}</button>
+                        <i class="fa fa-question-circle-o fa-2x prompt-tips" :title="i18n.capacityAddExplain"></i>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+    <div class="p-footer">
+        <button class="p-footer-button" :class="steps.current == 1 ? 'p-footer-next':'p-footer-back'" @click="changeStepsEvent">{{steps.current == 1?i18n.next:i18n.back}}</button>
+        <button class="p-footer-button" v-show="steps.current == 2" @click="completeEvent" :disabeld="isSaving">{{i18n.complete}}</button>
+        <button class="p-footer-button" @click="cancelEvent">{{i18n.cancel}}</button>
+    </div>
+</div>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="equip_add.js"></script>
+</body>
+</html>

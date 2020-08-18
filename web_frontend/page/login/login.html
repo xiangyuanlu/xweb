@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="chrome=1, IE=Edge">
+    <meta name="renderer" content="webkit">
+    <title></title>
+    <link rel="stylesheet" type="text/css" href="login.css"/>
+    <link rel="stylesheet" type="text/css" href="demo_skin.css"/>
+    <link rel="shortcut icon" id="shortIcon">
+</head>
+<body class="p-main" transition="p-main" :style="loginBackgroundStyle">
+<div class="version-number" v-if="pageInfo.version_show">{{i18n.versionNumber + version}}</div>
+<img id="loginLOGO" :src="pageInfo.login_logo" v-if="pageInfo.login_logo.length > 8" :style="loginLogoStyle"/>
+<div class="sysName logo-title" :style="loginTitleStyle">{{ pageInfo.login_title }}</div>
+<!-- 第一种登录框 -->
+<section v-if="pageInfo.login_box_style.type == '0'" class="login-box-section0" :style="loginBoxStyle">
+    <form id="loginForm">
+        <article>
+            <span class="username"></span>
+            <input type="text" id="username" name="username" v-model="userName" value="" @input="changeUser"/>
+            <span class="usernameTip" v-show="userNameEmpty">{{ i18n.userNameEmpty }}</span>
+            <span class="usernameTip" v-show="loginError">{{ loginErrorSign }}</span>
+        </article>
+        <article>
+            <span class="password"></span>
+            <input type="password" id="password" name="password" @input="changePassword"
+                   oncontextmenu="return(false);"/>
+            <span class="usernameTip" v-show="passwordEmpty">{{ i18n.passwordEmpty}}</span>
+        </article>
+        <article v-if="hasSkin">
+            <span class="s-skin" @click="toggleSkin">
+                <label>{{ i18n.pageSkin }}</label>
+                <div class="d-arrow" :style="arrowStyle"></div>
+                <ul v-show="showSkinList" @click.stop>
+                    <li @click="switchSkin('default')">
+                        <span class="default">
+                            <input type="radio" value="default" v-model="pickedSkin"/>
+                            <span v-show="pickedSkin === 'default'"></span>
+                        </span>
+                    </li>
+                    <li @click="switchSkin('black')">
+                        <span class="black">
+                            <input type="radio" value="black" v-model="pickedSkin"/>
+                            <span v-show="pickedSkin === 'black'"></span>
+                        </span>
+                    </li>
+                </ul>
+            </span>
+        </article>
+        <input id="submit_btn" type="submit" v-model="i18n.login" @click.prevent="login"
+               :style="{background:pageInfo.login_button_color}"/>
+    </form>
+</section>
+<!-- 第二种登录框 -->
+<section v-if="pageInfo.login_box_style.type == '1'" class="login-box-section1" :style="loginBoxStyle">
+    <div class="login-box" :style="{background: pageInfo.login_box_style.color}"></div>
+    <form id="loginForm">
+        <h2>{{ i18n.userLogin }}</h2>
+        <article>
+            <span class="username"></span>
+            <input type="text" id="username" name="username" v-model="userName" value="" @input="changeUser">
+            <span class="usernameTip" v-show="userNameEmpty">{{ i18n.userNameEmpty }}</span>
+            <span class="usernameTip" v-show="loginError">{{ loginErrorSign }}</span>
+        </article>
+        <article>
+            <span class="password"></span>
+            <input type="password" id="password" name="password" @input="changePassword" oncontextmenu="return(false);">
+            <span class="usernameTip" v-show="passwordEmpty">{{ i18n. passwordEmpty}}</span>
+        </article>
+        <input id="submit_btn" type="submit" v-model="i18n.login" @click.prevent="login"
+               :style="{background:pageInfo.login_button_color}"/>
+    </form>
+</section>
+<!-- 第三种登陆框 -->
+<section v-if="pageInfo.login_box_style.type == '2'" class="login-box-section2" :style="loginBoxStyle">
+    <form id="loginForm">
+        <article>
+            <span class="username"></span>
+            <input type="text" id="username" name="username" v-model="userName" value="" @input="changeUser"/>
+            <span class="usernameTip" v-show="userNameEmpty">{{ i18n.userNameEmpty }}</span>
+            <span class="usernameTip" v-show="loginError">{{ loginErrorSign }}</span>
+        </article>
+        <article>
+            <span class="password"></span>
+            <input type="password" id="password" name="password" @input="changePassword"
+                   oncontextmenu="return(false);"/>
+            <span class="usernameTip" v-show="passwordEmpty">{{ i18n. passwordEmpty}}</span>
+        </article>
+        <article v-if="hasSkin">
+            <span class="s-skin" @click="toggleSkin">
+                <label>{{ i18n.pageSkin }}</label>
+                <div class="d-arrow" :style="arrowStyle"></div>
+                <ul v-show="showSkinList" @click.stop>
+                    <li @click="switchSkin('default')">
+                        <span class="default">
+                            <input type="radio" value="default" v-model="pickedSkin"/>
+                            <span v-show="pickedSkin === 'default'"></span>
+                        </span>
+                    </li>
+                    <li @click="switchSkin('black')">
+                        <span class="black">
+                            <input type="radio" value="black" v-model="pickedSkin"/>
+                            <span v-show="pickedSkin === 'black'"></span>
+                        </span>
+                    </li>
+                </ul>
+            </span>
+        </article>
+        <input id="submit_btn" type="submit" v-model="i18n.login" @click.prevent="login" :style="{background:pageInfo.login_button_color}"/>
+    </form>
+</section>
+<div id="skin" v-if="pageInfo.theme_style.show">
+    <skin-dropdown :value.sync="pickedSkin"></skin-dropdown>
+</div>
+<footer>
+    <div class="footer-copyright" :style="copyrightStyle">
+        <img :src="pageInfo.copyright_image" v-if="pageInfo.copyright_image.length > 8">
+        <span>{{ pageInfo.copyright }}</span>
+    </div>
+</footer>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="login.js"></script>
+</body>
+</html>

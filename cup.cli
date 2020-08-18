@@ -1,0 +1,15 @@
+rm -rf config.tar.gz
+tar -czvf config.tar.gz config
+
+#connect root xbrother 192.168.29.226
+connect root xbrother 192.168.2.21
+done
+
+rm -rf /xbrother/app/xweb/config*
+put config.tar.gz /xbrother/app/xweb
+cd /xbrother/app/xweb; tar -zxvf config.tar.gz
+mv /xbrother/app/xweb/config/global/config.armv5tejl.json /xbrother/app/xweb/config/global/config.json
+rm -rf /xbrother/app/xweb/config.tar.gz
+release_all
+rm -rf config.tar.gz
+

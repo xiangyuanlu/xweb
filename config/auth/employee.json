@@ -1,0 +1,45 @@
+{
+	"error_code": "00",
+	"error_msg": "Succeed",
+	"data": {
+		"id": 1,
+		"account": "admin",
+		"default_user": 10,
+		"departments": {
+			"1": "GU"
+		},
+		"email": "admin@xxx.com",
+		"fax": "",
+		"last_change_password_time": 0,
+		"lock_status": 0,
+		"login_type": "",
+		"mobile": "00000000000",
+		"name": "系统管理员",
+		"page_setting": {
+			"id": "",
+				"location": ""
+		},
+		"phone": "",
+		"remark": "",
+		"roles": {
+			"1": "系统管理员"
+		},
+		"status": "10",
+		"time_period": {
+
+		},
+		"timeout": {
+			"type": "",
+				"time": ""
+		},
+		"user_level": 10,
+		"menu": {
+			"showIds": [],
+				"hideIds": []
+		},
+		"is_locked": false,
+		"identify_id": "",
+		"identify_type": "",
+		"alarm_filter": []
+	}
+}

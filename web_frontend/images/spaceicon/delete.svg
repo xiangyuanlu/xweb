@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 16.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="20px"
+	 height="20px" viewBox="0 0 30 30" enable-background="new 0 0 30 30" xml:space="preserve">
+<g id="底格_x5F_复制">
+</g>
+<g id="文字">
+</g>
+<g id="图层_1">
+</g>
+<g id="图层_4">
+	<g>
+		<g>
+			<g>
+				<path fill="none" d="M30,26c0,2.2-1.8,4-4,4H4c-2.2,0-4-1.8-4-4V4c0-2.2,1.8-4,4-4h22c2.2,0,4,1.8,4,4V26z"/>
+			</g>
+			<g>
+				<g>
+					<polygon fill="red" points="23,11 18,11 17,9 13,9 12,11 7,11 7,9 11,9 12,7 18,7 19,9 23,9 					"/>
+				</g>
+				<g>
+					<path fill="red" d="M19,23h-8c-1.654,0-3-1.346-3-3v-8h2v8c0,0.552,0.449,1,1,1h8c0.551,0,1-0.448,1-1v-8h2v8
+						C22,21.654,20.654,23,19,23z"/>
+				</g>
+				<g>
+					<rect x="12" y="12" fill="red" width="2" height="7"/>
+				</g>
+				<g>
+					<rect x="16" y="12" fill="red" width="2" height="7"/>
+				</g>
+			</g>
+		</g>
+	</g>
+</g>
+<g id="底格_x5F_复制_2" display="none">
+	<rect display="inline" fill="red" width="30" height="30"/>
+</g>
+</svg>

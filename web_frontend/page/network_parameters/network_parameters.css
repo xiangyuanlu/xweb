@@ -1,0 +1,253 @@
+[v-cloak] {
+    display: none;
+}
+
+body {
+    padding: 20px;
+    background-color: #F5F6FA;
+}
+*{
+    font-family: "Microsoft Yahei";
+}
+
+#app {
+    width: 100%;
+    height: 100%;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+.p-header {
+    font-size: 14px;
+    font-weight: bolder;
+    height: 50px;
+    line-height: 50px;
+    padding-left: 10px;
+    border-bottom: 1px solid #ddd;
+}
+.p-main{
+    display: flex;
+    flex-wrap: wrap;
+    height: calc(100% - 50px);
+    overflow: auto;
+}
+.p-main > div{
+    flex: 50%;
+}
+.p-item {
+    height: 50px;
+    width: 100%;
+    border-bottom: 1px solid #ddd;
+}
+
+.p-item-label {
+    display: inline-block;
+    width: 160px;
+    text-align: right;
+    height: 50px;
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    border-right: 1px solid #ddd;
+    background: #EFF5F9;
+}
+
+.p-item-content{
+    display: inline-block;
+    width: calc(100% - 200px);
+    padding-left: 10px;
+    vertical-align: middle;
+}
+
+.p-item-button{
+    text-align: center;
+    border-right: 1px solid #ddd;
+}
+.p-item-button button{
+    margin: 10px;
+}
+
+.wrapmask {
+    width: calc(100% - 40px);
+    height: calc(100% - 40px);
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 100;
+    position: absolute;
+    top: 20px;
+    /*display: none;*/
+}
+
+.wrapmaskShow {
+    display: block; }
+
+.mask {
+    width: 515px;
+    /*height: 420px;*/
+    position: absolute;
+    border: none;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    background-color: #fff; }
+
+.mask .title {
+    width: 100%;
+    height: 7.4%; }
+
+.mask .button {
+    width: 100%;
+    height: 10%; }
+
+.mask .tree {
+    flex: 1;
+    overflow: hidden;
+    position: relative; }
+
+.mask .title {
+    background-color: #F0F5F9;
+    vertical-align: middle; }
+
+.mask .title h3 {
+    float: left;
+    margin-left: 10px;
+    line-height: 30px;
+    font-weight: normal;
+    font-size: 14px; }
+
+.mask .title span {
+    float: right;
+    line-height: 30px;
+    font-weight: bolder;
+    width: 30px;
+    height: 30px;
+    background-color: #4EA6ED;
+    color: #fff;
+    text-align: center; }
+
+.mask .tree {
+    margin: 5px 10px;
+    /*border:1px solid #CDD7D9;*/ }
+
+.mask .button button {
+    float: right;
+    margin-right: 20px; }
+
+.mask .inputStyle {
+    background: #fff; }
+
+.mask .inputStyle input[type="text"], .mask .inputStyle input[type="number"] {
+    background: #fff; }
+
+.btn {
+    height: 30px;
+    width: 100px;
+    border: none;
+    color: #fff;
+    border-radius: 2px;
+    padding: 0px 10px;
+    font-size: 12px;
+    background-color: #4EA6ED; }
+#netParams {
+    width: 100%;
+    overflow: hidden;
+    display: block; }
+
+.table {
+    display: table;
+    width: 100%;
+    /*height: 345px;*/
+    min-height: 80px;
+    border-bottom: 1px solid #ccc;
+    font-size: 12px; }
+
+.cell {
+    vertical-align: middle; }
+
+.cell:nth-child(odd) {
+    display: table-cell;
+    height: 40px;
+    line-height: 40px;
+    font-size: 14px;
+    width: 150px;
+    text-align: right;
+    padding-right: 10px; }
+
+.cell:nth-child(even) {
+    display: table-cell;
+    height: 40px;
+    line-height: 40px;
+    font-size: 14px; }
+
+.inputStyle {
+    border: 1px solid #ccc;
+    background-color: #F5F5F5;
+    font-weight: bolder;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    max-height: 35px; }
+
+.inputStyle input[type="text"], .inputStyle input[type="number"] {
+    border: none;
+    width: 40px;
+    height: 20px;
+    text-align: center;
+    background-color: #F5F5F5;
+    font-weight: normal;
+    outline: none; }
+
+.inputStyle input[type="number"]::-webkit-inner-spin-button,
+.inputStyle input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0; }
+.mask .button button {
+    float: right;
+    margin-right: 20px; }
+
+.mask .inputStyle {
+    background: #fff; }
+
+.mask .inputStyle input[type="text"], .mask .inputStyle input[type="number"] {
+    background: #fff; }
+
+.btn {
+    height: 30px;
+    width: 100px;
+    border: none;
+    color: #fff;
+    border-radius: 2px;
+    padding: 0px 10px;
+    font-size: 12px;
+    background-color: #4EA6ED; }
+
+.button-group, #reset {
+    margin: 10px; }
+.newLogin {
+    margin-left: 50px;
+    color: red;
+}
+
+.select-method{
+    width: 175px;
+    border: 1px solid #ccc;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    height: 32px;
+}
+.btn-cancel{
+    background-color: #fff !important;
+    color: #4EA6ED !important;
+    border: 2px solid #4ea6ed !important;
+}
+button:disabled {
+    cursor: auto;
+    background: rgb(208, 208, 208) !important;
+    border-width: initial !important;
+    border-style: none !important;
+    border-color: initial !important;
+    border-image: initial !important;
+    outline: none !important;
+}
+select:disabled{
+    background-color: #e0e0e0;
+}

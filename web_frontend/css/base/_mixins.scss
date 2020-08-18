@@ -1,0 +1,135 @@
+//base.scss
+@mixin mp($var) {
+  margin: $var;
+  padding: $var;
+}
+@mixin fs($var, $suffix:px) {
+  @if $var == 0 {
+    font-size: 0;
+  } @else {
+    font-size: $var + $suffix;
+  }
+}
+@mixin translateY($var) {
+  -webkit-transform: translateY($var);
+  -moz-transform: translateY($var);
+  -ms-transform: translateY($var);
+  -o-transform: translateY($var);
+  transform: translateY($var);
+}
+@mixin circle($size: 10px) {
+  display: inline-block;
+  width: $size; height: $size;
+  border-radius: 50%;
+}
+//common.scss
+@mixin border($color, $width:1px, $type:solid) {
+  border: $width $type $color;
+}
+@mixin selection($color) {
+  ::selection {background-color: $color};
+}
+@mixin boxSizing($param:border-box) {
+  box-sizing: $param;
+}
+@mixin animation($params) {
+  -webkit-animation: $params;
+  -moz-animation: $params;
+  -ms-animation: $params;
+  -o-animation: $params;
+  animation: $params;
+}
+//page.scss
+@mixin circle($size:10px) {
+  display: inline-block;
+  width: $size; height: $size;
+  border-radius: 50%;
+}
+@mixin transition($param...) {
+  -webkit-transition: $param;
+  -moz-transition: $param;
+  -ms-transition: $param;
+  -o-transition: $param;
+  transition: $param;
+}
+@mixin transform($param) {
+  -webkit-transform: $param;
+  -moz-transform: $param;
+  -ms-transform: $param;
+  -o-transform: $param;
+  transform: $param;
+}
+@mixin transformStyle($param:preserve-3d) {
+  -webkit-transform-style: $param;
+  -moz-transform-style: $param;
+  -ms-transform-style: $param;
+  -o-transform-style: $param;
+  transform-style: $param;
+}
+@mixin backfaceVisibility($param:hidden) {
+  -webkit-backface-visibility: $param;
+  -moz-backface-visibility: $param;
+  -ms-backface-visibility: $param;
+  -o-backface-visibility: $param;
+  backface-visibility: $param;
+}
+@mixin keyframes($name) {
+  @-webkit-keyframes #{$name} {@content;}
+  @-moz-keyframes #{$name} {@content;}
+  @-ms-keyframes #{$name} {@content;}
+  @-o-keyframes #{$name} {@content;}
+  @keyframes #{$name} {@content;}
+}
+
+@mixin prefixAttr($name, $value) {
+  -webkit-#{$name}: $value;
+  -moz-#{$name}: $value;
+  -mz-#{$name}: $value;
+  -o-#{$name}: $value;
+  #{$name}: $value;
+}
+
+%triangle {
+  position: absolute;
+  content: '';
+  width: 0;
+  height: 0;
+  @include transition(transform .5s ease-in-out);
+  border-color: transparent;
+  border-style: solid;
+}
+@mixin iconDir($size, $dir:left) {
+  $half: $size / 2;
+  position: relative;
+  display: inline-block;
+  width: $size;
+  height: $size;
+  cursor: pointer;
+  @include transition(transform .3s linear);
+  @if $dir == bottom {
+    @include transform(rotate(270deg));
+  }@else if $dir == top {
+    @include transform(rotate(90deg));
+  }@else if $dir == right{
+    @include transform(rotate(180deg));
+  }
+  &::before {
+    @extend %triangle;
+    left: -$half;
+    border-width: $half;
+    border-right-color: #000;
+  }
+  &::after {
+    @extend %triangle;
+    left: -($half - 2px);
+    top: 1px;
+    border-width: $half - 1px;
+    border-right-color: #fff;
+  }
+}
+
+%clearUlStyle {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

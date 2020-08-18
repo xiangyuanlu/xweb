@@ -1,0 +1,82 @@
+
+
+/*主框 --- 测试的时候去掉注释*/
+/*.mainDiv{
+    width:400px;
+    height:500px;
+    position:absolute;
+    border: 1px solid red;
+    background-color: yellow;
+}*/
+
+/*tab主框*/
+.mainDiv_tab{
+    width:calc(100% - 2px);
+    height:calc(100% - 2px);
+    position:absolute;
+    border: 1px solid #7EBEE4;
+    background-color: white;
+}
+/*标签框——名字*/
+.skin-allline_c-tab__title-item{
+    height:100%;
+    padding-top: 8px;
+    text-align: center;
+    border: 1px solid #7EBEE4;
+    border-top: 0;
+    border-left: 0;
+    font-size: 18px;
+    color:#2DA5DA;
+    border-radius: 2px;
+    background-color: #D6F2FF;
+    cursor:pointer;
+}
+
+.c-tab__title-item{
+    height:100%;
+    padding-top: 8px;
+    text-align: center;
+    /*width:120px;*/
+    font-size: 18px;
+    color:#2DA5DA;
+    border-radius: 2px;
+    background-color: #D6F2FF;
+    cursor:pointer;
+}
+
+.skin-allline_c-tab__title-item_cur{
+    background-color: #2DA5DA;
+    color:white;
+}
+
+.skin-underline_c-tab__title-item{
+    height:100%;
+    padding-top: 8px;
+    text-align: center;
+    /*width:120px;*/
+    font-size: 18px;
+    color:#2DA5DA;
+    border-radius: 2px;
+    /*background-color: white;*/
+    cursor:pointer;
+}
+.skin-underline_c-tab__title-item_cur{
+    border-bottom: 2px solid #6C9BB0;
+}
+
+/*横向标签tab对应页面展示*/
+.c-tab__content{
+    /*overflow-y:auto;
+    overflow-x:hidden;*/
+    word-wrap:break-word;
+}
+/*.c-tab__title-item:hover{
+    background-color: aqua;
+}*/
+
+
+/*.parentsDiv_name{
+    background-image: url("frameImg/parentsName.png");
+}*/
+
+

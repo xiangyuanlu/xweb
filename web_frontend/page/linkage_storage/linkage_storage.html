@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" class="link_test">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <!--<link rel="stylesheet" href="../../css/common/common.css">-->
+    <link rel="stylesheet" href="linkage_storage.css">
+    <script type="text/javascript" src="../../js/ht/util/pointsort.js"></script>
+    <title>linkage_storage</title>
+</head>
+<body >
+<div id="app" class="linkage_storage" v-cloak>
+    <!--标题头部按钮-->
+    <div class="p-header">{{i18n.pageName}}
+        <i-button type="primary" @click="delStorage" :disabled="selectColumn.length == 0">{{i18n.removeBtn}}</i-button>
+        <i-button type="primary" @click="newStorage">{{i18n.newBtn}}</i-button>
+    </div>
+
+    <!--列表-->
+    <div class="table-content">
+        <div class="table-box">
+            <i-table border
+                     :columns="columns"
+                     @on-select="selectChange"
+                     class="user-table"
+                     v-if="tableHeight"
+                     :height="listData && listData.length ? tableHeight : 90"
+                     stripe
+                     @on-selection-change="selectChange"
+                     :data="listData"></i-table>
+        </div>
+        <div class="pageTool pager-self">
+            {{ i18n.show }}
+            <select v-model="currentPageSize">
+                <option v-for="n in pageSize" :value="n">{{ n }}</option>
+            </select>
+            {{i18n.entries}}  {{i18n.total}} {{total}} {{i18n.record}}
+            <div class="pull-right" ref="panigition"></div>
+        </div>
+    </div>
+
+    <!--编辑或者新增弹窗-->
+    <Modal v-model="editModal" width="875" >
+        <p slot="header" style="color:#666;text-align:left;line-height: 40px;height: 40px;">
+            <span>{{isEdit ? (isNew ? i18n.newBtn : i18n.editStrategy) : i18n.lookStrategy}}</span>
+        </p>
+        <div class="storage-edit" v-if="currentStorage">
+            <div class="storage-name">
+                <span>{{i18n.name}}:</span>
+                <i-input v-model="currentStorage.name"
+                         size="middle"
+                         :disabled="!isEdit"
+                         :title="currentStorage.name"
+                         :placeholder="i18n.input"
+                         style="width: 91%;"
+                ></i-input>
+            </div>
+            <div class="condition">
+                <h5>{{i18n.condition}}</h5>
+                <div class="condition-content">
+                    <div class="group-one">
+                        <h5>{{i18n.groupOne}}:</h5>
+                        <div class="group-detail">
+                            <div class="group-detail-item" v-for="(group, index) in currentStorage.groups[0].conditions">
+                                <div class="item-box">
+                                    <Select
+                                            v-model="group.type"
+                                            style="width:70px;"
+                                            :class="[isEdit?'':'disable']"
+                                            :disabled="!isEdit"
+                                            @change="group_e_1_change(group.type, group)">
+                                        <Option v-for="item in actionTestValOptions"
+                                                :value="item.value"
+                                                :key="item">{{ item.label }}</Option>
+                                    </Select>
+
+                                    <input type="text"
+                                           @click="openSelectModal(false, group)"
+                                           class="input-time"
+                                           :class="[isEdit?'':'disable']"
+                                           :disabled="!isEdit"
+                                           v-model="group.title"
+                                           :title="group.title"
+                                           :placeholder="i18n.spotName"
+                                           v-if="group.type == 1"/>
+
+                                    <Select v-model="group.key"
+                                            v-if="group.type == 2 "
+                                            disabled
+                                            style="width:70px; background: #d6d7d8;">
+                                        <option value="local">{{i18n.systemTime}}</option>
+                                    </Select>
+
+                                    <Select v-model="group.operator"
+                                            :class="[isEdit?'':'disable']"
+                                            :disabled="!isEdit"
+                                            style="width:50px">
+                                        <Option v-for="item in conditionSymbolOptions"
+                                                :value="item.value"
+                                                :key="item">{{ item.label }}</Option>
+                                    </Select>
+
+                                    <Select v-model="group.value"
+                                            style="width:70px"
+                                            :class="[isEdit?'':'disable']"
+                                            :disabled="!isEdit"
+                                            v-if="group.type == 1 && group.options.length > 0">
+                                        <Option v-for="item in group.options"
+                                                :value="item.value"
+                                                :key="item">{{ item.label }}</Option>
+                                    </Select>
+
+                                    <input type="text"
+                                           class="input-time"
+                                           :class="[isEdit?'':'disable']"
+                                           :disabled="!isEdit"
+                                           :placeholder="group.type == 1 ? i18n.val : 'hh:mm:ss'"
+                                           v-model="group.value"
+                                           v-if="group.type == 2 || group.options.length == 0"/>
+
+                                    <div class="operation"
+                                         v-if="isEdit">
+                                        <div @click="addLine(0, index)"
+                                             v-if="currentStorage.groups[0].conditions.length < 3">
+                                            <Icon type="plus-round" title="Add"></Icon>
+                                        </div>
+                                        <div @click="removeLine(0, index)"
+                                             v-if="currentStorage.groups[0] && currentStorage.groups[0].conditions.length > 1">
+                                            <Icon type="close-round" title="Remove"></Icon>
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="relation-box" v-if="index != currentStorage.groups[0].conditions.length-1">
+                                    <select v-model="group.rel_operator"
+                                            :class="[isEdit?'':'disable']"
+                                            :disabled="!isEdit"
+                                            style="width:40px">
+                                        <option v-for="item in conditionBetweenOptions"
+                                                :value="item.value"
+                                                :key="item">{{ item.label }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="group-between">
+                        <select v-model="currentStorage.groups[0].operator"
+                                :class="[isEdit?'':'disable']"
+                                :disabled="!isEdit">
+                            <option v-for="item in conditionBetweenOptions"
+                                    :value="item.value"
+                                    :key="item">{{ item.label }}</option>
+                        </select>
+                    </div>
+                    <div class="group-two">
+                        <h5>{{i18n.groupTwo}}:</h5>
+                        <div class="group-detail">
+                            <div class="group-detail-item" v-for="(group, index) in currentStorage.groups[1].conditions">
+                                <div class="item-box">
+                                    <Select
+                                            v-model="group.type"
+                                            style="width:70px;"
+                                            :class="[isEdit?'':'disable']"
+                                            :disabled="!isEdit"
+                                            @change="group_e_1_change(group.type, group)">
+                                        <Option v-for="item in actionTestValOptions"
+                                                :value="item.value"
+                                                :key="item">{{ item.label }}</Option>
+                                    </Select>
+
+                                    <input type="text"
+                                           @click="openSelectModal(false, group)"
+                                           class="input-time"
+                                           :class="[isEdit?'':'disable']"
+                                           :disabled="!isEdit"
+                                           v-model="group.title"
+                                           :title="group.title"
+                                           :placeholder="i18n.spotName"
+                                           v-if="group.type == 1"/>
+
+                                    <Select v-model="group.key"
+                                            v-if="group.type == 2 "
+                                            disabled
+                                            style="width:70px; background: #d6d7d8;">
+                                        <option value="local">{{i18n.systemTime}}</option>
+                                    </Select>
+
+                                    <Select v-model="group.operator"
+                                            :class="[isEdit?'':'disable']"
+                                            :disabled="!isEdit"
+                                            style="width:50px">
+                                        <Option v-for="item in conditionSymbolOptions"
+                                                :value="item.value"
+                                                :key="item">{{ item.label }}</Option>
+                                    </Select>
+
+                                    <Select v-model="group.value"
+                                            style="width:70px"
+                                            :class="[isEdit?'':'disable']"
+                                            :disabled="!isEdit"
+                                            v-if="group.type == 1 && group.options.length > 0">
+                                        <Option v-for="item in group.options"
+                                                :value="item.value"
+                                                :key="item">{{ item.label }}</Option>
+                                    </Select>
+
+                                    <input type="text"
+                                           class="input-time"
+                                           :class="[isEdit?'':'disable']"
+                                           :disabled="!isEdit"
+                                           :placeholder="group.type == 1 ? i18n.val : 'hh:mm:ss'"
+                                           v-model="group.value"
+                                           v-if="group.type == 2 || group.options.length == 0"/>
+
+                                    <div class="operation" v-if="isEdit">
+                                        <div @click="addLine(1,index)"
+                                             v-if="currentStorage.groups[1].conditions.length < 3">
+                                            <Icon type="plus-round" title="Add"></Icon>
+                                        </div>
+                                        <div @click="removeLine(1, index)"
+                                             v-if="currentStorage.groups[1].conditions.length > 1">
+                                            <Icon type="close-round" title="Remove"></Icon>
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="relation-box" v-if="index != currentStorage.groups[1].conditions.length-1">
+                                    <select v-model="group.rel_operator"
+                                            :class="[isEdit?'':'disable']"
+                                            :disabled="!isEdit">
+                                        <option v-for="item in conditionBetweenOptions"
+                                                :value="item.value"
+                                                :key="item">{{ item.label }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="action">
+                <h5>{{i18n.action}}</h5>
+                <div class="action-content">
+                    <div class="action-item">
+                        <select v-model="currentStorage.action.type"
+                                disabled
+                                class="disable">
+                            <option value="value">{{i18n.spotValue}}</option>
+                        </select>
+                    </div>
+                    <div class="action-item">
+                        <input type="text"
+                               @click="openSelectModal(true, currentStorage.action)"
+                               :class="[isEdit?'':'disable']"
+                               :disabled="!isEdit"
+                               v-model="currentStorage.action.title"
+                               :title="currentStorage.action.title"
+                               :placeholder="i18n.spotName"/>
+                    </div>
+                    <div class="action-item">
+                        <select v-model="currentStorage.action.operator"
+                                disabled
+                                class="disable">
+                            <option value="==">=</option>
+                        </select>
+                    </div>
+                    <div class="action-item">
+                        <select v-model="currentStorage.action.value"
+                                :class="[isEdit ? '' : 'disable']"
+                                v-if="currentStorage.action.options.length > 0"
+                                :disabled="!isEdit">
+                            <option v-for="item in currentStorage.action.options" :value="item.value" :key="item">{{ item.label }}</option>
+                        </select>
+                        <input type="text"
+                               class="input-time"
+                               :class="[isEdit?'':'disable']"
+                               :disabled="!isEdit"
+                               :placeholder="i18n.val"
+                               v-model="currentStorage.action.value"
+                               v-if="currentStorage.action.options.length == 0"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div slot="footer">
+            <i-button type="default"
+                      v-if="!isEdit"
+                      @click="closeStorage">{{i18n.close}}</i-button>
+            <i-button type="primary"
+                      v-if="isEdit"
+                      :loading="modal_loading"
+                      @click="saveStorageBtn">{{i18n.confirm}}</i-button>
+            <i-button type="default"
+                      v-if="isEdit"
+                      @click="closeStorage">{{i18n.cancel}}</i-button>
+        </div>
+    </Modal>
+    <!--编辑或者新增弹窗-->
+
+    <!--树弹窗-->
+    <Modal v-model="treeModal" width="625">
+        <p slot="header" style="color:#666;text-align:left;line-height: 40px;height: 40px;">
+            <span>{{i18n.selectSpot}}</span>
+        </p>
+        <div class="tree">
+            <div class="search-box">
+                <i-input v-model="searchKey"
+                         icon="search"
+                         @on-enter="searchTreeNode"
+                         @on-click="searchTreeNode"
+                         :placeholder="i18n.deviceName"></i-input>
+            </div>
+            <div id="tree-box" class="ztree"></div>
+        </div>
+        <div slot="footer">
+            <i-button type="primary"
+                      @click="confirmTest">{{i18n.confirm}}</i-button>
+            <i-button type="default"
+                      @click="closeTreeModel">{{i18n.cancel}}</i-button>
+        </div>
+    </Modal>
+
+</div>
+<script src="../../path.config.js"></script>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="linkage_storage.js"></script>
+</body>
+</html>

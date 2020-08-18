@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="backup_restore.css">
+</head>
+<body>
+    <div id="app" v-cloak>
+        <div class="p-header">{{i18n.title}}</div>
+        <div class="p-button">
+            <button @click="backupEvent">{{i18n.backup}}</button>
+            <button @click="restoreEvent">{{i18n.restore}}</button>
+        </div>
+    </div>
+    <script src="../../js/plugin/require/require.js"></script>
+    <script src="backup_restore.js"></script>
+</body>
+</html>

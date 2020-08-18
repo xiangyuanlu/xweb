@@ -1,0 +1,287 @@
+@import "../../css/util/themeVar";
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px; }
+
+::-webkit-scrollbar-button:start:decrement,
+::-webkit-scrollbar-button:end:increment {
+  display: block; }
+
+::-webkit-scrollbar-button:vertical:start:increment,
+::-webkit-scrollbar-button:vertical:end:decrement {
+  display: none; }
+
+::-webkit-scrollbar-button:end:increment {
+  height: 8px;
+  background-image: url(/images/scrollbar/scroll_trial_down.png);
+  background-repeat: no-repeat, repeat-y;
+  background-position: center;
+  background-size: 4px,2px;
+  background-color: #e3e4e8; }
+
+::-webkit-scrollbar-button:start:decrement {
+  height: 8px;
+  background-image: url(/images/scrollbar/scroll_trial_up.png);
+  background-repeat: no-repeat, repeat-y;
+  background-position: center;
+  background-size: 4px,2px;
+  background-color: #e3e4e8; }
+
+::-webkit-scrollbar-button:horizontal:end:increment {
+  width: 8px;
+  background-image: url(/images/scrollbar/scroll_trial_right.png);
+  background-repeat: no-repeat, repeat-x;
+  background-position: center;
+  background-size: 4px,2px;
+  background-color: #e3e4e8; }
+
+::-webkit-scrollbar-button:horizontal:start:decrement {
+  width: 8px;
+  background-image: url(/images/scrollbar/scroll_trial_left.png);
+  background-repeat: no-repeat, repeat-x;
+  background-position: center;
+  background-size: 4px,2px;
+  background-color: #e3e4e8; }
+
+::-webkit-scrollbar-track-piece:vertical:start,
+::-webkit-scrollbar-track-piece:horizontal:start {
+  background: #e3e4e8; }
+
+::-webkit-scrollbar-track-piece:vertical:end,
+::-webkit-scrollbar-track-piece:horizontal:end {
+  background: #e3e4e8; }
+
+::-webkit-scrollbar-thumb:vertical,
+::-webkit-scrollbar-thumb:horizontal {
+  background: #d6f2ff; }
+
+.clearfix {
+  clear: both; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  color: #666666; }
+
+input, textarea {
+  border: 1px solid #C9C9C9; }
+
+input::-webkit-input-placeholder {
+  color: #BCC9D4 !important; }
+
+
+[v-cloak] {
+  display: none !important;
+}
+
+html {
+  background-color: #ffffff;
+  font-size: 16px;
+  font-family: Arial, "Microsoft YaHei", sans-serif;
+  padding: 20px;
+}
+
+body {
+  color: #666666 !important;
+  padding-right: 0px !important;
+}
+
+
+#app {
+  width: 100%;
+  height: 100%;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+
+.p-header {
+  font-size: 14px;
+  font-weight: bolder;
+  height: 50px;
+  line-height: 50px;
+  padding-left: 10px;
+  border-bottom: 1px solid #ddd;
+  width: 100%;
+  overflow: hidden;
+  button {
+    float: right;
+    margin-top: 10px;
+    margin-right: 20px;
+    color: #fff;
+    width: 100px;
+  }
+  button[disabled] {
+    background-color: #c4c4c4;
+    border-color: #c4c4c4;
+  }
+}
+
+.table-content {
+  position: relative;
+  height: calc(100% - 50px);
+  width: 100%;
+  .table-box {
+    height: calc(100% - 50px);
+  }
+  .ivu-table-wrapper {
+    border-right: none;
+    border-top: none;
+    border-left: none;
+  }
+  .ivu-table::after {
+    display: none;
+  }
+  .ivu-table-header thead tr th {
+    background-color: #D6F2FF;
+    border: 1px solid #9CD2ED;
+    color: #000;
+    font-weight: bold;
+  }
+  .ivu-btn-text {
+    width: auto;
+    padding: 10px;
+    line-height: 1;
+    color: rgb(2, 167, 240);
+  }
+  .pager-self {
+    width: 100%;
+    font-size: 12px !important;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 15px;
+    box-sizing: border-box;
+    border-top: 1px solid #ccc;
+  }
+}
+
+.ivu-modal {
+  .ivu-modal-content {
+    .ivu-modal-body {
+      font-size: 14px;
+      padding: 0;
+      .storage-edit {
+        //height: 425px;
+        overflow-y: auto;
+        .storage-name {
+          padding: 12px 12px 12px 20px;
+          font-size: 14px;
+          border-bottom: 1px solid #ccc;
+          .ivu-input[disabled] {
+            color: #666;
+          }
+        }
+        .condition{
+          margin: 15px 0;
+          padding-left: 20px;
+          padding-right: 20px;
+          .condition-content {
+            display: flex;
+            .group-one, .group-two {
+              width: 47.5%;
+              min-height: 100px;
+              h5 {
+                margin: 10px 0;
+              }
+              .group-detail {
+                .group-detail-item {
+                  .item-box {
+                    padding-left: 40px;
+                    display: flex;
+                    justify-content: space-around;
+                    select {
+                      display: inline-block;
+                    }
+                    .input-time {
+                      width: 70px;
+                      height: 24px;
+                      outline: none;
+                      font-size: 14px;
+                      padding: 0 3px;
+
+                    }
+                    .operation {
+                      width: 40px;
+                      line-height: 24px;
+                      text-align: center;
+                      & > div {
+                        display: inline-block;
+                      }
+                      .ivu-icon {
+                        cursor: pointer;
+                      }
+                      .ivu-icon-plus-round {
+                        margin-right: 5px;
+                      }
+                    }
+                  }
+                  .relation-box {
+                    margin: 10px 0;
+                  }
+                }
+              }
+            }
+            .group-between {
+              width: 5%;
+              margin: 0 10px;
+              height: auto;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              padding-top: 8%;
+              select {
+                width: 100% !important;
+                display: inline-block;
+              }
+            }
+          }
+        }
+        .action {
+          padding-left: 20px;
+          margin-bottom: 15px;
+          .action-content {
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-around;
+            .action-item {
+              width: 120px;
+              > select {
+                width: 120px;
+              }
+              > input {
+                width: 120px;
+                padding: 0 5px;
+              }
+            }
+          }
+        }
+      }
+      .disable {
+        background-color: #d6d7d8;
+        color: rgb(102, 102, 102);
+      }
+      .tree {
+        height: 280px;
+        width: 100%;
+        overflow-y: auto;
+        position: relative;
+        .search-box {
+          width: 100%;
+          padding: 9px;
+        }
+        .ivu-input-wrapper {
+          width: 100% !important;
+        }
+        .ztree {
+          top: 50px;
+          padding-left: 10px;
+        }
+      }
+    }
+  }
+}
+

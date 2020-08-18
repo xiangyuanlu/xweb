@@ -1,0 +1,10 @@
+#connect root xbrother 192.168.29.226
+connect root xbrother 192.168.2.246
+done
+
+killall xweb
+rm -rf /xbrother/app/xweb/xweb
+mkdir -p /xbrother/app/xweb
+put xweb /xbrother/app/xweb
+
+#sh /xbrother/app/xweb/xwebConsole start

@@ -1,0 +1,57 @@
+@import "checkbox";
+@import "../util/util";
+$thead-tr: #D6F2FF;
+$tbody-tr-odd: #fff;
+$tbody-tr-even: #F7F7F7;
+$tbody-tr-hover: #F7F7F7;
+$td-border: #E5E6E9;
+.c-table {
+  width: 100%;
+  border-collapse: collapse;
+  &__thead {
+    font-size: 1.4rem;
+    tr {
+      height: 32px;
+      background-color: $thead-tr;
+    }
+    th {
+      text-align: center;
+      border: 1px solid #9CD2ED;
+      &:first-child {
+        border-left-width: 0;
+      }
+      &:last-child {
+        border-right-width: 0;
+      }
+    }
+  }
+  &__tbody {
+    font-size: 1.2rem;
+    tr {
+      height: 32px;
+      text-align: center;
+      background-color: $tbody-tr-odd;
+      &:nth-of-type(2n) {
+        background-color: $tbody-tr-even;
+      }
+      &:hover {
+        background-color: $tbody-tr-hover;
+      }
+      td {
+        @extend .u-cellEllipsis;
+        border-right: 1px solid $td-border;
+        &:last-child {
+          border-right-width: 0;
+        }
+      }
+    }
+  }
+}
+
+div.c-table {
+  table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+}

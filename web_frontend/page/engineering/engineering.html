@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>工程组态</title>
+    <link rel="stylesheet" href="engineering.css">
+    <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
+    <script src="../../js/plugin/require/require.js"></script>
+    <script src="engineering.js"></script>
+    <script type="text/javascript" src="../../js/ht/util/pointsort.js"></script>
+    <script type="text/javascript" src="../../js/ht/util/dialog.js"></script>
+</head>
+<body id="app">
+<xv-panel>
+    <xv-left-panel slot="xv-left-panel">
+        <xv-accordion id="accordion">
+            <li class="expand">
+                <div class="title titleborder" id="link" v-cloak>
+                    <div class="icon"></div>
+                    <span class="flag">{{i18n.spaceLink}}</span>
+                    <span @click.prevent="refreshLinkTreeNodes" class="refreshBtn" title={{i18n.refresh}}></span>
+                </div>
+                <div class="content" id="spacelinktree">
+                    <xv-link-tree v-ref:linktree></xv-link-tree>
+                </div>
+            </li>
+        </xv-accordion>
+    </xv-left-panel>
+    <xv-right-panel slot="xv-right-panel" v-ref:rightpanel>
+    </xv-right-panel>
+</xv-panel>
+</body>
+</html>

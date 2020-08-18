@@ -1,0 +1,55 @@
+#app {
+  width: 100%;
+  height: 100%;
+}
+.p-tab-box {
+  width: 100%;
+  height: 100%;
+  font-family: "Microsoft YaHei"; }
+
+div.c-table__thead tr {
+  background-color: #EFF5F9;
+  height: 40px; }
+
+div.c-table__tbody tr {
+  height: 45px; }
+
+div.c-table__thead th {
+  font-weight: bold;
+  text-align: center;
+  border: 1px solid #E5E6E9; }
+.p-control__input {
+  width: 100px;
+  height: 25px;
+  text-align: center;
+  border: 1px solid #c4c4c4;
+  border-radius: 4px;
+  outline: none;
+  -webkit-box-sizing: border-box;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box;
+}
+.p-control__a {
+  margin-left: 10px;
+}
+
+.setting-form {
+  display: inline-block;
+}
+.p-control__select {
+  width: 100px;
+  height: 25px;
+  border-radius: 4px;
+  -webkit-box-sizing: border-box;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box;
+}
+.spot-state-0{
+  color: red;
+}
+.spot-state-1{
+  color: #169B4B;
+}
+.spot-state-30{
+  color: #FFCC00;
+}

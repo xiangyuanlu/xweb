@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Title</title>
+    <style>
+        * {
+            padding: 0;
+            margin: 0;
+            font-family: "Microsoft YaHei";
+        }
+
+        html, body, #app {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+        }
+
+        #installText {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            margin-left: -350px;
+            margin-top: -365px;
+            display: none;
+        }
+
+        #p-install {
+            text-align: center;
+        }
+
+        #installOcx, #skipUpdate {
+            color: #4ea6ed;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+
+        .setting-box {
+            text-align: center;
+            font-family: "Microsoft YaHei";
+        }
+
+        .setting-list {
+            text-align: left;
+            display: inline-block;
+        }
+
+        .setting-list li {
+            margin: 5px;
+        }
+
+        .setting-p {
+            text-align: left;
+            margin: 10px 10px 10px -40px;
+        }
+
+        #divOcxContainer {
+            display: none;
+        }
+
+        .p-tips {
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .p-tips-extend {
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div id="installText">
+        <p>
+            <img src="./images/ocx/prompt-logo.png" alt="">
+        </p>
+        <div id="p-install">请先安装启用插件，请点击<span id="installOcx">下载</span>插件，安装完毕后请刷新页面。</div>
+        <p class="p-tips">*为保证可正常使用，建议使用IE9或以上的浏览器访问系统。</p>
+    </div>
+    <div id="divOcxContainer">
+        <OBJECT ID="ocx1" WIDTH=100 HEIGHT=51
+                CLASSID="clsid:736A3DC0-69FB-4252-A475-055FF08EBFAA">
+            <PARAM NAME="_Version" VALUE="65536">
+            <PARAM NAME="_ExtentX" VALUE="2646">
+            <PARAM NAME="_ExtentY" VALUE="1323">
+            <PARAM NAME="_StockProps" VALUE="0">
+        </OBJECT>
+    </div>
+</div>
+<script language="javascript" type="text/javascript">
+    var ocx = null; // 插件Dom对象
+    window.onload = function () {
+        // 原有的平板端的逻辑判断
+        if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (window.screen.orientation && window.screen.orientation.angle == 90) || ("ontouchend" in document)) {
+            if (!getCookie("X_GU_SID")) {
+                window.location.replace("/gu_pad/page/login/login.html");
+            }
+            else {
+                if (getCookie("MODE") === "0") {
+                    window.location.replace("/page/ht_view/ht_view.html");
+                } else if (getCookie("MODE") === "1") {
+                    window.location.replace("/gu_pad/page/main/main.html");
+                }
+            }
+        } else {
+            // 初始化，查看是否是IE浏览器，如果是就查看是否安装启用程序并启用ocx控件，否则就走正常逻辑
+            if (getBrowserInfo() == "IE") {
+                try {
+                    // 查看是否存在插件，没有就提示下载插件，有就检查版本（对应文件的最后修改时间），版本不一致提示是否更新或启动
+                    var fso = new ActiveXObject("Scripting.FileSystemObject");
+                    var _file = fso.GetFile('C:\\IEChrome\\XBBrowser.exe');
+                    if (_file && _file.size > 0) {
+                        // 获取远程插件更新标识
+                        checkInfo(_file);
+                        // 注册浏览器尺寸改变事件，同步更改插件Object对象的尺寸大小
+                        window.onresize = function () {
+                            var ocxEl = document.getElementById("ocx1");
+                            if (ocxEl) {
+                                setOcxStyle(ocxEl);
+                            }
+                        };
+                    } else {
+                        showInstall();
+                    }
+                } catch (e) {
+                    // 获取错误信息进行分析
+                    var _message = e.message || '';
+                    // 沒有下載插件
+                    if (_message.indexOf('文件未找到') > -1) {
+                        showInstall();
+                    } else if (_message.indexOf('Automation 服务器不能创建对象') > -1) {
+                        // 已经禁用ActiveOx，提示设置
+                        showInstall('<div class="setting-box"><p class="setting-p">此页面需ActiveX控件支持，请按照以下步骤安装控件并调整浏览器的配置：</p>' +
+                                '<ol class="setting-list">' +
+                                '<li>安装启用插件，请点击<span id="installOcx">下载</span>插件，下载完毕后安装插件（若已下载并安装，请跳过此步骤）；</li>' +
+                                '<li>点击浏览器的“工具”中，选择“Internet选项”；</li>' +
+                                '<li>弹窗中选择“安全”，点击“受信任的站点”，点击“站点”按钮，添加对应的IP地址，并确认“启用保护模式”未勾选；</li>' +
+                                '<li>点击"自定义级别"按钮；</li>' +
+                                '<li>弹窗中选择“ActiveX控件和插件”的“对未标记为可安全执行脚本的ActiveX控件初始化并执行脚本”的启用/提示选项；</li>' +
+                                '<li>弹窗中选择“仅允许经过批准的域在未经提示的情况下使用ActiveX”的启用选项；</li>' +
+                                '<li>重启浏览器；</li></ol>');
+                        document.getElementsByClassName('p-tips')[0].className = " p-tips p-tips-extend";
+                        installOcxEvent();
+                    }
+                }
+            } else {
+                window.location.replace(getReturnPageUrl());
+            }
+        }
+    };
+    // 检查本地ocx渲染控件最后修改时间，判断是否有更新
+    function checkInfo(file) {
+        try {
+            var _request = null;
+            // 读取三个文件进行对比
+            var fso = new ActiveXObject("Scripting.FileSystemObject");
+            var activeXFile = fso.GetFile('C:\\IEChrome\\XBBrowserActiveX.ocx');
+            var activeX64File = fso.GetFile('C:\\IEChrome\\XBBrowserActiveX_x64.ocx');
+            if (!(activeXFile && activeXFile.size > 0 && activeX64File && activeX64File.size > 0)) {
+                showInstall();
+                return;
+            }
+        } catch (e) {
+            // 获取错误信息进行分析
+            var _message = e.message || '';
+            // 沒有下載插件
+            if (_message.indexOf('文件未找到') > -1) {
+                showInstall();
+            }
+        }
+        if (window.XMLHttpRequest) {// code for all new browsers
+            _request = new XMLHttpRequest();
+        } else if (window.ActiveXObject) {// code for IE5 and IE6
+            _request = new ActiveXObject("Microsoft.XMLHTTP");
+        }
+        if (_request != null) {
+            _request.onreadystatechange = state_Change;
+            _request.open('GET', "http://" + location.host + '/download/IEChrome/ie_info.json?time=' + new Date().getTime(), false); // 加时间戳是为了防止浏览器缓存
+            _request.send();
+        } else {
+            createOcx();
+        }
+
+        function state_Change() {
+            if (_request.readyState == 4) {// 4 = "loaded"
+                if (_request.status == 200) {// 200 = OK
+                    if (!_request.responseText || _request.responseText.length == 0) {
+                        createOcx();
+                    } else {
+                        try {
+                            // 分析返回数据，如果返回数据包含属性且属性值与当前本地不符，
+                            var obj = eval("(" + _request.responseText + ")");
+                            var timeObj = {
+                                browser_last_time: new Date(file.DateLastModified).getTime(),
+                                activex_last_time: new Date(activeXFile.DateLastModified).getTime(),
+                                activex64_last_time: new Date(activeX64File.DateLastModified).getTime()
+                            };
+                            var _flag = true;
+                            for (var k in timeObj) {
+                                if (!obj[k] || !timeObj[k] || obj[k] != timeObj[k]) {
+                                    _flag = false;
+                                }
+                            }
+                            if (!_flag) {
+                                showInstall('<div class="setting-box">' +
+                                        '<p class="setting-p">此页面ActiveX控件已更新，为了更好的使用体验，建议更新控件，或您也可以选择<span id="skipUpdate">跳过</span>。</p>' +
+                                        '<p class="setting-p">更新步骤：</p>' +
+                                        '<ol class="setting-list">' +
+                                        '<li>安装启用插件，请点击<span id="installOcx">下载</span>插件，下载完毕后安装插件（若已下载并安装，请跳过此步骤）；</li>' +
+                                        '<li>刷新页面。</li></ol>');
+                                document.getElementsByClassName('p-tips')[0].className = " p-tips p-tips-extend";
+                                installOcxEvent();
+                                document.getElementById("skipUpdate").onclick = function () {
+                                    createOcx();
+                                };
+                            } else {
+                                createOcx();
+                            }
+                        } catch (e) {
+                            // 时间校验失败就跳到渲染控件
+                            console.log(e);
+                            createOcx();
+                        }
+                    }
+                } else {
+                    createOcx();
+                }
+            }
+        }
+    }
+
+    // 获取对应名称的cookie
+    function getCookie(cname) {
+        var name = cname + "=";
+        var ca = document.cookie.split(';');
+        for (var i = 0; i < ca.length; i++) {
+            var c = ca[i];
+            while (c.charAt(0) == ' ') c = c.substring(1);
+            if (c.indexOf(name) != -1) return c.substring(name.length, c.length);
+        }
+        return "";
+    }
+
+    // 获取浏览器信息，只对IE特殊处理
+    function getBrowserInfo() {
+        var ua = navigator.userAgent.toLocaleLowerCase();
+        var browserType = '';
+        if (ua.match(/msie/) != null || ua.match(/trident/) != null) {
+            browserType = "IE";
+            browserVersion = ua.match(/msie ([\d.]+)/) != null ? ua.match(/msie ([\d.]+)/)[1] : ua.match(/rv:([\d.]+)/)[1];
+        }
+        return browserType;
+    }
+
+    // 获取需要跳转的路径，默认为跳到登录页，如果有注册信息就跳到主页面
+    function getReturnPageUrl() {
+        var _url = "/page/login/login.html";
+        // 有cookie数据就直接登录
+        if (getCookie("X_GU_SID")) {
+            _url = "/page/main/main.html";
+        }
+        return _url;
+    }
+
+    /**
+     * 显示下载控件/设置页面
+     * @param _text 显示的文字
+     */
+    function showInstall(_text) {
+        document.getElementById('installText').style.display = "block";
+        if (_text && _text.length > 0) {
+            document.getElementById('p-install').innerHTML = _text;
+        } else {
+            installOcxEvent();
+        }
+    }
+
+    // 注册下载控件的点击事件
+    function installOcxEvent() {
+        document.getElementById("installOcx").onclick = function () {
+            window.open("http://" + location.host + '/download/IEChrome/IEChrome.exe');
+        };
+    }
+
+    // 创建Oxc插件，渲染页面
+    function createOcx() {
+        try {
+            document.getElementById("divOcxContainer").style.display = "block";
+            // 读取对应的DOM节点，设置宽高
+            ocx = document.getElementById("ocx1");
+            setOcxStyle(ocx);
+            // url由ip及端口号，及路径（查看是否有cookie，有就跳过登录页，无就跳到登录页）
+            var _url = "http://" + location.host;
+            if (location.port && location.port.length > 0) {
+                _url += ":" + location.port;
+            }
+            _url += getReturnPageUrl();
+            ocx.OpenUrl("C:\\IEChrome\\XBBrowser.exe ----url:" + _url);
+        } catch (e) {
+            console.log('catch');
+        }
+
+    }
+
+    /**
+     * 设置节点的宽高
+     * @param el
+     */
+    function setOcxStyle(el) {
+        var _width = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+        var _height = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+        el.setAttribute("height", _height);
+        el.setAttribute("width", _width);
+    }
+
+    // 移除原有的ocx插件宿主
+    function destroyOcx() {
+        var div = document.getElementById("divOcxContainer");
+        var ocx1 = document.getElementById("ocx1");
+        div.removeChild(ocx1);
+    }
+</script>
+</body>
+</html>

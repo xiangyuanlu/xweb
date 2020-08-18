@@ -1,0 +1,107 @@
+@import "../util/themeVar";
+/* checkbox  radio  */
+input[type=checkbox],
+input[type=radio] {
+  margin: 0 2px;
+}
+[type=checkbox]::before {
+  content: '';
+  cursor: pointer;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  box-sizing: border-box;
+  box-shadow: inset 0 1px, inset 1px 0, inset -1px 0, inset 0 -1px;
+  background-color: #fff;
+  background-clip: content-box;
+  color: #d0d0d5;
+  overflow: hidden;
+  margin-left: -1px;
+}
+[type=checkbox]:checked::before {
+  background: #4ea6ed url(data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyMDAiIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj4NCjxwYXRoIGZpbGw9IiNGRkZGRkYiIGQ9Ik0xNDcuNTY3LDY3LjU3NWMtMy45NzgtMy4yNDEtNC4zNTYtMy4zMzctOC45LTUuNjM5Yy0yLjA0NC0xLjA0NC01LjA1NywxLjY0NS02LjUzLDMuNjM1TDkyLDExNy43MjgNCglMNjUuODUxLDgzLjk3M2MtMS40NzktMS45ODgtNC4yMDYtMi43Mi02LjI1MS0xLjc4MmMtNC42NTgsMi40MDctNC4xODksMi4zMjYtOC4xNjgsNS40NjZjLTEuODE3LDEuNDY2LTEuOTMyLDQuMDgyLTAuNDU2LDYuMDY1DQoJYzAsMCwyOC4xODMsMzYuNDk5LDMxLjU5Miw0MC44OTZjNC45OTksNi4yNzUsMTQuMDksNS45NjUsMTguODY0LDBjMy41Mi00LjQ5OCw0Ni41OS02MS4wNzgsNDYuNTktNjEuMDc4DQoJQzE0OS40OTksNzEuNTQ5LDE0OS4zODUsNjguOTM3LDE0Ny41NjcsNjcuNTc1eiIvPg0KPC9zdmc+DQo=) no-repeat center;
+  background-size: cover;
+  box-shadow: none;
+}
+[type=radio]::before {
+  content: '';
+  cursor: pointer;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 10px;
+  box-sizing: border-box;
+  box-shadow: 0 0 1px #4ea6ed;
+  background-color: #fff;
+  background-clip: content-box;
+  color: #d0d0d5;
+  transition: all ease .1s;
+  overflow: hidden;
+  margin-left: -2px;
+}
+[type=radio]:checked::before {
+  border: 4px solid #fff;
+  background-color: #4ea5ed;
+  box-shadow: 0 0 1px #4ea6ed;
+}
+
+/* disabled button */
+button[disabled],
+.btn[disabled] {
+  color: white !important;
+  background-color: #e0e0e0 !important;
+  border-color: transparent !important;
+}
+
+.btn:focus, .btn:active:focus, .btn.active:focus, .btn.focus, .btn:active.focus, .btn.active.focus {
+  outline: none;
+}
+
+
+@each $key, $map in $themes-list {
+  .theme-#{$key} {
+    $btn-color: map-get($map, main-color);
+    .form-control:focus {
+      border-color: $btn-color;
+    }
+    [type=checkbox]:checked::before {
+      background-color: $btn-color;
+    }
+    [type=radio]::before {
+      box-shadow: 0 0 1px $btn-color;
+    }
+    [type=radio]:checked::before {
+      background-color: $btn-color;
+    }
+    .btn-default {
+      color: $btn-color;
+      border-color: $btn-color;
+    }
+    .btn-primary {
+      background-color: $btn-color;
+      border-color: $btn-color;
+    }
+    .btn-primary:active,
+    .btn-primary.active,
+    .open > .dropdown-toggle.btn-primary {
+      background-image: none;
+    }
+    .btn-primary.disabled:hover,
+    .btn-primary[disabled]:hover,
+    fieldset[disabled] .btn-primary:hover,
+    .btn-primary.disabled:focus,
+    .btn-primary[disabled]:focus,
+    fieldset[disabled] .btn-primary:focus,
+    .btn-primary.disabled.focus,
+    .btn-primary[disabled].focus,
+    fieldset[disabled] .btn-primary.focus {
+      background-color: $btn-color;
+      border-color: $btn-color;
+    }
+    .btn-primary .badge {
+      color: $btn-color;
+      background-color: #ffffff;
+    }
+  }
+}

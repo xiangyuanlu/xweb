@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="storage_config.css">
+    <title>Title</title>
+</head>
+<body v-cloak>
+<div class="storage-config formular validationEngineContainer">
+    <header>
+        <span>{{ i18n.storageConfig }}</span>
+        <button @click.prevent="save" id="saveBtn" :class="saveDisableSign?'disableButton':''" :disabled="saveDisableSign">{{ i18n.save }}</button>
+    </header>
+    <section class="storage-config-section">
+        <div class="storage-config-section-title-special">{{ i18n.realTimeDataStorageWay }}</div>
+        <div class="storage-config-section-content">
+            <div class="storage-config-section-content-option">
+                <span>
+                    <input type="radio" class="c-radio" name="storageWay" value="0" id="combinationStorage"
+                           v-model="storageWay">
+                    <label style="width: 15px; height: 15px" class="c-radio__label" for="combinationStorage"></label>
+                </span>
+                <span>{{ i18n.combinationStorage }}</span>
+                <span class="longString"></span>
+                <span>
+                    <input type="checkbox" class="c-checkbox" id="periodCycleStorage"
+                           v-model="combinationStorage.periodCycleStorage.enable" :disabled="(storageWay==1 || storageWay==2)?true:false">
+                    <label class="c-checkbox__label" for="periodCycleStorage"></label>
+                    <span>{{ i18n.periodCycleStorage }}</span>
+                    <select v-model="combinationStorage.periodCycleStorage.value"
+                            class="storage-config-section-content-option-input"
+                            :disabled="combinationStorage.periodCycleStorage.enable?false:true"
+                            :class="[combinationStorage.periodCycleStorage.enable? '':'disableInput']">
+                        <option>5</option>
+                        <option>10</option>
+                        <option>15</option>
+                        <option>20</option>
+                        <option>30</option>
+                    </select>
+                    <span>{{ i18n.minute }}</span>
+                </span>
+                <span class="longString"></span>
+                <span>
+                    <input type="checkbox" class="c-checkbox" id="changeStoragePercent"
+                           v-model="combinationStorage.changeStoragePercent.enable"
+                           :disabled="(storageWay==1 || storageWay==2)?true:false">
+                    <label class="c-checkbox__label" for="changeStoragePercent"></label>
+                    <span>{{ i18n.changeStoragePercent }}</span>
+                    <input type="text"
+                           class="storage-config-section-content-option-input"
+                           v-model="combinationStorage.changeStoragePercent.value"
+                           :class="specialClassChangeStoragePercent"
+                           :disabled="combinationStorage.changeStoragePercent.enable?false:true">
+                    <span>%</span>
+                </span>
+                <span class="longString"></span>
+                <span>
+                    <input type="checkbox" class="c-checkbox" id="changeRangeStorage"
+                           v-model="combinationStorage.changeRangeStorage.enable" :disabled="(storageWay==1 || storageWay==2)?true:false">
+                    <label class="c-checkbox__label" for="changeRangeStorage"></label>
+                    <span>{{ i18n.changeRangeStorage }}</span>
+                </span>
+                <span class="longString"></span>
+                <span>
+                    <input type="checkbox" class="c-checkbox" id="singleSpotRealTimeStorage"
+                           v-model="combinationStorage.singleSpotRealTimeStorage.enable"
+                           :disabled="(storageWay==1 || storageWay==2)?true:false">
+                    <label class="c-checkbox__label" for="singleSpotRealTimeStorage"></label>
+                    <span>{{ i18n.singleSpotRealTimeStorage }}</span>
+                </span>
+                <button class="storage-config-section-content-option-button"
+                        :class="[combinationStorage.singleSpotRealTimeStorage.enable? '':'disableButton']"
+                        :disabled="combinationStorage.singleSpotRealTimeStorage.enable?false:true"
+                        @click.prevent="showSpotTree">
+                    {{ i18n.spotChoose }}
+                </button>
+            </div>
+            <div class="storage-config-section-content-option">
+                <span>
+                    <input type="radio" class="c-radio" name="storageWay" value="1" id="fullDoseRealTimeStorage"
+                           v-model="storageWay">
+                    <label style="width: 15px; height: 15px" class="c-radio__label"
+                           for="fullDoseRealTimeStorage"></label>
+                </span>
+                <span>{{ i18n.fullDoseRealTimeStorage }}</span>
+            </div>
+            <div class="storage-config-section-content-option">
+                <span>
+                    <input type="radio" class="c-radio" name="storageWay" value="2" id="noStorage"
+                           v-model="storageWay">
+                    <label style="width: 15px; height: 15px" class="c-radio__label"
+                           for="noStorage"></label>
+                </span>
+                <span>{{ i18n.noStorage }}</span>
+            </div>
+        </div>
+    </section>
+    <section class="storage-config-section-special">
+        <div class="storage-config-section-special-option">
+            <div class="storage-config-section-title-normal">{{ i18n.storageTime }}</div>
+            <div class="storage-config-section-special-option-content">
+                <span>
+                    <span>{{ i18n.fullDoseRealTimeData }}</span>
+                    <input type="text"
+                           class="storage-config-section-content-option-input"
+                           :class="specialClassFullTime"
+                           :disabled="storageWay==1?false:true"
+                           v-model="storageTime.fullDoseRealTimeData">
+                    <span>{{ i18n.month }}</span>
+                </span>
+                <span class="longString"></span>
+                <span>
+                    <span>{{ i18n.combinationRealTimeData }}</span>
+                    <input type="text"
+                           class="storage-config-section-content-option-input"
+                           :class="specialClassCombination"
+                           :disabled="(storageWay==1 || storageWay==2)?true:false"
+                           v-model="storageTime.combinationRealTimeData">
+                    <span>{{ i18n.month }}</span>
+                </span>
+                <span class="longString"></span>
+                <span>
+                    <span>{{ i18n.putInOrderData }}</span>
+                    <input type="text"
+                           class="storage-config-section-content-option-input validate[required,custom[integer],min[0],max[20]]"
+                           :class="specialClassputInOrderData"
+                           :disabled="(storageWay==2)?true:false"
+                           v-model="storageTime.putInOrderData">
+                    <span>{{ i18n.year }}</span>
+                </span>
+                <span class="longString"></span>
+                <span>
+                    <span>{{ i18n.alarmEvent }}</span>
+                    <input type="text"
+                           class="storage-config-section-content-option-input validate[required,custom[integer],min[0],max[20]]"
+                           v-model="storageTime.alarmEvent">
+                    <span>{{ i18n.year }}</span>
+                </span>
+                <span class="longString"></span>
+                <span>
+                    <span>{{ i18n.record }}</span>
+                    <input type="text"
+                           class="storage-config-section-content-option-input validate[required,custom[integer],min[0],max[20]]"
+                           v-model="storageTime.record">
+                    <span>{{ i18n.year }}</span>
+                </span>
+            </div>
+        </div>
+        <div class="storage-config-section-special-option">
+            <div class="storage-config-section-title-normal">{{ i18n.storageCapacityEstimation }}</div>
+            <div class="storage-config-section-special-option-content">
+                <input type="text"
+                       class="storage-config-section-special-option-content-input validate[required,custom[integer],min[0],max[100]]"
+                       v-model="storageCapacityEstimation">
+                <span>% {{ i18n.pleaseEstimateDataChangePercent }}</span>
+            </div>
+        </div>
+        <div class="storage-config-section-special-option">
+            <div class="storage-config-section-title-normal">{{ i18n.diskTotalSpace }}</div>
+            <div class="storage-config-section-special-option-content">
+                <span>{{ diskTotalSpace }}</span>
+                <span> （{{ i18n.storageDataUseSpace }}</span>
+                <span class="useSpace">{{ diskUseSpace }}</span>
+                <span>)</span>
+                <span class="unuseSpace">{{ diskUnuseSpace }}</span>
+            </div>
+        </div>
+    </section>
+    <section class="storage-config-section-special">
+        <div class="storage-config-section-special-option">
+            <div class="storage-config-section-title-normal">{{ i18n.diskThresholdValue }}</div>
+            <div class="storage-config-section-special-option-content">
+                <input type="text"
+                       class="storage-config-section-special-option-content-input validate[required,custom[integer],min[0],max[100]]"
+                       v-model="diskThresholdValue">
+                <span>%</span>
+            </div>
+        </div>
+        <div class="storage-config-section-special-option">
+            <div class="storage-config-section-title-normal">{{ i18n.diskCapacityAlarm }}</div>
+            <div class="storage-config-section-special-option-content">
+                <input type="checkbox" class="c-checkbox" id="diskCapacityAlarm" v-model="diskCapacityAlarm">
+                <label class="c-checkbox__label" for="diskCapacityAlarm"></label>
+                <span>{{ i18n.diskCapacityAlarmExplain }}</span>
+            </div>
+        </div>
+        <div class="storage-config-section-special-option">
+            <div class="storage-config-section-title-normal">{{ i18n.dataDelete }}</div>
+            <div class="storage-config-section-special-option-content">
+                <input type="checkbox" class="c-checkbox" id="dataDelete" v-model="dataDelete">
+                <label class="c-checkbox__label" for="dataDelete"></label>
+                <span>{{ i18n.dataDeleteExplain }}</span>
+            </div>
+        </div>
+    </section>
+</div>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="storage_config.js"></script>
+</body>
+</html>

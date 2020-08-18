@@ -1,0 +1,159 @@
+#include <thread>
+#include <iostream>
+#include <unordered_map>
+#include <fstream>
+
+#include <cmdline/cmdline.h>
+
+#include <handy/logging.h>
+#include <handy/handy.h>
+#include <glog/logging.h>
+
+//#include "common/log.h"
+#include "lib/log/log.h"
+#include "common/config.h"
+#include "common/file_util.h"
+#include "template/loadManage.h"
+
+#include "cmdb/cmdb_manager.h"
+#include "auth/auth_manager.h"
+#include "com_io/com_io_manage.h"
+#include "version.h"
+#include "xweb_server/xweb_server.h"
+
+using namespace std;
+using namespace xbrother;
+
+bool initLog(const unordered_map<string, string> &params) {
+    string log_path("/tmp");
+    //DEBUG=0,INFO=1,WARNING=2,ERROR=3,FATAL=4, 默认开启所有级别LOG，运行中由配置文件设置级别
+    log::logLevel level = log::logLevel::DEBUG;
+    bool b_console = false;
+    int log_size = 1; //2MB
+    int file_count = 2;//2个LOG
+    int flush_ttl = 10;//10s刷一次
+    if (params.find("dir") != params.end()) {
+        log_path = params.at("dir");
+    }
+    if (params.find("level") != params.end()) {
+        int i = atoi(params.at("level").c_str());
+        if (i >= 0 && i <= 4)
+            level = (log::logLevel) i;
+    }
+    if (params.find("stderr") != params.end()) {
+        if (params.at("stderr") == "true")
+            b_console = true;
+    }
+    if (params.find("size") != params.end()) {
+        log_size = atoi(params.at("size").c_str());
+        if (log_size <= 0)
+            log_size = 1;
+    }
+    if (params.find("count") != params.end()) {
+        file_count = atoi(params.at("count").c_str());
+        if (file_count < 1)
+            file_count = 2;
+    }
+    if (params.find("ttl") != params.end()) {
+        flush_ttl = atoi(params.at("ttl").c_str());
+        if (flush_ttl < 1)
+            flush_ttl = 5;
+    }
+
+    log::getLog().installLog(log_path, level, b_console, log_size, file_count, flush_ttl, "xweb");
+    Infof("log init");
+    return true;
+}
+
+void initConfigDir(const unordered_map<string, string> &umapGlobalCfg) {
+    auto iter = umapGlobalCfg.begin();
+    for (; iter != umapGlobalCfg.end(); iter++) {
+        string key = iter->first;
+        if (stringStartWith(key, "dir")) {
+            mkdir(iter->second);
+        }
+    }
+}
+
+int main(int argc, char **argv) {
+    cmdline::parser p;
+
+    p.add<string>("cfg", 'f', "config file path", false, "config/global/config.json");
+    p.add("version", 'v', "show version");
+
+    p.parse_check(argc, argv);
+    if (p.exist("version")) {
+        cout << VERSION << endl;
+        return 0;
+    }
+
+    unordered_map<string, string> params;
+    XwebConfig *cfg = XwebConfig::Instance();
+
+    cfg->Init(p.get<string>("cfg"));
+    //初始化日志
+    cfg->GetModule("logger", params);
+
+    auto vs = splitString(argv[0], "/");
+    params["module"] = vs[vs.size() - 1];
+    initLog(params);
+    google::InitGoogleLogging(argv[0]);
+
+    unordered_map<string, string> globalCfg;
+    cfg->GetModule("global", globalCfg);
+    initConfigDir(globalCfg);
+
+    unordered_map<string, string> svrCfg;
+    cfg->GetModule("server", svrCfg);
+
+    unordered_map<string, string> cmdbCfg;
+    cfg->GetModule("xcmdb", cmdbCfg);
+
+    // 初始化操作日志
+    OpLog::Instance()->Init(globalCfg.at("file_oplog"));
+    OpLog::Instance()->writeOpLog("root", "system", "启动", "127.0.0.1", "系统启动", "成功", "xweb");
+
+    // 初始化驱动模板路径
+    loadManage::setTemplateDir(globalCfg["dir_drivers"], 5);
+
+    // 初始化CMDB
+    CmdbManager::Instance()->InitDb(globalCfg["dir_cmdb"]);
+    CmdbManager::Instance()->SetXboardAddr(globalCfg["addr_xboard"]);
+    CmdbManager::Instance()->SetXbrokerAddr(globalCfg["addr_xbroker"]);
+    CmdbManager::Instance()->SetXnorthAddr(globalCfg["addr_xnorth"]);
+
+    //初始化protocols.json 索引文件
+    CmdbManager::Instance()->InitProtocolsJsonFile(globalCfg["dir_protocol"], globalCfg["file_protocols"]);
+
+    //Com AI 初始化
+    ComIoManager::GetInstance()->Bind(globalCfg["file_com_io"]);
+
+    AuthManager::Instance()->Init(globalCfg["file_auth"]);
+
+    MultiBase base(15);
+
+    int xwebPort = 80;
+    int xcmdbPort = 6500;
+    if (svrCfg.find("port") != svrCfg.end()) {
+        xwebPort = atoi(svrCfg["port"].c_str());
+    }
+    if (cmdbCfg.find("port") != cmdbCfg.end()) {
+        xcmdbPort = atoi(cmdbCfg["port"].c_str());
+    }
+
+    XWebServer xwebServer(&base);
+    xwebServer.ServerBind(xwebPort);
+
+    XWebServer xcmdbServer(&base);
+    xcmdbServer.ServerBind(xcmdbPort);
+
+    Signal::signal(SIGTERM, [&] {
+        Infof("recved signal exit");
+        OpLog::Instance()->writeOpLog("root", "system", "停止", "127.0.0.1", "系统停止", "成功", "xweb");
+        base.exit();
+    });
+    base.loop();
+
+    return 0;
+}
+

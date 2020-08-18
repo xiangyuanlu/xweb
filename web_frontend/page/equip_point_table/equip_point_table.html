@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="equip_point_table.css">
+</head>
+<body>
+    <section id="app" v-cloak>
+        <header id="header" class="container-fluid clearfix">
+            <span class="title pull-left">
+                {{vars.driverFiles}}
+            </span>
+            <form class="form-inline pull-left">
+                <div class="form-group">
+                    <input type="text" class="form-control input-sm" ref="input" :placeholder="vars.searchPh" />
+                    <button class="btn btn-primary btn-sm" @click.prevent="search">{{vars.search}}</button>
+                </div>
+            </form>
+            <span class="pull-right">
+                <button class="btn btn-primary" @click="upload"> {{vars.import}} </button>
+                <button class="btn btn-primary" @click="multDownload"> {{vars.downloadM}} </button>
+            </span>
+        </header>
+        <main id="main">
+        </main>
+        <footer id="footer" class="container-fluid clearfix">
+            {{vars.show}}
+            <select id="pageSize" v-model="currentPageSize">
+                <option v-for="n in pageSize" :value="n" >{{ n }}</option>
+            </select>
+            {{vars.entries}}  {{vars.total}} {{total}} {{vars.record}}
+            <div class="pull-right" id="pagination"></div>
+        </footer>
+
+        <Modal v-model="importModal" :title="vars.importDriver" :auto="false" @on-ok="importFile">
+            <div class="importModal container-fluid clearfix">
+                <span class="pull-left"> {{vars.choose}}：</span>
+                <form class="form-inline pull-left" id="uploadForm" method="post" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <input type="text" class="form-control input-sm" v-model="fileName" :title="fileName" readonly>
+                        <button class="btn btn-primary btn-sm" @click.prevent="chooseFile('file')"> {{vars.browser}} </button>
+                        <input type="hidden" name="file_type" value="1">
+                        <input type="file" name="file_name" class="hide" ref="file" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+                    </div>
+                </form>
+            </div>
+        </Modal>
+        <Modal v-model="execModal" :title="vars.execDriver" :auto="false" @on-ok="execDriverFile">
+            <div class="importModal container-fluid clearfix">
+                <span class="pull-left"> {{vars.choose}}：</span>
+                <form class="form-inline pull-left" id="execForm" method="post" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <input type="text" class="form-control input-sm" v-model="fileName2" :title="fileName" readonly>
+                        <button class="btn btn-primary btn-sm" @click.prevent="chooseFile('file2')"> {{vars.browser}} </button>
+                        <input type="file" name="file_name" class="hide" ref="file2">
+                    </div>
+                </form>
+            </div>
+        </Modal>
+        <Modal v-model="progressModal" class-name="hide-footer" :title="vars.importDriver">
+            <div class="progressModal container-fluid clearfix">
+                <div class="import-progress" v-show="!errorMsg">
+                    <div class="clearfix">
+                    <span class="pull-left">
+                       {{vars.importing}}...
+                    </span>
+                    <span class="pull-right">
+                        {{progress}} %
+                    </span>
+                    </div>
+                    <div class="clearfix">
+                        <i-Progress status="success" :percent="progress" stroke-width="15" hide-info="true"></i-Progress>
+                    </div>
+                </div>
+                <div class="import-error" v-show="errorMsg">
+                    <p class="error-header">
+                        <Icon type="close-circled" size="30"></Icon>
+                        <span class="error-text"> {{vars.importFail}}！</span>
+                    </p>
+                    <p class="error-body">
+                        <textarea cols="30" rows="10" class="form-control" :value="errorMsg"></textarea>
+                    </p>
+                </div>
+            </div>
+        </Modal>
+        <Modal v-model="debugModal" class-name="debugModal" :title="vars.driverDebug" width="750">
+            <div class="container-fluid">
+                <div class="row debug-control clearfix">
+                    <div class="col-xs-4" class="commandTree" id="commandTree"></div>
+                    <!--<div class="col-xs-8" class="debug-console">-->
+                        <!--<div class="debug-console-header container-fluid">-->
+                            <!--<div class="row clearfix">-->
+                                <!--<form class="form-inline">-->
+                                    <!--<div class="form-group">-->
+                                        <!--&lt;!&ndash;{{vars.communicate}}：&ndash;&gt;-->
+                                        <!--&lt;!&ndash;<select class="form-control input-sm" v-model="connectType">&ndash;&gt;-->
+                                            <!--&lt;!&ndash;<option value="">{{vars.choosePlease}}</option>&ndash;&gt;-->
+                                            <!--&lt;!&ndash;<option v-for="i in connectTypeOptions" :value="i.value"> {{ i.text }} </option>&ndash;&gt;-->
+                                        <!--&lt;!&ndash;</select>&ndash;&gt;-->
+                                        <!--&lt;!&ndash;<button class="btn btn-primary btn-sm" @click.prevent="setParams" :disabled="!connectType">&ndash;&gt;-->
+                                        <!--<button class="btn btn-primary btn-sm" @click.prevent="setParams">-->
+                                            <!--{{vars.setParameter}}-->
+                                        <!--</button>-->
+                                    <!--</div>-->
+                                <!--</form>-->
+                            <!--</div>-->
+                            <!--<div class="row clearfix">-->
+                                <!--<button class="btn btn-primary btn-sm" :disabled="!connectType" @click.prevent="startDebug">{{vars.startDebug}}</button>-->
+                                <!--<button class="btn btn-primary btn-sm " @click.prevent="debugResult(2)">{{vars.debugPass}}</button>-->
+                                <!--<button class="btn btn-primary btn-sm" @click.prevent="debugResult(1)">{{vars.debugFail}}</button>-->
+                                <!--<template>-->
+                                    <!--<button v-show="debugMessage.length >= 1" class="btn btn-primary btn-sm"  @click="downloadResult">{{vars.save}}</button>-->
+                                    <!--<button v-show="debugMessage.length >= 1" class="btn btn-primary btn-sm"  @click="clearResult">{{vars.clear}}</button>-->
+                                    <!--<a href="" download="Debug_result.txt" class="hide" id="download" >-&#45;&#45;</a>-->
+                                <!--</template>-->
+
+                            <!--</div>-->
+                        <!--</div>-->
+                        <!--<div id="debug-console-body" class="debug-console-body container-fluid">-->
+                            <!--<pre v-for="i in debugMessage">{{i}}</pre>-->
+                        <!--</div>-->
+                    <!--</div>-->
+                    <div class="col-xs-8" class="debug-console">
+                        <button class="btn btn-primary btn-sm" @click.prevent="setParams">
+                            {{vars.setParameter}}
+                        </button>
+                        <button class="btn btn-primary btn-sm" :disabled="noCommand" @click.prevent="startDebug">
+                            {{ startDebugText }}</button>
+                        <button class="btn btn-primary btn-sm" :disabled="noDebug" @click="downloadResult">
+                            {{vars.saveError}}</button>
+                        <button class="btn btn-primary btn-sm" :disabled="noDebug" @click="clearResult">
+                            {{vars.clear}}</button>
+                        <div id="debug-console-body" class="debug-console-body container-fluid">
+                            <pre  v-for="item in debugMessage" :class="item.status ? 'red' : ''">{{item.text}}</pre>
+                        </div>
+                        <a href="" download="Debug_result.txt" class="hide" id="download" ></a>
+                    </div>
+                </div>
+                <div class="row debug-footer clearfix">
+                    <div class="col-xs-4">
+                        <input type="text" readonly :value="debugItem.device_info">
+                    </div>
+                    <div class="col-xs-8">
+                        <input type="text" readonly :value="connectParams">
+                    </div>
+                </div>
+            </div>
+        </Modal>
+        <Modal v-model="applyModal" class-name="applyModal" :title="vars.driverApplyTo" width="750">
+            <div class="content-main container-fluid">
+                <div class="content-list col-xs-8" >
+                    <p class="xzyysb">{{vars.xzyysb}}</p>
+                    <div id="content-list"></div>
+                    <p v-show="noDeviceTip == true" class="noDeviceTip">{{vars.nodevicetip}}</p>
+                </div>
+                <div class="content-checkboxs col-xs-4" >
+                    <div id="content-checkboxs">
+                        <p class="zdpz">{{vars.zdpz}}</p>
+                        <span v-for="i in checkItems" class="col-xs-6 span-item">
+                            <input  :name="i.name" :value="i.value" type="checkbox" :checked="false"> {{i.text}}</input>
+                        </span>
+                        <p class="imp-tip">{{vars.imp_tip}}</p>
+                    <!--<p v-for="item in checkItems">{{item.name}}</p>-->
+                    </div>
+                </div>
+            </div>
+            <div slot = "footer">
+                <button v-show="true" :disabled="hasDevices" class="btn btn-primary btn-sm"  @click="submitApplyDevices">{{vars.ope.apply}}</button>
+            </div>
+        </Modal>
+        <!--进度条和实时数据显示-->
+        <Modal v-model="progressPage" footer-hide="true" width="750" :closable="false" :title="vars.zzyy">
+            <div id="show-data" v-html="taskInfo"></div>
+            <i-progress :percent="currentPercent"></i-progress>
+        </Modal>
+        <!--显示错误信息，并且可以保存-->
+        <Modal v-model="errorPage" width="750" :title="vars.cwlb" >
+            <p slot="header" style="color: #ff0000;height: 40px; line-height: 40px;font-size: 20px">{{vars.cwlb}}</p>
+            <div id="error_list" v-html="errorList"></div>
+            <div slot = "footer">
+                <a href="" class="my-btn-hide" download="error_list.txt"  id="download_save" >{{vars.saveError}}}</a>
+                <button  class="btn btn-primary btn-sm"  @click="saveErrorList">{{vars.saveError}}</button>
+
+            </div>
+        </Modal>
+        <!--如果有任务在执行，提示并且调到上一次应用界面-->
+        <Modal v-model="taskRunning" width="750" :title="vars.repeatTip" footer-hide="true">
+            <p class="task-running-tip">
+               {{vars.repeatTipContent}}
+            </p>
+
+        </Modal>
+        <!--设置参数的ｍｏｄａｌ -->
+        <Modal :title="vars.setParameter" :auto="false" v-model="paramsConfigModal" class-name="paramsConfigModal" width="400" @on-ok="updateParams">
+            <!--协议参数-->
+            <form id="linkInfo" class="com-form form-horizontal clearfix">
+                <div class="setParmsTitle">{{ vars.protoParam}}</div>
+
+                <div class="protocol-param" v-if="showProtocol">
+
+                </div>
+            <!--通信参数-->
+                <div class="setParmsTitle">{{ vars.txcs}}</div>
+                    <div class="p-base-item">
+                    <span class="p-base-title"><i class="not-null">* </i>
+                        {{vars.txfs}}：
+                    </span>
+                        <span>
+                            <select v-model="connectMethod.current" filterable  class="p-base-input validate[required]" id="deviceNumber" @change="changeConnectMethod">
+                                <option v-for="item in connectMethod.list" :value="item.id" :key="item.id">{{ item.title }}</option>
+                            </select>
+                        </span>
+                    </div>
+                    <div class="connect_param">
+
+                    </div>
+                </form>
+        </Modal>
+    </section>
+    <script src="../../js/plugin/require/require.js"></script>
+    <script src="equip_point_table.js"></script>
+</body>
+</html>

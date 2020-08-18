@@ -1,0 +1,438 @@
+@CHARSET "UTF-8";
+section article span.username {background-image: url(image/user.png); background-size: contain; }
+section article span.password {background-image: url(image/password.png); background-size: contain; }
+section article span.language {background-image: url(image/language.png); }
+section input[type^="submit"] {
+    background-image: -moz-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -webkit-linear-gradient( 90deg, #0076ff 0%, #0076ff 0%, #0076ff 100%);
+    background-image: -ms-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+    border-radius: 5px;
+    line-height: 64px;
+    /*width: 59%;*/
+    width: 278px;
+    height: 64px;
+    /*margin-left: 13%;*/
+    margin-left: 9%;
+    cursor: pointer;
+}
+
+section article {
+    width: 99%;
+    height: 53px;
+    border: 0px solid #ffffff;
+    margin-bottom: 25px;
+    /*margin-left: 9%;*/
+}
+
+section article input {
+    font-size: 20px \9;
+    font-size: 2.0rem;
+    color: #ffffff;
+    line-height: 23px;
+    background-color: #202f68;
+    /*width: 65%;*/
+    width: 244px;
+    height: 18px;
+    background: transparent;
+    padding: 15px;
+    border: 2px solid #ffffff;
+    border-radius: 5px;
+    outline: none;
+    margin-left: 14px;
+}
+
+section article input[type="password"] {
+    letter-spacing: 5px;
+}
+
+
+
+
+/*顶部框架*/
+.t_top {background: #057cdd;}
+
+.t_top .action .menu .link {background: #057cdd; /* border-top: solid 1px #00ade8;border-left: solid 1px #00ade8; */}
+.t_top .action .menu .hove {background: #057cdd;margin-bottom: 2px;border-bottom: solid 4px #fff;}
+.t_top .action .menu .hove a {color: #ffffff;}
+
+/* .t_top .action .menu .hove .console strong { background-image: url(../../images/block_icon_blue/console_hove.png); }
+.t_top .action .menu .hove .available strong { background-image: url(../../images/block_icon_blue/available_hove.png); }
+.t_top .action .menu .hove .capacity strong { background-image: url(../../images/block_icon_blue/capacity_hove.png); }
+.t_top .action .menu .hove .change strong { background-image: url(../../images/block_icon_blue/change_hove.png); }
+.t_top .action .menu .hove .duty strong { background-image: url(../../images/block_icon_blue/duty_hove.png); }
+.t_top .action .menu .hove .efficiency strong { background-image: url(../../images/block_icon_blue/efficiency_hove.png); }
+.t_top .action .menu .hove .equipmentMonitor strong { background-image: url(../../images/block_icon_blue/equipmentMonitor_hove.png); position:relative;}
+.t_top .action .menu .hove .incident strong { background-image: url(../../images/block_icon_blue/incident_hove.png); }
+.t_top .action .menu .hove .knowledge strong { background-image: url(../../images/block_icon_blue/knowledge_hove.png); }
+.t_top .action .menu .hove .mcom strong { background-image: url(../../images/block_icon_blue/mcom_hove.png); }
+.t_top .action .menu .hove .newAsset strong { background-image: url(../../images/block_icon_blue/newAsset_hove.png); }
+.t_top .action .menu .hove .problem strong { background-image: url(../../images/block_icon_blue/problem_hove.png); }
+.t_top .action .menu .hove .report strong { background-image: url(../../images/block_icon_blue/report_hove.png); }
+.t_top .action .menu .hove .servicedesk strong { background-image: url(../../images/block_icon_blue/servicedesk_hove.png); }
+.t_top .action .menu .hove .servicelevel strong { background-image: url(../../images/block_icon_blue/servicelevel_hove.png); }
+.t_top .action .menu .hove .workorder strong { background-image: url(../../images/block_icon_blue/workorder_hove.png); }
+.t_top .action .menu .hove .system strong { background-image: url(../../images/block_icon_blue/system_hove.png); }
+.t_top .action .menu .hove .overhaul strong { background-image: url(../../images/block_icon_blue/overhaul_hove.png); }
+.t_top .action .menu .hove .finereport strong { background-image: url(../../images/block_icon_blue/finereport_hove.png); }
+.t_top .action .menu .hove .inout strong { background-image: url(../../images/block_icon_blue/inout_hove.png); } */
+.t_top .action .miniMenu {
+    background:#057cdd;
+    width:40px !important;
+    /* border-top: solid 1px #00ade8;
+    border-left: solid 1px #00ade8;
+    border-right: solid 1px #00ade8; */
+}
+
+/*下拉菜单*/
+.navList span {background-image:url("../../images/arrow_up_demo.png");}
+
+.navList ul {border:1px solid #1780A7; }
+.navList ul li {background: #057cdd;border-top:1px solid #00ade8; }
+.navList ul li a:hover{color: #00769e;}
+
+/* .navList ul li .system:hover{background-image: url(../../images/block_icon_blue/system_hove.png);}
+.navList ul li .console:hover{background-image: url(../../images/block_icon_blue/console_hove.png);}
+.navList ul li .available:hover{background-image: url(../../images/block_icon_blue/available_hove.png);}
+.navList ul li .capacity:hover{background-image: url(../../images/block_icon_blue/capacity_hove.png);}
+.navList ul li .change:hover{background-image: url(../../images/block_icon_blue/change_hove.png);}
+.navList ul li .duty:hover{background-image: url(../../images/block_icon_blue/duty_hove.png);}
+.navList ul li .efficiency:hover{background-image: url(../../images/block_icon_blue/efficiency_hove.png);}
+.navList ul li .equipmentMonitor:hover{background-image: url(../../images/block_icon_blue/equipmentMonitor_hove.png);}
+.navList ul li .incident:hover{background-image: url(../../images/block_icon_blue/incident_hove.png);}
+.navList ul li .knowledge:hover{background-image: url(../../images/block_icon_blue/knowledge_hove.png);}
+.navList ul li .mcom:hover{background-image: url(../../images/block_icon_blue/mcom_hove.png);}
+.navList ul li .newAsset:hover{background-image: url(../../images/block_icon_blue/newAsset_hove.png);}
+.navList ul li .problem:hover{background-image: url(../../images/block_icon_blue/problem_hove.png);}
+.navList ul li .report:hover{background-image: url(../../images/block_icon_blue/report_hove.png);}
+.navList ul li .servicedesk:hover{background-image: url(../../images/block_icon_blue/servicedesk_hove.png);}
+.navList ul li .servicelevel:hover{background-image: url(../../images/block_icon_blue/servicelevel_hove.png);}
+.navList ul li .workorder:hover{background-image: url(../../images/block_icon_blue/workorder_hove.png);}
+.navList ul li .finereport:hover{background-image: url(../../images/block_icon_blue/finereport_hove.png);}
+.navList ul li .overhaul{background-image: url(../../images/block_icon_blue/overhaul_hove.png);} */
+
+
+/*---信息栏设置菜单下拉---*/
+.settingList li:hover{background-color:#4ea6ed;}
+
+.warnList li:hover{background-color:#4ea6ed;}
+
+.informList li:hover{background-color:#4ea6ed;}
+
+/*侧边栏*/
+.l_left .switch_nav {background:#4ea6ed;}
+.l_left .section {border-top:1px solid #3DC4E7;}
+.l_left .aside {background: #4ea6ed;border-bottom:solid 1px #2c81c7;}
+.l_left .article {background: #95a1b3; }
+.l_left .article a {border-bottom: solid 1px #ffffff; }
+
+.aside_highlight_background{background-color: #4ea6ed !important;}
+/*主内容区*/
+.nav0 .navbj1{
+    background-image: -moz-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -webkit-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -ms-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+    border-bottom: 3px solid #0571a1;
+}
+.nav0 .navbj1 .ceng{background:#4ea6ed;}
+.nav0 .navbj1 .ceng a{border-bottom:solid 1px #42addc;}
+.nav0 .navbj2{background-color:#057cdd;}
+
+.main .nav00 .navbj1 {
+    background-image: -moz-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -webkit-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -ms-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+    border-bottom: 3px solid #0571a1;
+}
+
+.eventSwitchBar{
+    background-color: #057cdd;
+}
+
+.D_oBorderBlue {border:solid 1px #4ea6ed}
+.D_oBorderBlue_tag {border:solid 1px #eff5f9; }
+
+.D_oboxTitleBlue {background: #eff5f9;color:#333333 !important; }
+.oboxTitleBlue {background: #eff5f9; }
+.D_oboxTitleBlue:after {background: #eff5f9;color:#333333 !important; }
+
+.box_style_default .header_normal{background:#4ea6ed;}
+
+.select .selectChoose{background: #eff5f9; }
+
+.titleBackground{background: #eff5f9;}
+.D_errorButton{margin-top:20px;background:#4ea6ed;color:#fff;font-weight:normal;border-radius:5px;border-color:#0282ce;}
+
+/*设施监控图表搜索范围*/
+.search_range button{
+    background-image: -moz-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -webkit-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -ms-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+    cursor:pointer;
+}
+/*more*/
+.D_more {
+    float: right;
+    padding: 3px 8px;
+    background: #4ea6ed !important;
+    color: #ffffff;
+    background-position: 0%;
+    font-family: Arial, "微软雅黑";
+    padding: 0 20px;
+    height: 22px;
+    text-align: center;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    border-radius: 2px;
+}
+.D_more a {
+    text-decoration: none !important;
+}
+
+/*刀片刀箱*/
+.checked_class{background:lightgray/*#4cc0f2 !important*/; z-index: 5;}
+/*机房3D*/
+.roomViewRight li{
+    background-color:#D6F0FD;
+}
+.roomViewRight li.selected{
+    background-color:#4ea6ed;
+    color:#fff;
+}
+.roomTitile{
+    background:#4ea6ed;
+}
+/*向导操作*/
+.mod_step_nav{ border-bottom:2px solid #4ea6ed;}
+.mod_step_nav li:first-child[class$="current"]:before{background-image: url("../../images/guide/normal_str_blue.png");}
+.mod_step_nav li:last-child[class$="current"]:after{background-image: url("../../images/guide/normal_end_blue.png");}
+.mod_step_nav .mod_step_nav_current{background-image: url("../../images/guide/normal_mid_blue.png");}
+.mod_step_nav .mod_step_nav_current:before{background-image: url("../../images/guide/normal_mid_str_blue.png");}
+.mod_step_nav .mod_step_nav_current:after{background-image: url("../../images/guide/normal_mid_end_blue.png");}
+/*------弹出框样式-------*/
+.D_dialog .D_table thead th,.D_dialog .D_table thead td{background:#eff5f9;}
+.D_dialog .D_table tbody {background:#ffffff;}
+
+.D_dialog .D_normalSearch {
+    background-image: -moz-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -webkit-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -ms-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+}
+/*------弹出框底部按钮-------*/
+.D_dialog .D_dialog_foot button {
+    background-image: -moz-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -webkit-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -ms-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+    /* box-shadow: 0px 3px 0px 0px #0571a1;  */
+}
+/*高级查询表单*/
+/*---------弹出框内容为表单----------*/
+.D_table_form .D_table_header {background-color:#eff5f9;}
+.D_table_form th{background-color:#eff5f9;}
+/*---------弹出框内容为列表----------*/
+.D_table_list thead tr th,.D_table_list thead tr td{background-color:#eff5f9;}
+.D_table_list tbody tr {background:#ffffff;}
+/*------------------首页模块页面---------------------*/
+.D_home_content .box_style_default { border:solid 1px #4ea6ed}
+.D_home_content .panel-heading {background: #4ea6ed; }
+.D_home_content .panel-heading:after {background: #4ea6ed;}
+
+.D_home_content table thead tr td,.D_home_content table thead tr th {background:#eff5f9;}
+
+/*************************列表页面***********************/
+.D_main .D_content .D_table thead tr th,.D_main .D_content .D_table thead tr td{background-color:#eff5f9;}
+/*-------列表页面查询、操作区-------*/
+/*-------查询区------*/
+/*-------操作区------*/
+.D_main .D_content .D_ForButton {
+    background-image: -moz-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -webkit-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -ms-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+    /* box-shadow: 0px 3px 0px 0px #0571a1;  */
+}
+.D_main .D_content .D_OperateButton .D_ForButton_lt {
+    background-image: -moz-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -webkit-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -ms-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+    /* box-shadow: 0px 2px 0px 0px #0571a1; */
+}
+.D_main .D_content .D_content_title .D_normalSearch {
+    border: 0px;
+    color:#ffffff;
+    background-image: -moz-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -webkit-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -ms-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+}
+.D_main .D_content .D_OperateButton{
+    background:#ffffff;
+    border:0px;
+    padding-left: 0px;}
+/*表单页面*/
+/*---------------------普通分列表单-----------------------*/
+.D_inner_table .D_table_header {background-color:#eff5f9;}
+.D_inner_table th {background-color:#eff5f9;}
+/****************tag页面****************/
+.D_content .D_content_title_tag .D_normalSearch{
+    background-image: -moz-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -webkit-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -ms-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+}
+.D_content .D_content_title_tag .D_OperateButton {background:#ffffff;}
+/*-------------------tag页面内容--------------------*/
+.D_iframe_content_tag { border:0px;}
+.D_content_tag .D_OperateButton {background:#ffffff;border:0px;padding-left: 0px;}
+.D_content_tag .D_OperateButton .D_ForButton_lt {
+    background-image: -moz-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -webkit-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -ms-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+    /* box-shadow: 0px 2px 0px 0px #0571a1;  */
+}
+/*--------------------tag列表----------------------*/
+.D_content_tag .D_table_tag thead tr {background:#eff5f9;border-top: 1px solid #999999;}
+/*--------tag表单---------*/
+.D_content_tag .D_inner_table_tag .D_table_header {background-color:#ffffff;}
+.D_content_tag .D_inner_table_tag th {background-color:#eff5f9;}
+/*---------tag容量特殊页面-----------*/
+.D_content_tag .D_inner_cabinet_table_tag .D_table_header {background-color:#eff5f9;}
+.D_content_tag .D_inner_cabinet_table_tag th{background-color:#D6F2FE;}
+
+/*********表单页脚***********/
+.D_form_foot .D_form_foot_button {
+    background-image: -moz-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -webkit-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -ms-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+    /* box-shadow: 0px 3px 0px 0px #0571a1;  */
+}
+/*****tag标签*****/
+.D_BoxTag li {background-color: #ffffff; /* border-top: 1px solid #50B1DB; border-left: 1px solid #50B1DB; border-right: 1px solid #50B1DB; */}
+.D_BoxTag .D_tagSelected { background-color: #ffffff;border-bottom: 3px solid #057cdd;}
+.D_BoxTag .D_tagSelected a { background: #ffffff;color: #333333; /* border-color:#4ea6ed; */}
+.D_BoxTag .D_tagSelected a:hover { background: #ffffff;background-color: #ffffff;color:#333333;}
+
+.D_BoxTag li a {
+    padding: 5px 15px;
+    color: #333333;
+    line-height: 30px;
+    font-size: 14px;
+    border: 0px;
+    background-color: #ffffff;
+}
+.D_BoxTag li a:hover{
+    background-color: #ffffff;
+    color: #666666;
+}
+
+
+/*----------查看与树同时存在的页面样式------------*/
+.D_view_tree_title { background:#eff5f9;}
+
+/*2D3D切换按钮*/
+.viewChange_button{background-color: #D6F0FD;}
+.viewChange_button .selected{background-color: #4ea6ed;}
+
+/*****知识库页面样式*****/
+.D_box_style .D_header_normal{background:#4ea6ed;}
+
+.D_main .D_content .D_knowledge_title {border-bottom-color:#4ea6ed;}
+
+.D_home_info_left .D_home_info_title{background:#4ea6ed;}
+
+.D_home_info_left .D_home_info_content .D_home_info_item .D_home_info_item_title{background:#D6F2FE;}
+
+.D_BoxTag .D_ForButton_lt{
+    background-image: -moz-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -webkit-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -ms-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+    box-shadow: 0px 3px 0px 0px #0571a1;
+}
+
+.D_contentLeft{border:1px solid #4ea6ed;}
+
+.D_contentLeft .D_formOperation{background:#4ea6ed;}
+
+.D_contentLeft .D_knowledge_block_title{background:#D6F2FE;}
+
+.D_box_style .D_header_normal{background:#4ea6ed;}
+
+.D_hideAndShow{background-color:#eff5f9; cursor:pointer;}
+
+/***artDialog插件样式***/
+.aui_title{background-color:#eff5f9 !important;color:#333333;  height: 40px;line-height: 40px;}
+.aui_state_focus .aui_title { color:#333333 !important; }
+.aui_buttons button{
+    background-image: -moz-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -webkit-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -ms-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+    /* box-shadow: 0px 2px 0px 0px #0571a1;  */
+    border-radius: 2px;
+}
+.aui_buttons{
+    padding: 8px 25px;
+}
+
+/*****能效管理页面样式*****/
+/*能耗数据*/
+.main .table table .thead{background:#009bd7;}
+.main .yuan.right button {
+    background-image: -moz-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -webkit-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -ms-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+}
+/*对比分析*/
+.main .table .nav1 .button{
+    background-image: -moz-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -webkit-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -ms-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+}
+.main .nav1-anniu samp .button,.nav1-anniu small .button{
+    background-image: -moz-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -webkit-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -ms-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+}
+/*幽灵服务器*/
+.main .table .list1 input{
+    background-image: -moz-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -webkit-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    background-image: -ms-linear-gradient( 90deg, rgb(45,165,218) 0%, rgb(37,155,207) 0%, rgb(57,185,241) 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+}
+/*节能控制*/
+.main .table thead{background-color:#d6f2ff;}
+
+/*****设施监控页面样式*****/
+.room-name{background-color: #D6F2FE;}
+.mod_operation{border: 0px;}
+button.xbdia_state_highlight { color: #FFF;
+    background: #2288cc;
+    background-image: -moz-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -webkit-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    background-image: -ms-linear-gradient( 90deg, #4ea6ed 0%, #4ea6ed 0%, #4ea6ed 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+    /* text-shadow: -1px -1px 1px #1c6a9e; */
+}
+/* button.xbdia_state_highlight:hover { color:#FFF; border-color:#0F3A56; } */
+button.xbdia_state_highlight:active { border-color:#1c6a9e;
+    background-image: -moz-linear-gradient( 90deg, #057cdd 0%, #057cdd 0%, #057cdd 100%);
+    background-image: -webkit-linear-gradient( 90deg, #057cdd 0%, #057cdd 0%, #057cdd 100%);
+    background-image: -ms-linear-gradient( 90deg, #057cdd 0%, #057cdd 0%, #057cdd 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#39B9F1', endColorstr='#259BCF');
+}

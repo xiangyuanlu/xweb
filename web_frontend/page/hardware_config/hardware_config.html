@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>硬件配置</title>
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="hardware_config.css">
+</head>
+<body>
+<section id="app"
+         class="p-reportTemplate"
+         transition="p-reportTemplate">
+    <div class="p-reportTemplate__right">
+        <div class="p-reportTemplate__right-title u-clearfix" :data-title="i18n.comList">
+            <label class="p-reportTemplate__table-sum">{{tableSum}}</label>
+        </div>
+        <div class="p-reportTemplate__right-content">
+            <div class="p-reportTemplate__table">
+                <div v-el:table></div>
+            </div>
+        </div>
+
+        <div class="p-reportTemplate__right-title u-clearfix" :data-title="i18n.ioList">
+            <label class="p-reportTemplate__table-sum">{{tableSum}}</label>
+        </div>
+        <div class="p-reportTemplate__right-content">
+            <div class="p-reportTemplate__table">
+                <div v-el:table2></div>
+            </div>
+        </div>
+
+        <div id="battery-table">
+            <div class="p-reportTemplate__right-title u-clearfix" :data-title="i18n.battery">
+                <label class="p-reportTemplate__table-sum">{{tableSum}}</label>
+            </div>
+            <div class="p-reportTemplate__right-content">
+                <div class="p-reportTemplate__table">
+                    <div v-el:table3></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="save-btn">
+            <button class="p-link-add-save btn-save"> {{ i18n.bc}}</button>
+        </div>
+    </div>
+</section>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="hardware_config.js"></script>
+</body>
+</html>

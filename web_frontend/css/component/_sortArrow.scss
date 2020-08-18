@@ -1,0 +1,24 @@
+@import "sharps";
+
+@mixin sort-arrow($size: 5px, $color: #057cdd) {
+  position: relative;
+  &::before {
+    position: absolute;
+    top: -$size / 2;
+    left: 0;
+    content: "";
+    cursor: pointer;
+    @include triangle(top, $size, $color);
+  }
+  &::after {
+    position: absolute;
+    bottom: -$size / 2;
+    left: 0;
+    content: "";
+    cursor: pointer;
+    @include triangle(bottom, $size, $color);
+  }
+}
+.c-sortArrow {
+  @include sort-arrow();
+}

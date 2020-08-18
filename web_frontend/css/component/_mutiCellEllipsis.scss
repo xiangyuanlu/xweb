@@ -1,0 +1,7 @@
+@mixin m-cell-ellipsis($clamp: 3) {
+  overflow : hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box!important;
+  -webkit-line-clamp: $clamp;
+  -webkit-box-orient: vertical;
+}

@@ -1,0 +1,333 @@
+'use strict';
+
+require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog', 'alert_dialog', 'ajax_service', 'loading'], function (Vue, vars, $, simpleDialog, AlertDialog, ajax, loading) {
+    function getProductInfo() {
+        var x_product = "";
+        $.ajax({
+            url: ctx + "/api/v2/system/info/env.js",
+            type: 'GET',
+            async: false,
+            timeout: 3000,
+            contentType: "*/*;charset=UTF-8",
+            success: function success(info) {
+                x_product = info.match(/PRODUCT:'(.+)',/);
+                if (x_product && x_product.length > 1) {
+                    x_product = x_product[1];
+                } else {
+                    x_product = "gu";
+                }
+            },
+            error: function error(json, textStatus) {
+                x_product = "gu";
+            }
+        });
+        return x_product;
+    };
+    var Product = getProductInfo();
+    var TAB_LIST = [{
+        name: vars.northServeMQ,
+        method: 1,
+        url: "../north_interface_GU/north_interface_GU.html"
+    }];
+
+    var GET_LIST_URL = "/api/v2/configs/xbroker/xnorth:list"; // 获取北向平台实例出来子系统模块的配置list
+    var ITEM_URL = "/api/v2/configs/xbroker/xnorth/"; // 单项配置的url
+    var vm = new Vue({
+        el: '.north_main',
+        data: {
+            tabList: {
+                current: 0,
+                list: TAB_LIST
+            },
+            i18n: vars,
+            interfaceList: {
+                current: 0,
+                list: []
+            },
+            showGu: true,
+            frameSrc: "",
+            loadingInstance: new loading() ,
+            showDetailErrorBox: false,
+            contentTitle:"",
+            contentDetail:"",
+            showMore: false,
+            addInterfaceShow:true
+        },
+        // 加载效果实例
+        methods: {
+            //切换tab事件
+            toTab: function toTab(index) {
+                this.tabList.current = index;
+                if (this.tabList.list[index].method == 1) {
+                    getInterface().then(function (data) {
+                        vm.showGu = true;
+                        setFrameSrc(data);
+                    })['catch'](function (error) {
+                        getCatch(error);
+                    });
+                }
+            },
+            checkInterface: function checkInterface(index) {
+                this.interfaceList.current = index;
+                this.frameSrc = this.tabList.list[this.tabList.current].url + "?id=" + encodeURIComponent(this.interfaceList.list[this.interfaceList.current].id) + "&ip=" + encodeURIComponent(this.interfaceList.list[this.interfaceList.current].target);
+            },
+            deleteInterface: function deleteInterface(id, ip) {
+                AlertDialog.confirmBox({
+                    title: vars.notify, //配置title内容，默认值为：确认框
+                    detail: vars.sureToDeleteThisConfig, //显示的提示信息，可以传入html字符串
+                    confirm: vars.confirm, //确认按钮文本默认确定
+                    cancel: vars.cancel, //取消按钮文本默认不展示
+                    confirmFn: function confirmFn() {
+                        _deleteInterface(id, ip);
+                    }
+                });
+            },
+            addNewInterface: function addNewInterface() {
+                this.frameSrc = this.tabList.list[this.tabList.current].url;
+                this.interfaceList.current = 99999999999;
+                $(".tab-right").find("iframe").contents()[0].location.reload();
+            },
+            relink: function relink(data) {
+                AlertDialog.confirmBox({
+                    title: vars.notify, //配置title内容，默认值为：确认框
+                    detail: vars.sureRelink, //显示的提示信息，可以传入html字符串
+                    confirm: vars.confirm, //确认按钮文本默认确定
+                    cancel: vars.cancel, //取消按钮文本默认不展示
+                    confirmFn: function confirmFn() {
+                        var param = data.param;
+                        var id = data.id;
+                        let url = '/api/v2/configs/xbroker/xnorth/'+ id +':refresh'
+                        ajax.post(url, {
+                            id: data.guid
+                        }).then(function (res) {
+                            if (res.error_code == "00") {
+                                simpleDialog.success(vars.relinkS);
+                            }
+                        })['catch'](function (err) {
+                            simpleDialog.error(vars.relinkF);
+                        });
+                    }
+                });
+            },
+            updateStatus: function updateStatus() {
+                // var type = this.showGu ? '2' : '3';
+                getInterface().then(function (data) {
+                    vm.interfaceList.list = vm.formatJson(data);
+                    // vm.interfaceList.list.forEach(item => {
+                    //     item.breakPoint = item.breakPoint;
+                    //     item.continueTime = item.continueTime == 0.5 ? vm.i18n.halfDay : item.continueTime + vm.i18n.day;
+                    // });
+                    vm.interfaceList.list.forEach(function(i, index){
+                        vm.updateItemStatus(i.id, index);
+                    });
+                });
+            },
+            showAlertDialog: function showAlertDialog(text, contentStyle, _confirmFn, _cancelFn) {
+                if (contentStyle === undefined) contentStyle = { 'textAlign': 'center', 'lineHeight': '92px' };
+
+                AlertDialog.confirmBox({
+                    title: vars.notify, //配置title内容，默认值为：确认框
+                    detail: text, //显示的提示信息，可以传入html字符串
+                    contentStyle: contentStyle,
+                    confirm: vars.confirm, //确认按钮文本默认确定
+                    cancel: vars.cancel, //取消按钮文本默认不展示
+                    confirmFn: function confirmFn() {
+                        if (typeof _confirmFn == 'function') {
+                            _confirmFn();
+                        }
+                    },
+                    cancelFn: function cancelFn() {
+                        if (typeof _cancelFn == 'function') {
+                            _cancelFn();
+                        }
+                    }
+                });
+            },
+            /**
+             * 获取正确的展示数据
+             * @param arr 需要转换的数据
+             * @returns {Array} 转换后的数据
+             */
+            formatJson:function formatJson(arr){
+                try {
+                    if(!arr || arr.length ==0){
+                        return [];
+                    }
+                    var resultArr = [];
+                    arr.forEach(function(i){
+                        var obj = JSON.parse(i.payload);
+                        var param = {};
+                        for(var k in obj){
+                            param[k] = obj[k];
+                        }
+                        param.id = i.ID;
+                        resultArr.push(param);
+                    });
+                }catch (e){
+                    resultArr = [];
+                }
+                return resultArr;
+            },
+            showDetailError:function showDetailError(){
+                this.showMore = !this.showMore;
+            },
+            renderDetailInfo: function renderDetailInfo(info){
+                this.showDetailErrorBox = true;
+                this.contentTitle = info.main;
+                this.contentDetail = info.more;
+            },
+            closeMoreBox: function closeMoreBox(){
+                this.showDetailErrorBox = false;
+            },
+            updateItemStatus: function updateItemStatus(id, index){
+                var _this = this;
+                ajax.get(ITEM_URL + id+ ":check").then(function(json){
+                    if(!json.code || json.code == 0){
+                        if(json.status){
+                            var item = JSON.parse(JSON.stringify(_this.interfaceList.list[index]));
+                            item.status = json.status.toLowerCase();
+                            _this.interfaceList.list.$set(index, item);
+                        }
+                    }
+                }).catch(function(err){
+
+                });
+            }
+        },
+        ready: function ready() {
+            var _this = this;
+
+            getInterface().then(function (data) {
+                data = _this.formatJson(data);
+                vm.interfaceList.list = data;
+                // vm.interfaceList.list.forEach(item => {
+                //     item.breakPoint = item.breakPoint ? vm.i18n.open : vm.i18n.close;
+                //     item.continueTime = item.continueTime == 0.5 ? vm.i18n.halfDay : item.continueTime + vm.i18n.day;
+                // });
+                vm.interfaceList.list.forEach(function(i, index){
+                    vm.updateItemStatus(i.id, index);
+                });
+                if (data.length > 0) {
+                    vm.frameSrc = vm.tabList.list[0].url + "?id=" + data[0].id + "&ip=" + data[0].target;
+                } else {
+                    vm.frameSrc = vm.tabList.list[0].url;
+                }
+            })['catch'](function (error) {
+                getCatch(error);
+            });
+            setInterval(function () {
+                vm.interfaceList.list.forEach(function(i, index){
+                    vm.updateItemStatus(i.id, index);
+                });
+            }, 15 * 1000);
+        }
+    });
+
+    /**
+     * 设置frame的目标地址
+     * @param data
+     */
+    function setFrameSrc(data) {
+        vm.interfaceList.list =  vm.formatJson(data);
+        vm.interfaceList.current = 0;
+
+        if (data.length > 0) {
+            vm.frameSrc = vm.tabList.list[vm.tabList.current].url + "?id=" + data[0].id + "&ip=" + data[0].target;
+        } else {
+            vm.frameSrc = vm.tabList.list[vm.tabList.current].url;
+        }
+    }
+
+    /**
+     * 获得捕获异常的处理
+     * @param error
+     */
+    function getCatch(error) {
+        if (error.message == "timeout") {
+            simpleDialog.showBox({
+                boxType: 'error',
+                time: 2000,
+                text: vars.timeout
+            });
+        } else {
+            simpleDialog.showBox({
+                boxType: 'error',
+                time: 2000,
+                text: vars.searchFail
+            });
+        }
+    }
+
+    //根据method的值（1/2）得到连接,返回查询结果
+    function getInterface() {
+        return new Promise(function (resolve, reject) {
+            $.ajax({
+                url: GET_LIST_URL,
+                type: "GET",
+                contentType: "*/*;charset=UTF-8",
+                async: true,
+                processData: false,
+                timeout: 10000,
+                success: function success(data) {
+                    if (data) {
+                        resolve(data.configs);
+                    }
+                    if(data.configs.length >= 5){
+                        vm.addInterfaceShow = false;
+                    }
+                }, error: function error(_error, textStatus) {
+                    if (textStatus == "timeout") {
+                        reject(new Error("timeout"));
+                    } else {
+                        reject(new Error("fail"));
+                    }
+                }
+            });
+        });
+    }
+
+    function _deleteInterface(id) {
+        $.ajax({
+            url: ITEM_URL + encodeURIComponent(id),
+            type: "DELETE",
+            contentType: "*/*;charset=UTF-8",
+            async: true,
+            processData: false,
+            success: function success(data) {
+                if(data && data.error_code=="00"){
+                    simpleDialog.showBox({
+                        boxType: 'ok',
+                        time: 3000,
+                        text: vars.deleteSuccess
+                    });
+                    removeAlertDialog();
+                    vm.interfaceList.list.splice(vm.interfaceList.current, 1);
+                    if (vm.interfaceList.list.length > 0) {
+                        vm.interfaceList.current = 0;
+                        vm.frameSrc = vm.tabList.list[vm.tabList.current].url + "?id=" + vm.interfaceList.list[vm.interfaceList.current].id + "&ip=" + vm.interfaceList.list[vm.interfaceList.current].target;
+                    } else {
+                        vm.frameSrc = vm.tabList.list[vm.tabList.current].url;
+                    }
+                    if (vm.interfaceList.list.length >= 5){
+                        vm.addInterfaceShow = false;
+                    }else {
+                        vm.addInterfaceShow = true;
+                    }
+                }
+                if (vm.interfaceList.list.length >= 5){
+                    vm.addInterfaceShow = false;
+                }else {
+                    vm.addInterfaceShow = true;
+                }
+            }
+
+        });
+    }
+
+    window.showAlertDialog = function showAlertDialog(option){
+        AlertDialog.boardBox(option);
+    };
+    window.vm = vm;
+});
+
+//# sourceMappingURL=north_interface.js.map

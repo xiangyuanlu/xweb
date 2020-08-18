@@ -1,0 +1,9 @@
+{
+	"error_code": "00",
+	"error_msg": "Succeed",
+	"data": {
+		"enable_device_authentication": {
+			"enable_device_authentication": false
+		}
+	}
+}

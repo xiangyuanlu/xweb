@@ -1,0 +1,31 @@
+#  debug
+rm -rf web_frontend.tar.gz
+tar -czvf web_frontend.tar.gz web_frontend
+
+#connect root xbrother 192.168.29.226
+connect root xbrother 192.168.2.21
+done
+
+rm -rf /xbrother/app/xweb/web_frontend
+put web_frontend.tar.gz /xbrother/app/xweb
+cd /xbrother/app/xweb; tar -zxvf web_frontend.tar.gz
+rm -rf /xbrother/app/xweb/web_frontend.tar.gz
+release_all
+rm -rf web_frontend.tar.gz
+
+
+
+## release
+#make webpack
+#
+#connect root xbrother 192.168.29.226
+#done
+#
+#rm -rf /xbrother/app/xweb/web_frontend
+#put www.tar.gz /xbrother/app/xweb
+#cd /xbrother/app/xweb; tar -zxvf www.tar.gz
+#rm -rf /xbrother/app/xweb/www.tar.gz
+#mv /xbrother/app/xweb/www /xbrother/app/xweb/web_frontend
+#release_all
+#rm -rf www.tar.gz
+

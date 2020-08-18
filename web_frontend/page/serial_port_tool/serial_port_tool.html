@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>serial port tool</title>
+    <link rel="stylesheet" href="../../js/component/checkbox/checkbox.css"/>
+    <link rel="stylesheet" href="serial_port_tool.css"/>
+    <script src="../../path.config.js"></script>
+    <style>
+        [v-cloak] {
+            display: none;
+        }
+    </style>
+</head>
+<body style="font-family: microsoft YaHei, Arial;margin: 0;padding: 0;font-size: 14px;height: 100%;">
+<div id="serial-port">
+    <div id="content" class="formular validationEngineContainer" v-cloak style="margin: 15px 20px 15px 15px;">
+        <div style="height: 50px"><span
+                style="font-size: 16px;line-height: 50px;margin-left: 5px">{{ i18n.ckgj }}</span></div>
+        <div class="serial-port-tool-spilt-line"><span>{{ i18n.cssz }}</span></div>
+        <div style="height: 255px">
+            <div class="serial-port-basic-name">
+                <span style="color: red">*</span><label>{{ i18n.ckdz }}</label><span class="colon">:</span>
+            </div>
+            <div class="serial-port-basic-content">
+                <select id="com" v-model="com">
+                </select>
+                <input v-model="com" class="coston-input validate[required,custom[com]]"
+                       data-prompt-position="topLeft:-100,0">
+            </div>
+            <div class="serial-port-basic-name">
+                <span style="color: red">*</span><label>{{ i18n.btl }}</label><span class="colon">:</span>
+            </div>
+            <div class="serial-port-basic-content">
+                <select id="baudrate" v-model="basicData.baudrate">
+                </select>
+                <input v-model="basicData.baudrate" class="coston-input  validate[required,custom[baudrate]]"
+                       data-prompt-position="topLeft:-100,0">
+            </div>
+            <div class="serial-port-basic-name">
+                <span style="color: red">*</span><label>{{ i18n.sjw }}</label><span class="colon">:</span>
+            </div>
+            <div class="serial-port-basic-content ">
+                <select id="databits" v-model="basicData.databits">
+                </select>
+            </div>
+            <div class="serial-port-basic-name">
+                <span style="color: red">*</span><label>{{ i18n.jyw }}</label><span class="colon">:</span>
+            </div>
+            <div class="serial-port-basic-content">
+                <select id="parity" v-model="basicData.parity">
+                </select>
+            </div>
+            <div class="serial-port-basic-name">
+                <span style="color: red">*</span><label>{{ i18n.tzw }}</label><span class="colon">:</span>
+            </div>
+            <div class="serial-port-basic-content ">
+                <select id="stopbits" v-model="basicData.stopbits">
+                </select>
+            </div>
+            <div class="serial-port-basic-name">
+                <span style="color: red">*</span><label>{{ i18n.jyfs }}</label><span class="colon">:</span>
+            </div>
+            <div class="serial-port-basic-content ">
+                <input class="input" value="i18n.wjyfs" disabled="disabled" id="serial-port-basic-chenck-type"/>
+                <span class="table-textbtn"style="font-size: 12px;cursor: pointer;" @click="showAlert()">{{ i18n.xg }}</span>
+            </div>
+            <div class="serial-port-basic-name">
+                <span style="color: red">*</span><label>{{ i18n.lkz }}</label><span class="colon">:</span>
+            </div>
+            <div class="serial-port-basic-content ">
+                <select id="flow_control" v-model="basicData.flow_control">
+                </select>
+            </div>
+            <div class="serial-port-basic-name">
+                <span style="color: red">*</span><label>{{ i18n.sr }}</label><span class="colon">:</span>
+            </div>
+            <div class="serial-port-basic-content">
+                <label><input name="input" type="radio" value="0" v-model="basicData.send_code_type"/>{{ i18n.srhex
+                    }}</label>
+                <label><input name="input" type="radio" value="1" v-model="basicData.send_code_type"/>{{ i18n.srasc
+                    }}</label>
+            </div>
+            <div class="serial-port-basic-name">
+                <label>{{ i18n.cssj }}</label><span class="colon">:</span>
+            </div>
+            <div class="serial-port-basic-content ">
+                <input class="input validate[required,custom[timeout]]" data-prompt-position="topLeft"
+                       v-model="basicData.timeout">
+            </div>
+            <div class="serial-port-basic-name">
+                <span style="color: red">*</span><label>{{ i18n.xs }}</label><span class="colon">:</span>
+            </div>
+            <div class="serial-port-basic-content">
+                <label><input name="output" type="radio" value="0" v-model="basicData.recv_code_type"/>{{ i18n.xshex }}</label>
+                <label><input name="output" type="radio" value="1" v-model="basicData.recv_code_type"/>{{ i18n.xsasc }}</label>
+            </div>
+        </div>
+        <div class="serial-port-tool-spilt-line"><span>{{ i18n.sr }}</span></div>
+        <div>
+            <div>
+                <textarea style="margin: 10px 15px;width: calc(100% - 52px);height: 55px;font-size: 16px;
+    text-align: left;padding: 10px;vertical-align: middle;border-radius: 2px;outline: none;
+    color: #1fbf14;border: 1px solid #CCCCCC;font-family: Microsoft YaHei, Arial;" v-model="basicData.msg"
+                          class="validate[required]"
+                          data-prompt-position="topLeft"></textarea>
+            </div>
+            <div style="height: 45px">
+                <button id="serial-port-btn-input-send" class="serial-port-btn-input" @click="dataSend()">{{ i18n.fs
+                    }}
+                </button>
+                <label style="float: right;margin-right: 10px;line-height: 30px;font-size: 14px;" for="check-space">
+                    <input class="c-checkbox" type="checkbox" id="check-space" V-model="basicData.ignore_space">
+                    <label class="c-checkbox__label" for="check-space"></label>{{ i18n.hlkgsr }}</label>
+            </div>
+        </div>
+        <div class="serial-port-tool-spilt-line"><span>{{ i18n.sc }}</span></div>
+        <div>
+            <div>
+                <div id="serial-port-output-content" readonly="true" style="min-height:100px;margin: 10px 15px;width: calc(100% - 52px);height: calc(100% - 665px);font-size: 16px;
+    text-align: left;padding: 10px;vertical-align: middle;border-radius: 2px;outline: none;
+    color: #7B7C80;border: 1px solid #CCCCCC;font-family: Microsoft YaHei, Arial;overflow-y: auto"/>
+            </div>
+        </div>
+        <div style="height: 45px">
+            <button class="serial-port-btn-input" @click="clearContent()">{{ i18n.qcxs }}</button>
+            <label style="float: right;margin-right: 10px;line-height: 30px;font-size: 14px;" for="stop-show">
+                <input class="c-checkbox" type="checkbox" id="stop-show" v-model="stopShow">
+                <label class="c-checkbox__label" for="stop-show"></label>{{ i18n.ztxs }}</label>
+        </div>
+    </div>
+</div>
+<div id="serial-port-tool-alert" style="display: none">
+    <div class="wrapmask"></div>
+    <div class="serial-port-tool-alert">
+        <div class="title">
+            <h3>{{ i18n.jyfsxgsz }}</h3>
+            <span @click="alertClose()" style="cursor: pointer;">&#215</span>
+        </div>
+        <div style="height: 230px;padding: 10px;">
+            <div style="height: 100px">
+                <div class="serial-port-basic-name alert-color" style="width: 100px;border: 0;">
+                    <label>{{ i18n.qszj }}</label><span class="colon">:</span>
+                </div>
+                <div class="serial-port-basic-content alert-color"
+                     style="width: calc(100% - 100px);border: 0;">
+                    <select v-model="checkData.start_byte" style="width: 93%;color: #000">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                    </select>
+                </div>
+                <div class="serial-port-basic-name  alert-color" style="width: 100px;border: 0;">
+                    <label>{{ i18n.jyfs }}</label><span class="colon">:</span>
+                </div>
+                <div class="serial-port-basic-content changeType  alert-color"
+                     style="width: calc(100% - 100px);border: 0;">
+                    <select v-model="checkData.type" style="width: 93%;color: #000">
+                        <option value="0">{{ i18n.wjyfs }}</option>
+                        <option value="1">{{ i18n.yh }}</option>
+                        <option value="2">{{ i18n.lj }}</option>
+                        <option value="3">CRC16(ModbusRTU)</option>
+                        <option value="4">LRC(ModbusASCII)</option>
+                    </select>
+                </div>
+            </div>
+            <div style="height: 80px" v-if="checkData.type==0">
+            </div>
+            <div style="height: 80px" v-if="checkData.type==1">
+                <div style="margin-left: 100px;margin-bottom: 5px;">
+                    <label class="check-radio"><input name="falg" type="radio" value="0" v-model="checkData.parameters[1].code_type"/>HEX</label>
+                    <label class="check-radio"><input name="flag" type="radio" value="1" v-model="checkData.parameters[1].code_type"/>ASCII</label>
+                </div>
+                <div v-if="checkData.parameters[1].code_type==1" style="margin-left: 100px;">
+                    <label class="check-radio"><input name="flag2" type="radio" value="0" v-model="checkData.parameters[1].byte_order"/>{{
+                        i18n.dzjzq }}</label>
+                    <label class="check-radio"><input name="flag2" type="radio" value="1" v-model="checkData.parameters[1].byte_order"/>{{
+                        i18n.gzjzq }}</label>
+                </div>
+            </div>
+            <div style="height: 80px" v-if="checkData.type==2">
+                <div style="margin-left: 100px;margin-bottom: 5px;">
+                    <label class="check-radio"><input name="flag1" type="radio" value="0"
+                                  v-model="checkData.parameters[2].code_type"/>HEX</label>
+                    <label class="check-radio"><input name="flag1" type="radio" value="1" v-model="checkData.parameters[2].code_type"/>ASCII</label>
+                </div>
+                <div style="margin-left: 100px;margin-bottom: 5px;">
+                    <label class="check-radio"><input name="flag2" type="radio" value="0" v-model="checkData.parameters[2].byte_order"/>{{
+                        i18n.dzjzq }}</label>
+                    <label class="check-radio"><input name="flag2" type="radio" value="1" v-model="checkData.parameters[2].byte_order"/>{{
+                        i18n.gzjzq }}</label>
+                </div>
+                <div v-if="checkData.parameters[2].code_type==0" style="margin-left: 100px;">
+                    <label class="check-radio"><input name="flag3" type="radio" value="0"
+                                  v-model="checkData.parameters[2].byte"/>{{ i18n.ozj }}</label>
+                    <label class="check-radio"><input name="flag3" type="radio" value="1"
+                                  v-model="checkData.parameters[2].byte"/>{{ i18n.tzj}}</label>
+                </div>
+            </div>
+            <div style="height: 80px" v-if="checkData.type==3">
+            </div>
+            <div style="height: 80px" v-if="checkData.type==4">
+            </div>
+            <div>
+                <div class="serial-port-basic-name  alert-color" style="width: 100px;border: 0;">
+                    <label>{{i18n.jsf}}</label><span class="colon">:</span>
+                </div>
+                <div class="serial-port-basic-content  alert-color"
+                     style="width: calc(100% - 100px);border: 0;">
+                    <input v-model="checkData.end_mark" class="input" style="width: 93%;color: #000"/>
+                </div>
+            </div>
+        </div>
+        <div class="button">
+            <button class="alert-btn" type="button" @click="alertClose()">{{ i18n.qx }}</button>
+            <button class="alert-btn" type="button" @click="saveChange()">{{ i18n.qd }}</button>
+        </div>
+    </div>
+</div>
+</div>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="serial_port_tool.js"></script>
+</body>
+</html>

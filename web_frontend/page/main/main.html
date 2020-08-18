@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="chrome=1, IE=Edge">
+    <meta name="renderer" content="webkit">
+    <title data={{currentTitle}}></title>
+    <link rel="stylesheet" href="main.css">
+    <link rel="shortcut icon" id="shortIcon" href="/images/shortcut/logo-new.ico" type="image/*">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
+</head>
+<body class="p-main" transition="p-main">
+<header v-if="showHeader" class="p-main__header u-clearfix">
+    <div v-show="changePasswordFlag" class="p-main__header_changePasswordWarn" transition="warnInfo">
+        <span class="warn-text">{{mainWarnInfo}}</span>
+        <span @click="closeWarn">×</span></div>
+    <div class="p-main__header__logo">
+        <img id="hostLOGO" :src="hostLOGO" alt="">
+        <div class="hostTitle">{{ hostTitle }}</div>
+    </div>
+    <div class="p-main__header__option">
+        <div class="p-main__header__option-up u-clearfix">
+            <div class="p-main__header__option-up__container u-fr">
+                    <span v-for="(key, value) in dataInfo"
+                          :class="[(key == 'warn')? 'p-main__header__option-up__warn_empty' : '', 'p-main__header__option-up__' + key]"
+                          :data-info="value"
+                          :title="value"
+                          @click="headOptionClick(key)">
+                        <i v-if="key == 'admin'" class="fa fa-2x admin-toggle" :class="showOperateList?'fa-angle-down':'fa-angle-up'"></i>
+                    </span>
+            </div>
+        </div>
+        <div class="p-main__header__option-down">
+            <nav class="p-main__header__menu">
+                <a v-for="item in menu.list"
+                   href="javascript: void(0)"
+                   @click="toggleMenu(item.id)"
+                   :title="item.name.length > 15 ? item.name : ''"
+                   class="p-main__header__menu-item"
+                   :class="{'p-main__header__menu-item--current': menu.current == item.id}">
+                    {{item.name}}
+                </a>
+                <span class="more-menu__header" v-if="menu.rightMenu.length > 0" @mouseover="showMoreMenu = true"
+                      @mouseleave="showMoreMenu = false">{{i18n.moreMenu}}</span>
+                <nav class="more-menu__body" v-show="showMoreMenu" @mouseover="showMoreMenu = true"
+                     @mouseleave="showMoreMenu = false">
+                    <a v-for="item in menu.rightMenu"
+                       href="javascript: void(0)"
+                       :title="item.name.length > 15 ? item.name : ''"
+                       @click="toggleRightMenu($event, item.id)"
+                       :class="{'bt-none': $index == 0,'more-menu-current': item.id == menu.current }">
+                        {{item.name}}
+                    </a>
+                </nav>
+            </nav>
+        </div>
+    </div>
+    <ul v-show="showOperateList" class="operate-list">
+        <li v-for="item in userOperation"@click="headOptionClick(item.value)" :title="item.label" class="operate-list-item"><i class="operate-icon" :class="'fa fa-lg fa-' + item.icon"></i>{{ item.label}}</li>
+    </ul>
+</header>
+<div :class="frameClass" :style="noHeaderHeight">
+    <div id="js-leftMenu" class="p-main__container__left-menu"></div>
+    <iframe :src="frameSrc" frameborder="0" id="right-content" v-el:right-content name="rightContent"></iframe>
+</div>
+<system-setting :show.sync="sysSetting" :menu="menu"></system-setting>
+<template id="base-info">
+    <div>
+        <div v-show="warnInfo"
+             @click="closeWarnInfo"
+             class="p-sysSetting__warn-info">
+            {{warnInfo}}
+        </div>
+        <div class="p-sysSetting__content">
+            <span class="p-sysSetting__content-title"> </span>
+            <div class="p-sysSetting__content-item">
+                <p>
+                    <label>{{i18n.oldPassWord}}</label>:
+                    <input type="password" v-model="oldPassword" @keyup="changOldPassword"
+                           :class="{'p-sysSetting__err-info': errAttr == 'oldPassword'}">
+                </p>
+                <p>
+                    <label>{{i18n.newPassWord}}</label>:
+                    <input type="password" v-model="newPassword" @keyup="validChangePassword"
+                           :class="{'p-sysSetting__err-info': errAttr == 'newPassword'}">
+                </p>
+                <p>
+                    <label>{{i18n.confirmPassWord}}</label>:
+                    <input type="password" v-model="confirmPassword" @keyup="validChangePassword"
+                           :class="{'p-sysSetting__err-info': errAttr == 'newPassword'}">
+                </p>
+            </div>
+            <div class="p-sysSetting__option" >
+                <button @click="confirmClick">{{i18n.confirmBtn}}</button>
+                <button @click="cancelClick" class="cancel">{{i18n.cancelBtn}}</button>
+            </div>
+        </div>
+    </div>
+</template>
+
+<div v-show="showProcessDetail">
+    <div class="progress-boxs">
+        <div class="detail-box">
+            <div class="detail-header">
+                <p class="detail-header_text">
+                    <i class="detail-logo fa fa-3x" :class="upgradeProcess.information.type == 'ok'? 'fa-check-circle-o':'fa-exclamation-circle'"></i>
+                    <span class="detail-text" :class="errorOperationFlag ? 'detail-error':''">{{upgradeProcess.information.text}}</span>
+                </p>
+
+                <div class="detail-warn" v-html="upgradeProcess.information.warn"></div>
+            </div>
+
+            <div class="detail-bar">
+                <div class="progress">
+                    <div class="progress-bar" :style="{ width: greenWidth ? parseInt(greenWidth) + '%' : '0%' }"
+                         :class="{'progress-animation': enableAnimation}">
+                        <div class="progress-value">{{greenWidth ? parseInt(greenWidth) + '%' : '0%'}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="detail-group">
+                <button class="detail-log" v-show="showExportLogBtn" @click="exportLog">{{i18n.exportLog}}</button>
+                <button class="detail-login" v-show="showReLoginBtn" @click="loginAfterUpgrade">{{i18n.reLogin}}
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="progress-background"></div>
+</div>
+
+<div v-if="showRestoreProgressBox">
+    <div class="p-progress-box">
+        <div class="p-progress-header">
+            <span>{{restoreProgress.title}}</span>
+        </div>
+        <div class="p-progress-content">
+            <div class="progress p-progress">
+                <div class="progress-bar" :style="{ width: restoreLoaded ? parseInt(restoreLoaded) + '%' : '0%' }"
+                     :class="{'progress-animation': enableAnimationRestore}">
+                </div>
+                <div class="p-progress-value">{{restoreLoaded ? parseInt(restoreLoaded) + '%' : '0%'}}</div>
+                <div class="p-loading-text">{{ restoreProgress.text}}</div>
+                <div v-show="showRestoreBtn" class="p-progress-button">
+                    <button id="restoreConfirmBtn">{{ i18n.confirmBtn }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="progress-background"></div>
+</div>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="main_page.js"></script>
+</body>
+</html>

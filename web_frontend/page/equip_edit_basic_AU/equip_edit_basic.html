@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head lang="cn">
+    <meta charset="UTF-8">
+    <title>设备编辑</title>
+    <link rel="stylesheet" href="equip_edit_basic.css"/>
+    <link rel="stylesheet" href="../../js/component/checkbox/checkbox.css"/>
+    <script src="../../path.config.js"></script>
+    <style>
+        [v-cloak] {
+            display: none;
+        }
+    </style>
+</head>
+<body style="background: #FFF">
+<div id="equip-edit-form" class="formular validationEngineContainer">
+    <div class="equip-edit-basic" v-cloak>
+        <div class="equip-edit-basic-name">
+            <span style="color: red">*</span><label for="equip_zcmc">{{ i18n.zcmc }}</label><span class="colon">:</span>
+        </div>
+        <div class="equip-edit-basic-content">
+            <input type="text" id="equip_zcmc" data-value="zcmc" class="equip-edit-basic-input-short validate[required,maxSize[128],custom[normal]]" data-prompt-position="bottomRight">
+        </div>
+        <div id="equip-edit-basic-sbmb">
+            <div class="equip-edit-basic-name">
+                <label>{{ i18n.glmb }}</label><span class="colon">:</span>
+            </div>
+            <div class="equip-edit-basic-content">
+                <input type="text" id="equip-mbbs" data-value="mbbs" class="equip-edit-basic-input-short" readonly="readonly" :placeholder="i18n.chooseTemplate">
+                <!--<label  class="mbbs-select">{{ i18n.xz }}</label>-->
+                <label class="mbbs-select-clear" @click="clearTemplate" v-show="showClearBtn">{{ i18n.qc }}</label>
+            </div>
+            <div class="equip-edit-basic-name">
+                <label for="equip-template-page">{{ i18n.sbmb}}</label><span class="colon">:</span>
+            </div>
+            <div class="equip-edit-basic-content">
+                <input readonly="true" @click="selectOut()" type="text" id="equip-template-page"
+                       class="equip-edit-basic-input-short mul-select" style="padding-right: 20px;width: 290px;">
+                <button id="select-button" @click="selectOut()" class="select-button mul-select">&#9660</button>
+                <div id="select-custom" class="mul-select" style="font-size: 14px;font-family: Microsoft YaHei, Arial;">
+                    <div style="padding-left: 10px">
+                        <input class="c-checkbox" type="checkbox" id="check1" v-model="templatePage[0]">
+                        <label class="c-checkbox__label" for="check1"></label>
+                        <label class="select-span">{{ i18n.yxylt}}</label>
+                    </div>
+                    <div style="padding-left: 10px">
+                        <input class="c-checkbox" type="checkbox" id="check2" v-model="templatePage[1]">
+                        <label class="c-checkbox__label" for="check2"></label>
+                        <label class="select-span">{{ i18n.gyxx}}</label>
+                    </div>
+                    <div style="padding-left: 10px">
+                        <input class="c-checkbox" type="checkbox" id="check3" v-model="templatePage[2]">
+                        <label class="c-checkbox__label" for="check3"></label>
+                        <label class="select-span">{{ i18n.cszt}}</label>
+                    </div>
+                    <div style="padding-left: 10px">
+                        <input class="c-checkbox" type="checkbox" id="check4" v-model="templatePage[3]">
+                        <label class="c-checkbox__label" for="check4"></label>
+                        <label class="select-span">{{ i18n.gjjl}}</label>
+                    </div>
+                    <div style="padding-left: 10px">
+                        <input class="c-checkbox" type="checkbox" id="check5" v-model="templatePage[4]">
+                        <label class="c-checkbox__label" for="check5"></label>
+                        <label class="select-span">{{ i18n.zcxx}}</label>
+                    </div>
+                    <div style="padding-left: 10px">
+                        <input class="c-checkbox" type="checkbox" id="check6" v-model="templatePage[5]">
+                        <label class="c-checkbox__label" for="check6"></label>
+                        <label class="select-span">{{ i18n.sbkz}}</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="equip-edit-basic-name jct">
+            <label for="equip_jct">{{ i18n.jct }}</label><span class="colon">:</span>
+        </div>
+        <div class="equip-edit-basic-content jct">
+            <select type="text" id="equip_jct" data-value="jct" class="equip-edit-basic-input-short"
+                    style="width:322px;">
+                <option value="1">{{ i18n.bd }}</option>
+                <option value="0">{{ i18n.wbd }}</option>
+            </select>
+        </div>
+        <div class="cut-line">
+            <span style="font-size:14px;font-family:微软雅黑;color: #7B7C80;">{{ i18n.ggxx }}</span>
+        </div>
+        <div class="equip-edit-basic-name">
+            <label for="equip_flxx">{{ i18n.flxx }}</label><span class="colon">:</span>
+        </div>
+        <div class="equip-edit-basic-content">
+            <input type="text" id="equip_flxx" data-value="flxx" class="equip-edit-basic-input-short"
+                   disabled=disabled">
+        </div>
+        <div class="equip-edit-basic-name">
+            <label for="equip_cjxx">{{ i18n.cjxx }}</label><span class="colon">:</span>
+        </div>
+        <div class="equip-edit-basic-content">
+            <input type="text" id="equip_cjxx" data-value="cjxx" class="equip-edit-basic-input-short"
+                   disabled=disabled">
+        </div>
+        <div class="equip-edit-basic-name">
+            <label for="equip_sjbswz">{{ i18n.sjbswz }}</label><span class="colon">:</span>
+        </div>
+        <div class="equip-edit-basic-content">
+            <input type="text" id="equip_sjbswz" data-value="sjbswz" class="equip-edit-basic-input-short"
+                   disabled=disabled">
+        </div>
+        <template v-for="spot in spots">
+            <div class="equip-edit-basic-name">
+                <label for="{{spot.attributes.alias}}">{{spot.attributes.name}}({{spot.attributes.unit}})</label><span
+                    class="colon">:</span>
+            </div>
+            <div class="equip-edit-basic-content">
+                <input type="number" id="{{spot.attributes.alias}}" v-model="spot.attributes.default"
+                       class="equip-edit-basic-input-short">
+            </div>
+        </template>
+        <div class="equip-edit-basic-name-des">
+            <label for="description">{{ i18n.zcms }}</label><span class="colon">:</span>
+        </div>
+        <div class="equip-edit-basic-content-des">
+            <textarea id="description"></textarea>
+        </div>
+        <button class="btn-save" disabled=true>{{ i18n.bc }}</button>
+    </div>
+
+</div>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="equip_edit_basic.js"></script>
+</body>
+</html>

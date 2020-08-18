@@ -1,0 +1,46 @@
+@import "../util/util";
+$border: 1px solid #c3cfd9;
+@mixin layout-left-right($left, $right) {
+  .l-leftRight {
+    position: relative;
+    height: 100%;
+    border: $border;
+    &__left {
+      position: absolute;
+      width: $left;
+      height: 100%;
+      border-right: $border;
+    }
+    &__right {
+      width: $right;
+      height: 100%;
+      margin-left: $left;
+    }
+  }
+}
+@mixin layout-top-bottom($top, $bottom) {
+  .l-topBottom {
+    height: 100%;
+    border: $border;
+    &__top {
+      position: relative;
+      height: $top;
+      border-bottom: $border;
+    }
+    &__bottom {
+      position: relative;
+      height: $bottom;
+    }
+  }
+}
+@mixin l-equal-cell($num, $height: 100%) {
+  .l-equalCell {
+    height: $height;
+    @extend %clearfix;
+    > div {
+      float: left;
+      width: 100% / $num;
+      height: 100%;
+    }
+  }
+}

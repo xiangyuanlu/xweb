@@ -1,0 +1,55 @@
+/**
+ * Created by xieyanmei on 2016/5/5.
+ */
+define({
+    'root': {
+        "cdmc" : "测点名称",
+        "cdlx"  : "测点类型",
+        "dqz" : "当前值",
+        "dqzt" : "当前状态",
+        "sjsj" : "数据时间",
+        "cz" : "操作",
+        "bkcj":"板卡采集",
+        "bjbkcs":"编辑板卡参数",
+        'r': '只读',
+        'w': '只写',
+        'rw': '读写',
+        "txcw" : "通信错误",
+        "zc" : "正常",
+        "ggbj" : "过高报警",
+        "yc" : "异常",
+        "gdbj" : "过低报警",
+        "cwsj" : "错误数据",
+        "bg": "变更",
+        "jb": "解绑",
+        "bd": "绑定",
+        "bjlj":"编辑连接",
+        'operateFailed': '操作失败',
+        "hqbkwjsb":'获取板卡文件(.brd)失败'
+    },
+    'en-us': {
+        'cdmc': 'Spot name',
+        'cdlx': 'Spot type',
+        'dqz': 'Current value',
+        'dqzt': 'Current state',
+        'sjsj': 'Data time',
+        'cz': 'Operation',
+        'bkcj': 'Board collection',
+        'bjbkcs': 'Edit board parameters',
+        'r': 'Read-only',
+        'w': 'Write-only',
+        'rw': 'Read write',
+        'txcw': 'Communication error',
+        'zc': 'Normal',
+        'ggbj': 'Too-high alarm',
+        'yc': 'Exception',
+        'gdbj': 'Too-low alarm',
+        'cwsj': 'Error data',
+        'bg': 'Change',
+        'jb': 'Unbind',
+        'bd': 'Bind',
+        'bjlj': 'Edit the connection',
+        'operateFailed': 'Operation failed.',
+        'hqbkwjsb':'Get board file(.brd) failed'
+    }
+});

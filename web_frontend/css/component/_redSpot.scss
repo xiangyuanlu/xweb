@@ -1,0 +1,9 @@
+.c-redSpot {
+  position: relative;
+  &::before {
+    position: absolute;
+    content: '*';
+    color: red;
+    left: -.5rem;
+  }
+}

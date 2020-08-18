@@ -1,0 +1,47 @@
+.error-alert{
+    height: auto;
+    width: 362px;
+    position: fixed;
+    top: 30%;
+    left: calc(50% - 181px);
+    border: 1px solid #4EA6ED;
+    z-index: 10000;
+}
+
+.error-alert .title {
+    width: 100%;
+    height: 40px;
+    background-color: #eff5f9;
+    vertical-align: middle;
+}
+
+.error-alert .title h3{
+    display: inline-block;
+    font-size: 18px;
+    width: 100px;
+    padding-left: 5px;
+    color: #333333;
+    line-height: 40px;
+}
+
+.error-alert .title span{
+    font-size: 21px;
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
+    right: 0px;
+    padding-left: 14px;
+    position: absolute;
+    background-color: #057cdd;
+    color: #FFFFFF;
+}
+
+.error-alert-error{
+    display: block;
+    font-size: 14px;
+    margin: 6px;
+}
+
+.error-alert-concent-div{
+    margin: 6px;
+}

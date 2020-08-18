@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="network_parameters.css">
+    <script src="../../path.config.js"></script>
+    <title>network_parameters</title>
+</head>
+<body>
+<div id="app" v-cloak>
+    <div class="p-header">{{ i18n.netParams}}</div>
+    <div class="p-main">
+        <div v-for="(item, index) in interfaceList">
+            <div v-for="(value, key) in item" class="p-item">
+                <span class="p-item-label">{{i18n[key]}}</span>
+                <div class="p-item-content">
+                    {{ getShowItem(value, key)}}
+                </div>
+            </div>
+            <div class="p-item p-item-button">
+                <button @click="editItem(index)">{{ i18n.edit }}</button>
+            </div>
+        </div>
+    </div>
+    <div id="netParams" v-cloak>
+        <h1 data-i18n="netparams"></h1>
+        <v-table :interface="currentInterface" v-if="showEditBox" @close-box="cancelEditEvent"
+                 @update-info="getInfo"></v-table>
+    </div>
+    <div>
+        <div></div>
+        <div>
+
+        </div>
+    </div>
+    <script src="../../js/plugin/require/require.js"></script>
+    <script src="network_parameters.js"></script>
+</div>
+</body>
+</html>

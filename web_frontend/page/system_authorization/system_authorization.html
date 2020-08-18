@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="system_authorization.css">
+    <script src="../../path.config.js"></script>
+    <title>system_authorization</title>
+</head>
+<body>
+<div id="app" v-cloak>
+    <div class="p-header">{{ i18n.systemTitle}}</div>
+    <div class="p-main">
+        <div v-for="(value, key) in systemInfo" class="p-item">
+            <span class="p-item-label">{{i18n[key]}}：</span>
+            <div class="p-item-content" v-if="key !== 'disk'">
+                {{ value}}
+                <button v-if="key == 'sn'" class="p-button-authorization" @click="changeAuthorization">{{i18n.ggsq}}</button>
+            </div>
+            <div class="p-item-content" v-if="key == 'disk'">
+                <div class="disk-space">
+                    <div class="space-item" v-for="(item, key) in diskSpaceModel">
+                        <template v-if="item.size">
+                            <div class="label">{{item.description}}</div>
+                            <div class="progress-bar">
+                                <div class="bar">
+                                    <div
+                                            :style="{width: calcUsed(item.available, item.size) * 180 + 'px'}"
+                                            class="used bg"
+                                            :class="[ calcUsed(item.available, item.size) * 100 >= 80 ? 'bg-warning' : '']"></div>
+                                </div>
+                                <div class="text">{{item.available}} {{i18n.available}}，{{i18n.total}}{{item.size}}</div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="../../js/plugin/require/require.js"></script>
+    <script src="system_authorization.js"></script>
+</body>
+</html>

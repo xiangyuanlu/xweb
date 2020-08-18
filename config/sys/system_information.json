@@ -1,0 +1,10 @@
+{
+	"error_code": "00",
+	"error_msg": "Succeed",
+	"data": {
+		"hardware": "彩虹C",
+		"product": "FAU-A",
+		"sn": "xxxx",
+		"version": "V3R4"
+	}
+}

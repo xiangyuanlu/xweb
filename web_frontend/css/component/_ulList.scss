@@ -1,0 +1,18 @@
+
+%clearUlStyle {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+$li-height: 30px;
+.c-ulList {
+  @extend %clearUlStyle;
+  > li {
+    @extend %clearUlStyle;
+    height: $li-height;
+    line-height: $li-height;
+    &:nth-child(2n + 1) {
+      background: #f7f7f7;
+    }
+  }
+}

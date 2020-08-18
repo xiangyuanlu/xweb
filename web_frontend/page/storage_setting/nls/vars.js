@@ -1,0 +1,40 @@
+define({
+    'root': {
+        storageConfig : "存储配置",
+        save : "保存",
+        isOpen:"是否开启",
+        y:"是",
+        n:"否",
+        storageCycle:"存储周期：",
+        minute : "分钟",
+        storageTime : "存储时间：",
+        month : "月",
+        timeTips : "请输入存储时间",
+        tfcards : "TF卡容量 :",
+        historyTime : "（历史数据预计占用空间：",
+        saveSuccess : "保存成功",
+        getFail:"获取数据失败",
+        saveFail : "保存配置失败",
+        noTf: "未检测到TF卡",
+        MB:"MB"
+    },
+    'en-us': {
+        storageConfig : "Storage Config",
+        save : "Save",
+        isOpen:"Enable",
+        y:"open",
+        n:"close",
+        storageCycle:"Storage Cycle：",
+        minute : "minute",
+        storageTime : "Time Limit：",
+        month : "month",
+        timeTips : "please enter time limit",
+        tfcards : "TF Card Capacity :",
+        historyTime : "（Space to be occupied by historical data：",
+        saveSuccess : "Save successful",
+        getFail:"Get Data Failed",
+        saveFail : "Save Failed",
+        noTf: "TF card not detected",
+        MB:"MB"
+    }
+});

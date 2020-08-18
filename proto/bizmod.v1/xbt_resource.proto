@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package bizmod;
+
+import "resource.proto";
+
+message ResourceBundle {
+    repeated bizmod.Resource resources = 10;
+}

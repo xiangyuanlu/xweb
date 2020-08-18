@@ -1,0 +1,31 @@
+#!/bin/sh
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/bin:/usr/local/sbin
+
+USAGE="Usage: $0 {start|stop|restart}"
+
+
+do_start()
+{
+    nohup /xbrother/app/xweb/xweb -f /xbrother/app/xweb/config/global/config.json > /dev/null &
+    echo "started xweb service"
+}
+do_stop()
+{
+    killall xweb
+    echo "stopped xboard service"
+}
+case "$1" in
+    start)
+        do_start
+        ;;
+    stop)
+        do_stop
+        ;;
+    restart)
+        do_stop
+        do_start
+        ;;
+    *)
+        echo $USAGE
+        ;;
+esac

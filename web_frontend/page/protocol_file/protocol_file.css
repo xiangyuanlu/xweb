@@ -1,0 +1,42 @@
+html, body {
+    height: 100%; }
+
+html body {
+    padding: 15px; }
+
+section {
+    border: 1px solid #cdd6d9;
+    height: 100%; }
+
+[v-cloak] {
+    opacity: 0; }
+
+header {
+    height: 50px;
+    line-height: 50px; }
+header .form-inline {
+    display: inline-block;
+    margin-left: 5em; }
+.title{
+    font-size: 18px;
+    font-weight: bold;
+}
+main {
+    height: calc(100% - 100px);
+    border-top: 1px solid #cdd6d9;
+    border-bottom: 1px solid #cdd6d9; }
+
+footer {
+    height: 50px;
+    line-height: 50px; }
+
+.importModal {
+    font-size: 14px;
+    height: 100px;
+    line-height: 100px; }
+.importModal input[type=text] {
+    min-width: 250px; }
+.p-table-operate{
+    cursor: pointer;
+    color: #4ea6ed;
+}
