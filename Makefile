@@ -10,7 +10,6 @@ arm: arm-build recover
 x86: x86-build recover
 
 armv5-glibc-build: version
-	#cd build/armv5-glibc; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xweb
 	cd build/armv5-glibc; cmake -DCMAKE_TOOLCHAIN_FILE=./toolchain.cmake .; make -j8
 	mv build/armv5-glibc/xweb ./
 	arm-linux-strip xweb
@@ -21,7 +20,6 @@ arm-build: version
 	mv build/armv5tejl/xweb ./
 	arm-linux-strip xweb
 
-#x86-build: clean version
 x86-build: version
 	cd build/x86_64; cmake .; make -j8
 	mv build/x86_64/xweb ./
