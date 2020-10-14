@@ -24,6 +24,8 @@
 using namespace std;
 using namespace xbrother;
 
+int g_argc = 0;
+char **g_argv;
 bool initLog(const unordered_map<string, string> &params) {
     string log_path("/tmp");
     //DEBUG=0,INFO=1,WARNING=2,ERROR=3,FATAL=4, 默认开启所有级别LOG，运行中由配置文件设置级别
@@ -74,8 +76,44 @@ void initConfigDir(const unordered_map<string, string> &umapGlobalCfg) {
         }
     }
 }
+void signalHandler(int signo) {
+    if (signo == SIGUSR1) {
+        cout<<"recv SIGUSR1"<<endl;
+        cmdline::parser p;
+        p.add<string>("cfg", 'f', "config file path", false, "config/global/config.json");
+        p.add("version", 'v', "show version");
+        p.parse_check(g_argc, g_argv);
+
+        unordered_map<string, string> params;
+        XwebConfig *cfg = XwebConfig::Instance();
+
+        cfg->Init(p.get<string>("cfg"));
+        //初始化日志
+        cfg->GetModule("logger", params);
+
+        auto vs = splitString(g_argv[0], "/");
+        params["module"] = vs[vs.size() - 1];
+
+        //初始化日志
+        int level = atoi(params.at("level").c_str());
+        if (level >= 0 && level <= 4) {
+            log::getLog().setLogLevel((log::logLevel)level);
+            cout << "set glog level to " << level << endl;
+        } else {
+            cout<<"cannot set level to "<<level<<endl;
+        }
+    }
+}
 
 int main(int argc, char **argv) {
+    g_argc = argc;
+    g_argv = new char*[argc];
+    for (int i = 0; i < argc; i++) {
+        g_argv[i] = new char[strlen(argv[i]) + 1];
+        memset(g_argv[i], 0, strlen(argv[i]) + 1);
+        memcpy(g_argv[i], argv[i], strlen(argv[i]));
+    }
+
     cmdline::parser p;
 
     p.add<string>("cfg", 'f', "config file path", false, "config/global/config.json");
@@ -152,6 +190,8 @@ int main(int argc, char **argv) {
         OpLog::Instance()->writeOpLog("root", "system", "停止", "127.0.0.1", "系统停止", "成功", "xweb");
         base.exit();
     });
+    signal(SIGUSR1, signalHandler);
+
     base.loop();
 
     return 0;

@@ -1,0 +1,3 @@
+/home/tower/gitlab/integrator/xweb/build/x86_64/CMakeFiles/rebuild_cache.dir
+/home/tower/gitlab/integrator/xweb/build/x86_64/CMakeFiles/edit_cache.dir
+/home/tower/gitlab/integrator/xweb/build/x86_64/CMakeFiles/xweb.dir
