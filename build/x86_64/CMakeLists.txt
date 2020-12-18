@@ -90,7 +90,7 @@ foreach(src ${allSrc})
     list(APPEND execSrc ${src})
 endforeach()
 
-link_directories("../../../third_party/lib/x86/release" "../../../xlib/lib/x86")
+link_directories("${THIRDPARTY_PATH}/lib/x86/release" "${BOARD_PATH}/xlib/lib/x86")
 add_executable(${PROJECT_NAME} ${execSrc})
 
 #target_link_libraries(${PROJECT_NAME} glog PocoJSON PocoFoundation handy miniexcel
