@@ -26,12 +26,41 @@ void snHandler(const HttpConnPtr &con) {
 #else
     if (GetSN(sn) != 0) {
         sn = "";
+        Errorf("get Sn fail");
     }
     respObj[XwebLabel::DATA].Set(XwebLabel::SN, sn);
 
     XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
     cfg->GetModule("global", globalCfg);
+    if (sn.size() == 0) {
+        Errorf("sn is empty");
+    } else {
+        //----------------------------------------restore license----------------------------------------
+        string s_tempkeyname = globalCfg["dir_license"] + "/" + sn;
+        string s_fix = ".key";
+        string s_fix_bk = ".key-bk";
+        char c_key_path[200] = {0};
+        char c_key_path_bk[200] = {0};
+        memcpy(c_key_path, s_tempkeyname.c_str(), s_tempkeyname.size());
+        memcpy(c_key_path + strlen(c_key_path), s_fix.c_str(), s_fix.size());
+        memcpy(c_key_path_bk, s_tempkeyname.c_str(), s_tempkeyname.size());
+        memcpy(c_key_path_bk + strlen(c_key_path_bk), s_fix_bk.c_str(), s_fix_bk.size());
+        string s_key = c_key_path;
+        string s_key_bk = c_key_path_bk;
+        //----------------------------------------------------------------------------------------------
+        if (!CanAccess(s_key) || GetFileSize(s_key) == 0) {
+            Errorf("s_key_bk: %s", s_key_bk.c_str());
+            if (CanAccess(s_key_bk)) {
+                writeSystemCmdWithoutResult("cp " + s_key_bk + " " + s_key);
+                writeSystemCmdWithoutResult("sync");
+                Errorf("restore license:%s.key", sn.c_str());
+            } else {
+                Errorf("license %s.key-bk not exist", sn.c_str());
+            }
+        }
+    }
+
     bool authed = CheckAuth(globalCfg["dir_license"]);
     respObj[XwebLabel::DATA].Set(XwebLabel::STATUS, authed);
 #endif
@@ -42,6 +71,7 @@ void snHandler(const HttpConnPtr &con) {
 void licenseUploadHandler(const HttpConnPtr &con) {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
+    CJsonObject respObj;
 
     XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
@@ -54,13 +84,29 @@ void licenseUploadHandler(const HttpConnPtr &con) {
 
         MultiPartParser multiPartParser(boundary);
         multiPartParser.bind(req.getBody().toString());
+        string tempkeyname = "";
         for (int i = 0; i < multiPartParser.partCount(); i++) {
             PartParser *parser = multiPartParser.partParser(i);
             file::writeContent(globalCfg["dir_license"] + "/" + parser->fileName(), parser->content());
+            if (parser->fileName().size() > 0) {
+                tempkeyname = parser->fileName();
+            }
+        }
+        writeSystemCmdWithoutResult("sync");
+        string key_path = globalCfg["dir_license"] + "/" + tempkeyname;
+        string key_bk_path = key_path + "-bk";
+        writeSystemCmdWithoutResult("cp " + key_path + " " + key_bk_path);
+        writeSystemCmdWithoutResult("sync");
+        if (GetFileSize(key_path) == 0 || !CanAccess(key_path)) {
+            Errorf("license upload fail size:%d, %s", GetFileSize(key_path), key_path.c_str());
+            respObj.SetFail(99);
+            con.getResponse().body = Slice(respObj.ToString());
+            OpLog::Instance()->writeOpLog("admin", "系统配置", "更新", getClientIp(con), "上传授权文件", "失败", "");
+
+            return;
         }
     }
 
-    CJsonObject respObj;
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
     OpLog::Instance()->writeOpLog("admin", "系统配置", "更新", getClientIp(con), "上传授权文件", "成功", "");
@@ -271,7 +317,8 @@ void backupExportHandler(const HttpConnPtr &con) {
     resp.headers["Content-Disposition"] = "attachment; filename=backup_" + strExpDate + ".tgz";
     resp.setStatus(200, "OK");
 
-    writeSystemCmdWithoutResult("cd /xbrother/app && tar -czf /tmp/backup_"+strExpDate+".tgz xtemplate ../xboard/config/xtsdb.json");
+    writeSystemCmdWithoutResult("cp /xbrother/app/xboard/config/xtsdb.json /xbrother/app/xtemplate");
+    writeSystemCmdWithoutResult("cd /xbrother/app && tar -czf /tmp/backup_"+strExpDate+".tgz xtemplate");
     con.sendFile("/tmp/backup_" + strExpDate + ".tgz");
     writeSystemCmdWithoutResult("rm -rf /tmp/backup_" + strExpDate + ".tgz");
     OpLog::Instance()->writeOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份导出", "成功", "");
@@ -298,17 +345,17 @@ void backupImportHandler(const HttpConnPtr &con) {
     }
 
     //xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
-    writeSystemCmdWithoutResult("cp /xbrother/app/xtemplate/agents.json /tmp/");
-    writeSystemCmdWithoutResult("cp -r /xbrother/app/xtemplate/plugins/ /tmp/");
+    //writeSystemCmdWithoutResult("cp /xbrother/app/xtemplate/agents.json /tmp/");
+    //writeSystemCmdWithoutResult("cp -r /xbrother/app/xtemplate/plugins/ /tmp/");
 
     writeSystemCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /xbrother/app/");
     writeSystemCmdWithoutResult("rm -rf /tmp/backup.tgz");
 
     //恢复文件
-    writeSystemCmdWithoutResult("mv /tmp/agents.json /xbrother/app/xtemplate/ ");
-    writeSystemCmdWithoutResult("rm -rf  /xbrother/app/xtemplate/plugins ");
-    writeSystemCmdWithoutResult("mv /tmp/plugins /xbrother/app/xtemplate/ ");
-    writeSystemCmdWithoutResult("mv /xbrother/app/xtsdb.json /xbrother/app/xboard/config/ ");
+    //writeSystemCmdWithoutResult("mv /tmp/agents.json /xbrother/app/xtemplate/ ");
+    //writeSystemCmdWithoutResult("rm -rf  /xbrother/app/xtemplate/plugins ");
+    //writeSystemCmdWithoutResult("mv /tmp/plugins /xbrother/app/xtemplate/ ");
+    writeSystemCmdWithoutResult("mv /xbrother/app/xtemplate/xtsdb.json /xbrother/app/xboard/config/ ");
 
     CJsonObject respObj;
     respObj.SetSucceed();
@@ -618,7 +665,7 @@ void setHardwareConfigHandler(const HttpConnPtr &con) {
             }
 
             if (mapCom2Status[com] != mode) {
-                change_log += com + "更改为" + (mode == "0" ? "RS485" : "RS232") + "; ";
+                change_log += com + "更改为" + (mode != "0" ? "RS485" : "RS232") + "; ";
                 if (comIoManager->ChangeComMode(com, mode) != ERROR_NONE) {
                     string temp = "write com mode fail(" + com + ":" + mode + ")";
                     Errorf(temp.c_str());

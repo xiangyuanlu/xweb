@@ -36,11 +36,11 @@
                         <span>{{ i18n.systemName }}: </span><span class="systemName" :title="item.name">{{ item.name }}</span>
                     </div>
                     <div class="interface-param">
-                        <span>{{ i18n.breakPoint }}: </span><span class="systemName" :title="item.breakPoint">{{item.breakPoint? i18n.open : i18n.close}}</span>
+                        <!--<span>{{ i18n.breakPoint }}: </span><span class="systemName" :title="item.breakPoint">{{item.breakPoint? i18n.open : i18n.close}}</span>-->
                     </div>
                     <div class="interface-param" v-show="item.breakPoint">
-                        <span>{{ i18n.continueTime }}: </span><span class="systemName" :title="item.continueTime">
-                        {{ item.continueTime == "0.5" ? i18n.halfDay : item.continueTime+i18n.day }}
+                        <!--<span>{{ i18n.continueTime }}: </span><span class="systemName" :title="item.continueTime">-->
+                        <!--{{ item.continueTime == "0.5" ? i18n.halfDay : item.continueTime+i18n.day }}-->
                     </span>
                     </div>
                 </div>

@@ -11,7 +11,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
     function getQueryString(url,key) {
         var reValue = "";
         var ind = url.indexOf("?");
-        if (ind > 0) {
+        if (ind > -1) {
             var tmp = url.substr(ind + 1).split("&");
             //遍历分解后的键值对
             for (var i = 0; i < tmp.length; i++) {
@@ -326,7 +326,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
     if(resource_id && resource_id.indexOf("0_") == 0){
         //以0_打头的是本系统连接，本系统连接tag为连接参数、实时值、调试连接
         var param = {
-            tabNames : [vars.ssz,vars.ljcs,vars.tslj,vars.sjzb],
+            tabNames : [vars.ssz,vars.ljcs,vars.tslj,vars.sjzb, vars.gjsz],
             tabContent : [
                 {
                     contentType : "url",
@@ -336,7 +336,6 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                     contentType : "url",
                     content :'../link_basic_AU/link_basic.html?isEdit=true&isLinkEdit=true&resource_id='+resource_id
                 },
-                
                 {
                     contentType : "url",
                     content : '../link_test_AU/link_test.html?resource_id='+resource_id
@@ -344,6 +343,10 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                 {
                     contentType : "url",
                     content : '../link_capture_AU/link_capture.html?resource_id='+resource_id
+                },
+                { // 当 link_basic_AU/link_basic.html 中 协议类型为 虚拟设备时， 此页面出现
+                    contentType : "url",
+                    content : '../link_advanced/link_advanced.html?resource_id='+resource_id
                 }
             ],
             parentsDiv :".p-tab-box",//必填
@@ -400,4 +403,39 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
             vm.showStopCaptureBtn = false;
             vm.showStartCaptureBtn = false;
     });
+
+    // 暴露给 link_base.js 虚拟设备使用 
+    window.togglePrivateDevice = function  (show) {
+        let item = $('.tabName').get(4);
+        if (show) {
+            $(item).show();
+        } else {
+            $(item).hide();
+        }
+    }
+    window.togglePrivateDevice(false);
+    var GET_DEVICE_INFO_URL = "/api/v3/project/device/info?resource_id="; // 获取设备信息
+    // 获取当前设备的信息
+    function getDeviceInfo() {
+        $.ajax({
+            url: GET_DEVICE_INFO_URL + resource_id,
+            type: "GET",
+            async: false,
+            processData: false,
+            success: function (json) {
+                if (json.error_code === "00") {
+                    if (json && json.data) {
+                        let currentInfo = JSON.parse(JSON.stringify(json.data));
+                        var protocol = getQueryString('?'+currentInfo.protocol.replace(';', '&'), 'protocol');
+                        // console.log(protocol);
+                        window.togglePrivateDevice(protocol === 'virtual');
+                    }
+                } else {
+                }
+            },
+            error: function () {
+            }
+        })
+    }
+    getDeviceInfo();
 });

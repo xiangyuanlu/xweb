@@ -22,8 +22,8 @@ require(['jquery',
               ip: "",
               mask: "",
               gateway: "",
-              dns1: "",
-              dns2: ""
+              // dns1: "",
+              // dns2: ""
           };
       }
        return {
@@ -33,8 +33,8 @@ require(['jquery',
            ip: obj.ip?obj.ip: "",
            mask: obj.mask?obj.mask: "",
            gateway: obj.gateway?obj.gateway: "",
-           dns1: obj.dns1?obj.dns1: "",
-           dns2: obj.dns2?obj.dns2: ""
+           // dns1: obj.dns1?obj.dns1: "",
+           // dns2: obj.dns2?obj.dns2: ""
        };
     };
 
@@ -79,27 +79,19 @@ require(['jquery',
                                             '</div>' +
                                         '</div>' +
                                     '</div>' +
-                                    '<div class="row">' +
-                                        '<div class="cell" >{{i18n.dns1}}</div>' +
-                                        '<div class="cell">' +
-                                            '<div class="inputStyle">' +
-                                            '<input type="number" maxlength="3"  @keyup="changeToNextInput"  v-model="dns1_0"/>.<input type="number" maxlength="3"  @keyup="changeToNextInput"  v-model="dns1_1"/>.<input type="number" maxlength="3"  @keyup="changeToNextInput"  v-model="dns1_2"/>.<input type="number" maxlength="3"  v-model="dns1_3"/>' +
-                                            '</div>' +
-                                        '</div>' +
-                                    '</div>' +
-                                    '<div class="row">' +
-                                        '<div class="cell" >{{i18n.dns2}}</div>' +
-                                        '<div class="cell">' +
-                                            '<div class="inputStyle">' +
-                                                '<input type="number" maxlength="3"  @keyup="changeToNextInput"  v-model="dns2_0"/>.<input type="number" maxlength="3"  @keyup="changeToNextInput"  v-model="dns2_1"/>.<input type="number" maxlength="3"  @keyup="changeToNextInput"  v-model="dns2_2"/>.<input type="number" maxlength="3"   v-model="dns2_3"/>' +
-                                            '</div>' +
-                                        '</div>' +
-                                    '</div>' +
+                                    '' +
+                                        '' +
+                                        '' +
+                                            '' +
+                                            '' +
+                                            '' +
+                                        '' +
+                                    '' +
                             '</div>' +
                             '<span class="newLogin">{{i18n.newIpLogin}}</span>' +
                             '<div class="button">' +
                                 '<button class="btn btn-cancel" type="button" @click="close()" >{{i18n.cancel}}</button>' +
-                                '<button class="btn" type="button" @click="confirm()" :disabled="editDisabled">{{i18n.confirm}}</button>' +
+                                '<button class="btn" type="button" @click="confirm()">{{i18n.confirm}}</button>' +
                             '</div>' +
                         '</div>' +
                     '</div>',
@@ -113,8 +105,8 @@ require(['jquery',
                         ip: '',
                         mask: '',
                         gateway: '',
-                        dns1: '',
-                        dns2: ''
+                        // dns1: '',
+                        // dns2: ''
                     };
                 }
             }
@@ -606,11 +598,11 @@ require(['jquery',
                     self._dns1 = self.dns1_0 + "." + self.dns1_1 + "." + self.dns1_2 + "." + self.dns1_3;
                     self._dns2 = self.dns2_0 + "." + self.dns2_1 + "." + self.dns2_2 + "." + self.dns2_3;
                     var _gatewayFlag = self._geteway.length == 3 ? true : false;
-                    var _dns1Flag = self._dns1.length == 3 ? true : false;
-                    var _dns2Flag = self._dns2.length == 3 ? true : false;
+                    // var _dns1Flag = self._dns1.length == 3 ? true : false;
+                    // var _dns2Flag = self._dns2.length == 3 ? true : false;
                     var __gatewayFlag = false;
-                    var __dns1Flag = false;
-                    var __dns2Flag = false;
+                    // var __dns1Flag = false;
+                    // var __dns2Flag = false;
                     if (self.maskFlag) {
                         var maskStr = self.toBinary(self.mask0) + self.toBinary(self.mask1) + self.toBinary(self.mask2) + self.toBinary(self.mask3);
                         if (maskStr.indexOf("0") == -1) {
@@ -634,17 +626,18 @@ require(['jquery',
                         } else {
                             __gatewayFlag = reg.test(self._geteway);
                         }
-                        if (_dns1Flag) {
-                            __dns1Flag = true;
-                        } else {
-                            __dns1Flag = reg.test(self._dns1);
-                        }
-                        if (_dns2Flag) {
-                            __dns2Flag = true;
-                        } else {
-                            __dns2Flag = reg.test(self._dns2);
-                        }
-                        if (__dns2Flag && __dns1Flag && __gatewayFlag) {
+                        // if (_dns1Flag) {
+                        //     __dns1Flag = true;
+                        // } else {
+                        //     __dns1Flag = reg.test(self._dns1);
+                        // }
+                        // if (_dns2Flag) {
+                        //     __dns2Flag = true;
+                        // } else {
+                        //     __dns2Flag = reg.test(self._dns2);
+                        // }
+                        // if (__dns2Flag && __dns1Flag && __gatewayFlag) {
+                        if (__gatewayFlag) {
                             // 不能以127开头(用于回路测试)，不能是D类IP(224.0.0.0 - 239.255.255.255),不能为0.0.0.0/255.255.255.255
                             if (!reg.test(self._ip) || parseInt(self.ip0) == 127 || self._ip == '0.0.0.0' || self._ip == '255.255.255.255' || parseInt(self.ip0) >= 224 && parseInt(self.ip0) <= 239) {
                                 simpleDialog.warning(i18n.ipWarn);
@@ -661,8 +654,8 @@ require(['jquery',
                                         "ip": self._ip,
                                         "mask": self._mask,
                                         "gateway": self._geteway,
-                                        "dns1": self._dns1,
-                                        "dns2": self._dns2
+                                        "dns1": "",
+                                        "dns2": ""
                                     }]
                                 }),
                                 async: false,

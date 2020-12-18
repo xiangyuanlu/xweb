@@ -136,7 +136,8 @@ void getDeviceInfoHandler(const HttpConnPtr &con) {
     std::vector<string> vctResourceId;
     vctResourceId.push_back(resource_id);
     std::list<S_Device> devices;
-    if (CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId, devices) != ERROR_NONE) {
+    if (!CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId, devices)) {
+        Errorf("getDeviceInfoHandler GetDeviceListByResourceId fail");
         respObj.SetFail(ERROR_DB_READ_FAIL);
         con.getResponse().body = Slice(respObj.ToString());
         return;
@@ -175,7 +176,8 @@ void getDevicesStatusHandler(const HttpConnPtr &con) {
 
     CJsonObject respObj;
     std::list<S_Device> devices;
-    if (CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId, devices) != ERROR_NONE) {
+    if (!CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId, devices)) {
+        Errorf("getDevicesStatusHandler GetDeviceListByResourceId fail");
         respObj.SetFail(ERROR_DB_READ_FAIL);
         con.getResponse().body = Slice(respObj.ToString());
         return;
@@ -416,7 +418,8 @@ void getDeviceInfoFromXboardHandler(const HttpConnPtr &con) {
     std::vector<string> vctResourceId;
     vctResourceId.push_back(resource_id);
     std::list<S_Device> devices;
-    if (CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId, devices) != ERROR_NONE) {
+    if (!CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId, devices)) {
+        Errorf("getDeviceInfoFromXboardHandler GetDeviceListByResourceId fail");
         respObj.SetFail(ERROR_DB_READ_FAIL);
         con.getResponse().body = Slice(respObj.ToString());
         return;

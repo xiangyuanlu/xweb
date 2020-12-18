@@ -325,7 +325,7 @@ void pluginImportHandler(const HttpConnPtr &con) {
         string strPlugins = "|plugins:";
         for (int i = 0; i < descObj[XwebLabel::AGENTS].GetArraySize(); i++) {
             string src_md5, name, dest_md5, srcName, version, desc;
-            descObj[XwebLabel::AGENTS][i].Get(XwebLabel::MD5, src_md5);
+            //descObj[XwebLabel::AGENTS][i].Get(XwebLabel::MD5, src_md5);
             descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PLUSIN, name);
             strPlugins = strPlugins + name;
             if (i != descObj[XwebLabel::AGENTS].GetArraySize() - 1) {
@@ -334,12 +334,13 @@ void pluginImportHandler(const HttpConnPtr &con) {
             descObj[XwebLabel::AGENTS][i].Get(XwebLabel::NAME, srcName);
             descObj[XwebLabel::AGENTS][i].Get(XwebLabel::VERSION, version);
             descObj[XwebLabel::AGENTS][i].Get(XwebLabel::DESC, desc);
-            if (src_md5 == "" || name == "" || srcName == "" || version == "" || desc == "") {
-                Errorf("desc.json file format error");
+            if (/*src_md5 == "" || */name == "" || srcName == "" || version == "" || desc == "") {
+                Errorf("desc.json file format error, name:%s, srcName:%s, version:%s, desc:%s", name.c_str(), srcName.c_str(), version.c_str(), desc.c_str());
                 respObj.SetFail(ERROR_FILE_CHECK_FAILED);
                 resp.body = Slice(respObj.ToString());
                 return;
             }
+            /*
             writeSystemCmdWithResultNoEndl("md5sum " + globalCfg["dir_plugins"] + "/" + name, dest_md5);
             std::vector<string> vctMd5 = splitString(dest_md5, " ");
             if (src_md5.compare(vctMd5[0]) != 0) {
@@ -347,7 +348,7 @@ void pluginImportHandler(const HttpConnPtr &con) {
                 respObj.SetFail(ERROR_FILE_CHECK_FAILED);
                 resp.body = Slice(respObj.ToString());
                 return;
-            }
+            }*/
         }
 
         if (!CanAccess(globalCfg["file_agents"])) {

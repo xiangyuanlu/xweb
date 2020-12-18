@@ -1,7 +1,7 @@
 define({
     'root' : {
         'systemTitle': "系统信息",
-        'product':'产品型号',
+        'product':'软件名称',
         'version':'软件版本',
         'hardware':'硬件型号',
         'sn' : '序列号',
@@ -24,7 +24,7 @@ define({
     },
     'en-us' : {
         'systemTitle': "System Information",
-        'product':'Product Model',
+        'product':'Software Name',
         'version':'Software Version',
         'disk': 'Disk Space',
         'hardware':'Hardware',

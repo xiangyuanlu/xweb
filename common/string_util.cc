@@ -158,7 +158,14 @@ string replaceString(const string &srcStr, const string &srcPattern, const strin
         return srcStr;
     }
     std::vector<string> vctResult = splitString(srcStr, srcPattern);
-    string destStr = vctResult[0];
+    string destStr;
+
+    if (stringStartWith(srcStr, srcPattern)) {
+        destStr = destPatten + vctResult[0];
+    } else {
+        destStr = vctResult[0];
+    }
+
     for (int idx = 1; idx < vctResult.size(); idx++) {
         destStr += destPatten + vctResult[idx];
     }

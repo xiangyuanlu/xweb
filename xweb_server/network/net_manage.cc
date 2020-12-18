@@ -112,6 +112,10 @@ E_ERROR NetManager::setNetConfig(const NetConfig &netConfig) {
     cmd = "cp /etc/network/interfaces /tmp";
     writeSystemCmdWithResultOriginal(cmd, result);
     vector<string> vctResult = splitString(result, "auto ");
+    if (vctResult.size() == 0) {
+        Errorf("setNetConfig fail, result size == 0");
+        return ERROR_PARAM_ERROR;
+    }
     string newContent;
     for (int i = 0; i < vctResult.size(); i++) {
         string tempString = vctResult[i];
@@ -156,6 +160,10 @@ E_ERROR NetManager::setNetConfig(const NetConfig &netConfig) {
         }
     }
 
+    if (newContent.size() == 0 || newContent.find("eth0") == string::npos) {
+        Errorf("setNetConfig fail, new content:%s", newContent.c_str());
+        return ERROR_PARAM_ERROR;
+    }
     //write new interface content to /etc/network/interfaces
     writeSystemCmdWithoutResult("echo \"" + newContent + "\" > /etc/network/interfaces");
 

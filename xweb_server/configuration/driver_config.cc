@@ -129,9 +129,7 @@ void driverImportHandler(const HttpConnPtr &con) {
         int readSpotCnt = x->getReadLineNum();
 
         CJsonObject attrObj;
-
         string name = info["company"] + "/" + info["type"] + "/" + info["model"];
-
         attrObj.Set(XwebLabel::READ_SPOT_CNT, readSpotCnt);
         attrObj.Set(XwebLabel::NAME, name);
 

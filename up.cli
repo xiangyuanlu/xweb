@@ -1,5 +1,5 @@
 #connect root xbrother 192.168.29.226
-connect root xbrother 192.168.2.246
+connect root xbrother 192.168.2.70
 done
 
 killall xweb

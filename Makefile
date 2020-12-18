@@ -1,23 +1,14 @@
-
 VERSION=`git for-each-ref --sort=creatordate --format='%(refname)' | grep refs/tags | sed -e 's:refs/tags/::g' | tail -1`
 
 .PHONY: clean
 
 armv5-glibc: armv5-glibc-build recover
 
-arm: arm-build recover
-
 x86: x86-build recover
 
 armv5-glibc-build: version
 	cd build/armv5-glibc; cmake -DCMAKE_TOOLCHAIN_FILE=./toolchain.cmake .; make -j8
 	mv build/armv5-glibc/xweb ./
-	arm-linux-strip xweb
-
-arm-build: version
-	#cd build/armv5tejl; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xweb
-	cd build/armv5tejl; cmake -DCMAKE_TOOLCHAIN_FILE=./toolchain.cmake .; make -j8
-	mv build/armv5tejl/xweb ./
 	arm-linux-strip xweb
 
 x86-build: version
@@ -32,7 +23,6 @@ version:
 
 clean:
 	cd build/armv5-glibc; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xweb
-	cd build/armv5tejl; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xweb
 	cd build/x86_64; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xweb
 	rm -rf xweb xweb-*
 

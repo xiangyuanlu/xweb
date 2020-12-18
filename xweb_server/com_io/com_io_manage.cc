@@ -178,34 +178,53 @@ E_ERROR TtySManager::send(string &outputStr) {
         delete b;
     }
 
-
     auto length = transfer->Send((const char *) pMsgSend, sendLength);
     delete[] pMsgSend;
-    char recvBuf[MAX_COM_RECV_LEN] = {0};
-    char outBuf[MAX_COM_RECV_LEN * 3 + 1] = {0};
-    length = transfer->Recv(recvBuf, MAX_COM_RECV_LEN);
-    if (length > 0) {
-        for (int i = 0; i < length; i++) {
+
+    std::vector<unsigned char> recvBuf;
+    while (true) {
+        std::vector<unsigned char> tmp_buf;
+        tmp_buf.resize(MAX_COM_RECV_LEN);
+        int len = transfer->Recv((char *) &tmp_buf[0], MAX_COM_RECV_LEN);
+        Errorf("len: %d", len);
+        if (len <= 0) {
+            break;
+        }
+        //recvBuf.resize(recvBuf.size() + len);
+        for(int i=0; i<len;++i) {
+            recvBuf.push_back(tmp_buf[i]);
+        }
+        
+    }
+    Errorf("recvbufsize: %d", recvBuf.size());
+    if (!recvBuf.empty()) {
+        char *outBuf = new char[recvBuf.size() * 3 + 1];
+        memset(outBuf, 0, recvBuf.size() * 3 + 1);
+        for (int i = 0; i < recvBuf.size(); i++) {
             if (m_sRecvCodeType == "0") {
                 sprintf(outBuf + 3 * i, "%02x ", recvBuf[i]);
             } else {
                 sprintf(outBuf + 2 * i, "%02x", recvBuf[i]);
             }
         }
+        outputStr = outBuf;
+        outputStr = toUpper(outputStr);
+        transfer->Close();
+        Destory(transfer);
+        delete[] outBuf;
+        return ERROR_NONE;
     } else {
         Errorf("%s close", m_sCom.c_str());
         transfer->Close();
         Errorf("%s close finish", m_sCom.c_str());
         Destory(transfer);
         Errorf("%s Destory", m_sCom.c_str());
+        /*
+        if (recvBuf != nullptr) {
+            delete []recvBufSize;
+        }*/
         return ERROR_READ_FAIL;
     }
-    outputStr = outBuf;
-    outputStr = toUpper(outputStr);
-
-    transfer->Close();
-    Destory(transfer);
-    return ERROR_NONE;
 }
 
 string TtySManager::getSendMsg() {

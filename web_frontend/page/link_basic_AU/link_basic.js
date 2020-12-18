@@ -9,14 +9,16 @@ require(
         'alert_dialog',
         'validationEngineLang',
         'validationEngine',
-        'underscore'
+        'underscore',
+        'zTree'
     ],
-    function (Vue, ajaxService, $, inputSelectBox, simpleDialog, i18n, alert_dialog, validationEngineLang_cn, validationEngine, _) {
+    function (Vue, ajaxService, $, inputSelectBox, simpleDialog, i18n, alert_dialog, validationEngineLang_cn, validationEngine, _, zTree) {
         var CONFIG_UI_URL = "/device_template/config_ui.json";
         var GET_DEVICE_INFO_URL = "/api/v3/project/device/info?resource_id="; // 获取设备信息
         var UPDATE_DEVICE_URL = "/api/v3/project/device/update"; // 修改设备信息
         var GET_INFO_URL = "/api/v3/driver/info?device_type="; // 获取驱动模板信息
         var TEST_URL = "/api/v3/project/device/test?resource_id="; // 测试连接
+
 
         var newProtocol = function(protocol){
           return  {
@@ -71,6 +73,12 @@ require(
                 });
                 $(document).on("change", '.p-ul-result', function(e){
                     $(e.target).attr("data-val", $($(e.target).find("option")[e.target.selectedIndex]).attr("data-val"))
+                });
+                
+                $('.link-add-basic_box').on('change', '[data-key="protocol"]', function () {
+                    let protocol = this.dataset.val;
+                    // console.log(protocol);
+                    window.parent.togglePrivateDevice(protocol === 'virtual');
                 });
             },
             watch: {
@@ -488,6 +496,7 @@ require(
                     }
                     $(el).append(param_html);
                     $("#linkInfo").validationEngine('attach', {
+                        binded: false,
                         scroll: true,
                         validationEventTriggers: "keyup blur",
                         inlineValidation: false,
@@ -659,8 +668,27 @@ require(
                         // 拼接参数
                         _this8.currentInfo.resource_id = _this8.resourceId;
                         _this8.currentInfo.limit_interval = parseInt(_this8.currentInfo.limit_interval);
+                       var devices = [_this8.currentInfo];
+                        // if(_this8.connectMethod.current==="ComTransfer") {
+                        //     var tree = parent.parent.vm.$data.linktree;
+                        //     var selectedNodes = tree.getSelectedNodes()[0];
+                        //     var childrenNodes = selectedNodes.getParentNode().children;
+                        //     var transferStr = _this8.currentInfo.transfer;
+                        //     var transferArr = transferStr.split(";");
+                        //     transferArr.splice(0, 2);
+                        //     // console.log(transferArr.join(";"));
+                        //     for(var i=0,len=childrenNodes.length;i<len;i++){
+                        //         if(childrenNodes[i].resource_id !== _this8.resourceId) {
+                        //             devices.push({
+                        //                 resource_id: childrenNodes[i].resource_id,
+                        //                 transfer:transferArr.join(";")
+                        //             })
+                        //         }
+                        //     }
+                        // }
+
                         var param = {
-                            devices: [_this8.currentInfo]
+                            devices: devices
                         };
                         parent && parent.parent && parent.parent.loading.init();
                         ajaxService.post(UPDATE_DEVICE_URL, param).then(function (json) {

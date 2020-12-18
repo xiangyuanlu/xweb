@@ -1,0 +1,141 @@
+@import "../../css/util/themeVar";
+html,body{
+  width: 100%;
+  background-color: #fff;
+}
+input{
+  padding: 0 7px;
+  outline:none;
+}
+.wrap{
+  padding: 15px 20px 0 20px;
+}
+.wrap .cont-wrap{
+  position: relative;
+  overflow-y: hidden;
+}
+.wrap .device-type{
+  width: 100%;
+  //height:186px;
+  margin-bottom: 27px;
+  margin-top: 10px;
+  //padding: 18px;
+  border: 1px solid rgb(216, 224, 231);
+  -webkit-border-radius: 4px;
+  -moz-border-radius: 4px;
+  border-radius: 4px;
+  font-size: 14px;
+  overflow-y: hidden;
+}
+.wrap .device-type .table-wrap{
+  min-height: 150px;
+  height: 150px;
+  overflow-y: auto;
+}
+.wrap .device-type:before{
+  content: attr(data-value);
+  display: block;
+  position: absolute;
+  top: -2px;
+  left: 32px;
+  font-weight: bold;
+  font-size: 15px;
+}
+.wrap .device-type .title{
+  height: 36px;
+  padding: 0 15px;
+  border-bottom: 1px solid rgb(216, 224, 231);
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 36px;
+}
+.wrap .device-type table{
+  position: relative;
+  width: 100%;
+}
+.wrap .device-type table tr{
+  height: 50px;
+}
+.wrap .device-type table tr td{
+  text-align: center;
+}
+.wrap .device-type table tr td input[type=text]{
+  width: 65%;
+  height: 30px;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+.wrap .device-type table tr td:nth-child(1){
+  width:15%;
+}
+.wrap .device-type table tr td:nth-child(2){
+  width:27%;
+}
+.wrap .device-type table tr td:nth-child(3){
+  width:27%;
+}
+.wrap .device-type table tr td:nth-child(4){
+  width:13%;
+}
+.wrap .device-type table tr td:nth-child(5){
+  width:18%;
+}
+.wrap .character table tr td:nth-child(1){
+  width:15%;
+}
+.wrap .character table tr td:nth-child(2){
+  width:53%;
+  padding-left:2%;
+}
+.wrap .character table tr td:nth-child(2) input{
+  width:87%;
+}
+.wrap .character table tr td:nth-child(3){
+  width:15%;
+}
+.wrap .character table tr td:nth-child(4){
+  width:18%;
+}
+
+.expand{
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  width: 120px;
+  height: 12px;
+  background: url("images/expand_normal.png") 100% no-repeat;
+  cursor: pointer;
+  transform: translateX(-50%);
+  -moz-transform: translateX(-50%);
+  -ms-transform: translateX(-50%);
+  -o-transform: translateX(-50%);
+}
+.expand:hover{
+  background: url("images/expand_hover.png") 100% no-repeat;
+}
+.expand:active{
+  background: url("images/expand_press.png") 100% no-repeat;
+}
+.close{
+  background: url("images/close_normal.png") 100% no-repeat;
+}
+.close:hover{
+  background: url("images/close_hover.png") 100% no-repeat;
+}
+.close:active{
+  background: url("images/close_press.png") 100% no-repeat;
+}
+@mixin page-colors($map){
+  body{
+    button{
+      background: map-get($map,button-normal-background);
+      outline-color: map-get($map, button-normal-background);
+    }
+  }
+}
+@each $key, $map in $themes-list {
+  .theme-#{$key} {
+    @include page-colors($map);
+  }
+}

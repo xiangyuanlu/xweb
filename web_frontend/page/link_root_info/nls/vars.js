@@ -15,7 +15,7 @@ define({
         zc:"正常",
         txzd:"通信中断",
         requestError:"请求出错",
-        params:"通信参数",
+        params:"参数",
         sc:"删除",
         sx:"数据同步",
         tzcj: '停止采集',
@@ -41,7 +41,8 @@ define({
         loadFail: "加载失败",
         deviceId: "设备ID",
         deviceNum: "设备数量",
-        spotNum: "测点数量"
+        spotNum: "测点数量",
+        vDevice: '虚拟设备'
     },
     'en-us': {
         other:"Other",
@@ -56,7 +57,7 @@ define({
         zc:"Normal",
         txzd:"Communication error",
         requestError:"Bad Request",
-        params:"Communication Params",
+        params:"Params",
         sc:"Delete",
         sx:"Data Sync",
         tzcj: 'Stop collection',
@@ -82,6 +83,7 @@ define({
         loadFail: "Load failed",
         deviceId: "Device ID",
         deviceNum: "Device number",
-        spotNum: "Spot number"
+        spotNum: "Spot number",
+        vDevice: 'Virtual Device'
     }
 });

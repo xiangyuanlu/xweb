@@ -89,4 +89,13 @@ void pluginListHandler(const HttpConnPtr &con);//获取采集组件列表
 void pluginImportHandler(const HttpConnPtr &con);//导入采集组件
 void pluginDeleteHandler(const HttpConnPtr &con);//删除拓展代理
 
+void loginsso(const HttpConnPtr &con);
+void CountHostNetcardConnection(const HttpConnPtr &con);
+void CountMeterVolume(const HttpConnPtr &con);
+void CountResource(const HttpConnPtr &con);
+void NodeResource(const HttpConnPtr &con);
+void PoolStatistics(const HttpConnPtr &con);
+void InstanceStatistics(const HttpConnPtr &con);
+void TopSample(const HttpConnPtr &con);
+
 #endif

@@ -3,6 +3,7 @@
 
 #include <list>
 #include <thread>
+#include <mutex>
 #include "../utils.h"
 #include "http_client.h"
 #include "../oplog/oplog.h"
@@ -116,10 +117,14 @@ public:
 
     E_ERROR UpdateDevicesStatus(const std::vector<string> &vctResourceId, int is_collect);
 
+    bool UpdateTransfer(const S_Device &reqDevice, S_Device &oldDevice);
     /*设备列表*/
-    E_ERROR GetDeviceListByResourceId(const std::vector<string> &vctResourceId, std::list<S_Device> &devices);
+    bool GetDeviceByResourceId(const string &resourceId, S_Device &device);
+    bool GetDeviceListByResourceId(const std::vector<string> &vctResourceId, std::list<S_Device> &devices);
 
     E_ERROR GetDeviceListByDeviceType(const string &deviceType, std::list<S_Device> &devices);
+
+    E_ERROR GetDeviceListByTransfer(const string &transfer, std::list<S_Device> &devices);
 
     E_ERROR GetDeviceListByPage(S_Page &page, std::list<S_Device> &devices);
 
@@ -241,6 +246,7 @@ private:
 
     IShm *m_pShm;
     string m_sShmNameXnorth;
+    std::mutex m_mt;
 };
 
 #endif

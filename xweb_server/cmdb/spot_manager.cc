@@ -73,6 +73,51 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         mapIdToSpot[id] = spot;
     }
 
+    int writeSpotCnt = x->getWriteLineNum();
+
+    spotsObj.Set(XwebLabel::SPOT_COUNT, readSpotCnt+writeSpotCnt);
+
+    for (int i = 0; i < writeSpotCnt; i++) {
+        Spot *pSpot = x->GetWriteSpot(i);
+        if (pSpot == nullptr) {
+            Errorf("GetReadSpot %d fail, continue", i);
+            continue;
+        }
+
+        CJsonObject spot;
+        spot.Set(XwebLabel::NAME, pSpot->GetValue(label::Label_SPointName));
+        spot.Set(XwebLabel::UPDATE_AT, now_time);
+        string standard_id = pSpot->GetValue(label::Label_StandardID);
+        if (!containString(standard_id, "_")) {
+            continue;
+        }
+        string isShow = pSpot->GetValue(label::Label_IsShow);
+        if (isShow == "0") {
+            continue;
+        }
+
+        spot.Set(XwebLabel::MAP_IDS, standard_id);
+        spot.Set(XwebLabel::SPOT_TYPE, "3");
+        string value_type = pSpot->GetValue(label::Label_DataType);
+        spot.Set(XwebLabel::VALUE_TYPE, value_type);
+        if (value_type == "float") {
+            spot.Set(XwebLabel::PRECISION, "2");
+        } else {
+            spot.Set(XwebLabel::PRECISION, "0");
+        }
+        spot.Set(XwebLabel::UNIT, pSpot->GetValue(label::Label_Units));
+        spot.Set(XwebLabel::CI_TYPE, "3");
+        spot.Set(XwebLabel::MAPPER, pSpot->GetValue(label::Label_StateMapp));
+        spot.Set(XwebLabel::DATA_SOURCE, "0");
+
+        std::vector<string> ids = splitString(standard_id, "_");
+        int id = 0;
+        for (int i = 0; i < ids.size(); i++) {
+            id = id * 1000 + decStringToInt(ids[i]);
+        }
+        mapIdToSpot[id] = spot;
+    }
+
     //通过map进行排序，按照递增顺序保存
     for (auto iter = mapIdToSpot.begin(); iter != mapIdToSpot.end(); iter++) {
         spotsObj[XwebLabel::DATA].Add(iter->second);

@@ -67,18 +67,21 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
         }, {
             title: vars.params,
             dataIndex: 'transferParams',
-            width: '25%',
+            width: '37%',
             render: function render(text) {
                 var params = '-';
                 if (text) {
                     params = '<span title="' + text + '">' + text + '</span>';
+                    if (text.indexOf('protocol=virtual') > -1) {
+                        params = '<span title="' + vars.vDevice + '">' + vars.vDevice + '</span>';
+                    }
                 }
                 return params;
             }
         }, {
             title: vars.cz,
             dataIndex: 'action',
-            width: '15%',
+            width: '3%',
             render: function render(text, index, record) {
                 var operation = '';
                 switch (true) {
@@ -235,7 +238,9 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                                                 item.transfer = item.transfer.replace(param.key, param.title);
                                             });
                                             // 参数列国际化
-                                            item["transferParams"] = item.transfer.split(";").slice(1, 4).join(";");
+                                            // item["transferParams"] = item.transfer.split(";").slice(1, 3).join(";");
+                                            item["transferParams"] = item.protocol;
+                                            item["transferParams"] += item.transfer;
                                             groupsMap[id].items.push(item);
                                             groupsMap[id].disable = false;
                                             // 如果id比较奇怪，防止点击事件失效
@@ -245,7 +250,8 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                                         } else if (id) {
                                             // 如果config_ui找不到，就新建一个默认的
                                             var _name = getTemplateConfig(id);
-                                            item["transferParams"] = item.transfer.split(";").slice(1, 4).join(";");
+                                            // item["transferParams"] = item.transfer.split(";").slice(1, 3).join(";");
+                                            item["transferParams"] = item.transfer;
                                             groupsMap[id] = {
                                                 group: id,
                                                 id: new Date().getTime() + '' + Math.ceil(Math.random() * 100),

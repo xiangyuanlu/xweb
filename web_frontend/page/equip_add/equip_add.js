@@ -6,7 +6,7 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
     var CONFIG_UI_URL = "/device_template/config_ui.json";
     var GET_INFO_URL = "/api/v3/driver/info?device_type="; // 获取驱动模板信息
     var NEW_DEVICE_URL = "/api/v3/project/device/new"; // 新增设备
-
+    var comlist;
     var numList = [];
     for (var i = 1; i <= 100; i++) {
         numList.push({ value: i, label: i });
@@ -80,7 +80,8 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                 },
                 isSaving: false, // 是否正在保存
                 showSelectInfo: true, // 是否展示表头的选择文字
-                driverTemplateInfo: {} };
+                driverTemplateInfo: {},
+            };
         },
         // 存放驱动模板信息
         mounted: function mounted() {
@@ -393,6 +394,7 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                                     success: function success(data) {
                                         if (data.error_code == '00' && data.data) {
                                             data = data.data;
+                                            comlist = data;
                                             for (var x in data) {
                                                 inputSelect_map.push({ optionsName: data[x], optionsId: x });
                                             }
@@ -484,7 +486,7 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                 }
                 $(el).append(param_html);
                 
-                $(el).find('.my-select option:nth-child(2)').attr('selected', true);
+                // $(el).find('.my-select option:nth-child(2)').attr('selected', true);
                 $("#linkInfo").validationEngine('attach', {
                     // 保存时校验
                     binded: false,
@@ -666,8 +668,55 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                         l.limit_interval = parseInt(l.limit_interval);
                         l.status_rule= "status_rule=1;param=5";
                     });
+                    // 获取当前的com
+                    var curCom = this.deviceInfo.list[0].transfer.split(";")[1];
+                    var currCom = curCom.split("=")[1]
+                    // console.log(comlist[currCom]);
+                    // 拼接参数
+                    var devices = this.deviceInfo.list;
+                    // if(this.connectMethod.current==="ComTransfer") {
+                    //     var tree = parent.vm.$data.linktree;
+                    //     var selectedNodes = tree.getSelectedNodes()[0];
+                    //     var childrenNodes;
+                    //     if(selectedNodes.title === "串口") { // 选择的是串口
+                    //         var comGourp = selectedNodes.children.filter(function (item) {
+                    //             return item.name === comlist[currCom];
+                    //         });
+                    //         if(comGourp.length > 0){
+                    //             var childrenNodes = comGourp[0].children;
+                    //         }
+                    //         if(comGourp.length > 0){
+                    //             childrenNodes = comGourp[0].children;
+                    //         }
+                    //     }else if (selectedNodes.title.indexOf('COM')>-1){ // 选择的是COM
+                    //         childrenNodes = selectedNodes.children;
+                    //     }else { // 选择的是监控系统
+                    //         var comChildren = selectedNodes.children.filter(function (item) {
+                    //             return item.title === "串口";
+                    //         });
+                    //         var comGourp = comChildren[0].children.filter(function (item) {
+                    //             return item.name === comlist[currCom];
+                    //         });
+                    //         if(comGourp.length > 0){
+                    //            childrenNodes = comGourp[0].children;
+                    //         }
+                    //     }
+                    //     var transferStr = this.deviceInfo.list[0].transfer;
+                    //     var transferArr = transferStr.split(";");
+                    //     transferArr.splice(0, 2);
+                    //     if(childrenNodes) {
+                    //         for(var i=0,len=childrenNodes.length;i<len;i++){
+                    //             if(childrenNodes[i].resource_id !== _this8.resourceId) {
+                    //                 devices.push({
+                    //                     resource_id: childrenNodes[i].resource_id,
+                    //                     transfer:transferArr.join(";")
+                    //                 })
+                    //             }
+                    //         }
+                    //     }
+                    // }
                     var param = {
-                        devices: this.deviceInfo.list
+                        devices: devices
                     };
 
                     ajaxService.post(NEW_DEVICE_URL, param, 20000).then(function (json) {

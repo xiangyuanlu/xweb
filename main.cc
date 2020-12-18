@@ -14,6 +14,7 @@
 #include "common/config.h"
 #include "common/file_util.h"
 #include "template/loadManage.h"
+#include "common/system_util.h"
 
 #include "cmdb/cmdb_manager.h"
 #include "auth/auth_manager.h"
@@ -78,7 +79,8 @@ void initConfigDir(const unordered_map<string, string> &umapGlobalCfg) {
 }
 void signalHandler(int signo) {
     if (signo == SIGUSR1) {
-        cout<<"recv SIGUSR1"<<endl;
+        google::ShutdownGoogleLogging();
+
         cmdline::parser p;
         p.add<string>("cfg", 'f', "config file path", false, "config/global/config.json");
         p.add("version", 'v', "show version");
@@ -86,22 +88,14 @@ void signalHandler(int signo) {
 
         unordered_map<string, string> params;
         XwebConfig *cfg = XwebConfig::Instance();
-
         cfg->Init(p.get<string>("cfg"));
         //初始化日志
         cfg->GetModule("logger", params);
 
         auto vs = splitString(g_argv[0], "/");
         params["module"] = vs[vs.size() - 1];
-
-        //初始化日志
-        int level = atoi(params.at("level").c_str());
-        if (level >= 0 && level <= 4) {
-            log::getLog().setLogLevel((log::logLevel)level);
-            cout << "set glog level to " << level << endl;
-        } else {
-            cout<<"cannot set level to "<<level<<endl;
-        }
+        initLog(params);
+        google::InitGoogleLogging(g_argv[0]);
     }
 }
 
@@ -184,6 +178,8 @@ int main(int argc, char **argv) {
 
     XWebServer xcmdbServer(&base);
     xcmdbServer.ServerBind(xcmdbPort);
+
+    setMenuFile();
 
     Signal::signal(SIGTERM, [&] {
         Infof("recved signal exit");

@@ -1153,7 +1153,7 @@ require([
                         "protocol":this.deviceInfo.list[0].protocol
                     };
                     let self = this;
-                    ajax.postAsync("/api/v2/driver/setting" , params).then(function (json) {
+                    ajax.postAsync("/api/v2/driver/setting" , params, 20000).then(function (json) {
                         if (json.error_code === "00") {
                             if (json && json.data) {
                                 var defaultSetting = treeUtil.getCTreeDefaultSetting(self.board_type , '/api/v2/driver/debug' ,json.data.commands);
@@ -1499,8 +1499,10 @@ require([
                 }
                 $(el).append(param_html);
 
-                $(el).find('.my-select option:nth-child(2)').attr('selected', true);
+                // $(el).find('.my-select option:nth-child(2)').attr('selected', true);
                 $("#linkInfo").validationEngine('attach', {
+                    // 保存时校验
+                    binded: false,
                     scroll: true,
                     validationEventTriggers: "keyup blur",
                     inlineValidation: false,

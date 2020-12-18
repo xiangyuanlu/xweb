@@ -158,9 +158,11 @@ require([
             isGu: isGu,
             i18n: i18n,
             // spaceTreeSetting: spaceTreeSetting,
-            tasks: {}
+            tasks: {},
+            linktree: {}
         },
         ready: function () {
+            this.linktree = this.$refs.linktree;
         },
         methods: {
             changeMainContentUrl: function (url) {

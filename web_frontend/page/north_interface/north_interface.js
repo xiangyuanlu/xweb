@@ -196,7 +196,6 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
         },
         ready: function ready() {
             var _this = this;
-
             getInterface().then(function (data) {
                 data = _this.formatJson(data);
                 vm.interfaceList.list = data;

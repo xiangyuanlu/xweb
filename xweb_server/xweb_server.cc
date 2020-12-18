@@ -343,6 +343,20 @@ int XWebServer::ServerBind(int port) {
     streamRedirectToXboard("/api/v2/storage/xtsdb/get", globalCfg.at("addr_xboard"));
     streamRedirectToXboard("/api/v2/storage/xtsdb/set", globalCfg.at("addr_xboard"));
 
+
+    streamRedirectToXboard("/api/v3/device/private", globalCfg.at("addr_xboard"));
+
+    server.onPost("/api/portal/identity/user/login.sso", decorate(loginsso));
+    server.onPost("/api/portal/gcloud/ecs/PoolStatistics.do", decorate(PoolStatistics));
+    server.onPost("/api/portal/gcloud/ecs/NodeResource.do", decorate(NodeResource));
+    server.onPost("/api/portal/gcloud/ecs/InstanceStatistics.do", decorate(InstanceStatistics));
+    server.onPost("/api/portal/mesh/monitor/monitor/CountResource", decorate(CountResource));
+    server.onPost("/api/portal/mesh/monitor/monitor/CountHostNetcardConnection", decorate(CountHostNetcardConnection));
+    server.onPost("/api/portal/mesh/monitor/monitor/CountMeterVolume", decorate(CountMeterVolume));
+    server.onPost("/api/portal/mesh/monitor/monitor/TopSample", decorate(TopSample));
+
+
+
     onDefault();
 
     return ret;
@@ -381,7 +395,7 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req, 
     string uri = "/" + vctUri[vctUri.size() - 1];
     //增加特殊接口处理，/task/command 接口不能只传/最后一个信息
     int vSize = vctUri.size();
-    if (req.uri.find("/task/command") != string::npos || req.uri.find("driver") != string::npos
+    if (req.uri.find("/task/command") != string::npos || req.uri.find("driver") != string::npos || req.uri.find("/device/private") != string::npos
         || req.uri.find("strategy") != string::npos || req.uri.find("xtsdb") != string::npos) {
         if (vSize >= 2) {
             uri = "/" + vctUri[vctUri.size() - 2] + "/" + vctUri[vctUri.size() - 1];

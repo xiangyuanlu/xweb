@@ -165,6 +165,8 @@ require(['jquery', 'i18n!page/link_test_AU/nls/vars','fetch','vue','underscore',
         var _url = DEBUG_URL + resource_id;
         if(debug_id){
             _url += "&debug_id=" + debug_id;
+        }else {
+            _url += "&debug_id=" + parseInt(new Date().getTime()/1000);
         }
         Fetch(_url, {
             method: 'GET',
