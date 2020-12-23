@@ -37,7 +37,9 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
             dataCaptrueConfig: {},
             // 采集状态
             is_collect:1,
-            showDeleteDeviceBtn : false
+            showDeleteDeviceBtn : false,
+            showSuspend: false,
+            suspend: 0
         },
         ready: function () {
             // if(resource_id && resource_id.indexOf("0_") == 0){
@@ -319,6 +321,28 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                         simpleDialog.error(vars.operateFailed);
                     }
                 });
+            },
+            // 设置设备状态
+            setDeviceStatus: function (e) {
+                $.ajax({
+                    url: "/api/v3/device/private",
+                    type: "POST",
+                    contentType: "*/*;charset=UTF-8",
+                    data: JSON.stringify({
+                        resource_id: resource_id,
+                        operate: 'set_error',
+                        data: {
+                        status: Number(e.target.value) // 0-中断，1-正常
+                        }
+                    }),
+                    success: function (json) {
+                        if (json.error_code === "00") {
+                            if (json && json.data) {
+                                
+                            }
+                        }
+                    }
+                })
             }
         }
     });
@@ -399,9 +423,9 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
         parent.vm.nextLinkTreeNode(resource_id);
     });
     $(".tabName").click(function () {
-            vm.showExportBtn = false;
-            vm.showStopCaptureBtn = false;
-            vm.showStartCaptureBtn = false;
+        vm.showExportBtn = false;
+        vm.showStopCaptureBtn = false;
+        vm.showStartCaptureBtn = false;
     });
 
     // 暴露给 link_base.js 虚拟设备使用 
@@ -414,26 +438,41 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
         }
     }
     window.togglePrivateDevice(false);
+    var GET_DEVICE_STATUS_URL = "/api/v3/project/device/status?resource_id="; // 获取设备状态
+    // 获取当前设备的状态
+    function getDeviceStatus() {
+        $.ajax({
+            url: GET_DEVICE_STATUS_URL + resource_id,
+            type: "GET",
+            success: function (json) {
+                if (json.error_code === "00") {
+                    if (json && json.data) {
+                        let res = JSON.parse(JSON.stringify(json.data));
+                        var status = res&&res[0]&&res[0].status;
+                        vm.suspend = status;
+                    }
+                }
+            }
+        })
+    }
+    getDeviceStatus();
+
     var GET_DEVICE_INFO_URL = "/api/v3/project/device/info?resource_id="; // 获取设备信息
     // 获取当前设备的信息
     function getDeviceInfo() {
         $.ajax({
             url: GET_DEVICE_INFO_URL + resource_id,
             type: "GET",
-            async: false,
-            processData: false,
             success: function (json) {
                 if (json.error_code === "00") {
                     if (json && json.data) {
-                        let currentInfo = JSON.parse(JSON.stringify(json.data));
-                        var protocol = getQueryString('?'+currentInfo.protocol.replace(';', '&'), 'protocol');
+                        let res = JSON.parse(JSON.stringify(json.data));
+                        var protocol = getQueryString('?'+res.protocol.replace(';', '&'), 'protocol');
                         // console.log(protocol);
                         window.togglePrivateDevice(protocol === 'virtual');
+                        vm.showSuspend = protocol === 'virtual';
                     }
-                } else {
                 }
-            },
-            error: function () {
             }
         })
     }
