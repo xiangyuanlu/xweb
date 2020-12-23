@@ -68,10 +68,10 @@ void updateDeviceHandler(const HttpConnPtr &con) {
     }
     if (CmdbManager::Instance()->UpdateDevices(content) != ERROR_NONE) {
         respObj.SetFail(ERROR_DB_WRITE_FAIL);
-        OpLog::Instance()->writeOpLog("admin", "设备管理->设备", "更改设备参数", getClientIp(con), rescIds, "失败");
+        OpLog::Instance()->writeOpLog("admin", "设备管理->设备", (content.find("virtual") == string::npos) ? "更改设备参数" : "设置虚拟设备", getClientIp(con), rescIds, "失败");
     } else {
         respObj.SetSucceed();
-        OpLog::Instance()->writeOpLog("admin", "设备管理->设备", "更改设备参数", getClientIp(con), rescIds, "成功");
+        OpLog::Instance()->writeOpLog("admin", "设备管理->设备", (content.find("virtual") == string::npos) ? "更改设备参数" : "设置虚拟设备", getClientIp(con), rescIds, "成功");
     }
     con.getResponse().body = Slice(respObj.ToString());
 }
