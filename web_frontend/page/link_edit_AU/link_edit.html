@@ -10,6 +10,10 @@
 <body>
 <div class="p-tab-box">
     <div class="pointButton" v-cloak>
+        <div v-if="showSuspend" style="display: inline-block; position: relative;top: -13px; right: 25px">
+            <label style="padding: 0 10px;display: inline-block;height: 35px; line-height: 35px;cursor: pointer;"><input type="radio" @click="setDeviceStatus" name="suspend" :checked="!suspend" :value="0" style="margin-right:8px;"/>中断</label>
+            <label style="padding: 0 10px;display: inline-block;height: 35px; line-height: 35px;cursor: pointer;"><input type="radio" @click="setDeviceStatus" name="suspend" :checked="!!suspend" :value="1" style="margin-right:8px;"/>正常</label>
+        </div>
         <button type="button" v-if="showDeleteDeviceBtn" @click="deleteDeviceEvent">{{ i18n.deleteEquip }}</button>
         <button type="button" class="start-capture" v-show="showStartCaptureBtn" @click="startDataCaptrue">{{ i18n.start }}</button>
         <button type="button" class="stop-capture" v-show="showStopCaptureBtn" @click="stopDataCaptrue">{{ i18n.stop }}</button>
