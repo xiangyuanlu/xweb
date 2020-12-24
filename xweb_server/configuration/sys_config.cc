@@ -508,7 +508,7 @@ void getNetworkInfoHandler(const HttpConnPtr &con) {
 
         dataObj["interfaces"].Add(infObj);
     }
-
+    dataObj.Set("status", netManager.GetBondStatus());
     respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
     con.getResponse().body = Slice(respObj.ToString());
 }
@@ -547,18 +547,25 @@ void setNetworkInfoHandler(const HttpConnPtr &con) {
     if (parseNetConfig("gateway", netConfig.m_sGateway) != ERROR_NONE) {
         return;
     }
-    if (parseNetConfig("dns1", netConfig.m_sDns1) != ERROR_NONE) {
-        return;
-    }
-    if (parseNetConfig("dns2", netConfig.m_sDns2) != ERROR_NONE) {
-        return;
+
+    int status;
+    if (!reqContentParser.Get("status", status)) {
+        status = -1;
     }
 
     //将获取到的配置值写进系统
+    string text = "";
+    string result = "";
     NetManager netManager;
-    netManager.setNetConfig(netConfig);
+    int cur_status = netManager.GetBondStatus();
+    result = netManager.setNetConfig(netConfig, status) == ERROR_NONE ? "成功" : "失败";
+    if (status >= 0 && status != cur_status) {
+        text = "更改网络及bond状态";
+    } else {
+        text = "更改网络";
+    }
 
-    OpLog::Instance()->writeOpLog("admin", "系统配置", "网络", getClientIp(con), "更改网络", "成功", netConfig.m_sInterfaceId);
+    OpLog::Instance()->writeOpLog("admin", "系统配置", "网络", getClientIp(con), text, result, netConfig.m_sInterfaceId);
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
     return;
