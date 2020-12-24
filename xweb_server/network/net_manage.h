@@ -26,7 +26,10 @@ public:
     void searchNetConfig();
 
     vector<S_NetConfig> getNetConfigs();
-    E_ERROR setNetConfig(const NetConfig &netConfig);
+    E_ERROR setNetConfig(NetConfig &netConfig, int status = -1);
+
+    int GetBondStatus();
+    bool SetBondStatus(int status);
 
 private:
     vector<S_NetConfig> m_vctInterface2Config; //eth0:config
