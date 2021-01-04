@@ -12,6 +12,7 @@
 #include "cmdb/cmdb_manager.h"
 #include "auth/auth_manager.h"
 #include "../../common/time_util.h"
+#include "../../common/system_util.h"
 #include "common/config.h"
 #include "eeprom/eeprom.h"
 #include "http/multipart_parser.h"
@@ -817,7 +818,14 @@ void systemInformationHandler(const HttpConnPtr &con) {
     GetSN(sn);
     data.Set(XwebLabel::SN, sn);
 
-    string hardware = getenv("HARDWARE");
+    string hardware = "";
+    if (getMachineType() == "RBC02") {
+        hardware = "彩虹C02";
+    } else if (getMachineType() == "RBA02") {
+        hardware = "彩虹A02";
+    } else {
+        Errorf("wrong hardware info");
+    }
     string au_version = getenv("AU_VERSION");
     string product = getenv("PRODUCT");
 
