@@ -1,0 +1,6 @@
+[submodule "build/board"]
+	path = build/board
+	url = git@gitlab.yanfa.xbrother.com:cpp/board.git
+[submodule "build/third_party"]
+	path = build/third_party
+	url = git@gitlab.yanfa.xbrother.com:cpp/third_party.git
