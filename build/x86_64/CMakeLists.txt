@@ -92,5 +92,5 @@ endforeach()
 link_directories("${THIRDPARTY_PATH}/lib/x86/release" "${BOARD_PATH}/xlib/lib/x86")
 add_executable(${PROJECT_NAME} ${execSrc})
 
-target_link_libraries(${PROJECT_NAME} uuid ssl crypto glog PocoNet PocoDataSQLite PocoData PocoJSON PocoFoundation minizip tinyxml2 z handy dl xshm protobuf atomic)
+target_link_libraries(${PROJECT_NAME} uuid ssl crypto glog PocoNet PocoDataSQLite PocoData PocoJSON PocoFoundation minizip tinyxml2 z handy dl xshm protobuf)
 
