@@ -285,7 +285,6 @@ void pluginImportHandler(const HttpConnPtr &con) {
         if (parser->fileName() == "") {
             continue;
         }
-        //string fpath = globalCfg.at("dir_protocol_upload") + "/" + parser->fileName();
         string fpath = "/tmp/" + parser->fileName();
         file::writeContent(fpath, parser->content());
         oplog = "add " + parser->fileName();
@@ -325,8 +324,7 @@ void pluginImportHandler(const HttpConnPtr &con) {
         string strPlugins = "|plugins:";
         for (int i = 0; i < descObj[XwebLabel::AGENTS].GetArraySize(); i++) {
             string src_md5, name, dest_md5, srcName, version, desc;
-            //descObj[XwebLabel::AGENTS][i].Get(XwebLabel::MD5, src_md5);
-            descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PLUSIN, name);
+            descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PLUGIN, name);
             strPlugins = strPlugins + name;
             if (i != descObj[XwebLabel::AGENTS].GetArraySize() - 1) {
                 strPlugins = strPlugins + ",";
@@ -334,21 +332,12 @@ void pluginImportHandler(const HttpConnPtr &con) {
             descObj[XwebLabel::AGENTS][i].Get(XwebLabel::NAME, srcName);
             descObj[XwebLabel::AGENTS][i].Get(XwebLabel::VERSION, version);
             descObj[XwebLabel::AGENTS][i].Get(XwebLabel::DESC, desc);
-            if (/*src_md5 == "" || */name == "" || srcName == "" || version == "" || desc == "") {
+            if (name == "" || srcName == "" || version == "" || desc == "") {
                 Errorf("desc.json file format error, name:%s, srcName:%s, version:%s, desc:%s", name.c_str(), srcName.c_str(), version.c_str(), desc.c_str());
                 respObj.SetFail(ERROR_FILE_CHECK_FAILED);
                 resp.body = Slice(respObj.ToString());
                 return;
             }
-            /*
-            writeSystemCmdWithResultNoEndl("md5sum " + globalCfg["dir_plugins"] + "/" + name, dest_md5);
-            std::vector<string> vctMd5 = splitString(dest_md5, " ");
-            if (src_md5.compare(vctMd5[0]) != 0) {
-                Errorf("md5 fail: src:%s, dest:%s", src_md5.c_str(), vctMd5[0].c_str());
-                respObj.SetFail(ERROR_FILE_CHECK_FAILED);
-                resp.body = Slice(respObj.ToString());
-                return;
-            }*/
         }
 
         if (!CanAccess(globalCfg["file_agents"])) {

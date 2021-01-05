@@ -192,7 +192,7 @@ public:
     constexpr static const char *VALUE_TYPE = "value_type";
     constexpr static const char *VERSION = "version";
     constexpr static const char *BUILTIN = "builtin";
-    constexpr static const char *PLUSIN = "plugin";
+    constexpr static const char *PLUGIN = "plugin";
     constexpr static const char *CONFIG_UI = "config_ui";
     constexpr static const char *STATUS_RULE = "status_rule";
     constexpr static const char *APP = "app";

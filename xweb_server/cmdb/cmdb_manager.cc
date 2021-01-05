@@ -142,7 +142,6 @@ void CmdbManager::notifyToXboard(HTTP_METHOD method, const string &uri, const st
             case HTTP_DELETE:
                 mtd = "DELETE";
                 break;
-
         }
         HTTPClientSession s(m_sXboardIp, m_iXboardPort);
 
@@ -207,7 +206,6 @@ void CmdbManager::notifyToXnorth(HTTP_METHOD method, const string &uri, const st
             case HTTP_DELETE:
                 mtd = "DELETE";
                 break;
-
         }
         HTTPClientSession s(m_sXnorthIp, m_iXnorthPort);
 
