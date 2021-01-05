@@ -32,7 +32,7 @@ version:
 	sed -i "s/@VERSION@/$(VERSION)/g" version.h
 
 clean:
-	cd build/armv5-glibc; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xweb
+	cd build/armv5; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xweb
 	cd build/armv7l; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xweb
 	cd build/x86_64; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xweb
 	rm -rf xweb xweb-*
