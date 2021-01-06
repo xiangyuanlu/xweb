@@ -19,7 +19,6 @@ test:
         - git submodule foreach "git checkout master && git pull"
         - make x86
         - make armv7l
-        - make armv5
 
 build:
     stage: build
