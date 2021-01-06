@@ -318,8 +318,11 @@ void backupExportHandler(const HttpConnPtr &con) {
     resp.headers["Content-Disposition"] = "attachment; filename=backup_" + strExpDate + ".tgz";
     resp.setStatus(200, "OK");
 
-    writeSystemCmdWithoutResult("cp /xbrother/app/xboard/config/xtsdb.json /xbrother/app/xtemplate");
-    writeSystemCmdWithoutResult("cd /xbrother/app && tar -czf /tmp/backup_"+strExpDate+".tgz xtemplate");
+    //不备份plugins目录，避免还原后使用的是旧的so
+    writeSystemCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
+    writeSystemCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
+    writeSystemCmdWithoutResult("cp /xbrother/app/xboard/config/xtsdb.json /xbrother/app/xtemplate-bk");
+    writeSystemCmdWithoutResult("cd /xbrother/app && tar -czf /tmp/backup_"+strExpDate+".tgz xtemplate-bk");
     con.sendFile("/tmp/backup_" + strExpDate + ".tgz");
     writeSystemCmdWithoutResult("rm -rf /tmp/backup_" + strExpDate + ".tgz");
     OpLog::Instance()->writeOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份导出", "成功", "");
@@ -350,6 +353,7 @@ void backupImportHandler(const HttpConnPtr &con) {
     //writeSystemCmdWithoutResult("cp -r /xbrother/app/xtemplate/plugins/ /tmp/");
 
     writeSystemCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /xbrother/app/");
+    writeSystemCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /tmp");
     writeSystemCmdWithoutResult("rm -rf /tmp/backup.tgz");
 
     //恢复文件
