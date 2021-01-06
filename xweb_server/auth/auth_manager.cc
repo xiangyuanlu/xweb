@@ -1,7 +1,8 @@
 #include <stdio.h>
 #include <iostream>
 #include <map>
-#include <uuid/uuid.h>
+//#include <uuid/uuid.h>
+#include <uuid.h>
 #include "auth_manager.h"
 
 using namespace std;
