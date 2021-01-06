@@ -19,7 +19,7 @@ armv5-build: version
 armv7l-build: version
 	cd build/armv7l; cmake -DCMAKE_TOOLCHAIN_FILE=$(toolchain_path)/armv7l-toolchain.cmake .; make -j8
 	mv build/armv7l/xweb ./
-	arm-linux-strip xweb
+	/opt/poky/1.7/sysroots/i686-pokysdk-linux/usr/bin/arm-poky-linux-gnueabi/arm-poky-linux-gnueabi-strip xweb
 
 x86-build: version
 	cd build/x86_64; cmake .; make -j8
