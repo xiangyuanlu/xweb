@@ -2,7 +2,7 @@
 #include <time.h>
 #include <netdb.h>
 #include <arpa/inet.h>
-#include <linux/uuid.h>
+#include <uuid/uuid.h>
 
 #include "utils.h"
 #include "http/multipart_parser.h"
