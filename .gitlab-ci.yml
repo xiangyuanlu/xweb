@@ -1,0 +1,35 @@
+before_script:
+    - export PATH=$PATH
+    - touch /etc/xbrother.env
+    - export ARCH=arm
+    - export CROSS_COMPILE=/opt/poky/1.7/sysroots/i686-pokysdk-linux/usr/bin/arm-poky-linux-gnueabi/arm-poky-linux-gnueabi-
+
+stages:
+    - test
+    - build
+
+test:
+    stage: test
+    except:
+        - tags
+        - triggers
+    script:
+        - git submodule foreach "git checkout ."
+        - git submodule update --init --recursive
+        - git submodule foreach "git checkout master && git pull"
+        - make x86
+
+build:
+    stage: build
+    only:
+        - tags
+        - triggers
+    script:
+        - git submodule foreach "git checkout ."
+        - git submodule update --init --recursive
+        - git submodule foreach "git checkout master && git pull"
+        - make x86
+    after_script:
+        - git for-each-ref --sort=creatordate --format='%(refname)' | grep refs/tags | sed -e 's:refs/tags/::g' > VERSION.txt
+        - gopub -dir /publish_new/Modules/xboard/ -file VERSION.txt
+        - ls GITLAB_KE_BUILD/xboard/*.tgz GITLAB_KE_BUILD/xboard/*.md5 | xargs -i gopub -dir /publish_new/Modules/xboard/ -file {}
