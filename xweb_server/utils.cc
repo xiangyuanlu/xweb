@@ -110,8 +110,7 @@ void parseAddr(const string &addr, string &host, unsigned int &port) {
 
 void genUUID(string &guid) {
     guid.clear();
-    //typedef unsigned char uuid_t[16];
-    unsigned char uu[16];
+    uuid_t uu;
     int i;
     uuid_generate(uu);
 
