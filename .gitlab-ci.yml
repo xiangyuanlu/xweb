@@ -18,6 +18,7 @@ test:
         - git submodule update --init --recursive
         - git submodule foreach "git checkout master && git pull"
         - make x86
+        - make armv7l
 
 build:
     stage: build
