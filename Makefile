@@ -12,7 +12,7 @@ cur_path=$(shell pwd)
 toolchain_path=$(cur_path)/build/toolchain
 
 armv5-build: version
-	cd build/armv5; cmake -DCMAKE_TOOLCHAIN_FILE=$(toolchain_path)/armv5-toolchain.cmake; make -j8
+	cd build/armv5; cmake -DCMAKE_TOOLCHAIN_FILE=$(toolchain_path)/armv5-toolchain.cmake .; make -j8
 	mv build/armv5/xweb ./
 	arm-linux-strip xweb
 

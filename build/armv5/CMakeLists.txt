@@ -90,7 +90,7 @@ foreach(src ${allSrc})
     list(APPEND execSrc ${src})
 endforeach()
 
-link_directories("${THIRDPARTY_PATH}/lib/armv5-glibc/release" "${BOARD_PATH}/xlib/lib/armv5-glibc")
+link_directories("${THIRDPARTY_PATH}/lib/armv5/release" "${BOARD_PATH}/xlib/lib/armv5")
 add_executable(${PROJECT_NAME} ${execSrc})
 
 target_link_libraries(${PROJECT_NAME} uuid ssl crypto glog PocoNet PocoDataSQLite PocoData PocoJSON PocoFoundation minizip tinyxml2 z handy dl xshm protobuf atomic)
