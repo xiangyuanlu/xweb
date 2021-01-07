@@ -219,10 +219,6 @@ E_ERROR TtySManager::send(string &outputStr) {
         Errorf("%s close finish", m_sCom.c_str());
         Destory(transfer);
         Errorf("%s Destory", m_sCom.c_str());
-        /*
-        if (recvBuf != nullptr) {
-            delete []recvBufSize;
-        }*/
         return ERROR_READ_FAIL;
     }
 }
@@ -260,7 +256,7 @@ E_ERROR ComIoManager::readComAiModesFromFile() {
     m_mapAi2Mode.clear();
     CJsonObject jsonParser;
     if (!jsonParser.BindFile(m_sConfigFilePath)) {
-        Errorf("bind io select.json fail");
+        Errorf("bind io select.json fail:%s", m_sConfigFilePath.c_str());
         return ERROR_READ_FAIL;
     }
 

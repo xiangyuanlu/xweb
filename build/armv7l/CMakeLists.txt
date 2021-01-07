@@ -3,7 +3,7 @@ project(xweb)
 set(CMAKE_CXX_STANDARD 11)
 add_definitions("-Wall -g -w")
 
-#add_definitions(-D DISABLE_SN)
+add_definitions(-D DISABLE_SN)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pthread")
 
