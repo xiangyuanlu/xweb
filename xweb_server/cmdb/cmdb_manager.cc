@@ -482,6 +482,3 @@ E_ERROR CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName, const s
 
     return ERROR_NONE;
 }
-
-
-

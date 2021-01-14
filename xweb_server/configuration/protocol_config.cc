@@ -423,4 +423,3 @@ void pluginDeleteHandler(const HttpConnPtr &con) {
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
 }
-

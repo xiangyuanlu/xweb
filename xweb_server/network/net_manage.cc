@@ -1,15 +1,13 @@
 #include <fcntl.h>
 #include <fstream>
 #include "net_manage.h"
-#include "../../common/file_util.h"
-
+#include "common/file_util.h"
 
 NetManager::NetManager() {
     m_vctInterface2Config.clear();
 }
 
 NetManager::~NetManager() {
-
 }
 
 vector<S_NetConfig> NetManager::getNetConfigs() {
@@ -81,7 +79,6 @@ E_ERROR NetManager::searchInterface(const string &ethString, S_NetConfig &netCon
         netConfig.m_sHardname = mapEth2LAN[netConfig.m_sInterfaceId];
 
         //以下的判断，都是基于先判断是否存在#，再判断正常存在
-
         auto getParam = [&](const string &patten, string &result) {
             if (tempString.find("#" + patten + " ") != string::npos) {
                 result = "";

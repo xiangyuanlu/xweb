@@ -5,15 +5,15 @@
 
 #include <handy/handy.h>
 
+#include "common/time_util.h"
+#include "common/system_util.h"
+#include "common/config.h"
 #include "server_config.h"
 #include "com_io/com_io_manage.h"
 #include "network/net_manage.h"
 #include "oplog/op_log_manage.h"
 #include "cmdb/cmdb_manager.h"
 #include "auth/auth_manager.h"
-#include "../../common/time_util.h"
-#include "../../common/system_util.h"
-#include "common/config.h"
 #include "eeprom/eeprom.h"
 #include "http/multipart_parser.h"
 
@@ -349,17 +349,11 @@ void backupImportHandler(const HttpConnPtr &con) {
     }
 
     //xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
-    //writeSystemCmdWithoutResult("cp /xbrother/app/xtemplate/agents.json /tmp/");
-    //writeSystemCmdWithoutResult("cp -r /xbrother/app/xtemplate/plugins/ /tmp/");
-
     writeSystemCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /xbrother/app/");
     writeSystemCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /tmp");
     writeSystemCmdWithoutResult("rm -rf /tmp/backup.tgz");
 
     //恢复文件
-    //writeSystemCmdWithoutResult("mv /tmp/agents.json /xbrother/app/xtemplate/ ");
-    //writeSystemCmdWithoutResult("rm -rf  /xbrother/app/xtemplate/plugins ");
-    //writeSystemCmdWithoutResult("mv /tmp/plugins /xbrother/app/xtemplate/ ");
     writeSystemCmdWithoutResult("mv /xbrother/app/xtemplate/xtsdb.json /xbrother/app/xboard/config/ ");
 
     CJsonObject respObj;
