@@ -4,23 +4,20 @@
 #include <fstream>
 
 #include <cmdline/cmdline.h>
-
 #include <handy/logging.h>
 #include <handy/handy.h>
 #include <glog/logging.h>
 
-//#include "common/log.h"
 #include "lib/log/log.h"
 #include "common/config.h"
 #include "common/file_util.h"
-#include "template/loadManage.h"
 #include "common/system_util.h"
-
+#include "template/loadManage.h"
 #include "cmdb/cmdb_manager.h"
 #include "auth/auth_manager.h"
 #include "com_io/com_io_manage.h"
-#include "version.h"
 #include "xweb_server/xweb_server.h"
+#include "version.h"
 
 using namespace std;
 using namespace xbrother;

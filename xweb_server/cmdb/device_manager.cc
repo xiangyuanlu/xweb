@@ -1,16 +1,14 @@
-#include "cmdb_manager.h"
-
 #include "Poco/Data/Statement.h"
 #include "Poco/Data/SQLChannel.h"
 #include "Poco/Data/SQLite/Connector.h"
-#include "template/loadManage.h"
-#include "template/label.h"
-
-
 #include "Poco/Net/HTTPRequest.h"
 #include "Poco/Net/HTTPResponse.h"
 #include "Poco/Net/HTTPClientSession.h"
 #include <Poco/StreamCopier.h>
+
+#include "template/loadManage.h"
+#include "template/label.h"
+#include "cmdb_manager.h"
 
 using namespace Poco;
 using Poco::Net::HTTPRequest;
@@ -637,10 +635,8 @@ E_ERROR CmdbManager::NewDevices(const string &req_content, CJsonObject &device_a
     }
 
     //根据request信息，实例化相关设备
-    //for (int i = 0; i < device_cnt; i++) {
     int i = 0;
     for (auto &device : devices) {
-        //S_Device &device = devices[i];
         string arrayValue, name, device_type, transfer, protocol, status_rule;
         int limit_interval;
 
@@ -701,8 +697,6 @@ E_ERROR CmdbManager::NewDevices(const string &req_content, CJsonObject &device_a
     CJsonObject dataObj;
     dataObj.AddEmptySubArray(XwebLabel::RESOURCE_ID);
     for (auto &device : devices) {
-    //for (int i = 0; i < device_cnt; i++) {
-        //dataObj[XwebLabel::RESOURCE_ID].Add(devices[i].m_sResourceId);
         dataObj[XwebLabel::RESOURCE_ID].Add(device.m_sResourceId);
     }
     notifyToXboard(HTTP_POST, "/update", dataObj.ToString());
@@ -712,8 +706,6 @@ E_ERROR CmdbManager::NewDevices(const string &req_content, CJsonObject &device_a
     std::lock_guard<std::mutex> lock(m_mt);
     bizmod::ResourceBundle resourceBundle;
     for (auto &device : devices) {
-    //for (int i = 0; i < device_cnt; i++) {
-        //GetLocalResourceDataByDevice(devices[i], resourceBundle);
         GetLocalResourceDataByDevice(device, resourceBundle);
     }
     resourceBundle.SerializeToString(&msgToXbroker);
@@ -730,7 +722,6 @@ E_ERROR CmdbManager::DeleteDevices(const std::vector<string> &vctReqResourceId) 
         Errorf("DeleteDevices found device size:%d", oldDevices.size());
         return ERROR_READ_FAIL;
     }
-    //for (int i = 0; i < vctOldDevice.size(); i++) {
     for (auto &device : oldDevices) {
         device.m_iDeleted = DELETED_YES; //find it, set delete = YES
     }
@@ -744,7 +735,6 @@ E_ERROR CmdbManager::DeleteDevices(const std::vector<string> &vctReqResourceId) 
     string msgToXbroker = "";
     std::lock_guard<std::mutex> lock(m_mt);
     bizmod::ResourceBundle resourceBundle;
-    //for (int i = 0; i < vctOldDevice.size(); i++) {
     for (auto &device : oldDevices) {
         GetLocalResourceDataByDevice(device, resourceBundle);
     }
@@ -802,14 +792,9 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice, S_Device &oldDevice)
         //新请求是com，现有设备也是Com
         //不管com是否相同，则都需要刷本身，并且更新request新com下的参数
         Errorf("old com:%s, req com:%s", mapOldTransfer["com"].c_str(), mapReqTransfer["com"].c_str());
-        //if(mapOldTransfer["com"] == mapReqTransfer["com"]) {
             oldDevice.m_sTransfer = reqDevice.m_sTransfer;
             type = Update_group;
             Errorf("new transfer is Com, old is com");
-            //break;
-        //}
-        //oldDevice.m_sTransfer = replaceString(oldDevice.m_sTransfer, mapOldTransfer["com"], mapReqTransfer["com"]);
-        //type = Update_group;
     } while (0);
 
     //若需要刷组信息，则覆盖组下设备的transfer
@@ -1232,12 +1217,6 @@ E_ERROR CmdbManager::GetLocalResource(string &result, bool isAsync, string token
                 writeXnorthShm(msgToXbroker, token);
             }
             //发送Resource结束标志
-            //bizmod::ResourceBundle resourceBundle;
-            //bizmod::Resource *pOneResource = nullptr;
-            //pOneResource = resourceBundle.add_resources();
-            //pOneResource->set_resource_id("@EOF");
-
-            //resourceBundle.SerializeToString(&msgToXbroker);
             writeXnorthShm("@EOF", token);
             google::protobuf::ShutdownProtobufLibrary();
         };
@@ -1331,7 +1310,6 @@ E_ERROR CmdbManager::RefreshXnorth() {
         //POST To xbroker
         string msgToXbroker;
         int device_cnt = devices.size();
-        //for (int i = 0; i < device_cnt; i++) {
         for (auto &device : devices) {
             string tmp;
             GetLocalResourceByDevice(device, tmp);

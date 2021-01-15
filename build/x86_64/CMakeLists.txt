@@ -8,10 +8,9 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pthread")
 
 set(MODULE_PATH ${PROJECT_SOURCE_DIR}/../..)
-set(BOARD_PATH ${MODULE_PATH}/../board)
-set(THIRDPARTY_PATH ${MODULE_PATH}/../third_party)
+set(BOARD_PATH ${MODULE_PATH}/build/board)
+set(THIRDPARTY_PATH ${MODULE_PATH}/build/third_party)
 
-add_definitions(-D ARMV5_GLIBC)
 include_directories("${BOARD_PATH}/actions")
 include_directories("${THIRDPARTY_PATH}/include")
 include_directories("${THIRDPARTY_PATH}/include/openssl/include")
@@ -93,9 +92,5 @@ endforeach()
 link_directories("${THIRDPARTY_PATH}/lib/x86/release" "${BOARD_PATH}/xlib/lib/x86")
 add_executable(${PROJECT_NAME} ${execSrc})
 
-#target_link_libraries(${PROJECT_NAME} glog PocoJSON PocoFoundation handy miniexcel
-#        paho-mqtt3c-static amqpcpp  grpc++ grpc gpr grpc++_reflection z cares
-#        address_sorting protobuf pthread lua dl)
-
-target_link_libraries(${PROJECT_NAME} uuid ssl crypto glog PocoNet PocoDataSQLite PocoData PocoJSON PocoFoundation minizip tinyxml2 z handy pthread dl xshm protobuf)
+target_link_libraries(${PROJECT_NAME} uuid ssl crypto glog PocoNet PocoDataSQLite PocoData PocoJSON PocoFoundation minizip tinyxml2 z handy dl xshm protobuf)
 

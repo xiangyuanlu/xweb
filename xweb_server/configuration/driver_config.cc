@@ -200,7 +200,7 @@ void driverInfoHandler(const HttpConnPtr &con) {
         resp.body = Slice(respObj.ToString());
         return;
     }
-    S_Driver &drv = drivers.front();//[0];
+    S_Driver &drv = drivers.front();
     CJsonObject dataObj;
     CJsonObject attrObj(drv.m_sAttributes);
 
@@ -325,5 +325,3 @@ void groupHandler(const HttpConnPtr &con) {
     respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
     con.getResponse().body = respObj.ToString();
 }
-
-

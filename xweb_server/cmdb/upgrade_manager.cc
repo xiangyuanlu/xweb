@@ -1,11 +1,11 @@
 #include <vector>
 #include <unordered_map>
-#include "cmdb_manager.h"
 
 #include "Poco/Data/Statement.h"
 #include "Poco/Data/SQLChannel.h"
 #include "Poco/Data/SQLite/Connector.h"
 #include "template/loadManage.h"
+#include "cmdb_manager.h"
 
 using namespace xbrother;
 using namespace Poco::Data::Keywords;

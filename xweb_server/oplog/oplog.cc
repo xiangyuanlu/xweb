@@ -35,8 +35,8 @@
 #include <thread>
 
 
-#include "../../common/string_util.h"
-#include "../../common/time_util.h"
+#include "common/string_util.h"
+#include "common/time_util.h"
 
 using namespace Poco::Data::Keywords;
 using Poco::Data::Session;

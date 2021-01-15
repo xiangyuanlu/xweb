@@ -1,7 +1,3 @@
-//
-// Created by liuzheng on 2020/12/10.
-//
-
 #include "system_util.h"
 #include "file_util.h"
 #include "shell_util.h"

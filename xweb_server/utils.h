@@ -1,20 +1,14 @@
 #ifndef XWEB_UTIL_H
 #define XWEB_UTIL_H
-/*utils.h
- * description: 用于定义业务型的类型、结构、常亮、状态、接口等
- * */
-
 #include <handy/handy.h>
 #include <vector>
-
 #include "lib/log/log.h"
-
-#include "../common/typedef.h"
-#include "../common/string_util.h"
-#include "../common/shell_util.h"
-#include "../common/time_util.h"
-#include "../common/json/CJsonObject.h"
-#include "../common/algorithm.h"
+#include "common/typedef.h"
+#include "common/string_util.h"
+#include "common/shell_util.h"
+#include "common/time_util.h"
+#include "common/json/CJsonObject.h"
+#include "common/algorithm.h"
 
 using namespace handy;
 using namespace std;
@@ -65,7 +59,7 @@ enum HTTPStatus {
     HTTP_SEE_OTHER                       = 303,
     HTTP_NOT_MODIFIED                    = 304,
     HTTP_USE_PROXY                       = 305,
-    HTTP_USEPROXY                        = 305, /// @deprecated
+    HTTP_USEPROXY                        = 305,
     // UNUSED: 306
     HTTP_TEMPORARY_REDIRECT              = 307,
     HTTP_PERMANENT_REDIRECT              = 308,
@@ -83,11 +77,11 @@ enum HTTPStatus {
     HTTP_LENGTH_REQUIRED                 = 411,
     HTTP_PRECONDITION_FAILED             = 412,
     HTTP_REQUEST_ENTITY_TOO_LARGE        = 413,
-    HTTP_REQUESTENTITYTOOLARGE           = 413, /// @deprecated
+    HTTP_REQUESTENTITYTOOLARGE           = 413,
     HTTP_REQUEST_URI_TOO_LONG            = 414,
-    HTTP_REQUESTURITOOLONG               = 414, /// @deprecated
+    HTTP_REQUESTURITOOLONG               = 414,
     HTTP_UNSUPPORTED_MEDIA_TYPE          = 415,
-    HTTP_UNSUPPORTEDMEDIATYPE            = 415, /// @deprecated
+    HTTP_UNSUPPORTEDMEDIATYPE            = 415,
     HTTP_REQUESTED_RANGE_NOT_SATISFIABLE = 416,
     HTTP_EXPECTATION_FAILED              = 417,
     HTTP_IM_A_TEAPOT                     = 418,
@@ -128,76 +122,76 @@ struct  S_NtpInfo {
 
 class XwebLabel {
 public:
-    constexpr static const char *ACCOUNT = "account";
+    constexpr static const char *ACCOUNT    = "account";
     constexpr static const char *ATTRIBUTES = "attributes";
-    constexpr static const char *BOARDS = "boards";
+    constexpr static const char *BOARDS     = "boards";
     constexpr static const char *BOARD_TYPE = "board_type";
-    constexpr static const char *CI_TYPE = "ci_type";
-    constexpr static const char *COUNT = "count";
-    constexpr static const char *DATA = "data";
+    constexpr static const char *CI_TYPE    = "ci_type";
+    constexpr static const char *COUNT      = "count";
+    constexpr static const char *DATA       = "data";
     constexpr static const char *DATA_SOURCE = "data_source";
-    constexpr static const char *DELETED = "deleted";
+    constexpr static const char *DELETED    = "deleted";
     constexpr static const char *DEBUG_STATUS = "debug_status";
-    constexpr static const char *DESC = "desc";
-    constexpr static const char *AGENT = "agent";
-    constexpr static const char *AGENTS = "agents";
+    constexpr static const char *DESC       = "desc";
+    constexpr static const char *AGENT      = "agent";
+    constexpr static const char *AGENTS     = "agents";
     constexpr static const char *DESCRIPTION = "description";
     constexpr static const char *DEVICE_INFO = "device_info";
     constexpr static const char *VENDOR_INFO = "vendor_info";
     constexpr static const char *DEVICE_TYPE = "device_type";
-    constexpr static const char *DEVICES = "devices";
-    constexpr static const char *DRIVERS = "drivers";
-    constexpr static const char *FILE_NAME = "file_name";
-    constexpr static const char *GROUPS = "groups";
-    constexpr static const char *DIALOGS = "dialogs";
-    constexpr static const char *HARDWARE = "hardware";
-    constexpr static const char *ID = "id";
-    constexpr static const char *TITLE = "title";
+    constexpr static const char *DEVICES    = "devices";
+    constexpr static const char *DRIVERS    = "drivers";
+    constexpr static const char *FILE_NAME  = "file_name";
+    constexpr static const char *GROUPS     = "groups";
+    constexpr static const char *DIALOGS    = "dialogs";
+    constexpr static const char *HARDWARE   = "hardware";
+    constexpr static const char *ID         = "id";
+    constexpr static const char *TITLE      = "title";
     constexpr static const char *IS_COLLECT = "is_collect";
     constexpr static const char *LIMIT_INTERVAL = "limit_interval";
-    constexpr static const char *MAP_IDS = "map_ids";
-    constexpr static const char *MAPPER = "mapper";
-    constexpr static const char *MD5 = "md5";
-    constexpr static const char *NAME = "name";
-    constexpr static const char *NUMBER = "number";
-    constexpr static const char *PAGE = "page";
-    constexpr static const char *PARENT_ID = "parent_id";
-    constexpr static const char *PRECISION = "precision";
-    constexpr static const char *PROTOCOL = "protocol";
-    constexpr static const char *PROTOCOLS = "protocols";
-    constexpr static const char *PRODUCT = "product";
+    constexpr static const char *MAP_IDS    = "map_ids";
+    constexpr static const char *MAPPER     = "mapper";
+    constexpr static const char *MD5        = "md5";
+    constexpr static const char *NAME       = "name";
+    constexpr static const char *NUMBER     = "number";
+    constexpr static const char *PAGE       = "page";
+    constexpr static const char *PARENT_ID  = "parent_id";
+    constexpr static const char *PRECISION  = "precision";
+    constexpr static const char *PROTOCOL   = "protocol";
+    constexpr static const char *PROTOCOLS  = "protocols";
+    constexpr static const char *PRODUCT    = "product";
     constexpr static const char *REAL_VALUE = "real_value";
     constexpr static const char *READ_SPOT_CNT = "read_spot_cnt";
-    constexpr static const char *RESOURCES = "resources";
+    constexpr static const char *RESOURCES  = "resources";
     constexpr static const char *RESOURCE_ID = "resource_id";
-    constexpr static const char *RESULT= "result";
-    constexpr static const char *SESSION ="session";
-    constexpr static const char *SIZE = "size";
-    constexpr static const char *SN = "sn";
-    constexpr static const char *SPOTS = "spots";
-    constexpr static const char *SPOT_ID = "spot_id";
-    constexpr static const char *SPOT_IDS = "spot_ids";
-    constexpr static const char *SPOT_TYPE = "spot_type";
+    constexpr static const char *RESULT     = "result";
+    constexpr static const char *SESSION    ="session";
+    constexpr static const char *SIZE       = "size";
+    constexpr static const char *SN         = "sn";
+    constexpr static const char *SPOTS      = "spots";
+    constexpr static const char *SPOT_ID    = "spot_id";
+    constexpr static const char *SPOT_IDS   = "spot_ids";
+    constexpr static const char *SPOT_TYPE  = "spot_type";
     constexpr static const char *SPOT_COUNT = "spot_count";
-    constexpr static const char *STATUS = "status";
-    constexpr static const char *TASK_ID = "task_id";
-    constexpr static const char *TIME = "time";
-    constexpr static const char *TIMESTAMP = "timestamp";
-    constexpr static const char *TOTAL = "total";
-    constexpr static const char *TRANSFER = "transfer";
-    constexpr static const char *UPDATE_AT = "updated_at";
-    constexpr static const char *UP_TIME = "up_time";
-    constexpr static const char *UNIT = "unit";
-    constexpr static const char *VALUE = "value";
+    constexpr static const char *STATUS     = "status";
+    constexpr static const char *TASK_ID    = "task_id";
+    constexpr static const char *TIME       = "time";
+    constexpr static const char *TIMESTAMP  = "timestamp";
+    constexpr static const char *TOTAL      = "total";
+    constexpr static const char *TRANSFER   = "transfer";
+    constexpr static const char *UPDATE_AT  = "updated_at";
+    constexpr static const char *UP_TIME    = "up_time";
+    constexpr static const char *UNIT       = "unit";
+    constexpr static const char *VALUE      = "value";
     constexpr static const char *VALUE_TYPE = "value_type";
-    constexpr static const char *VERSION = "version";
-    constexpr static const char *BUILTIN = "builtin";
-    constexpr static const char *PLUSIN = "plugin";
-    constexpr static const char *CONFIG_UI = "config_ui";
+    constexpr static const char *VERSION    = "version";
+    constexpr static const char *BUILTIN    = "builtin";
+    constexpr static const char *PLUGIN     = "plugin";
+    constexpr static const char *CONFIG_UI  = "config_ui";
     constexpr static const char *STATUS_RULE = "status_rule";
-    constexpr static const char *APP = "app";
-    constexpr static const char *USED = "used";
-    constexpr static const char *AVAILABLE = "available";
+    constexpr static const char *APP        = "app";
+    constexpr static const char *USED       = "used";
+    constexpr static const char *AVAILABLE  = "available";
 };
 
 string getXwebVersion();
@@ -206,10 +200,8 @@ string getXboardVersion();
 string getXnorthVersion();
 E_ERROR getUpgradeLogInfo(S_UpgradeLog &upgradeLog);
 
-//
 string getLocalIp();
 string getClientIp(const HttpConnPtr &con);
-/*time API*/
 
 E_ERROR savePostFile(const HttpConnPtr &con);
 void setResponse(const HttpConnPtr &con, HTTPStatus status, const string &errString = "");

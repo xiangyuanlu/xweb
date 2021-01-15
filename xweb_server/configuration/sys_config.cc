@@ -5,14 +5,15 @@
 
 #include <handy/handy.h>
 
+#include "common/time_util.h"
+#include "common/system_util.h"
+#include "common/config.h"
 #include "server_config.h"
 #include "com_io/com_io_manage.h"
 #include "network/net_manage.h"
 #include "oplog/op_log_manage.h"
 #include "cmdb/cmdb_manager.h"
 #include "auth/auth_manager.h"
-#include "../../common/time_util.h"
-#include "common/config.h"
 #include "eeprom/eeprom.h"
 #include "http/multipart_parser.h"
 
@@ -317,8 +318,11 @@ void backupExportHandler(const HttpConnPtr &con) {
     resp.headers["Content-Disposition"] = "attachment; filename=backup_" + strExpDate + ".tgz";
     resp.setStatus(200, "OK");
 
-    writeSystemCmdWithoutResult("cp /xbrother/app/xboard/config/xtsdb.json /xbrother/app/xtemplate");
-    writeSystemCmdWithoutResult("cd /xbrother/app && tar -czf /tmp/backup_"+strExpDate+".tgz xtemplate");
+    //不备份plugins目录，避免还原后使用的是旧的so
+    writeSystemCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
+    writeSystemCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
+    writeSystemCmdWithoutResult("cp /xbrother/app/xboard/config/xtsdb.json /xbrother/app/xtemplate-bk");
+    writeSystemCmdWithoutResult("cd /xbrother/app && tar -czf /tmp/backup_"+strExpDate+".tgz xtemplate-bk");
     con.sendFile("/tmp/backup_" + strExpDate + ".tgz");
     writeSystemCmdWithoutResult("rm -rf /tmp/backup_" + strExpDate + ".tgz");
     OpLog::Instance()->writeOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份导出", "成功", "");
@@ -345,16 +349,11 @@ void backupImportHandler(const HttpConnPtr &con) {
     }
 
     //xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
-    //writeSystemCmdWithoutResult("cp /xbrother/app/xtemplate/agents.json /tmp/");
-    //writeSystemCmdWithoutResult("cp -r /xbrother/app/xtemplate/plugins/ /tmp/");
-
     writeSystemCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /xbrother/app/");
+    writeSystemCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /tmp");
     writeSystemCmdWithoutResult("rm -rf /tmp/backup.tgz");
 
     //恢复文件
-    //writeSystemCmdWithoutResult("mv /tmp/agents.json /xbrother/app/xtemplate/ ");
-    //writeSystemCmdWithoutResult("rm -rf  /xbrother/app/xtemplate/plugins ");
-    //writeSystemCmdWithoutResult("mv /tmp/plugins /xbrother/app/xtemplate/ ");
     writeSystemCmdWithoutResult("mv /xbrother/app/xtemplate/xtsdb.json /xbrother/app/xboard/config/ ");
 
     CJsonObject respObj;
@@ -508,7 +507,7 @@ void getNetworkInfoHandler(const HttpConnPtr &con) {
 
         dataObj["interfaces"].Add(infObj);
     }
-
+    dataObj.Set("status", netManager.GetBondStatus());
     respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
     con.getResponse().body = Slice(respObj.ToString());
 }
@@ -547,18 +546,25 @@ void setNetworkInfoHandler(const HttpConnPtr &con) {
     if (parseNetConfig("gateway", netConfig.m_sGateway) != ERROR_NONE) {
         return;
     }
-    if (parseNetConfig("dns1", netConfig.m_sDns1) != ERROR_NONE) {
-        return;
-    }
-    if (parseNetConfig("dns2", netConfig.m_sDns2) != ERROR_NONE) {
-        return;
+
+    int status;
+    if (!reqContentParser.Get("status", status)) {
+        status = -1;
     }
 
     //将获取到的配置值写进系统
+    string text = "";
+    string result = "";
     NetManager netManager;
-    netManager.setNetConfig(netConfig);
+    int cur_status = netManager.GetBondStatus();
+    result = netManager.setNetConfig(netConfig, status) == ERROR_NONE ? "成功" : "失败";
+    if (status >= 0 && status != cur_status) {
+        text = "更改网络及bond状态";
+    } else {
+        text = "更改网络";
+    }
 
-    OpLog::Instance()->writeOpLog("admin", "系统配置", "网络", getClientIp(con), "更改网络", "成功", netConfig.m_sInterfaceId);
+    OpLog::Instance()->writeOpLog("admin", "系统配置", "网络", getClientIp(con), text, result, netConfig.m_sInterfaceId);
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
     return;
@@ -810,7 +816,14 @@ void systemInformationHandler(const HttpConnPtr &con) {
     GetSN(sn);
     data.Set(XwebLabel::SN, sn);
 
-    string hardware = getenv("HARDWARE");
+    string hardware = "";
+    if (getMachineType() == "RBC02") {
+        hardware = "彩虹C02";
+    } else if (getMachineType() == "RBA02") {
+        hardware = "彩虹A02";
+    } else {
+        Errorf("wrong hardware info");
+    }
     string au_version = getenv("AU_VERSION");
     string product = getenv("PRODUCT");
 

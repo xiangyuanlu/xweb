@@ -145,7 +145,7 @@ void getDeviceInfoHandler(const HttpConnPtr &con) {
 
     CJsonObject dataObj;
     if (devices.size() > 0) {
-        S_Device &device = devices.front();//vctDevice[0];
+        S_Device &device = devices.front();
         dataObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId);
         dataObj.Set(XwebLabel::DEVICE_TYPE, device.m_sDeviceType);
         dataObj.Set(XwebLabel::NAME, device.m_sName);
@@ -425,7 +425,7 @@ void getDeviceInfoFromXboardHandler(const HttpConnPtr &con) {
         return;
     }
     if (devices.size() > 0) {
-        S_Device device = devices.front();//[0];
+        S_Device device = devices.front();
         respObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId);
         respObj.Set(XwebLabel::NAME, device.m_sName);
         respObj.Set(XwebLabel::BOARD_TYPE, device.m_sDeviceType);
@@ -527,7 +527,6 @@ void spotCountHandler(const HttpConnPtr &con) {
     }
     int count = devices.size();
     int spotCnt = 0;
-    //for (int i = 0; i < count; i++) {
     for (auto &device : devices) {
         int n = 0;
         if (CmdbManager::Instance()->GetReadSpotCntByDeviceTypeFromDriverTable(device.m_sDeviceType, n) == ERROR_NONE) {
@@ -575,8 +574,6 @@ void getSpotStatusValuesHandler(const HttpConnPtr &con) {
 //[POST] /api/v3/project/xnorth/refresh
 void xnorthRefreshHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
-
-    //CmdbManager::Instance()->RefreshXnorth();
     system("killall xbroker.lite");
     OpLog::Instance()->writeOpLog("admin", "工程配置->北向连接", "更新", getClientIp(con), "刷新连接", "成功", "");
     respObj.SetSucceed();

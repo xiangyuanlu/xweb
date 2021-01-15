@@ -142,7 +142,6 @@ void CmdbManager::notifyToXboard(HTTP_METHOD method, const string &uri, const st
             case HTTP_DELETE:
                 mtd = "DELETE";
                 break;
-
         }
         HTTPClientSession s(m_sXboardIp, m_iXboardPort);
 
@@ -207,7 +206,6 @@ void CmdbManager::notifyToXnorth(HTTP_METHOD method, const string &uri, const st
             case HTTP_DELETE:
                 mtd = "DELETE";
                 break;
-
         }
         HTTPClientSession s(m_sXnorthIp, m_iXnorthPort);
 
@@ -383,7 +381,7 @@ E_ERROR CmdbManager::DelAgentsJsonFile(const string &agentsFileName, const strin
         agentObj[i].Get(XwebLabel::NAME, name);
         agentObj[i].Get(XwebLabel::BUILTIN, builtin);
         if (name == agentName && builtin == 0) {
-            agentObj[i].Get(XwebLabel::PLUSIN, delName);
+            agentObj[i].Get(XwebLabel::PLUGIN, delName);
             continue;
         } else {
             agents[XwebLabel::AGENTS].Add(agentObj[i]);
@@ -426,8 +424,7 @@ E_ERROR CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName, const s
     string tmpSrcDlgLayerID;
     string tmpDstDlgLayerID;
 
-    if (dealName == "merge") {
-        //合并
+    if (dealName == "merge") {//合并
         CJsonObject srcConfObj;
         CJsonObject dstConfObj;
         srcConfObj.BindFile(tmpConfigUiFileName);
@@ -446,7 +443,7 @@ E_ERROR CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName, const s
                     tempSrcDlgObj = srcConfObj[XwebLabel::GROUPS][i];
                     CJsonObject tempDstDlgObj;
                     tempDstDlgObj = dstConfObj[XwebLabel::GROUPS][j];
-                    //
+
                     for (int k = 0; k < tempSrcDlgObj[XwebLabel::DIALOGS].GetArraySize(); k++) {
                         //dialogs层对象
                         int flag = -1;
@@ -475,7 +472,6 @@ E_ERROR CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName, const s
             }
         }
         dstConfObj.SaveFile(dstConfigUiFileName);
-
     } else if (dealName == "cover") {
         //覆盖
         writeSystemCmdWithoutResult("cp  " + tmpConfigUiFileName + " " + dstConfigUiFileName);
@@ -486,6 +482,3 @@ E_ERROR CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName, const s
 
     return ERROR_NONE;
 }
-
-
-

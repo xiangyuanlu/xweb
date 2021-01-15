@@ -2,14 +2,24 @@ VERSION=`git for-each-ref --sort=creatordate --format='%(refname)' | grep refs/t
 
 .PHONY: clean
 
-armv5-glibc: armv5-glibc-build recover
+armv5: armv5-build recover
+
+armv7l: armv7l-build recover
 
 x86: x86-build recover
 
-armv5-glibc-build: version
-	cd build/armv5-glibc; cmake -DCMAKE_TOOLCHAIN_FILE=./toolchain.cmake .; make -j8
-	mv build/armv5-glibc/xweb ./
+cur_path=$(shell pwd)
+toolchain_path=$(cur_path)/build/toolchain
+
+armv5-build: version
+	cd build/armv5; cmake -DCMAKE_TOOLCHAIN_FILE=$(toolchain_path)/armv5-toolchain.cmake .; make -j8
+	mv build/armv5/xweb ./
 	arm-linux-strip xweb
+
+armv7l-build: version
+	cd build/armv7l; cmake -DCMAKE_TOOLCHAIN_FILE=$(toolchain_path)/armv7l-toolchain.cmake .; make -j8
+	mv build/armv7l/xweb ./
+	/opt/poky/1.7/sysroots/i686-pokysdk-linux/usr/bin/arm-poky-linux-gnueabi/arm-poky-linux-gnueabi-strip xweb
 
 x86-build: version
 	cd build/x86_64; cmake .; make -j8
@@ -22,7 +32,8 @@ version:
 	sed -i "s/@VERSION@/$(VERSION)/g" version.h
 
 clean:
-	cd build/armv5-glibc; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xweb
+	cd build/armv5; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xweb
+	cd build/armv7l; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xweb
 	cd build/x86_64; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xweb
 	rm -rf xweb xweb-*
 
