@@ -212,7 +212,7 @@ require(['jquery',
                 this._gateway2 = '';
                 this._gateway3 = '';
             }
-            
+
             $(document).on('keydown', "input[type='number']", function () {
                 _this.editDisabled = false;
             });
@@ -555,7 +555,7 @@ require(['jquery',
                 let status = Number(e.target.value);
                 if (status === _self.status) return;
                 let cInterface = JSON.parse(JSON.stringify(_self.interfaces[0]));
-                cInterface.interface_id = status ? 'etho' : 'bond0';
+                cInterface.interface_id = status ? 'bond0' : 'eth';
                 _self.currentInterface = cInterface;
                 _self.showEditBox = true;
                 this.nextStatus = this.status ? 0 : 1;
