@@ -63,6 +63,30 @@ define({
 					"subMenu": [
 						{
 							"subMenu": null,
+							"id": "projectConfiguration.portTransmission.serialPortConfiguration",
+							"name": "serialPortConfiguration",
+							"url": "../com_config/com_config.html",
+							"title": "串口配置",
+							"target": "appzone",
+							"mode": 0,
+							"type": 0,
+							"out_link": 0,
+							"change_title": 0
+						}
+					],
+					"id": "projectConfiguration.portTransmission",
+					"name": "portTransmission",
+					"title": "端口透传",
+					"target": "appzone",
+					"mode": 0,
+					"type": 0,
+					"out_link": 0,
+					"change_title": 0
+				},
+				{
+					"subMenu": [
+						{
+							"subMenu": null,
 							"id": "projectConfiguration.systemTools.serialPortTool",
 							"name": "serialPortTool",
 							"url": "../serial_port_tool/serial_port_tool.html",
