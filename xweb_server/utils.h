@@ -146,6 +146,7 @@ public:
     constexpr static const char *DIALOGS    = "dialogs";
     constexpr static const char *HARDWARE   = "hardware";
     constexpr static const char *ID         = "id";
+    constexpr static const char *ACCESS     = "access";
     constexpr static const char *TITLE      = "title";
     constexpr static const char *IS_COLLECT = "is_collect";
     constexpr static const char *LIMIT_INTERVAL = "limit_interval";

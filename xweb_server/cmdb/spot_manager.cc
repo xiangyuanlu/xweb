@@ -36,6 +36,9 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         }
 
         CJsonObject spot;
+        spot.Set(XwebLabel::ID, pSpot->GetValue(label::Label_ID));//增加id字段，代表测点在点表中的序号
+        spot.Set(XwebLabel::ACCESS, "r");//增加access字段，代表r-读测点，w-写测点，rw-读写测点
+        Errorf("UpdateDriverSpotsToJsonFile ID: %s", pSpot->GetValue(label::Label_ID).c_str());
         spot.Set(XwebLabel::NAME, pSpot->GetValue(label::Label_SPointName));
         spot.Set(XwebLabel::UPDATE_AT, now_time);
         string standard_id = pSpot->GetValue(label::Label_StandardID);
@@ -73,7 +76,7 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
 
     int writeSpotCnt = x->getWriteLineNum();
 
-    spotsObj.Set(XwebLabel::SPOT_COUNT, readSpotCnt+writeSpotCnt);
+    Errorf("spot count: %d, %d", readSpotCnt, writeSpotCnt);
 
     for (int i = 0; i < writeSpotCnt; i++) {
         Spot *pSpot = x->GetWriteSpot(i);
@@ -83,6 +86,16 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         }
 
         CJsonObject spot;
+        //-----根据与读测点的关系设置id字段-----//
+        int i_LabelId = stoi(pSpot->GetValue(label::Label_ID));
+        spot.Set(XwebLabel::ID, pSpot->GetValue(label::Label_ID));//增加id字段，代表测点在点表中的序号
+        if(i_LabelId > readSpotCnt) {
+            spot.Set(XwebLabel::ACCESS, "w");//增加access字段，代表r-读测点，w-写测点，rw-读写测点
+        } else {
+            spot.Set(XwebLabel::ACCESS, "rw");//增加access字段，代表r-读测点，w-写测点，rw-读写测点
+        }
+        //---------------------------------//
+
         spot.Set(XwebLabel::NAME, pSpot->GetValue(label::Label_SPointName));
         spot.Set(XwebLabel::UPDATE_AT, now_time);
         string standard_id = pSpot->GetValue(label::Label_StandardID);
@@ -113,8 +126,14 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         for (int i = 0; i < ids.size(); i++) {
             id = id * 1000 + decStringToInt(ids[i]);
         }
-        mapIdToSpot[id] = spot;
+        if(i_LabelId > readSpotCnt || (i_LabelId <= readSpotCnt && mapIdToSpot.count(id))) {
+            mapIdToSpot[id] = spot;
+        } else {
+            Errorf("%s", standard_id.c_str());
+            continue;
+        }
     }
+    spotsObj.Set(XwebLabel::SPOT_COUNT, mapIdToSpot.size());
 
     //通过map进行排序，按照递增顺序保存
     for (auto iter = mapIdToSpot.begin(); iter != mapIdToSpot.end(); iter++) {
