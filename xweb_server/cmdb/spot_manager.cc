@@ -38,7 +38,6 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         CJsonObject spot;
         spot.Set(XwebLabel::ID, pSpot->GetValue(label::Label_ID));//增加id字段，代表测点在点表中的序号
         spot.Set(XwebLabel::ACCESS, "r");//增加access字段，代表r-读测点，w-写测点，rw-读写测点
-        Errorf("UpdateDriverSpotsToJsonFile ID: %s", pSpot->GetValue(label::Label_ID).c_str());
         spot.Set(XwebLabel::NAME, pSpot->GetValue(label::Label_SPointName));
         spot.Set(XwebLabel::UPDATE_AT, now_time);
         string standard_id = pSpot->GetValue(label::Label_StandardID);
@@ -66,17 +65,11 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         spot.Set("compressor", "compressor=DefCompressor;type=value;param=0.5;interval=60");
         spot.Set("filter", "filter=DefFilter;max=9999999;min=-9999999;times=2");
 
-        std::vector<string> ids = splitString(standard_id, "_");
-        int id = 0;
-        for (int i = 0; i < ids.size(); i++) {
-            id = id * 1000 + decStringToInt(ids[i]);
-        }
+        int id = atoi(pSpot->GetValue(label::Label_ID).c_str());
         mapIdToSpot[id] = spot;
     }
 
     int writeSpotCnt = x->getWriteLineNum();
-
-    Errorf("spot count: %d, %d", readSpotCnt, writeSpotCnt);
 
     for (int i = 0; i < writeSpotCnt; i++) {
         Spot *pSpot = x->GetWriteSpot(i);
@@ -86,15 +79,6 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         }
 
         CJsonObject spot;
-        //-----根据与读测点的关系设置id字段-----//
-        int i_LabelId = stoi(pSpot->GetValue(label::Label_ID));
-        spot.Set(XwebLabel::ID, pSpot->GetValue(label::Label_ID));//增加id字段，代表测点在点表中的序号
-        if(i_LabelId > readSpotCnt) {
-            spot.Set(XwebLabel::ACCESS, "w");//增加access字段，代表r-读测点，w-写测点，rw-读写测点
-        } else {
-            spot.Set(XwebLabel::ACCESS, "rw");//增加access字段，代表r-读测点，w-写测点，rw-读写测点
-        }
-        //---------------------------------//
 
         spot.Set(XwebLabel::NAME, pSpot->GetValue(label::Label_SPointName));
         spot.Set(XwebLabel::UPDATE_AT, now_time);
@@ -108,6 +92,20 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         }
 
         spot.Set(XwebLabel::MAP_IDS, standard_id);
+        //-----根据与读测点的关系设置id字段-----//
+        int i_LabelId = stoi(pSpot->GetValue(label::Label_ID));
+        spot.Set(XwebLabel::ID, pSpot->GetValue(label::Label_ID));//增加id字段，代表测点在点表中的序号
+        Infof("%s Write spot standard ID: %s", __FUNCTION__, standard_id.c_str());
+        if(!mapIdToSpot.count(i_LabelId)) {
+            spot.Set(XwebLabel::ACCESS, "w");//增加access字段，代表r-读测点，w-写测点，rw-读写测点
+        } else if(mapIdToSpot.at(i_LabelId)["map_ids"].ToString().find(standard_id) != string::npos){
+            spot.Set(XwebLabel::ACCESS, "rw");//增加access字段，代表r-读测点，w-写测点，rw-读写测点
+        } else {
+            Errorf("%s Invalid write spot: %s, saved ID: %s", __FUNCTION__, standard_id.c_str(), mapIdToSpot[i_LabelId]["map_ids"].ToString().c_str());
+            continue;
+        }
+        //---------------------------------//
+
         spot.Set(XwebLabel::SPOT_TYPE, "3");
         string value_type = pSpot->GetValue(label::Label_DataType);
         spot.Set(XwebLabel::VALUE_TYPE, value_type);
@@ -121,17 +119,8 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         spot.Set(XwebLabel::MAPPER, pSpot->GetValue(label::Label_StateMapp));
         spot.Set(XwebLabel::DATA_SOURCE, "0");
 
-        std::vector<string> ids = splitString(standard_id, "_");
-        int id = 0;
-        for (int i = 0; i < ids.size(); i++) {
-            id = id * 1000 + decStringToInt(ids[i]);
-        }
-        if(i_LabelId > readSpotCnt || (i_LabelId <= readSpotCnt && mapIdToSpot.count(id))) {
-            mapIdToSpot[id] = spot;
-        } else {
-            Errorf("%s", standard_id.c_str());
-            continue;
-        }
+        mapIdToSpot[i_LabelId] = spot;
+
     }
     spotsObj.Set(XwebLabel::SPOT_COUNT, mapIdToSpot.size());
 
