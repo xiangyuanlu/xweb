@@ -123,6 +123,7 @@ struct S_NtpInfo {
 
 class XwebLabel {
 public:
+    constexpr static const char *ACCESS    = "access";
     constexpr static const char *ACCOUNT    = "account";
     constexpr static const char *ATTRIBUTES = "attributes";
     constexpr static const char *BOARDS     = "boards";

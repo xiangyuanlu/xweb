@@ -120,9 +120,9 @@ bool CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         spot.Set(XwebLabel::DATA_SOURCE, "0");
 
         mapIdToSpot[i_LabelId] = spot;
-
     }
-    spotsObj.Set(XwebLabel::SPOT_COUNT, mapIdToSpot.size());
+    int size = mapIdToSpot.size();
+    spotsObj.Set(XwebLabel::SPOT_COUNT, size);
 
     //通过map进行排序，按照递增顺序保存
     for (auto iter = mapIdToSpot.begin(); iter != mapIdToSpot.end(); iter++) {
