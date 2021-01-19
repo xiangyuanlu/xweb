@@ -1,7 +1,7 @@
 #ifndef XWEB_SYSCONFIG_H
 #define XWEB_SYSCONFIG_H
 
-#include "../utils.h"
+#include "utils.h"
 
 /*------------------------------------system configuration------------------------------------*/
 void snHandler(const HttpConnPtr &con);

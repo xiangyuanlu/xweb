@@ -14,16 +14,16 @@ AuthManager::AuthManager() {
 AuthManager::~AuthManager() {
 }
 
-E_ERROR AuthManager::Init(const string &authFile) {
+bool AuthManager::Init(const string &authFile) {
     m_sAuthFile = authFile;
     CJsonObject authObj;
-    if (!authObj.BindFile(authFile)) {
-        return ERROR_READ_FAIL;
+    if (!authObj.ParseFile(authFile)) {
+        return false;
     }
 
     CJsonObject usersObj = authObj["users"];
     if (!usersObj.IsArray()) {
-        return ERROR_READ_FAIL;
+        return false;
     }
 
     for (int i = 0; i < usersObj.GetArraySize(); i++) {
@@ -35,14 +35,13 @@ E_ERROR AuthManager::Init(const string &authFile) {
     }
 
     CJsonObject cacheObj;
-    if (!cacheObj.BindFile("/tmp/auth_cache.json")) {
-        return ERROR_NONE;
+    if (!cacheObj.ParseFile("/tmp/auth_cache.json")) {
+        return true;
     }
 
     if (!cacheObj["sessions"].IsArray()) {
-        return ERROR_NONE;
+        return true;
     }
-
 
     for (int i = 0; i < cacheObj["sessions"].GetArraySize(); i++) {
         string session;
@@ -58,16 +57,16 @@ E_ERROR AuthManager::Init(const string &authFile) {
         m_mSessionMap[session] = x;
     }
 
-    return ERROR_NONE;
+    return true;
 }
 
 // Login 使用host，account，password 进行鉴权，返回session使用guid，并将session存入m_sSessionMap，后续前端使用session交互
-E_ERROR AuthManager::Login(const string &host, const string &account, const string &password, string &session) {
+bool AuthManager::Login(const string &host, const string &account, const string &password, string &session) {
     m_mt.lock();
     auto passwd = m_mAccountMap[account];
     m_mt.unlock();
     if (passwd != password) {
-        return ERROR_AUTH_FAILED;
+        return false;
     }
     genUUID(session);
     m_mt.lock();
@@ -90,10 +89,10 @@ E_ERROR AuthManager::Login(const string &host, const string &account, const stri
     cacheSession();
     m_mt.unlock();
 
-    return ERROR_NONE;
+    return true;
 }
 
-E_ERROR AuthManager::cacheSession() {
+bool AuthManager::cacheSession() {
     CJsonObject cacheObj;
     cacheObj.AddEmptySubArray("sessions");
     for (auto &iter:m_mSessionMap) {
@@ -105,34 +104,34 @@ E_ERROR AuthManager::cacheSession() {
         cacheObj["sessions"].Add(sessionObj);
     }
     cacheObj.SaveFile("/tmp/auth_cache.json");
-    return ERROR_NONE;
+    return true;
 }
 
 
-E_ERROR AuthManager::Logout(const string &session) {
+bool AuthManager::Logout(const string &session) {
     m_mt.lock();
     m_mSessionMap.erase(session);
     cacheSession();
     m_mt.unlock();
-    return ERROR_NONE;
+    return true;
 }
 
-E_ERROR AuthManager::ChangePassword(const string &cookie, const string &oldPassword, const string &newPassword) {
+bool AuthManager::ChangePassword(const string &cookie, const string &oldPassword, const string &newPassword) {
     map<string, string> cookieMap;
-    StringToMap(cookie, cookieMap);
+    String::ToMap(cookie, cookieMap);
     m_mt.lock();
     auto &x = m_mSessionMap[cookieMap["X_GU_SID"]];
     m_mt.unlock();
     auto username = x.second;
 
     CJsonObject authObj;
-    if (!authObj.BindFile(m_sAuthFile)) {
-        return ERROR_READ_FAIL;
+    if (!authObj.ParseFile(m_sAuthFile)) {
+        return false;
     }
 
     CJsonObject &usersObj = authObj["users"];
     if (!usersObj.IsArray()) {
-        return ERROR_READ_FAIL;
+        return false;
     }
 
     for (int i = 0; i < usersObj.GetArraySize(); i++) {
@@ -144,7 +143,7 @@ E_ERROR AuthManager::ChangePassword(const string &cookie, const string &oldPassw
         string password;
         usersObj[i].Get("password", password);
         if (oldPassword != password) {
-            return ERROR_CHANGE_PASSWORD_FAILED;
+            return false;
         }
         m_mt.lock();
         m_mAccountMap[account] = newPassword;
@@ -155,30 +154,30 @@ E_ERROR AuthManager::ChangePassword(const string &cookie, const string &oldPassw
         m_mt.lock();
         m_mAccountMap[username] = oldPassword;
         m_mt.unlock();
-        return ERROR_CHANGE_PASSWORD_FAILED;
+        return false;
     }
-    return ERROR_NONE;
+    return true;
 }
 
-E_ERROR AuthManager::CheckAuth(const string &ip, const string &cookie) {
+bool AuthManager::CheckAuth(const string &ip, const string &cookie) {
     map<string, string> cookieMap;
-    StringToMap(cookie, cookieMap);
+    String::ToMap(cookie, cookieMap);
     m_mt.lock();
     auto &x = m_mSessionMap[cookieMap["X_GU_SID"]];
     m_mt.unlock();
     if (x.first == 0) {
         // 未登录过
-        return ERROR_AUTH_UNAUTHORIZED;
+        return false;
     }
 
     if (time(NULL) - x.first > 3600) {
         //登录超时
-        return ERROR_AUTH_UNAUTHORIZED;
+        return false;
     }
     // 更新时间戳
     m_mt.lock();
     x.first = time(NULL);
     m_mt.unlock();
 
-    return ERROR_NONE;
+    return true;
 }

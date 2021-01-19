@@ -9,9 +9,9 @@
 #include <glog/logging.h>
 
 #include "lib/log/log.h"
-#include "common/config.h"
-#include "common/file_util.h"
-#include "common/system_util.h"
+#include "common/json_config.h"
+#include "common/file.h"
+#include "common/system.h"
 #include "template/loadManage.h"
 #include "cmdb/cmdb_manager.h"
 #include "auth/auth_manager.h"
@@ -69,8 +69,8 @@ void initConfigDir(const unordered_map<string, string> &umapGlobalCfg) {
     auto iter = umapGlobalCfg.begin();
     for (; iter != umapGlobalCfg.end(); iter++) {
         string key = iter->first;
-        if (stringStartWith(key, "dir")) {
-            mkdir(iter->second);
+        if (String::StartWith(key, "dir")) {
+            Dir::Create(iter->second);
         }
     }
 }
@@ -84,12 +84,12 @@ void signalHandler(int signo) {
         p.parse_check(g_argc, g_argv);
 
         unordered_map<string, string> params;
-        XwebConfig *cfg = XwebConfig::Instance();
-        cfg->Init(p.get<string>("cfg"));
+        JsonConfig *cfg = JsonConfig::Inst();
+        cfg->SetPath(p.get<string>("cfg"));
         //初始化日志
         cfg->GetModule("logger", params);
 
-        auto vs = splitString(g_argv[0], "/");
+        auto vs = String::Split(g_argv[0], "/");
         params["module"] = vs[vs.size() - 1];
         initLog(params);
         google::InitGoogleLogging(g_argv[0]);
@@ -106,7 +106,6 @@ int main(int argc, char **argv) {
     }
 
     cmdline::parser p;
-
     p.add<string>("cfg", 'f', "config file path", false, "config/global/config.json");
     p.add("version", 'v', "show version");
 
@@ -117,13 +116,13 @@ int main(int argc, char **argv) {
     }
 
     unordered_map<string, string> params;
-    XwebConfig *cfg = XwebConfig::Instance();
+    JsonConfig *cfg = JsonConfig::Inst();
 
-    cfg->Init(p.get<string>("cfg"));
+    cfg->SetPath(p.get<string>("cfg"));
     //初始化日志
     cfg->GetModule("logger", params);
 
-    auto vs = splitString(argv[0], "/");
+    auto vs = String::Split(argv[0], "/");
     params["module"] = vs[vs.size() - 1];
     initLog(params);
     google::InitGoogleLogging(argv[0]);
@@ -140,7 +139,7 @@ int main(int argc, char **argv) {
 
     // 初始化操作日志
     OpLog::Instance()->Init(globalCfg.at("file_oplog"));
-    OpLog::Instance()->writeOpLog("root", "system", "启动", "127.0.0.1", "系统启动", "成功", "xweb");
+    OpLog::Instance()->WriteOpLog("root", "system", "启动", "127.0.0.1", "系统启动", "成功", "xweb");
 
     // 初始化驱动模板路径
     loadManage::setTemplateDir(globalCfg["dir_drivers"], 5);
@@ -176,11 +175,11 @@ int main(int argc, char **argv) {
     XWebServer xcmdbServer(&base);
     xcmdbServer.ServerBind(xcmdbPort);
 
-    setMenuFile();
+    System::SetMenuFile();
 
     Signal::signal(SIGTERM, [&] {
         Infof("recved signal exit");
-        OpLog::Instance()->writeOpLog("root", "system", "停止", "127.0.0.1", "系统停止", "成功", "xweb");
+        OpLog::Instance()->WriteOpLog("root", "system", "停止", "127.0.0.1", "系统停止", "成功", "xweb");
         base.exit();
     });
     signal(SIGUSR1, signalHandler);
@@ -189,4 +188,3 @@ int main(int argc, char **argv) {
 
     return 0;
 }
-

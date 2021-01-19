@@ -1,5 +1,6 @@
 #include "multipart_parser.h"
 #include "lib/log/log.h"
+#include "utils.h"
 
 /*-----------------------------------MultiPartParser Begin---------------------------------------*/
 MultiPartParser::MultiPartParser(const string &boundary) {
@@ -19,7 +20,7 @@ MultiPartParser::~MultiPartParser() {
 void MultiPartParser::bind(const string &totalBody) {
     //先boundary尾去掉
     string endBoundary = m_sBoundary + "--";
-    std::vector<string> vctContent = splitString(totalBody, endBoundary);
+    std::vector<string> vctContent = String::Split(totalBody, endBoundary);
     if (vctContent.size() == 0) {
         Errorf("MultiPartParser bind: cannot found useful content");
         return;
@@ -27,7 +28,7 @@ void MultiPartParser::bind(const string &totalBody) {
     string usefulContent = vctContent.at(0);
 
     //再根据boundary进行切割各块内容，并交给PartParser去处理
-    std::vector<string> vctPart = splitString(usefulContent, m_sBoundary);
+    std::vector<string> vctPart = String::Split(usefulContent, m_sBoundary);
     for (auto &part : vctPart) {
         PartParser *parser = new PartParser();
         parser->bind(part);
@@ -65,7 +66,7 @@ PartParser::~PartParser() {
 
 void PartParser::bind(const string &fileBody) {
     string boundaryString = "\n\r\n";
-    m_vctContent = splitString(fileBody, boundaryString);
+    m_vctContent = String::Split(fileBody, boundaryString);
     if (m_vctContent.size() < 2) {
         Errorf("error: PartParser m_vctContent size: %d < 2", m_vctContent.size());
         return;
@@ -88,7 +89,7 @@ int PartParser::contentSize() {
 }
 
 void PartParser::mapHeader() {
-    std::vector<string> vctHeader = splitString(m_vctContent.at(0), "\r\n");
+    std::vector<string> vctHeader = String::Split(m_vctContent.at(0), "\r\n");
     for (int i = 0; i < vctHeader.size(); i++) {
         mapSerialize(vctHeader.at(i));
     }
@@ -97,20 +98,20 @@ void PartParser::mapHeader() {
 //Content-Disposition: form-data; name="abcdefg"; filename="abcdef.txt"; Content-Type: text/plain，将该字符串转化成map格式
 void PartParser::mapSerialize(const string &src) {
     //切割;
-    std::vector<string> vctString = splitString(src, "; ");
+    std::vector<string> vctString = String::Split(src, "; ");
     std::vector<string> tempVectString;
     for (int i = 0; i < vctString.size(); i++) {
         size_t pos = vctString.at(i).find(": ");
         if (pos > 0 && pos != string::npos) { //切割:
             tempVectString.clear();
-            tempVectString = splitString(vctString.at(i), ": ");
+            tempVectString = String::Split(vctString.at(i), ": ");
             m_mapHeader[tempVectString.at(0)] = tempVectString.at(1);
             continue;
         }
         pos = vctString.at(i).find("=");
         if (pos > 0 && pos != string::npos) {//切割=
             tempVectString.clear();
-            tempVectString = splitString(vctString.at(i), "=");
+            tempVectString = String::Split(vctString.at(i), "=");
             m_mapHeader[tempVectString.at(0)] = tempVectString.at(1);
         }
     }

@@ -12,7 +12,7 @@ void newDeviceHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
     CJsonObject dataObj;
     dataObj.AddEmptySubArray(XwebLabel::DEVICES);
-    E_ERROR err = CmdbManager::Instance()->NewDevices(content, dataObj[XwebLabel::DEVICES]);
+    bool err = CmdbManager::Instance()->NewDevices(content, dataObj[XwebLabel::DEVICES]);
     string firstDeviceRscId;
     dataObj[XwebLabel::DEVICES][0].Get(XwebLabel::RESOURCE_ID, firstDeviceRscId);
     int count = dataObj[XwebLabel::DEVICES].GetArraySize();
@@ -20,16 +20,16 @@ void newDeviceHandler(const HttpConnPtr &con) {
     if (count > 1) {
         logString += " 等 " + to_string(count) + " 个设备";
     }
-    if (err != ERROR_NONE) {
+    if (!err) {
         Errorf("newDeviceHandler fail");
-        respObj.SetFail(ERROR_DB_WRITE_FAIL);
-
-        OpLog::Instance()->writeOpLog("admin", "设备管理->设备", "新增设备", getClientIp(con), logString, "失败");
+        respObj.SetFail();
+        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "新增设备", getClientIp(con), logString, "失败");
     } else {
         respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
-        OpLog::Instance()->writeOpLog("admin", "设备管理->设备", "新增设备", getClientIp(con), logString, "成功");
+        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "新增设备", getClientIp(con), logString, "成功");
     }
     con.getResponse().body = Slice(respObj.ToString());
+    malloc_trim(0);
 }
 
 ///api/v3/project/device/delete?resource_id=0_1,0_2
@@ -38,21 +38,22 @@ void deleteDeviceHandler(const HttpConnPtr &con) {
 
     string resource_id_arg = con.getRequest().getArg(XwebLabel::RESOURCE_ID);
     std::vector<string> vctResourceId;
-    if (containString(resource_id_arg, ",")) {
-         vctResourceId = splitString(resource_id_arg, ",");
+    if (String::Contain(resource_id_arg, ",")) {
+         vctResourceId = String::Split(resource_id_arg, ",");
     } else {
         vctResourceId.push_back(resource_id_arg);
     }
 
-    if (CmdbManager::Instance()->DeleteDevices(vctResourceId) != ERROR_NONE) {
+    if (!CmdbManager::Instance()->DeleteDevices(vctResourceId)) {
         Errorf("deleteDeviceHandler fail");
-        OpLog::Instance()->writeOpLog("admin", "设备管理->设备", "删除设备", getClientIp(con), resource_id_arg, "失败");
-        respObj.SetFail(ERROR_DB_DELETE_FAIL);
+        respObj.SetFail();
+        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "删除设备", getClientIp(con), resource_id_arg, "失败");
     } else {
         respObj.SetSucceed();
-        OpLog::Instance()->writeOpLog("admin", "设备管理->设备", "删除设备", getClientIp(con), resource_id_arg, "成功");
+        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "删除设备", getClientIp(con), resource_id_arg, "成功");
     }
     con.getResponse().body = Slice(respObj.ToString());
+    malloc_trim(0);
 }
 
 //  [onPost]/api/v3/project/device/update
@@ -66,12 +67,12 @@ void updateDeviceHandler(const HttpConnPtr &con) {
         obj[XwebLabel::DEVICES][i].Get(XwebLabel::RESOURCE_ID, tmp);
         rescIds += tmp + " ";
     }
-    if (CmdbManager::Instance()->UpdateDevices(content) != ERROR_NONE) {
-        respObj.SetFail(ERROR_DB_WRITE_FAIL);
-        OpLog::Instance()->writeOpLog("admin", "设备管理->设备", (content.find("virtual") == string::npos) ? "更改设备参数" : "设置虚拟设备", getClientIp(con), rescIds, "失败");
+    if (!CmdbManager::Instance()->UpdateDevices(content)) {
+        respObj.SetFail();
+        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", (content.find("virtual") == string::npos) ? "更改设备参数" : "设置虚拟设备", getClientIp(con), rescIds, "失败");
     } else {
         respObj.SetSucceed();
-        OpLog::Instance()->writeOpLog("admin", "设备管理->设备", (content.find("virtual") == string::npos) ? "更改设备参数" : "设置虚拟设备", getClientIp(con), rescIds, "成功");
+        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", (content.find("virtual") == string::npos) ? "更改设备参数" : "设置虚拟设备", getClientIp(con), rescIds, "成功");
     }
     con.getResponse().body = Slice(respObj.ToString());
 }
@@ -86,17 +87,17 @@ void getDeviceListHandler(const HttpConnPtr &con) {
 
     S_Page page;
     if (number.size() != 0) {
-        page.number = hexStringToInt(number);
+        page.number = String::HexStringToInt(number);
     } else {
         page.number = 0;
     }
     if (size.size() != 0) {
-        page.size = hexStringToInt(size);
+        page.size = String::HexStringToInt(size);
     } else {
         page.size = 10000;//max device
     }
-    if (CmdbManager::Instance()->GetDeviceListByPage(page, devices) != ERROR_NONE) {
-        respObj.SetFail(ERROR_DB_READ_FAIL);
+    if (!CmdbManager::Instance()->GetDeviceListByPage(page, devices)) {
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -111,7 +112,7 @@ void getDeviceListHandler(const HttpConnPtr &con) {
         deviceObj.Set(XwebLabel::NAME, device.m_sName);
         deviceObj.Set(XwebLabel::DEVICE_TYPE, device.m_sDeviceType);
         deviceObj.Set(XwebLabel::PROTOCOL, device.m_sProtocol);
-        deviceObj.Set(XwebLabel::TRANSFER, replaceString(device.m_sTransfer, "/dev/ttyS", "COM"));
+        deviceObj.Set(XwebLabel::TRANSFER, String::Replace(device.m_sTransfer, "/dev/ttyS", "COM"));
         deviceObj.Set(XwebLabel::STATUS_RULE, device.m_sStatusRule);
 
         respObj[XwebLabel::DATA][XwebLabel::DEVICES].Add(deviceObj);
@@ -138,7 +139,7 @@ void getDeviceInfoHandler(const HttpConnPtr &con) {
     std::list<S_Device> devices;
     if (!CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId, devices)) {
         Errorf("getDeviceInfoHandler GetDeviceListByResourceId fail");
-        respObj.SetFail(ERROR_DB_READ_FAIL);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -158,6 +159,7 @@ void getDeviceInfoHandler(const HttpConnPtr &con) {
 
     respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
     con.getResponse().body = Slice(respObj.ToString());
+    malloc_trim(0);
 }
 
 // [GET]/api/v3/project/device/status?resource_id=0_1
@@ -165,10 +167,10 @@ void getDevicesStatusHandler(const HttpConnPtr &con) {
     string ids = con.getRequest().getArg(XwebLabel::RESOURCE_ID);
 
     std::vector<string> vctResourceId;
-    if (!containString(ids, ",")) {
+    if (!String::Contain(ids, ",")) {
         vctResourceId.push_back(ids);
     } else {
-        std::vector<string> vctRescId = splitString(ids, ",");
+        std::vector<string> vctRescId = String::Split(ids, ",");
         for (auto &rescId : vctRescId) {
             vctResourceId.push_back(rescId);
         }
@@ -178,7 +180,7 @@ void getDevicesStatusHandler(const HttpConnPtr &con) {
     std::list<S_Device> devices;
     if (!CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId, devices)) {
         Errorf("getDevicesStatusHandler GetDeviceListByResourceId fail");
-        respObj.SetFail(ERROR_DB_READ_FAIL);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -196,6 +198,7 @@ void getDevicesStatusHandler(const HttpConnPtr &con) {
 
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
+    malloc_trim(0);
 }
 
 //[POST]/api/v3/project/device/status/control
@@ -211,7 +214,7 @@ void updateDevicesStatusHandler(const HttpConnPtr &con) {
 
     int size = parser[XwebLabel::RESOURCE_ID].GetArraySize();
     if (size == 0) {
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -230,17 +233,17 @@ void updateDevicesStatusHandler(const HttpConnPtr &con) {
     int is_collect;
     if (!parser.Get(XwebLabel::IS_COLLECT, is_collect)) {
         Errorf("updateDevicesStatusHandler get none is_collect");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
 
-    if (CmdbManager::Instance()->UpdateDevicesStatus(vctResourceId, is_collect) != ERROR_NONE) {
+    if (!CmdbManager::Instance()->UpdateDevicesStatus(vctResourceId, is_collect)) {
         Errorf("UpdateDevicesStatus fail");
-        respObj.SetFail(ERROR_DB_DELETE_FAIL);
-        OpLog::Instance()->writeOpLog("admin", "设备管理->设备", "更改设备状态", getClientIp(con), rescIds, "失败", "");
+        respObj.SetFail();
+        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态", getClientIp(con), rescIds, "失败", "");
     } else {
-        OpLog::Instance()->writeOpLog("admin", "设备管理->设备", "更改设备状态", getClientIp(con), rescIds, "成功", "");
+        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态", getClientIp(con), rescIds, "成功", "");
         respObj.SetSucceed();
     }
     con.getResponse().body = Slice(respObj.ToString());
@@ -255,18 +258,18 @@ void getDeviceSpotListInfoHandler(const HttpConnPtr &con) {
     respObj.AddEmptySubArray(XwebLabel::DATA);
 
     string device_type;
-    if (CmdbManager::Instance()->FindDeviceTypeByResourceId(resource_id, device_type) != ERROR_NONE) {
+    if (!CmdbManager::Instance()->FindDeviceTypeByResourceId(resource_id, device_type)) {
         Errorf("getDeviceSpotListInfoHandler cannot find device type");
-        respObj.SetFail(ERROR_DB_READ_FAIL);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
 
     //直接取设备json文件的地址，解析，发送
     string path = CmdbManager::Instance()->GetCmdbJsonDriverPath(device_type);
-    if (!respObj.BindFile(path)) {
+    if (!respObj.ParseFile(path)) {
         Errorf("getDeviceSpotListInfoHandler bind %s fail", path.c_str());
-        respObj.SetFail(ERROR_DB_READ_FAIL);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -290,21 +293,21 @@ void getDeviceSpotListStatusHandler(const HttpConnPtr &con) {
     string resource_id = con.getRequest().getArg(XwebLabel::RESOURCE_ID);
     if (resource_id.size() == 0) {
         Errorf("getDeviceSpotListStatusHandler resource_id.size() == 0");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
 
     respObj.AddEmptySubArray(XwebLabel::DATA);
-    if (CmdbManager::Instance()->GetDeviceSpotsStatus(resource_id, respObj[XwebLabel::DATA]) != ERROR_NONE) {
-        respObj.SetFail(ERROR_XBOARD_RESP_FAIL);
+    if (!CmdbManager::Instance()->GetDeviceSpotsStatus(resource_id, respObj[XwebLabel::DATA])) {
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         Errorf("getDeviceSpotListStatusHandler Fail");
         return;
     }
     if (respObj[XwebLabel::DATA].GetArraySize() == 0) { //获取到的测点个数为0
         Errorf("get no useful spot status");
-        respObj.SetFail(ERROR_DB_READ_FAIL);
+        respObj.SetFail();
     } else {
         respObj.SetSucceed();
     }
@@ -330,7 +333,7 @@ void getDeviceSpotStatusHandler(const HttpConnPtr &con) {
         string spot_id;
         parser[XwebLabel::SPOT_IDS][i].Get(i, spot_id);
         vctSpotId.push_back(spot_id);
-        std::vector<string> vctString = splitString(spot_id, "_");
+        std::vector<string> vctString = String::Split(spot_id, "_");
         if (vctString.size() < 2) {
             Errorf("getDeviceSpotStatusHandler spot_id %s wrong", spot_id.c_str());
         }
@@ -340,9 +343,9 @@ void getDeviceSpotStatusHandler(const HttpConnPtr &con) {
     //先读取设备下所有测点状态
     CJsonObject spotStatusArray;
     spotStatusArray.AddEmptySubArray("spot_status");
-    if (CmdbManager::Instance()->GetDeviceSpotsStatus(resource_id, spotStatusArray["spot_status"]) != ERROR_NONE) {
+    if (!CmdbManager::Instance()->GetDeviceSpotsStatus(resource_id, spotStatusArray["spot_status"])) {
         Errorf("getDeviceSpotStatusHandlercannot get spot status");
-        respObj.SetFail(ERROR_DB_READ_FAIL);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -377,8 +380,8 @@ void getDeviceListFromXboardHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
     std::list<S_Device> devices;
 
-    if (CmdbManager::Instance()->GetDeviceList(devices) != ERROR_NONE) {
-        respObj.SetFail(ERROR_DB_READ_FAIL);
+    if (!CmdbManager::Instance()->GetDeviceList(devices)) {
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -420,7 +423,7 @@ void getDeviceInfoFromXboardHandler(const HttpConnPtr &con) {
     std::list<S_Device> devices;
     if (!CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId, devices)) {
         Errorf("getDeviceInfoFromXboardHandler GetDeviceListByResourceId fail");
-        respObj.SetFail(ERROR_DB_READ_FAIL);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -455,10 +458,9 @@ void spotCtrlHandler(const HttpConnPtr &con) {
     parser.Get(XwebLabel::RESOURCE_ID, resource_id);
     parser.Get(XwebLabel::VALUE, value);
 
-    string err_code;
-    string err_msg;
+    string err_code, err_msg;
     CmdbManager::Instance()->ControlSpotStatus(resource_id, value, err_code, err_msg);
-    respObj.SetFail(err_code, err_msg);
+    respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
 }
 
@@ -469,7 +471,7 @@ void deviceConnectionTestHandler(const HttpConnPtr &con) {
     string resource_id = con.getRequest().getArg(XwebLabel::RESOURCE_ID);
 
     string respString;
-    if (CmdbManager::Instance()->DeviceConnectionTest(resource_id, respString) != ERROR_NONE) {
+    if (!CmdbManager::Instance()->DeviceConnectionTest(resource_id, respString)) {
         respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
@@ -495,7 +497,7 @@ void getLocalResourcesHandler(const HttpConnPtr &con) {
     }
 
     string retString;
-    if (CmdbManager::Instance()->GetLocalResource(retString, isAsync, token) != ERROR_NONE) {
+    if (!CmdbManager::Instance()->GetLocalResource(retString, isAsync, token)) {
         con.getResponse().body = Slice("");
         return;
     }
@@ -505,8 +507,8 @@ void getLocalResourcesHandler(const HttpConnPtr &con) {
 void deviceCountHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
     int deviceCnt = 0;
-    if (CmdbManager::Instance()->GetDeviceCount(deviceCnt) != ERROR_NONE) {
-        respObj.SetFail(ERROR_DB_READ_FAIL);
+    if (!CmdbManager::Instance()->GetDeviceCount(deviceCnt)) {
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -520,8 +522,8 @@ void deviceCountHandler(const HttpConnPtr &con) {
 void spotCountHandler(const HttpConnPtr &con) {
     std::list<S_Device> devices;
     CJsonObject respObj;
-    if (CmdbManager::Instance()->GetDeviceList(devices) != ERROR_NONE) {
-        respObj.SetFail(ERROR_DB_READ_FAIL);
+    if (!CmdbManager::Instance()->GetDeviceList(devices)) {
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -529,7 +531,7 @@ void spotCountHandler(const HttpConnPtr &con) {
     int spotCnt = 0;
     for (auto &device : devices) {
         int n = 0;
-        if (CmdbManager::Instance()->GetReadSpotCntByDeviceTypeFromDriverTable(device.m_sDeviceType, n) == ERROR_NONE) {
+        if (!CmdbManager::Instance()->GetReadSpotCntByDeviceTypeFromDriverTable(device.m_sDeviceType, n)) {
             spotCnt += n;
         }
     }
@@ -548,7 +550,7 @@ void getSpotStatusValuesHandler(const HttpConnPtr &con) {
     if (!reqContentParser.Get("resource_id", resourceId)) {
         Errorf("getSpotStatusValuesHandler, not found resource_id");
         setResponse(con, HTTP_BAD_REQUEST, "resource_id null");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -556,15 +558,15 @@ void getSpotStatusValuesHandler(const HttpConnPtr &con) {
     //post to xboard
     respObj.AddEmptySubArray(XwebLabel::DATA);
 
-    if (CmdbManager::Instance()->GetSpotStatus(resourceId, content, respObj[XwebLabel::DATA]) != ERROR_NONE) {
-        respObj.SetFail(ERROR_XBOARD_RESP_FAIL);
+    if (!CmdbManager::Instance()->GetSpotStatus(resourceId, content, respObj[XwebLabel::DATA])) {
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
     if (respObj[XwebLabel::DATA].GetArraySize() == 0) {
         //获取到的测点个数为0
         Errorf("get no useful spot status");
-        respObj.SetFail(ERROR_DB_READ_FAIL);
+        respObj.SetFail();
     } else {
         respObj.SetSucceed();
     }
@@ -574,8 +576,7 @@ void getSpotStatusValuesHandler(const HttpConnPtr &con) {
 //[POST] /api/v3/project/xnorth/refresh
 void xnorthRefreshHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
-    system("killall xbroker.lite");
-    OpLog::Instance()->writeOpLog("admin", "工程配置->北向连接", "更新", getClientIp(con), "刷新连接", "成功", "");
+    OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接", "更新", getClientIp(con), "刷新连接", "成功", "");
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
 }

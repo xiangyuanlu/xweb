@@ -4,9 +4,9 @@
 #include <list>
 #include <thread>
 #include <mutex>
-#include "../utils.h"
+#include "utils.h"
 #include "http_client.h"
-#include "../oplog/oplog.h"
+#include "oplog/oplog.h"
 
 #include "xshm.h"
 #include "proto/bizmod.v1/resource.pb.h"
@@ -96,118 +96,119 @@ public:
         return m_pCmdb;
     }
 
-    E_ERROR InitDb(const string &dbFile);
+    bool InitDb(const string &dbFile);
 
-    E_ERROR SetXboardAddr(const string &param);
+    bool SetXboardAddr(const string &param);
 
-    E_ERROR SetXnorthAddr(const string &param);
+    bool SetXnorthAddr(const string &param);
 
-    E_ERROR SetXbrokerAddr(const string &param);
+    bool SetXbrokerAddr(const string &param);
 
     void SetCmdbDir(const string &dir);
 
     string GetCmdbJsonDriverPath(const string &device_type);
 
     /*------------------------------------设备相关--------------------------------------------*/
-    E_ERROR NewDevices(const string &req_content, CJsonObject &device_array);
+    bool NewDevices(const string &req_content, CJsonObject &device_array);
 
-    E_ERROR DeleteDevices(const std::vector<string> &vctDeviceId);
+    bool DeleteDevices(const std::vector<string> &vctDeviceId);
 
-    E_ERROR UpdateDevices(const string &req_content);
+    bool UpdateDevices(const string &req_content);
 
-    E_ERROR UpdateDevicesStatus(const std::vector<string> &vctResourceId, int is_collect);
+    bool UpdateDevicesStatus(const std::vector<string> &vctResourceId, int is_collect);
 
     bool UpdateTransfer(const S_Device &reqDevice, S_Device &oldDevice);
     /*设备列表*/
     bool GetDeviceByResourceId(const string &resourceId, S_Device &device);
     bool GetDeviceListByResourceId(const std::vector<string> &vctResourceId, std::list<S_Device> &devices);
 
-    E_ERROR GetDeviceListByDeviceType(const string &deviceType, std::list<S_Device> &devices);
+    bool GetDeviceListByDeviceType(const string &deviceType, std::list<S_Device> &devices);
 
-    E_ERROR GetDeviceListByTransfer(const string &transfer, std::list<S_Device> &devices);
+    bool GetDeviceListByTransfer(const string &transfer, std::list<S_Device> &devices);
 
-    E_ERROR GetDeviceListByPage(S_Page &page, std::list<S_Device> &devices);
+    bool GetDeviceListByPage(S_Page &page, std::list<S_Device> &devices);
 
-    E_ERROR GetDeviceList(std::list<S_Device> &devices);
+    bool GetDeviceList(std::list<S_Device> &devices);
 
-    E_ERROR GetDeviceCount(int &n);
+    bool GetDeviceCount(int &n);
 
-    E_ERROR DeviceConnectionTest(const string &resourceId, string &dataString);
+    bool DeviceConnectionTest(const string &resourceId, string &dataString);
 
-    E_ERROR GetLocalResourceByDevice(const S_Device &device, string &result, int deleted = -1);
+    bool GetLocalResourceByDevice(const S_Device &device, string &result, int deleted = -1);
 
-    E_ERROR GetLocalResourceDataByDevice(const S_Device &device, bizmod::ResourceBundle &result, int deleted = -1);
+    bool GetLocalResourceDataByDevice(const S_Device &device, bizmod::ResourceBundle &result, int deleted = -1);
 
-    E_ERROR GetLocalResource(string &result, bool isAsync, string token = "");
+    bool GetLocalResource(string &result, bool isAsync, string token = "");
 
-    E_ERROR GetReadSpotCntByDeviceTypeFromDriverTable(string &deviceType, int &readSpotCnt);
+    bool GetReadSpotCntByDeviceTypeFromDriverTable(string &deviceType, int &readSpotCnt);
 
-    E_ERROR RefreshXnorth();
+    bool RefreshXnorth();
 
     /*测点相关*/
-    E_ERROR GetDeviceReadSpotList(const string &resourceId, string &path);
+    bool GetDeviceReadSpotList(const string &resourceId, string &path);
 
-    E_ERROR GetDeviceSpotsStatus(const string &resourceId, CJsonObject &spotStatusArray);
+    bool GetDeviceSpotsStatus(const string &resourceId, CJsonObject &spotStatusArray);
 
-    int ControlSpotStatus(const string &resourceId, const string &value, string &errCode, string &errorMsg);
 
-    E_ERROR FindDeviceTypeByResourceId(const string &resource_id, string &device_type);
+    bool ControlSpotStatus(const string &resourceId, const string &value, string &errCode, string &errorMsg);
+
+    bool FindDeviceTypeByResourceId(const string &resource_id, string &device_type);
 
     /*------------------------------------驱动相关--------------------------------------------*/
-    E_ERROR updateDriversToDb(std::list<S_Driver> &drivers);
+    bool UpdateDriversToDb(std::list<S_Driver> &drivers);
 
-    E_ERROR getDrivers(const string &query, S_Page &page, std::list<S_Driver> &drivers);
+    bool GetDrivers(const string &query, S_Page &page, std::list<S_Driver> &drivers);
 
-    E_ERROR getDrivers(std::list<S_Driver> &drivers);
+    bool GetDrivers(std::list<S_Driver> &drivers);
 
-    E_ERROR getDriversByDeviceType(string &deviceType, std::list<S_Driver> &drivers);
+    bool GetDriversByDeviceType(string &deviceType, std::list<S_Driver> &drivers);
 
-    E_ERROR RemoveDriver(string &deviceType);
+    bool RemoveDriver(string &deviceType);
 
     /*------------------------------------驱动测点相关----------------------------------------*/
-    E_ERROR UpdateDriverSpotsToJsonFile(const string &deviceType);
+    bool UpdateDriverSpotsToJsonFile(const string &deviceType);
 
-    E_ERROR GetDriverSpotsCJsonObject(string &deviceType, string &path);
+    bool GetDriverSpotsCJsonObject(string &deviceType, string &path);
 
     //获取指定测点状态 guanty
-    E_ERROR GetSpotStatus(const string &resourceId, const string &contentBody, CJsonObject &spotStatusArray);
+    bool GetSpotStatus(const string &resourceId, const string &contentBody, CJsonObject &spotStatusArray);
 
-    E_ERROR GetSpotValueType(const string &deviceType, const string &standardId, string &valueType);
+    bool GetSpotValueType(const string &deviceType, const string &standardId, string &valueType);
 
     //协议描述文件管理
-    E_ERROR InitProtocolsJsonFile(const string &protoDir, const string &protoFileName);
+    bool InitProtocolsJsonFile(const string &protoDir, const string &protoFileName);
 
-    E_ERROR DelProtocolsJsonFile(const string &protoFileName, const string &protoName);
+    bool DelProtocolsJsonFile(const string &protoFileName, const string &protoName);
 
-    E_ERROR RemoveProtoFile(const string &protoFilePath, string &protoName);
+    bool RemoveProtoFile(const string &protoFilePath, string &protoName);
 
-    E_ERROR ReadProtoFile(const string &protoFilePath, const string &fileName, std::list<S_Proto> &protocols);
+    bool ReadProtoFile(const string &protoFilePath, const string &fileName, std::list<S_Proto> &protocols);
 
     //采集插件管理
-    E_ERROR DelAgentsJsonFile(const string &agentsFileName, const string &agentName, string &delName);
+    bool DelAgentsJsonFile(const string &agentsFileName, const string &agentName, string &delName);
 
-    E_ERROR RemovePluginFile(const string &pluginFilePath, const string &delName);
+    bool RemovePluginFile(const string &pluginFilePath, const string &delName);
 
-    E_ERROR DealConfigUiJson(const string &tmpConfigUiFileName, const string &dstConfigUiFileName, const string &dealName);
+    bool DealConfigUiJson(const string &tmpConfigUiFileName, const string &dstConfigUiFileName, const string &dealName);
 
 private:
     /*------------------------------------设备相关--------------------------------------------*/
-    E_ERROR newID(int n, std::list<S_ID> &idPairs);
+    bool newID(int n, std::list<S_ID> &idPairs);
 
-    E_ERROR askForDbIdList(int reqDeviceCnt, std::list<int> &ids);
+    bool askForDbIdList(int reqDeviceCnt, std::list<int> &ids);
 
-    E_ERROR askForDbDeviceList(int reqDeviceCnt, std::list<S_Device> &devices);
+    bool askForDbDeviceList(int reqDeviceCnt, std::list<S_Device> &devices);
 
-    E_ERROR updateDevicesToDB(std::list<S_Device> &rs);
+    bool updateDevicesToDB(std::list<S_Device> &rs);
 
-    E_ERROR getValueType(const string &resource_id, int id, string &value_type);
+    bool getValueType(const string &resource_id, int id, string &value_type);
 
-    E_ERROR getDeviceIsCollect(const string &resource_id, int &is_collect);
+    bool getDeviceIsCollect(const string &resource_id, int &is_collect);
 
     /*------------------------------------驱动相关--------------------------------------------*/
-    E_ERROR initDB();
+    bool initDB();
 
-    E_ERROR initDrivers();
+    bool initDrivers();
 
     //通知采集进程
     void notifyToXboard(HTTP_METHOD method, const string &uri, const string &data);
@@ -221,7 +222,7 @@ private:
     void writeXnorthShm(const string &data, string token = "");
 
 private:
-    E_ERROR checkUpgrade();
+    bool checkUpgrade();
 
     void sortSpotByMappId(CJsonObject &array, CJsonObject &newArray);
 

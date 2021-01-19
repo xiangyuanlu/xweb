@@ -1,7 +1,6 @@
 #include <iostream>
 
 #include "Poco/Data/Date.h"
-#include "Poco/Data/Time.h"
 #include "Poco/Data/LOB.h"
 #include "Poco/Data/Statement.h"
 #include "Poco/Data/RecordSet.h"
@@ -33,10 +32,10 @@
 
 #include "oplog.h"
 #include <thread>
+#include "lib/log/log.h"
 
-
-#include "common/string_util.h"
-#include "common/time_util.h"
+#include "common/string.h"
+#include "common/time.h"
 
 using namespace Poco::Data::Keywords;
 using Poco::Data::Session;
@@ -48,7 +47,6 @@ using Poco::Data::SQLChannel;
 using Poco::Data::LimitException;
 using Poco::Data::CLOB;
 using Poco::Data::Date;
-using Poco::Data::Time;
 using Poco::Data::Transaction;
 using Poco::Data::AbstractExtractionVec;
 using Poco::Data::AbstractExtractionVecVec;
@@ -83,7 +81,6 @@ using Poco::delegate;
 
 
 OpLog *OpLog::m_pInstance = nullptr;
-OpLog::CGarbo OpLog::gc;
 
 OpLog::OpLog() {
     Poco::Data::SQLite::Connector::registerConnector();
@@ -101,16 +98,16 @@ OpLog *OpLog::Instance() {
     return m_pInstance;
 }
 
-E_ERROR OpLog::Init(const string &dbFile) {
+bool OpLog::Init(const string &dbFile) {
     m_dbFile = dbFile;
 
     Session tmp(Poco::Data::SQLite::Connector::KEY, m_dbFile);
     if (tmp.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
-        return ERROR_CONNECT_TIMEOUT;
+        return false;
     }
     tmp.setConnectionTimeout(5);
     if (!tmp.isConnected()) {
-        return ERROR_CONNECT_FAIL;
+        return false;
     }
 
     tmp << "CREATE TABLE IF NOT EXISTS oplog ("
@@ -124,10 +121,9 @@ E_ERROR OpLog::Init(const string &dbFile) {
            "result varchar(6) NOT NULL ,"
            "args varchar(512)"
            ")", now;
-
 }
 
-void OpLog::writeOpLog(S_OpLog &op) {
+void OpLog::WriteOpLog(S_OpLog &op) {
     try {
         Session tmp(Poco::Data::SQLite::Connector::KEY, m_dbFile);
         if (tmp.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
@@ -146,39 +142,39 @@ void OpLog::writeOpLog(S_OpLog &op) {
     return;
 }
 
-void OpLog::writeOpLog(const string &user, const string &module, const string &type, const string &ip, const string &desc, const string &result, const string &args) {
+void OpLog::WriteOpLog(const string &user, const string &module, const string &type, const string &ip, const string &desc, const string &result, const string &args) {
     auto opLogFunc = [=]() {
         S_OpLog op;
         op.user = user;
         op.module = module;
         op.type = type;
-        op.time = GetSystemTime();
+        op.time = Time::GetSystemTime();
         op.desc = desc;
         op.result = result;
         op.ip = ip;
         op.args = args;
-        if (containString(op.ip, ":")) {
-            op.ip = splitString(op.ip, ":")[0];
+        if (String::Contain(op.ip, ":")) {
+            op.ip = String::Split(op.ip, ":")[0];
         }
-        writeOpLog(op);
+        WriteOpLog(op);
     };
     thread t(opLogFunc);
     t.detach();
     return;
 }
 
-E_ERROR OpLog::getOpLog(S_OpLogResult &result, const string &user, const string &timeGt, const string &timeLt, const string &desc, int pageStart, int pageSize, int &resultCount) {
+bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &timeGt, const string &timeLt, const string &desc, int pageStart, int pageSize, int &resultCount) {
     if (pageSize <= 0) {
         pageStart = 1;
     }
     try {
         Session tmp(Poco::Data::SQLite::Connector::KEY, m_dbFile);
         if (tmp.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
-            return ERROR_CONNECT_TIMEOUT;
+            return false;
         }
         tmp.setConnectionTimeout(5);
         if (!tmp.isConnected()) {
-            return ERROR_CONNECT_FAIL;
+            return false;
         }
 
         string user2, timeGt2, timeLt2, desc2;
@@ -211,7 +207,7 @@ E_ERROR OpLog::getOpLog(S_OpLogResult &result, const string &user, const string 
         resultCount = result.id.size();
         if (resultCount == 0) {
             Errorf("cannot found");
-            return ERROR_READ_FAIL;
+            return false;
         }
         int size = resultCount;
         if (size > pageSize) {
@@ -222,10 +218,10 @@ E_ERROR OpLog::getOpLog(S_OpLogResult &result, const string &user, const string 
                 use(user2), use(timeGt2), use(timeLt2), use(desc2), use(start), use(size),
                 into(result.id), into(result.user), into(result.time), into(result.module), into(result.type), into(result.ip), into(result.desc), into(result.result), into(result.args), now;
     } catch (const std::exception &e) {
-        Errorf("getOpLog exception:%s", e.what());
-        return ERROR_WRITE_FAIL;
+        Errorf("GetOpLog exception:%s", e.what());
+        return false;
     }
-    return ERROR_NONE;
+    return true;
 }
 
 #if 0
@@ -243,10 +239,10 @@ int main(){
 
     OpLog::Instance()->Init("oplog.db");
 
-    OpLog::Instance()->writeOpLog(op);
+    OpLog::Instance()->WriteOpLog(op);
 
     S_OpResult opResult;
-    OpLog::Instance()->getOpLog(opResult, "admin", "2018-00-00 00:00:00", "2020-00-00 00:00:00", "%示%");
+    OpLog::Instance()->GetOpLog(opResult, "admin", "2018-00-00 00:00:00", "2020-00-00 00:00:00", "%示%");
 
     return 0;
 }

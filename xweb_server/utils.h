@@ -3,16 +3,17 @@
 #include <handy/handy.h>
 #include <vector>
 #include "lib/log/log.h"
-#include "common/typedef.h"
-#include "common/string_util.h"
-#include "common/shell_util.h"
-#include "common/time_util.h"
-#include "common/json/CJsonObject.h"
+
+#include "common/string.h"
+#include "common/shell.h"
+#include "common/time.h"
+#include "common/CJsonObject.h"
+#include "common/json_config.h"
 #include "common/algorithm.h"
 
 using namespace handy;
 using namespace std;
-using namespace  xbrother;
+using namespace xbrother;
 
 #define MAX_COM_NUM 10
 #define MAX_COM_RECV_LEN 100
@@ -114,7 +115,7 @@ struct S_UpgradeLog {
     string to_version;
 };
 
-struct  S_NtpInfo {
+struct S_NtpInfo {
     string time_server;
     bool auto_update;
     bool now_update;
@@ -146,7 +147,6 @@ public:
     constexpr static const char *DIALOGS    = "dialogs";
     constexpr static const char *HARDWARE   = "hardware";
     constexpr static const char *ID         = "id";
-    constexpr static const char *ACCESS     = "access";
     constexpr static const char *TITLE      = "title";
     constexpr static const char *IS_COLLECT = "is_collect";
     constexpr static const char *LIMIT_INTERVAL = "limit_interval";
@@ -199,12 +199,12 @@ string getXwebVersion();
 string getXconfigVersion();
 string getXboardVersion();
 string getXnorthVersion();
-E_ERROR getUpgradeLogInfo(S_UpgradeLog &upgradeLog);
+void getUpgradeLogInfo(S_UpgradeLog &upgradeLog);
 
 string getLocalIp();
 string getClientIp(const HttpConnPtr &con);
 
-E_ERROR savePostFile(const HttpConnPtr &con);
+bool savePostFile(const HttpConnPtr &con);
 void setResponse(const HttpConnPtr &con, HTTPStatus status, const string &errString = "");
 void parseAddr(const string& addr, string &host, unsigned int &port);
 void genUUID(string &guid);

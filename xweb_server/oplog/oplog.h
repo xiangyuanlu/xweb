@@ -1,8 +1,7 @@
 #ifndef XWEB_OPLOG_H
 #define XWEB_OPLOG_H
 
-#include "common/typedef.h"
-
+#include "utils.h"
 typedef struct OpLogUnit {
     int id;
     string user;
@@ -33,28 +32,18 @@ public:
     OpLog &operator=(const OpLog &) = delete;
 
     static OpLog* Instance();
-    E_ERROR Init(const string &dbFile);
+    bool Init(const string &dbFile);
 
-    void writeOpLog(S_OpLog &op);
-    void writeOpLog(const string &user = "", const string &module = "", const string &type = "", const string &ip = "", const string &desc = "", const string &result = "成功", const string &args = "");
+    void WriteOpLog(S_OpLog &op);
+    void WriteOpLog(const string &user = "", const string &module = "", const string &type = "", const string &ip = "", const string &desc = "", const string &result = "成功", const string &args = "");
 
-    E_ERROR getOpLog(S_OpLogResult &result, const string &user, const string &timeGt, const string &timeLt, const string &desc, int pageStart, int pageSize, int &resultCount);
+    bool GetOpLog(S_OpLogResult &result, const string &user, const string &timeGt, const string &timeLt, const string &desc, int pageStart, int pageSize, int &resultCount);
 
 private:
     OpLog();
     ~OpLog();
     string m_dbFile;
     static OpLog *m_pInstance;
-    class CGarbo { //自动析构示例
-    public:
-        ~CGarbo() {
-            if (OpLog::m_pInstance != nullptr) {
-                delete OpLog::m_pInstance;
-                OpLog::m_pInstance = nullptr;
-            }
-        }
-    };
-    static CGarbo gc;
 };
 
 #endif

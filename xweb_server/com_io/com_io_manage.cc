@@ -41,54 +41,54 @@ void TtySManager::reset() {
     m_sCom = "/dev/ttyS1";
 }
 
-E_ERROR TtySManager::bindParam(const string &param) {
+bool TtySManager::bindParam(const string &param) {
     reset();
 
     CJsonObject paramObj(param);
     string baudrate, databits, stopbits, parity, flow_control, timeout, send_code_type, recv_code_type, msg;
     if (!paramObj.Get("com", m_sCom))
-        return ERROR_READ_FAIL;
+        return false;
     if (!paramObj.Get("baudrate", m_sBaudrate))
-        return ERROR_READ_FAIL;
+        return false;
     if (!paramObj.Get("databits", m_sDataBits))
-        return ERROR_READ_FAIL;
+        return false;
     if (!paramObj.Get("stopbits", m_sStopBits))
-        return ERROR_READ_FAIL;
+        return false;
     if (!paramObj.Get("parity", m_sParity))
-        return ERROR_READ_FAIL;
+        return false;
     if (!paramObj.Get("flow_control", m_sFlowControl))
-        return ERROR_READ_FAIL;
+        return false;
     if (!paramObj.Get("timeout", m_sTimeout))
-        return ERROR_READ_FAIL;
+        return false;
     if (!paramObj.Get("ignore_space", m_bIgnoreSpace))
-        return ERROR_READ_FAIL;
+        return false;
     if (!paramObj.Get("send_code_type", m_sSendCodeType))
-        return ERROR_READ_FAIL;
+        return false;
     if (!paramObj.Get("recv_code_type", m_sRecvCodeType))
-        return ERROR_READ_FAIL;
+        return false;
     if (!paramObj.Get("msg", m_sMsg))
-        return ERROR_READ_FAIL;
+        return false;
     if (m_bIgnoreSpace == true)
-        m_sMsg = stripString(m_sMsg, " ");
+        m_sMsg = String::Strip(m_sMsg, " ");
 
     CJsonObject checkObj;
     string check_type, check_start_byte, check_end_mark;
     if (!paramObj.Get("check", checkObj))
-        return ERROR_READ_FAIL;
+        return false;
     if (!checkObj.Get("type", m_sCheckType))
-        return ERROR_READ_FAIL;
-    if (!checkObj.Get("start_byte", m_sCheckStartByte) != ERROR_NONE)
-        return ERROR_READ_FAIL;
-    if (!checkObj.Get("end_mark", m_sCheckEndMark) != ERROR_NONE)
-        return ERROR_READ_FAIL;
+        return false;
+    if (!checkObj.Get("start_byte", m_sCheckStartByte))
+        return false;
+    if (!checkObj.Get("end_mark", m_sCheckEndMark))
+        return false;
 
-    return ERROR_NONE;
+    return true;
 }
 
-E_ERROR TtySManager::send(string &outputStr) {
+bool TtySManager::send(string &outputStr) {
     if (m_sMsg.size() == 0) {
         Errorf("send msg is empty");
-        return ERROR_WRITE_FAIL;
+        return false;
     }
     string sAddr = "13";
     int flow_control = 0;
@@ -105,13 +105,13 @@ E_ERROR TtySManager::send(string &outputStr) {
     ITransfer *transfer = CreateTransfer(param.c_str());
     if (transfer == nullptr) {
         Errorf("%s open fail", m_sCom.c_str());
-        return ERROR_OPEN_FAIL;
+        return false;
     }
     if (transfer->Connect() < 0) {
         Errorf("%s Connect fail", m_sCom.c_str());
         transfer->Close();
         Destory(transfer);
-        return ERROR_OPEN_FAIL;
+        return false;
     }
     transfer->Flush();
 
@@ -120,7 +120,7 @@ E_ERROR TtySManager::send(string &outputStr) {
     if (m_sSendCodeType == "0") {
         sendLength = m_sMsg.size() / 2;
         pMsgSend = new char[sendLength];
-        stringToHexIntArray(m_sMsg, pMsgSend);
+        String::StringToHexIntArray(m_sMsg, pMsgSend);
     } else {
         sendLength = m_sMsg.size();
         pMsgSend = new char[sendLength];
@@ -131,7 +131,7 @@ E_ERROR TtySManager::send(string &outputStr) {
     if (m_sCheckType.size() == 0) {
         Errorf("m_sCheckType is invalid");
         delete[]pMsgSend;
-        return ERROR_WRITE_FAIL;
+        return false;
     }
     std::vector<unsigned char> buf;
     char cCheck = m_sCheckType[0];
@@ -171,7 +171,7 @@ E_ERROR TtySManager::send(string &outputStr) {
     if (m_sRecvCodeType == "0") {
         //输出编码方式 0--HEX  1--ASCII
         char *b = new char[sendLength * 3 + 1];
-        toHexString((unsigned char *) pMsgSend, sendLength, b, true);
+        String::ToHexString((unsigned char *) pMsgSend, sendLength, b, true);
         m_sMsg.clear();
         m_sMsg.append(b, 0, sendLength * 3);
         *(b + sendLength * 3) = '\0';
@@ -190,7 +190,6 @@ E_ERROR TtySManager::send(string &outputStr) {
         if (len <= 0) {
             break;
         }
-        //recvBuf.resize(recvBuf.size() + len);
         for(int i=0; i<len;++i) {
             recvBuf.push_back(tmp_buf[i]);
         }
@@ -208,18 +207,18 @@ E_ERROR TtySManager::send(string &outputStr) {
             }
         }
         outputStr = outBuf;
-        outputStr = toUpper(outputStr);
+        outputStr = String::ToUpper(outputStr);
         transfer->Close();
         Destory(transfer);
         delete[] outBuf;
-        return ERROR_NONE;
+        return true;
     } else {
         Errorf("%s close", m_sCom.c_str());
         transfer->Close();
         Errorf("%s close finish", m_sCom.c_str());
         Destory(transfer);
         Errorf("%s Destory", m_sCom.c_str());
-        return ERROR_READ_FAIL;
+        return false;
     }
 }
 
@@ -245,19 +244,19 @@ ComIoManager::~ComIoManager() {
 void ComIoManager::Bind(const string &config_file) {
     m_sConfigFilePath = config_file;
     CJsonObject jsonParser;
-    readComAiModesFromFile();
+    ReadComAiModesFromFile();
     auto iter = m_mapCom2Mode.begin();
     for (; iter != m_mapCom2Mode.end(); iter++) {
         ChangeComMode(iter->first, iter->second);
     }
 }
 
-E_ERROR ComIoManager::readComAiModesFromFile() {
+bool ComIoManager::ReadComAiModesFromFile() {
     m_mapAi2Mode.clear();
     CJsonObject jsonParser;
-    if (!jsonParser.BindFile(m_sConfigFilePath)) {
+    if (!jsonParser.ParseFile(m_sConfigFilePath)) {
         Errorf("bind io select.json fail:%s", m_sConfigFilePath.c_str());
-        return ERROR_READ_FAIL;
+        return false;
     }
 
     auto getAiMode = [&](const string &aiN) {
@@ -285,19 +284,19 @@ E_ERROR ComIoManager::readComAiModesFromFile() {
 
     getComMode("COM1");
     getComMode("COM2");
-    return ERROR_NONE;
+    return true;
 }
 
-string ComIoManager::aiMode(const string &ai) {
+string ComIoManager::AiMode(const string &ai) {
     if (m_mapAi2Mode.find(ai) == m_mapAi2Mode.end()) {
         return "0";
     }
     return m_mapAi2Mode[ai];
 }
 
-E_ERROR ComIoManager::writeAiMode(const string &ai, const string &mode) {
+bool ComIoManager::WriteAiMode(const string &ai, const string &mode) {
     CJsonObject jsonParser;
-    jsonParser.BindFile(m_sConfigFilePath);
+    jsonParser.ParseFile(m_sConfigFilePath);
     jsonParser.Set(ai, mode);
     jsonParser.SaveFile(m_sConfigFilePath);
 #ifdef ARMV5_GLIBC
@@ -315,40 +314,40 @@ E_ERROR ComIoManager::writeAiMode(const string &ai, const string &mode) {
     //设置文件系统引脚
     strCmd = "echo " + mode + " > " + strAiPath;
     Infof("%s \n",strCmd.c_str());
-    writeSystemCmdWithoutResult(strCmd);
+    Shell::ExecCmdWithoutResult(strCmd);
     //写入系统初始化的脚本（用于保存至下次启动）
     strCmd = "sed -i -e 's@echo . > " + strAiPath + "@echo " + mode + " > " + strAiPath + "@g' " + string(GPIO_EXPORT_FILE);
     Infof("%s \n",strCmd.c_str());
-    writeSystemCmdWithoutResult(strCmd);
+    Shell::ExecCmdWithoutResult(strCmd);
 #endif
-    return ERROR_NONE;
+    return true;
 }
 
-string ComIoManager::comMode(const string &com) {
+string ComIoManager::ComMode(const string &com) {
     if (m_mapCom2Mode.find(com) == m_mapCom2Mode.end()) {
         return "0";
     }
     return m_mapCom2Mode[com];
 }
 
-string ComIoManager::readComMode(const string &com) {
+string ComIoManager::ReadComMode(const string &com) {
     string cmd;
     if (com == "COM1") {
         cmd = "cat " + string(GPIO_SW1) + "/value";
     } else if (com == "COM2") {
         cmd = "cat " + string(GPIO_SW2) + "/value";
     } else {
-        Errorf("readComMode com:%s error", com.c_str());
+        Errorf("ReadComMode com:%s error", com.c_str());
         return "0";
     }
     string mode;
-    writeSystemCmdWithResultNoEndl(cmd, mode);
+    Shell::ExecCmdWithResultNoEndl(cmd, mode);
     return mode;
 }
 
-E_ERROR ComIoManager::writeComMode2File(const string &com, const string &mode) {
+bool ComIoManager::WriteComMode2File(const string &com, const string &mode) {
     CJsonObject jsonParser;
-    jsonParser.BindFile(m_sConfigFilePath);
+    jsonParser.ParseFile(m_sConfigFilePath);
     jsonParser.Set(com, mode);
     jsonParser.SaveFile(m_sConfigFilePath);
 
@@ -362,24 +361,24 @@ E_ERROR ComIoManager::writeComMode2File(const string &com, const string &mode) {
     }
     //写入系统初始化的脚本（用于保存至下次启动）
     strCmd = "sed -i -e 's@echo . > " + strComPath + "@echo " + mode + " > " + strComPath + "@g' " + string(GPIO_EXPORT_FILE);
-    writeSystemCmdWithoutResult(strCmd);
+    Shell::ExecCmdWithoutResult(strCmd);
 #endif
-    return ERROR_NONE;
+    return true;
 }
 
-E_ERROR ComIoManager::ChangeComMode(const string &com, const string &mode) {
+bool ComIoManager::ChangeComMode(const string &com, const string &mode) {
     string cmd;
     if (com == "COM1") {
         cmd = "echo " + mode + " > " + GPIO_SW1 + "/value";
     } else if (com == "COM2") {
         cmd = "echo " + mode + " > " + GPIO_SW2 + "/value";
     } else {
-        return ERROR_WRITE_FAIL;
+        return false;
     }
 
     m_mapCom2Mode[com] = mode;
-    writeSystemCmdWithoutResult(cmd.c_str());
+    Shell::ExecCmdWithoutResult(cmd.c_str());
 
-    writeComMode2File(com, mode);
-    return ERROR_NONE;
+    WriteComMode2File(com, mode);
+    return true;
 }

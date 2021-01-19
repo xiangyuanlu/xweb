@@ -10,17 +10,17 @@ using namespace xbrother;
 using namespace Poco::Data::Keywords;
 using Poco::Data::Session;
 
-E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
+bool CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
     std::vector<S_DriverSpot> vctSpot;
     auto x = loadManage::load(deviceType);
     if (!x) {
         Errorf("UpdateDriverSpotsToJsonFile fail: loadManage load fail: %s", deviceType.c_str());
-        return ERROR_READ_FAIL;
+        return false;
     }
     int readSpotCnt = x->getReadLineNum();
     if (readSpotCnt == 0) {
         Errorf("UpdateDriverSpotsToJsonFile fail: getReadLineNum readSpotCnt == 0");
-        return ERROR_READ_FAIL;
+        return false;
     }
 
     string now_time = to_string(time(NULL));
@@ -41,7 +41,7 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         spot.Set(XwebLabel::NAME, pSpot->GetValue(label::Label_SPointName));
         spot.Set(XwebLabel::UPDATE_AT, now_time);
         string standard_id = pSpot->GetValue(label::Label_StandardID);
-        if (!containString(standard_id, "_")) {
+        if (!String::Contain(standard_id, "_")) {
             continue;
         }
         string isShow = pSpot->GetValue(label::Label_IsShow);
@@ -50,7 +50,7 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         }
 
         spot.Set(XwebLabel::MAP_IDS, standard_id);
-        spot.Set(XwebLabel::SPOT_TYPE, splitString(standard_id, "_")[0]);
+        spot.Set(XwebLabel::SPOT_TYPE, String::Split(standard_id, "_")[0]);
         string value_type = pSpot->GetValue(label::Label_DataType);
         spot.Set(XwebLabel::VALUE_TYPE, value_type);
         if (value_type == "float") {
@@ -71,6 +71,7 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
 
     int writeSpotCnt = x->getWriteLineNum();
 
+    spotsObj.Set(XwebLabel::SPOT_COUNT, readSpotCnt + writeSpotCnt);
     for (int i = 0; i < writeSpotCnt; i++) {
         Spot *pSpot = x->GetWriteSpot(i);
         if (pSpot == nullptr) {
@@ -79,11 +80,10 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         }
 
         CJsonObject spot;
-
         spot.Set(XwebLabel::NAME, pSpot->GetValue(label::Label_SPointName));
         spot.Set(XwebLabel::UPDATE_AT, now_time);
         string standard_id = pSpot->GetValue(label::Label_StandardID);
-        if (!containString(standard_id, "_")) {
+        if (!String::Contain(standard_id, "_")) {
             continue;
         }
         string isShow = pSpot->GetValue(label::Label_IsShow);
@@ -130,41 +130,42 @@ E_ERROR CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
     }
 
     string file_path = m_sDriverJsonDir + deviceType + ".json";
-    if (CanAccess(file_path)) {
-        writeSystemCmdWithoutResult("rm " + file_path);
+    if (File::Exist(file_path)) {
+        Shell::ExecCmdWithoutResult("rm " + file_path);
     }
-    WriteFile(file_path, spotsObj.ToString());
+    File::Write(file_path, spotsObj.ToString());
 
-    return ERROR_NONE;
+    malloc_trim(0);
+    return true;
 }
 
 //spotsObj 数组
-E_ERROR CmdbManager::GetDriverSpotsCJsonObject(string &deviceType, string &path) {
+bool CmdbManager::GetDriverSpotsCJsonObject(string &deviceType, string &path) {
     Infof("GetDriverSpotsCJsonObject:%s", deviceType.c_str());
-    std::vector<string> vctString = splitString(deviceType, ".");
+    std::vector<string> vctString = String::Split(deviceType, ".");
     if (vctString.size() < 2) {
         Errorf("GetDriverSpotsCJsonObject device type is wrong:%s", deviceType.c_str());
-        return ERROR_READ_FAIL;
+        return false;
     }
     string resource_id = vctString[0] + "_" + vctString[1];
 
     path = m_sDriverJsonDir + deviceType + ".json";
-    if (!CanAccess(path)) {
+    if (!File::Exist(path)) {
         Errorf("%s not exist", path.c_str());
-        return ERROR_READ_FAIL;
+        return false;
     }
 
-    return ERROR_NONE;
+    return true;
 }
 
-E_ERROR CmdbManager::GetSpotValueType(const string &deviceType, const string &standardId, string &valueType) {
+bool CmdbManager::GetSpotValueType(const string &deviceType, const string &standardId, string &valueType) {
     string path = m_sDriverJsonDir + deviceType + ".json";
-    if (!CanAccess(path)) {
+    if (!File::Exist(path)) {
         Errorf("%s not exist", path.c_str());
-        return ERROR_READ_FAIL;
+        return false;
     }
     CJsonObject srcObj;
-    srcObj.BindFile(path);
+    srcObj.ParseFile(path);
     //提取CJsonObject，添加到数组中
     int size = srcObj[XwebLabel::DATA].GetArraySize();
     for (int i = 0; i < size; i++) {
@@ -172,10 +173,10 @@ E_ERROR CmdbManager::GetSpotValueType(const string &deviceType, const string &st
         srcObj[XwebLabel::DATA][i].Get(XwebLabel::MAP_IDS, id);
         if (id == standardId) {
             srcObj[XwebLabel::DATA][i].Get(XwebLabel::VALUE_TYPE, valueType);
-            return ERROR_NONE;
+            return true;
         }
     }
-    return ERROR_READ_FAIL;
+    return false;
 }
 
 void CmdbManager::sortSpotByMappId(CJsonObject &array, CJsonObject &newArray) {
@@ -203,4 +204,5 @@ void CmdbManager::sortSpotByMappId(CJsonObject &array, CJsonObject &newArray) {
     for (auto &index : vctIndex) {
         newArray.Add(array[index]);
     }
+    malloc_trim(0);
 }

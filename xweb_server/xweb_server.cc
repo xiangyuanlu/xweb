@@ -1,5 +1,6 @@
 ﻿#include <iostream>
 #include <unordered_map>
+#include <sstream>
 
 #include <handy/handy.h>
 #include <Poco/StreamCopier.h>
@@ -7,7 +8,7 @@
 #include "http/multipart_parser.h"
 #include "cmdb/cmdb_manager.h"
 #include "auth/auth_manager.h"
-#include "common/config.h"
+#include "common/json_config.h"
 #include "xweb_server.h"
 
 #include "Poco/Net/HTTPRequest.h"
@@ -60,10 +61,10 @@ HttpCallBack authDecorate(const HttpCallBack &cb) {
 
         auto auth = AuthManager::Instance();
         auto err = auth->CheckAuth(getClientIp(con), req.headers["cookie"]);
-        if (err != ERROR_NONE) {
+        if (!err) {
             resp.setStatus(401, "Unauthorized");
             CJsonObject respObj;
-            respObj.SetFail(err);
+            respObj.SetFail();
             resp.body = Slice(respObj.ToString());
             con.sendResponse();
             if (con.getRequest().version == "HTTP/1.0") {
@@ -101,11 +102,11 @@ HttpCallBack authEmptyDecorate(const HttpCallBack &cb) {
         resp.clear();
 
         auto auth = AuthManager::Instance();
-        auto err = auth->CheckAuth(getClientIp(con), req.headers["cookie"]);
-        if (err != ERROR_NONE) {
+        bool err = auth->CheckAuth(getClientIp(con), req.headers["cookie"]);
+        if (!err) {
             resp.setStatus(401, "Unauthorized");
             CJsonObject respObj;
-            respObj.SetFail(err);
+            respObj.SetFail();
             resp.body = Slice(respObj.ToString());
             con.sendResponse();
             if (con.getRequest().version == "HTTP/1.0") {
@@ -197,10 +198,8 @@ int XWebServer::ServerBind(int port) {
     //HttpServer server(&base);
     int ret = server.bind("", port);
 
-    XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
-
-    cfg->GetModule("global", globalCfg);
+    JsonConfig::Inst()->GetModule("global", globalCfg);
 
     if (ret) {
         Errorf("bind failed %d %s", errno, strerror(errno));
@@ -378,7 +377,7 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
 void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req, HttpResponse &resp) {
     HTTPClientSession s(host, port);
 
-    std::vector<string> vctUri = splitString(req.uri, "/");
+    std::vector<string> vctUri = String::Split(req.uri, "/");
     string uri = "/" + vctUri[vctUri.size() - 1];
     //增加特殊接口处理，/task/command 接口不能只传/最后一个信息
     int vSize = vctUri.size();
@@ -423,7 +422,7 @@ void XWebServer::onDefault() {
         try {
             //处理重定向，不修改uri
             for (auto r : m_mapStreamRedirect) {
-                if (stringStartWith(req.uri, r.first)) {
+                if (String::StartWith(req.uri, r.first)) {
                     string host = "127.0.0.1";
                     unsigned int port = 80;
                     parseAddr(r.second, host, port);
@@ -432,7 +431,7 @@ void XWebServer::onDefault() {
                     resp.setStatus(200, "OK");
 
                     redirectRequest(host, port, req, resp);
-                    if (containString(req.uri, "/api/v2/configs/xbroker/xnorth")) {
+                    if (String::Contain(req.uri, "/api/v2/configs/xbroker/xnorth")) {
                         string descStr = "";
                         string typeStr = "";
                         string respStr = resp.getBody().toString();
@@ -451,7 +450,7 @@ void XWebServer::onDefault() {
                             typeStr = "删除";
                         }
                         if (descStr.length() > 0) {
-                            OpLog::Instance()->writeOpLog("admin", "工程配置->北向配置", typeStr, getClientIp(con), descStr, resultStr, "");
+                            OpLog::Instance()->WriteOpLog("admin", "工程配置->北向配置", typeStr, getClientIp(con), descStr, resultStr, "");
                         }
                     }
                     con.sendResponse();
@@ -461,7 +460,7 @@ void XWebServer::onDefault() {
 
             //处理提交给Xboard的请求，修改uri，只取最后一个/后面的信息
             for (auto r : m_mapStreamRedirectToXboard) {
-                if (stringStartWith(req.uri, r.first)) {
+                if (String::StartWith(req.uri, r.first)) {
                     string host = "127.0.0.1";
                     unsigned int port = 80;
                     parseAddr(r.second, host, port);
@@ -470,7 +469,7 @@ void XWebServer::onDefault() {
                     resp.setStatus(200, "OK");
                     redirectRequestToXboard(host, port, req, resp);
 
-                    if (req.method == "POST" && containString(req.uri, "/task")) {
+                    if (req.method == "POST" && String::Contain(req.uri, "/task")) {
                         string paramStr = req.getBody().toString();
                         CJsonObject paramObj(paramStr);
                         int iStatus = 0;
@@ -483,11 +482,11 @@ void XWebServer::onDefault() {
                             string errorCode;
                             respObj.Get("error_code", errorCode);
                             string resultStr = errorCode.compare("00") == 0 ? "成功" : "失败";
-                            OpLog::Instance()->writeOpLog("admin", "设备管理->设备", "更改设备参数", getClientIp(con), descStr + res_Id, resultStr, "");
+                            OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备参数", getClientIp(con), descStr + res_Id, resultStr, "");
                         }
                     }
 
-                    if (req.method == "POST" && containString(req.uri, "/strategy")) {
+                    if (req.method == "POST" && String::Contain(req.uri, "/strategy")) {
                         string paramStr = req.getBody().toString();
                         CJsonObject paramObj(paramStr);
                         string descStr = "";
@@ -495,14 +494,13 @@ void XWebServer::onDefault() {
                         string nameStr = "";
                         paramObj.Get(XwebLabel::NAME, nameStr);
                         if (nameStr.length() == 0) {
-                            Poco::JSON::Parser json_parser;
-                            auto result = json_parser.parse(req.getBody().toString());
-                            Poco::JSON::Object data = *(result.extract<Poco::JSON::Object::Ptr>());
-                            auto arr = data.getArray("names");
-                            for (int i = 0; i < arr->size(); ++i) {
-                                auto name = arr->get(i).toString();
-                                nameStr += name;
-                                if (i < arr->size() - 1) {
+                            CJsonObject obj, names_array;
+                            obj.Parse(req.getBody().toString());
+                            names_array = obj["names"];
+                            int array_size = names_array.GetArraySize();
+                            for (int i = 0; i < array_size; i++) {
+                                nameStr += names_array(i);
+                                if (i < array_size - 1) {
                                     nameStr += ";";
                                 }
                             }
@@ -512,16 +510,16 @@ void XWebServer::onDefault() {
                         string errorCode;
                         respObj.Get("error_code", errorCode);
                         string resultStr = errorCode.compare("00") == 0 ? "成功" : "失败";
-                        if (containString(req.uri, "/add")) {
+                        if (String::Contain(req.uri, "/add")) {
                             descStr = "新增策略 ";
                             typeStr = "新增";
-                        } else if (containString(req.uri, "/update")) {
+                        } else if (String::Contain(req.uri, "/update")) {
                             descStr = "修改策略 ";
                             typeStr = "修改";
-                        } else if (containString(req.uri, "/delete")) {
+                        } else if (String::Contain(req.uri, "/delete")) {
                             descStr = "删除策略 ";
                             typeStr = "删除";
-                        } else if (containString(req.uri, "/enable")) {
+                        } else if (String::Contain(req.uri, "/enable")) {
                             bool enable;
                             paramObj.Get("enable", enable);
                             if (enable) {
@@ -531,16 +529,16 @@ void XWebServer::onDefault() {
                                 descStr = "停用策略 ";
                                 typeStr = "停用";
                             }
-                        } else if (containString(req.uri, "/run")) {
+                        } else if (String::Contain(req.uri, "/run")) {
                             descStr = "执行策略 ";
                             typeStr = "执行";
                         }
                         if (descStr.length() > 0) {
-                            OpLog::Instance()->writeOpLog("admin", "工程配置->联动策略", typeStr, getClientIp(con), descStr + nameStr, resultStr, "");
+                            OpLog::Instance()->WriteOpLog("admin", "工程配置->联动策略", typeStr, getClientIp(con), descStr + nameStr, resultStr, "");
                         }
                     }
 
-                    if (req.method == "POST" && containString(req.uri, "/driver")) {
+                    if (req.method == "POST" && String::Contain(req.uri, "/driver")) {
                         string paramStr = req.getBody().toString();
                         CJsonObject paramObj(paramStr);
                         string typeStr = "";
@@ -551,23 +549,23 @@ void XWebServer::onDefault() {
                         string errorCode;
                         respObj.Get("error_code", errorCode);
                         string resultStr = errorCode.compare("00") == 0 ? "成功" : "失败";
-                        if (containString(req.uri, "/setting")) {
+                        if (String::Contain(req.uri, "/setting")) {
                             typeStr = "设置参数";
                             paramObj.Get(XwebLabel::BOARD_TYPE, contentStr);
                             if (typeStr.length() > 0) {
-                                OpLog::Instance()->writeOpLog("admin", "工程配置->驱动管理->驱动调试", typeStr, getClientIp(con), contentStr, resultStr, "");
+                                OpLog::Instance()->WriteOpLog("admin", "工程配置->驱动管理->驱动调试", typeStr, getClientIp(con), contentStr, resultStr, "");
                             }
                         }
                     }
 
-                    if (req.method == "POST" && containString(req.uri, "/xtsdb")) {
+                    if (req.method == "POST" && String::Contain(req.uri, "/xtsdb")) {
                         string respStr = resp.getBody().toString();
                         CJsonObject respObj(respStr);
                         string errorCode;
                         respObj.Get("error_code", errorCode);
                         string resultStr = errorCode.compare("00") == 0 ? "成功" : "失败";
                         string typeStr = "存储配置";
-                        OpLog::Instance()->writeOpLog("admin", "工程配置->存储配置", typeStr, getClientIp(con), "设置", resultStr, "");
+                        OpLog::Instance()->WriteOpLog("admin", "工程配置->存储配置", typeStr, getClientIp(con), "设置", resultStr, "");
                     }
                     con.sendResponse();
                     return;
@@ -601,7 +599,7 @@ void XWebServer::onDefault() {
                 if (filename == "") {
                     fpath = it->second;
                 }
-                if (!CanAccess(fpath)) {
+                if (!File::Exist(fpath)) {
                     continue;
                 }
                 // 在执行resp.clear()之后，此处可直接使用con.sendFile

@@ -2,8 +2,7 @@
 #include <iostream>
 #include <time.h>
 
-#include "common/config.h"
-#include "common/shell_util.h"
+#include "common/shell.h"
 #include "http/multipart_parser.h"
 #include "server_config.h"
 #include "template/loadManage.h"
@@ -18,25 +17,24 @@ void protocolListHandler(const HttpConnPtr &con) {
     if (number.size() == 0) {
         page.number = 1;
     } else {
-        page.number = decStringToInt(number);
+        page.number = String::DecStringToInt(number);
     }
     string size = con.getRequest().getArg(XwebLabel::SIZE);
     if (size.size() == 0) {
         page.size = 10000;
     } else {
-        page.size = decStringToInt(size);
+        page.size = String::DecStringToInt(size);
     }
 
     CJsonObject dataObj;
     dataObj.AddEmptySubArray(XwebLabel::PROTOCOLS);
-    XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
-    cfg->GetModule("global", globalCfg);
+    JsonConfig::Inst()->GetModule("global", globalCfg);
 
     CJsonObject obj;
-    if (!obj.BindFile(globalCfg["file_protocols"])) {
-        Errorf("protocolListHandler BindFile error");
-        respObj.SetFail(ERROR_READ_FAIL);
+    if (!obj.ParseFile(globalCfg["file_protocols"])) {
+        Errorf("protocolListHandler ParseFile error");
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -59,19 +57,19 @@ void protocolListHandler(const HttpConnPtr &con) {
     con.getResponse().body = Slice(respObj.ToString());
 }
 
-E_ERROR moveToProtocolPath(std::vector<string> &files, const string &protoPath) {
+bool moveToProtocolPath(std::vector<string> &files, const string &protoPath) {
     int file_cnt = files.size();
     for (int i = 0; i < file_cnt; i++) {
-        auto src = replaceString(replaceString(replaceString(files[i], "(", "\\("), ")", "\\)"), " ", "\\ ");
+        auto src = String::Replace(String::Replace(String::Replace(files[i], "(", "\\("), ")", "\\)"), " ", "\\ ");
         string dst = protoPath;
         string cmd = "mv " + src + " " + dst;
         auto r = system(cmd.c_str());
         if (r != 0) {
             Errorf("move fail, cmd:%s", cmd.c_str());
-            return ERROR_MV_PROTOFILE_FAIL;
+            return false;
         }
     }
-    return ERROR_NONE;
+    return true;
 }
 
 void protocolImportHandler(const HttpConnPtr &con) {
@@ -81,7 +79,7 @@ void protocolImportHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
     if (req.method != "POST") { // 处理文件上传
         Errorf("pluginImportHandler fail method != POST");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         resp.body = Slice(respObj.ToString());
         return;
     }
@@ -95,9 +93,8 @@ void protocolImportHandler(const HttpConnPtr &con) {
     MultiPartParser multiPartParser(boundary);
     multiPartParser.bind(req.getBody().toString());
 
-    XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
-    cfg->GetModule("global", globalCfg);
+    JsonConfig::Inst()->GetModule("global", globalCfg);
     for (int i = 0; i < multiPartParser.partCount(); i++) {
         PartParser *parser = multiPartParser.partParser(i);
         if (parser->fileName() == "") {
@@ -107,13 +104,13 @@ void protocolImportHandler(const HttpConnPtr &con) {
         file::writeContent(fpath, parser->content());
 
         //解压
-        writeSystemCmdWithoutResult("mv " + fpath + " " + globalCfg["dir_protocol"]);
+        Shell::ExecCmdWithoutResult("mv " + fpath + " " + globalCfg["dir_protocol"]);
 
         string new_path = globalCfg["dir_protocol"] + "/" + parser->fileName();
         CJsonObject srcObj, proObj, newObj;
-        srcObj.BindFile(new_path);
-        if (CanAccess(globalCfg["file_protocols"])) {
-            proObj.BindFile(globalCfg["file_protocols"]);
+        srcObj.ParseFile(new_path);
+        if (File::Exist(globalCfg["file_protocols"])) {
+            proObj.ParseFile(globalCfg["file_protocols"]);
         } else {
             proObj.AddEmptySubArray(XwebLabel::PROTOCOLS);
         }
@@ -124,7 +121,7 @@ void protocolImportHandler(const HttpConnPtr &con) {
         srcObj.Get(XwebLabel::AGENT, agent);
         if (name == "" || desc == "" || version == "" || agent == "") {
             Errorf("json file format error");
-            respObj.SetFail(ERROR_FILE_CHECK_FAILED);
+            respObj.SetFail();
             resp.body = Slice(respObj.ToString());
             return;
         }
@@ -132,7 +129,7 @@ void protocolImportHandler(const HttpConnPtr &con) {
         newObj.Set(XwebLabel::DESC, desc);
         newObj.Set(XwebLabel::VERSION, version);
         newObj.Set(XwebLabel::AGENT, agent);
-        newObj.Set(XwebLabel::UPDATE_AT, GetSystemTimeCount());
+        newObj.Set(XwebLabel::UPDATE_AT, Time::GetSystemTimeCount());
 
         if (name == "lecs" || name == "modbusASCII" || name == "modbusRTU" || name == "modbusTCP" || name == "rainbowC02" || name == "santak") {
             newObj.Set(XwebLabel::BUILTIN, 1);
@@ -156,7 +153,7 @@ void protocolImportHandler(const HttpConnPtr &con) {
         }
 
         proObj.SaveFile(globalCfg["file_protocols"]);
-        OpLog::Instance()->writeOpLog("admin", "工程配置->协议描述文件管理", "新增", getClientIp(con), "add " + parser->fileName(), "成功");
+        OpLog::Instance()->WriteOpLog("admin", "工程配置->协议描述文件管理", "新增", getClientIp(con), "add " + parser->fileName(), "成功");
         files.push_back(fpath);
     }
 
@@ -172,34 +169,33 @@ void protocolDeleteHandler(const HttpConnPtr &con) {
     string protoName = req.args[XwebLabel::NAME];
     if (protoName.size() == 0) {
         Errorf("protocolDeleteHandler param error");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         resp.body = Slice(respObj.ToString());
         return;
     }
     string oplog = "delete";
 
     // 先删除protocols.json索引文件 的选定的数组元素 要判断下builtin 是否内置，0:否,1:是  内置协议不可删除
-    XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
-    cfg->GetModule("global", globalCfg);
+    JsonConfig::Inst()->GetModule("global", globalCfg);
     CmdbManager *cmdb = CmdbManager::Instance();
-    if (cmdb->DelProtocolsJsonFile(globalCfg["file_protocols"], protoName) != ERROR_NONE) {
+    if (!cmdb->DelProtocolsJsonFile(globalCfg["file_protocols"], protoName)) {
         Errorf("protocolDeleteHandler Delete fail");
-        respObj.SetFail(ERROR_DELETE_PROTOFILE_FAIL);
+        respObj.SetFail();
         resp.body = Slice(respObj.ToString());
         return;
     }
 
     // 再删除protocol文件夹下的真正的协议文件
-    if (cmdb->RemoveProtoFile(globalCfg["dir_protocol"], protoName) != ERROR_NONE) {
+    if (!cmdb->RemoveProtoFile(globalCfg["dir_protocol"], protoName)) {
         Errorf("protocolDeleteHandler Remove ProtoFile fail");
-        respObj.SetFail(ERROR_REMOVE_PROTOFILE_FAIL);
+        respObj.SetFail();
         resp.body = Slice(respObj.ToString());
-        OpLog::Instance()->writeOpLog("admin", "工程配置->协议描述文件管理", "删除", getClientIp(con), oplog, "失败");
+        OpLog::Instance()->WriteOpLog("admin", "工程配置->协议描述文件管理", "删除", getClientIp(con), oplog, "失败");
         return;
     }
     oplog = oplog + " " + protoName + ".json";
-    OpLog::Instance()->writeOpLog("admin", "工程配置->协议描述文件管理", "删除", getClientIp(con), oplog, "成功");
+    OpLog::Instance()->WriteOpLog("admin", "工程配置->协议描述文件管理", "删除", getClientIp(con), oplog, "成功");
 
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
@@ -213,25 +209,24 @@ void pluginListHandler(const HttpConnPtr &con) {
     if (number.size() == 0) {
         page.number = 1;
     } else {
-        page.number = decStringToInt(number);
+        page.number = String::DecStringToInt(number);
     }
     string size = con.getRequest().getArg(XwebLabel::SIZE);
     if (size.size() == 0) {
         page.size = 10000;
     } else {
-        page.size = decStringToInt(size);
+        page.size = String::DecStringToInt(size);
     }
 
     CJsonObject dataObj;
     dataObj.AddEmptySubArray(XwebLabel::AGENTS);
-    XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
-    cfg->GetModule("global", globalCfg);
+    JsonConfig::Inst()->GetModule("global", globalCfg);
 
     CJsonObject obj;
-    if (!obj.BindFile(globalCfg["file_agents"])) {
-        Errorf("pluginListHandler BindFile error");
-        respObj.SetFail(ERROR_READ_FAIL);
+    if (!obj.ParseFile(globalCfg["file_agents"])) {
+        Errorf("pluginListHandler ParseFile error");
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -263,7 +258,7 @@ void pluginImportHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
     if (req.method != "POST") { // 处理文件上传
         Errorf("pluginImportHandler fail method != POST");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         resp.body = Slice(respObj.ToString());
         return;
     }
@@ -277,9 +272,8 @@ void pluginImportHandler(const HttpConnPtr &con) {
     MultiPartParser multiPartParser(boundary);
     multiPartParser.bind(req.getBody().toString());
 
-    XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
-    cfg->GetModule("global", globalCfg);
+    JsonConfig::Inst()->GetModule("global", globalCfg);
     for (int i = 0; i < multiPartParser.partCount(); i++) {
         PartParser *parser = multiPartParser.partParser(i);
         if (parser->fileName() == "") {
@@ -290,18 +284,18 @@ void pluginImportHandler(const HttpConnPtr &con) {
         oplog = "add " + parser->fileName();
         //解压
         Errorf("fpath:%s", fpath.c_str());
-        writeSystemCmdWithoutResult("tar xzf " + fpath + " -C /tmp/");
-        writeSystemCmdWithoutResult("cp /tmp/plugins/*.so " + globalCfg["dir_plugins"]);
+        Shell::ExecCmdWithoutResult("tar xzf " + fpath + " -C /tmp/");
+        Shell::ExecCmdWithoutResult("cp /tmp/plugins/*.so " + globalCfg["dir_plugins"]);
         CJsonObject descObj;
-        if (!descObj.BindFile("/tmp/desc.json")) {
+        if (!descObj.ParseFile("/tmp/desc.json")) {
             Errorf("jsonfile desc.json miss");
-            respObj.SetFail(ERROR_FILE_CHECK_FAILED);
+            respObj.SetFail();
             resp.body = Slice(respObj.ToString());
             return;
         }
         if (descObj[XwebLabel::AGENTS].GetArraySize() <= 0) {
             Errorf("desc.json file format error");
-            respObj.SetFail(ERROR_FILE_CHECK_FAILED);
+            respObj.SetFail();
             resp.body = Slice(respObj.ToString());
             return;
         }
@@ -311,8 +305,7 @@ void pluginImportHandler(const HttpConnPtr &con) {
         descObj.Get(XwebLabel::CONFIG_UI, dealConfig);
         if (dealConfig.size() != 0) {
             Errorf("DealConfigUiJson start");
-            CmdbManager *cmdb = CmdbManager::Instance();
-            if (cmdb->DealConfigUiJson("/tmp/config_ui.json", globalCfg["file_config_ui"], dealConfig) != ERROR_NONE) {
+            if (!CmdbManager::Instance()->DealConfigUiJson("/tmp/config_ui.json", globalCfg["file_config_ui"], dealConfig)) {
                 Errorf("DealConfigUiJson fail");
             }
             Errorf("DealConfigUiJson end");
@@ -320,7 +313,7 @@ void pluginImportHandler(const HttpConnPtr &con) {
         //删除desc.json里的config_ui键值
         descObj.Delete(XwebLabel::CONFIG_UI);
         descObj.SaveFile("/tmp/desc.json");
-        descObj.BindFile("/tmp/desc.json");
+        descObj.ParseFile("/tmp/desc.json");
         string strPlugins = "|plugins:";
         for (int i = 0; i < descObj[XwebLabel::AGENTS].GetArraySize(); i++) {
             string src_md5, name, dest_md5, srcName, version, desc;
@@ -334,17 +327,17 @@ void pluginImportHandler(const HttpConnPtr &con) {
             descObj[XwebLabel::AGENTS][i].Get(XwebLabel::DESC, desc);
             if (name == "" || srcName == "" || version == "" || desc == "") {
                 Errorf("desc.json file format error, name:%s, srcName:%s, version:%s, desc:%s", name.c_str(), srcName.c_str(), version.c_str(), desc.c_str());
-                respObj.SetFail(ERROR_FILE_CHECK_FAILED);
+                respObj.SetFail();
                 resp.body = Slice(respObj.ToString());
                 return;
             }
         }
 
-        if (!CanAccess(globalCfg["file_agents"])) {
-            writeSystemCmdWithoutResult("cp /tmp/desc.json " + globalCfg["file_agents"]);
+        if (!File::Exist(globalCfg["file_agents"])) {
+            Shell::ExecCmdWithoutResult("cp /tmp/desc.json " + globalCfg["file_agents"]);
         } else {
             CJsonObject agentObj;
-            agentObj.BindFile(globalCfg["file_agents"]);
+            agentObj.ParseFile(globalCfg["file_agents"]);
             for (int i = 0; i < descObj[XwebLabel::AGENTS].GetArraySize(); i++) {
                 int index = -1;
                 string desc_so_name;
@@ -356,7 +349,7 @@ void pluginImportHandler(const HttpConnPtr &con) {
                         index = j;
                         CJsonObject tempObj;
                         tempObj = descObj[XwebLabel::AGENTS][i];
-                        tempObj.Set(XwebLabel::UPDATE_AT, GetSystemTimeCount());
+                        tempObj.Set(XwebLabel::UPDATE_AT, Time::GetSystemTimeCount());
                         agentObj[XwebLabel::AGENTS].Replace(index, tempObj);
                         break;
                     }
@@ -367,14 +360,14 @@ void pluginImportHandler(const HttpConnPtr &con) {
             }
             agentObj.SaveFile(globalCfg["file_agents"]);
             oplog = oplog + strPlugins + "|config_ui:" + dealConfig;
-            OpLog::Instance()->writeOpLog("admin", "工程配置->采集组件管理", "新增", getClientIp(con), oplog, "成功");
+            OpLog::Instance()->WriteOpLog("admin", "工程配置->采集组件管理", "新增", getClientIp(con), oplog, "成功");
         }
         files.push_back(fpath);
         //删除临时文件
-        writeSystemCmdWithoutResult("rm -rf /tmp/desc.json");
-        writeSystemCmdWithoutResult("rm -rf /tmp/plugins/");
-        writeSystemCmdWithoutResult("rm -rf " + fpath);
-        writeSystemCmdWithoutResult("rm -rf /tmp/config_ui.json");
+        Shell::ExecCmdWithoutResult("rm -rf /tmp/desc.json");
+        Shell::ExecCmdWithoutResult("rm -rf /tmp/plugins/");
+        Shell::ExecCmdWithoutResult("rm -rf " + fpath);
+        Shell::ExecCmdWithoutResult("rm -rf /tmp/config_ui.json");
     }
 
     system("killall xboard");
@@ -390,35 +383,33 @@ void pluginDeleteHandler(const HttpConnPtr &con) {
     string pluginName = req.args[XwebLabel::NAME];
     if (pluginName.size() == 0) {
         Errorf("pluginDeleteHandler param error");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         resp.body = Slice(respObj.ToString());
         return;
     }
     string oplog = "delete";
 
     // 先删除agents.json索引文件 的选定的数组元素 要判断下builtin 是否内置，0:否,1:是  内置协议不可删除
-    XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
-    cfg->GetModule("global", globalCfg);
-    CmdbManager *cmdb = CmdbManager::Instance();
+    JsonConfig::Inst()->GetModule("global", globalCfg);
     string delName;
-    if (cmdb->DelAgentsJsonFile(globalCfg["file_agents"], pluginName, delName) != ERROR_NONE) {
+    if (!CmdbManager::Instance()->DelAgentsJsonFile(globalCfg["file_agents"], pluginName, delName)) {
         Errorf("pluginDeleteHandler Delete fail");
-        respObj.SetFail(ERROR_DELETE_PLUGINFILE_FAIL);
+        respObj.SetFail();
         resp.body = Slice(respObj.ToString());
         return;
     }
 
     // 再删除plugins文件夹下的真正的协议文件
-    if (cmdb->RemovePluginFile(globalCfg["dir_plugins"], delName) != ERROR_NONE) {
+    if (!CmdbManager::Instance()->RemovePluginFile(globalCfg["dir_plugins"], delName)) {
         Errorf("pluginDeleteHandler Remove ProtoFile fail");
-        respObj.SetFail(ERROR_REMOVE_PLUGINFILE_FAIL);
+        respObj.SetFail();
         resp.body = Slice(respObj.ToString());
-        OpLog::Instance()->writeOpLog("admin", "工程配置->协议描述文件管理", "删除", getClientIp(con), oplog, "失败");
+        OpLog::Instance()->WriteOpLog("admin", "工程配置->协议描述文件管理", "删除", getClientIp(con), oplog, "失败");
         return;
     }
     oplog = oplog + " " + delName;
-    OpLog::Instance()->writeOpLog("admin", "工程配置->协议描述文件管理", "删除", getClientIp(con), oplog, "成功");
+    OpLog::Instance()->WriteOpLog("admin", "工程配置->协议描述文件管理", "删除", getClientIp(con), oplog, "成功");
 
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());

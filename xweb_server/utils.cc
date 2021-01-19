@@ -23,19 +23,19 @@ string getXnorthVersion() {
     return "1.0.0";
 }
 
-E_ERROR getUpgradeLogInfo(S_UpgradeLog &upgradeLog) {
-    upgradeLog.time = GetSystemTime();
+void getUpgradeLogInfo(S_UpgradeLog &upgradeLog) {
+    upgradeLog.time = Time::GetSystemTime();
     upgradeLog.from_version = "1.0.0";
     upgradeLog.to_version = "1.0.1";
 
-    return ERROR_NONE;
+    return;
 }
 
 string getClientIp(const HttpConnPtr &con) {
-    return splitString(con->str(), ":")[0];
+    return String::Split(con->str(), ":")[0];
 }
 
-E_ERROR savePostFile(const HttpConnPtr &con) {
+bool savePostFile(const HttpConnPtr &con) {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
     resp.clear();
@@ -50,10 +50,10 @@ E_ERROR savePostFile(const HttpConnPtr &con) {
             PartParser *parser = multiPartParser.partParser(i);
             file::writeContent(parser->fileName(), parser->content());
         }
-        return ERROR_NONE;
+        return true;
     }
     Errorf("savePostFile fail");
-    return ERROR_WRITE_FAIL;
+    return false;
 }
 
 void setResponse(const HttpConnPtr &con, HTTPStatus status, const string &errString) {
@@ -96,7 +96,7 @@ void setResponse(const HttpConnPtr &con, HTTPStatus status, const string &errStr
 }
 
 void parseAddr(const string &addr, string &host, unsigned int &port) {
-    auto vs = splitString(addr, ":");
+    auto vs = String::Split(addr, ":");
     if (vs.size() == 1) {
         host = "127.0.0.1";
         port = 80;
@@ -104,7 +104,7 @@ void parseAddr(const string &addr, string &host, unsigned int &port) {
     }
     if (vs.size() == 2) {
         host = vs.at(0);
-        port = decStringToInt(vs.at(1));
+        port = String::DecStringToInt(vs.at(1));
     }
 }
 

@@ -4,7 +4,7 @@
 #include <vector>
 #include <mutex>
 #include <unordered_map>
-#include "../utils.h"
+#include "utils.h"
 
 using namespace std;
 
@@ -22,18 +22,18 @@ public:
         return m_pAuth;
     }
 
-    E_ERROR Init(const string &authFile);
+    bool Init(const string &authFile);
 
-    E_ERROR Login(const string &host, const string &account, const string &password, string &session);
+    bool Login(const string &host, const string &account, const string &password, string &session);
 
-    E_ERROR Logout(const string &session);
+    bool Logout(const string &session);
 
-    E_ERROR CheckAuth(const string &ip, const string &cookie);
+    bool CheckAuth(const string &ip, const string &cookie);
 
-    E_ERROR ChangePassword(const string &session, const string &oldPassword, const string &newPassword);
+    bool ChangePassword(const string &session, const string &oldPassword, const string &newPassword);
 
 private:
-    E_ERROR cacheSession();
+    bool cacheSession();
 
 private:
     AuthManager();

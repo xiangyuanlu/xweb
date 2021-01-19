@@ -2,8 +2,8 @@
 #include <iostream>
 #include <time.h>
 
-#include "common/config.h"
-#include "common/shell_util.h"
+#include "common/json_config.h"
+#include "common/shell.h"
 #include "http/multipart_parser.h"
 #include "server_config.h"
 #include "cmdb/cmdb_manager.h"
@@ -29,9 +29,9 @@ void driverQueryHandler(const HttpConnPtr &con) {
 
     auto cmdb = CmdbManager::Instance();
     std::list<S_Driver> drivers;
-    auto err = cmdb->getDrivers(query, page, drivers);
-    if (err != ERROR_NONE) {
-        respObj.SetFail(ERROR_DB_READ_FAIL);
+    bool err = cmdb->GetDrivers(query, page, drivers);
+    if (!err) {
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -62,24 +62,24 @@ void driverQueryHandler(const HttpConnPtr &con) {
     con.getResponse().body = Slice(respObj.ToString());
 }
 
-E_ERROR moveToDriversPath(std::vector<string> &files, std::list<S_Driver> &drivers, const string &driverPath) {
+bool moveToDriversPath(std::vector<string> &files, std::list<S_Driver> &drivers, const string &driverPath) {
     int file_cnt = files.size();
     auto iter = drivers.begin();
     for (int i = 0; i < file_cnt; i++) {
-        string tmp1 = replaceString(files[i], "(", "\\(");
-        string tmp2 = replaceString(tmp1, ")", "\\)");
-        auto src = replaceString(tmp2, " ", "\\ ");
-        string drvFile = replaceString((*iter).m_sDeviceType, ".", "_") + ".xlsx";
+        string tmp1 = String::Replace(files[i], "(", "\\(");
+        string tmp2 = String::Replace(tmp1, ")", "\\)");
+        auto src = String::Replace(tmp2, " ", "\\ ");
+        string drvFile = String::Replace((*iter).m_sDeviceType, ".", "_") + ".xlsx";
         string dst = driverPath + "/" + drvFile;
         string cmd = "mv " + src + " " + dst;
         auto r = system(cmd.c_str());
         if (r != 0) {
             Errorf("move fail, cmd:%s", cmd.c_str());
-            return ERROR_DRIVER_MV_FAIL;
+            return false;
         }
         iter++;
     }
-    return ERROR_NONE;
+    return true;
 }
 
 void driverImportHandler(const HttpConnPtr &con) {
@@ -90,14 +90,13 @@ void driverImportHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
     if (req.method != "POST") { // 处理文件上传
         Errorf("driverImportHandler fail method != POST");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         resp.body = Slice(respObj.ToString());
         return;
     }
 
-    XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
-    cfg->GetModule("global", globalCfg);
+    JsonConfig::Inst()->GetModule("global", globalCfg);
 
     auto contentType = req.getHeader("content-type");
     string::size_type idx = contentType.find("boundary=");
@@ -140,7 +139,7 @@ void driverImportHandler(const HttpConnPtr &con) {
         if (info["group"] != "") {
             drv.m_sDeviceInfo = info["group"];
         }
-        drv.m_sFileName = replaceString(drv.m_sDeviceType, ".", "_") + ".xlsx";;
+        drv.m_sFileName = String::Replace(drv.m_sDeviceType, ".", "_") + ".xlsx";;
         drv.m_iUpTime = int(time(NULL));
         drv.m_sProtocol = info[XwebLabel::PROTOCOL];
         drv.m_iStatus = 0;
@@ -153,27 +152,27 @@ void driverImportHandler(const HttpConnPtr &con) {
     }
 
     //将驱动文件拷贝到dir_drivers下
-    if (moveToDriversPath(files, drivers, globalCfg.at("dir_drivers")) != ERROR_NONE) {
+    if (!moveToDriversPath(files, drivers, globalCfg.at("dir_drivers"))) {
         Errorf("driverImportHandler moveToDriversPath fail");
-        respObj.SetFail(ERROR_DRIVER_MV_FAIL);
+        respObj.SetFail();
         resp.body = Slice(respObj.ToString());
-        OpLog::Instance()->writeOpLog("admin", "工程配置->驱动管理", "新增", getClientIp(con), oplog, "失败");
+        OpLog::Instance()->WriteOpLog("admin", "工程配置->驱动管理", "新增", getClientIp(con), oplog, "失败");
         return;
     }
-    if (cmdb->UpdateDriverSpotsToJsonFile(drivers.front().m_sDeviceType) != ERROR_NONE) {
+    if (!cmdb->UpdateDriverSpotsToJsonFile(drivers.front().m_sDeviceType)) {
         Errorf("driverImportHandler UpdateDriverSpots fail");
-        respObj.SetFail(ERROR_CACHE_SPOTS);
+        respObj.SetFail();
         resp.body = Slice(respObj.ToString());
-        OpLog::Instance()->writeOpLog("admin", "工程配置->驱动管理", "新增", getClientIp(con), oplog, "失败");
+        OpLog::Instance()->WriteOpLog("admin", "工程配置->驱动管理", "新增", getClientIp(con), oplog, "失败");
         return;
     }
 
     //将驱动更新到数据库里
-    if (cmdb->updateDriversToDb(drivers) != ERROR_NONE) {
-        Errorf("driverImportHandler updateDriversToDb fail");
-        respObj.SetFail(ERROR_DB_WRITE_FAIL);
+    if (!cmdb->UpdateDriversToDb(drivers)) {
+        Errorf("driverImportHandler UpdateDriversToDb fail");
+        respObj.SetFail();
         resp.body = Slice(respObj.ToString());
-        OpLog::Instance()->writeOpLog("admin", "工程配置->驱动管理", "新增", getClientIp(con), oplog, "失败");
+        OpLog::Instance()->WriteOpLog("admin", "工程配置->驱动管理", "新增", getClientIp(con), oplog, "失败");
         return;
     }
 
@@ -182,7 +181,7 @@ void driverImportHandler(const HttpConnPtr &con) {
 
     respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
     resp.body = Slice(respObj.ToString());
-    OpLog::Instance()->writeOpLog("admin", "工程配置->驱动管理", "新增", getClientIp(con), oplog, "成功");
+    OpLog::Instance()->WriteOpLog("admin", "工程配置->驱动管理", "新增", getClientIp(con), oplog, "成功");
 }
 
 void driverInfoHandler(const HttpConnPtr &con) {
@@ -194,9 +193,9 @@ void driverInfoHandler(const HttpConnPtr &con) {
     auto cmdb = CmdbManager::Instance();
 
     std::list<S_Driver> drivers;
-    cmdb->getDriversByDeviceType(deviceType, drivers);
+    cmdb->GetDriversByDeviceType(deviceType, drivers);
     if (drivers.size() != 1) {
-        respObj.SetFail(ERROR_DB_READ_FAIL);
+        respObj.SetFail();
         resp.body = Slice(respObj.ToString());
         return;
     }
@@ -209,21 +208,20 @@ void driverInfoHandler(const HttpConnPtr &con) {
     string name;
     attrObj.Get(XwebLabel::NAME, name);
 
-    name = stripString(name, "/");
+    name = String::Strip(name, "/");
     dataObj.Set(XwebLabel::NAME, name);
 
     dataObj.Set(XwebLabel::DESC, drv.m_sDeviceInfo);
     dataObj.Set(XwebLabel::LIMIT_INTERVAL, 1000);
     dataObj.Set(XwebLabel::PROTOCOL, drv.m_sProtocol);
 
-    XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
-    cfg->GetModule("global", globalCfg);
+    JsonConfig::Inst()->GetModule("global", globalCfg);
 
     string pPath = globalCfg["dir_protocol"] + "/" + drv.m_sProtocol + ".json";
     std::vector<string> vctTransfer;
     CJsonObject parser;
-    if (parser.BindFile(pPath) == false) {
+    if (parser.ParseFile(pPath) == false) {
         // 协议描述文件加载失败，填充默认transfer
         vctTransfer.push_back("DefaultTransfer");
     } else {
@@ -249,7 +247,6 @@ void driverDeleteHandler(const HttpConnPtr &con) {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
     CJsonObject respObj;
-    E_ERROR err = ERROR_UNKNOWN;
     E_DRIVER_DELETE driverDelete;
     if (req.args["confirm"] == "1") {
         driverDelete = DRIVER_DELETE;
@@ -262,7 +259,7 @@ void driverDeleteHandler(const HttpConnPtr &con) {
     }
     CmdbManager *cmdb = CmdbManager::Instance();
     std::list<S_Device> devices;
-    err = cmdb->GetDeviceListByDeviceType(deviceType, devices);
+    cmdb->GetDeviceListByDeviceType(deviceType, devices);
     //查不到设备，没关系，可以继续走下去
     CJsonObject dataObj;
     dataObj.AddEmptySubArray(XwebLabel::DEVICES);
@@ -283,20 +280,20 @@ void driverDeleteHandler(const HttpConnPtr &con) {
             vctResourceId.push_back(device.m_sResourceId);
         }
 
-        if (cmdb->DeleteDevices(vctResourceId) != ERROR_NONE) {
+        if (!cmdb->DeleteDevices(vctResourceId)) {
             Errorf("driverDeleteHandler DeleteDevices fail");
         }
 
         // 再删除驱动
-        if (cmdb->RemoveDriver(deviceType) != ERROR_NONE) {
+        if (!cmdb->RemoveDriver(deviceType)) {
             Errorf("driverDeleteHandler RemoveDriver fail");
-            respObj.SetFail(ERROR_DRIVER_REMOVE_FAIL);
+            respObj.SetFail();
             resp.body = Slice(respObj.ToString());
-            OpLog::Instance()->writeOpLog("admin", "工程配置->驱动管理", "删除", getClientIp(con), deviceType + " " + vectorToString(vctResourceId), "失败");
+            OpLog::Instance()->WriteOpLog("admin", "工程配置->驱动管理", "删除", getClientIp(con), deviceType + " " + String::VectorToString(vctResourceId), "失败");
             return;
         }
         dataObj.Set(XwebLabel::RESULT, 1);
-        OpLog::Instance()->writeOpLog("admin", "工程配置->驱动管理", "删除", getClientIp(con), deviceType + " " + vectorToString(vctResourceId), "成功");
+        OpLog::Instance()->WriteOpLog("admin", "工程配置->驱动管理", "删除", getClientIp(con), deviceType + " " + String::VectorToString(vctResourceId), "成功");
     }
 
     respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
@@ -310,7 +307,7 @@ void groupHandler(const HttpConnPtr &con) {
 
     std::list<S_Driver> drivers;
     auto cmdb = CmdbManager::Instance();
-    cmdb->getDrivers(drivers);
+    cmdb->GetDrivers(drivers);
 
     CJsonObject dataObj;
     dataObj.AddEmptySubArray(XwebLabel::GROUPS);

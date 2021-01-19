@@ -1,7 +1,7 @@
 #ifndef XWEB_NET_MANAGE
 #define XWEB_NET_MANAGE
 
-#include "../utils.h"
+#include "utils.h"
 
 typedef struct NetConfig {
     string m_sInterfaceId;
@@ -22,11 +22,11 @@ public:
     NetManager(const NetManager &) = delete;
     NetManager &operator=(const NetManager &) = delete;
 
-    E_ERROR searchInterface(const string &interfaceId, S_NetConfig &netConfig);
-    void searchNetConfig();
+    bool SearchInterface(const string &interfaceId, S_NetConfig &netConfig);
+    void SearchNetConfig();
 
-    vector<S_NetConfig> getNetConfigs();
-    E_ERROR setNetConfig(NetConfig &netConfig, int status = -1);
+    vector<S_NetConfig> GetNetConfigs();
+    bool SetNetConfig(NetConfig &netConfig, int status = -1);
 
     int GetBondStatus();
     bool SetBondStatus(int status);

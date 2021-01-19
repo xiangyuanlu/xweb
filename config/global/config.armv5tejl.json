@@ -28,6 +28,7 @@
         "file_auth": "/xbrother/app/xtemplate/auth.json",
         "file_protocols": "/xbrother/app/xtemplate/protocols.json",
         "file_agents": "/xbrother/app/xtemplate/agents.json",
+        "file_passthrough": "/xbrother/app/config/templates/config_passthrough.json",
 
         "addr_xbroker": "127.0.0.1:6000",
         "addr_xnorth": "127.0.0.1:6000",

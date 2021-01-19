@@ -23,11 +23,12 @@
 
         "file_oplog": "/xbrother/data/oplog.db",
         "file_config_ui": "config/templates/config_ui.json",
-        "file_com_io": "config/global/comIoSelect.json",
+        "file_com_io": "config/templates/com_io_select.json",
         "file_time_zone": "config/global/timezone.json",
         "file_auth": "config/global/auth.json",
         "file_protocols": "/xbrother/app/xtemplate/protocols.json",
         "file_agents": "/xbrother/app/xtemplate/agents.json",
+        "file_passthrough": "config/templates/config_passthrough.json",
         "addr_xbroker": "127.0.0.1:6000",
         "addr_xnorth": "127.0.0.1:6000",
         "addr_xboard": "127.0.0.1:6100"

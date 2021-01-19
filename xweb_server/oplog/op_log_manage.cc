@@ -8,7 +8,7 @@ OpLogManager::~OpLogManager() {
 
 }
 
-E_ERROR OpLogManager::bind(const string &content) {
+void OpLogManager::bind(const string &content) {
     CJsonObject reqContentParser(content);
 
     string whereContent, sortsContent, pageContent;
@@ -85,10 +85,10 @@ E_ERROR OpLogManager::bind(const string &content) {
     reqContentParser["page"].Get("size", m_iPageSize);
 }
 
-E_ERROR OpLogManager::search(CJsonObject &dataObj) {
+bool OpLogManager::search(CJsonObject &dataObj) {
     string temp = m_sWhereDesc;
     int iResultCount = 0;
-    OpLog::Instance()->getOpLog(m_opLogResult, m_sWhereUser, m_sWhereTimeGt, m_sWhereTimeLt, temp, m_iPageNumer, m_iPageSize, iResultCount);
+    OpLog::Instance()->GetOpLog(m_opLogResult, m_sWhereUser, m_sWhereTimeGt, m_sWhereTimeLt, temp, m_iPageNumer, m_iPageSize, iResultCount);
     dataObj.AddEmptySubArray("records");
     if (m_opLogResult.id.size() == 0) {
         CJsonObject pageObject;
@@ -97,7 +97,7 @@ E_ERROR OpLogManager::search(CJsonObject &dataObj) {
         pageObject.Set("total", iResultCount);
 
         dataObj.Set("page", pageObject);
-        return ERROR_NONE;
+        return true;
     }
     int count = m_opLogResult.id.size();
     for (int i = 0; i < count; i++) {
@@ -121,5 +121,5 @@ E_ERROR OpLogManager::search(CJsonObject &dataObj) {
 
     dataObj.Set("page", pageObject);
 
-    return ERROR_NONE;
+    return true;
 }

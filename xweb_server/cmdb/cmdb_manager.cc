@@ -32,29 +32,29 @@ CmdbManager::~CmdbManager() {
     Poco::Data::SQLite::Connector::unregisterConnector();
 }
 
-E_ERROR CmdbManager::InitDb(const string &dbDir) {
+bool CmdbManager::InitDb(const string &dbDir) {
     m_dbFile = dbDir + "/" + "cmdb.db";
     SetCmdbDir(dbDir);
 
     auto err = initDB();
-    if (err != ERROR_NONE) {
+    if (!err) {
         return err;
     }
     return initDrivers();
 }
 
-E_ERROR CmdbManager::initDB() {
+bool CmdbManager::initDB() {
     try {
         Poco::Data::SQLite::Connector::registerConnector();
         Session tmp(Poco::Data::SQLite::Connector::KEY, m_dbFile);
         if (tmp.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
             Errorf("CmdbManager::Init connect timeout");
-            return ERROR_CONNECT_TIMEOUT;
+            return false;
         }
         tmp.setConnectionTimeout(5);
         if (!tmp.isConnected()) {
             Errorf("CmdbManager::Init is not connect");
-            return ERROR_CONNECT_FAIL;
+            return false;
         }
 
         // 设备表
@@ -92,17 +92,17 @@ E_ERROR CmdbManager::initDB() {
         tmp << "CREATE INDEX IF NOT EXISTS driver_index ON drivers(device_type)", now;
     } catch (const std::exception &e) {
         Errorf("CmdbManager::Init %s", e.what());
-        return ERROR_WRITE_FAIL;
+        return false;
     }
 
-    return ERROR_NONE;
+    return true;
 }
 
 void CmdbManager::SetCmdbDir(const string &dir) {
     m_sCmdbDir = dir;
     m_sDriverJsonDir = m_sCmdbDir + "/json_drivers/";
-    if (!CanAccess(m_sDriverJsonDir)) {
-        mkdir(m_sDriverJsonDir);
+        if (!Dir::Exist(m_sDriverJsonDir)) {
+        Dir::Create(m_sDriverJsonDir);
     }
 }
 
@@ -110,19 +110,19 @@ string CmdbManager::GetCmdbJsonDriverPath(const string &device_type) {
     return m_sDriverJsonDir + device_type + ".json";
 }
 
-E_ERROR CmdbManager::SetXboardAddr(const string &param) {
+bool CmdbManager::SetXboardAddr(const string &param) {
     parseAddr(param, m_sXboardIp, m_iXboardPort);
-    return ERROR_NONE;
+    return true;
 }
 
-E_ERROR CmdbManager::SetXbrokerAddr(const string &param) {
+bool CmdbManager::SetXbrokerAddr(const string &param) {
     parseAddr(param, m_sXbrokerIp, m_iXbrokerPort);
-    return ERROR_NONE;
+    return true;
 }
 
-E_ERROR CmdbManager::SetXnorthAddr(const string &param) {
+bool CmdbManager::SetXnorthAddr(const string &param) {
     parseAddr(param, m_sXnorthIp, m_iXnorthPort);
-    return ERROR_NONE;
+    return true;
 }
 
 void CmdbManager::notifyToXboard(HTTP_METHOD method, const string &uri, const string &data) {
@@ -250,19 +250,19 @@ void CmdbManager::writeXnorthShm(const string &data, string token) {
 }
 
 //初始化protocols.json 索引文件
-E_ERROR CmdbManager::InitProtocolsJsonFile(const string &protoDir, const string &protoFileName) {
+bool CmdbManager::InitProtocolsJsonFile(const string &protoDir, const string &protoFileName) {
     if (protoDir.size() == 0 || protoFileName.size() == 0) {
         Errorf("protoDir or protoFileName empty.");
-        return ERROR_PARAM_ERROR;
+        return false;
     }
     //xweb启动时 检查是否有protocols.json的索引文件 没有就创建
     CJsonObject obj;
     std::list<S_Proto> protocols;
-    if (!obj.BindFile(protoFileName)) {
+    if (!obj.ParseFile(protoFileName)) {
         Errorf("protocol file not exist");
         //0--遍历目录下所有的json文件
         std::vector<string> files;
-        ScanDir(protoDir.c_str(), files);
+        Dir::ScanDir(protoDir.c_str(), files);
         for (auto file: files) {
             ReadProtoFile(file, protoFileName, protocols);
         }
@@ -283,19 +283,20 @@ E_ERROR CmdbManager::InitProtocolsJsonFile(const string &protoDir, const string 
             Errorf("SaveFile error,file:%s", protoFileName.c_str());
         }
     }
-    return ERROR_NONE;
+    malloc_trim(0);
+    return true;
 }
 
 //删除 protocols.json 索引文件 数组元素的一个元素
-E_ERROR CmdbManager::DelProtocolsJsonFile(const string &protoFileName, const string &protoName) {
+bool CmdbManager::DelProtocolsJsonFile(const string &protoFileName, const string &protoName) {
     CJsonObject obj;
-    if (!obj.BindFile(protoFileName)) {
+    if (!obj.ParseFile(protoFileName)) {
         Errorf("protocol file is invalid!");
-        return ERROR_AUTH_FAILED;
+        return false;
     }
     CJsonObject protoObj = obj["protocols"];
     if (!protoObj.IsArray()) {
-        return ERROR_READ_FAIL;
+        return false;
     }
 
     CJsonObject protos;
@@ -315,41 +316,41 @@ E_ERROR CmdbManager::DelProtocolsJsonFile(const string &protoFileName, const str
 
     if (!protos.SaveFile(protoFileName)) {
         Errorf("SaveFile error");
-        return ERROR_WRITE_FAIL;
+        return false;
     }
-    return ERROR_NONE;
+    return true;
 }
 
 //删除protocol文件夹下的真正的协议文件
-E_ERROR CmdbManager::RemoveProtoFile(const string &protoFilePath, string &protoName) {
+bool CmdbManager::RemoveProtoFile(const string &protoFilePath, string &protoName) {
     string path = protoFilePath + "/" + protoName + ".json";
-    if (CanAccess(path)) {
-        writeSystemCmdWithoutResult("rm " + path);
+    if (File::Exist(path)) {
+        Shell::ExecCmdWithoutResult("rm " + path);
     } else {
-        Errorf("CanAccess error,path:%s", path.c_str());
-        return ERROR_READ_FAIL;
+        Errorf("File::Exist error,path:%s", path.c_str());
+        return false;
     }
-    return ERROR_NONE;
+    return true;
 }
 
 //读取protocol文件夹下的真正的协议文件 并保存到 fileName 索引的协议文件
-E_ERROR CmdbManager::ReadProtoFile(const string &protoFilePath, const string &fileName, std::list<S_Proto> &protocols) {
+bool CmdbManager::ReadProtoFile(const string &protoFilePath, const string &fileName, std::list<S_Proto> &protocols) {
     std::size_t foundJson = protoFilePath.find(".json");
     if (foundJson == string::npos) {
         Errorf("file:%s,is not json file.", protoFilePath.c_str());
-        return ERROR_READ_FAIL;
+        return false;
     }
     CJsonObject proto;
-    if (!proto.BindFile(protoFilePath)) {
+    if (!proto.ParseFile(protoFilePath)) {
         Errorf("protocol file:%s, not exist", protoFilePath.c_str());
-        return ERROR_READ_FAIL;
+        return false;
     }
     S_Proto stProto;
     proto.Get("protocol", stProto.m_sName);
     proto.Get("description", stProto.m_sDesc);
     proto.Get("version", stProto.m_sVersion);
     proto.Get("agent", stProto.m_sAgent);
-    stProto.m_iUpdatedAt = GetSystemTimeCount();
+    stProto.m_iUpdatedAt = Time::GetSystemTimeCount();
     if (stProto.m_sName == "santak" || stProto.m_sName == "lecs" || stProto.m_sName == "modbusASCII" || stProto.m_sName == "modbusRTU" || stProto.m_sName == "modbusTCP" ||
         stProto.m_sName == "rainbowC02") {
         stProto.m_iBuiltin = 1;
@@ -358,19 +359,19 @@ E_ERROR CmdbManager::ReadProtoFile(const string &protoFilePath, const string &fi
     }
     protocols.push_back(stProto);
 
-    return ERROR_NONE;
+    return true;
 }
 
 //删除 agents.json 索引文件 数组元素的一个元素
-E_ERROR CmdbManager::DelAgentsJsonFile(const string &agentsFileName, const string &agentName, string &delName) {
+bool CmdbManager::DelAgentsJsonFile(const string &agentsFileName, const string &agentName, string &delName) {
     CJsonObject obj;
-    if (!obj.BindFile(agentsFileName)) {
+    if (!obj.ParseFile(agentsFileName)) {
         Errorf("agents file is invalid!");
-        return ERROR_AUTH_FAILED;
+        return false;
     }
     CJsonObject agentObj = obj["agents"];
     if (!agentObj.IsArray()) {
-        return ERROR_READ_FAIL;
+        return false;
     }
 
     CJsonObject agents;
@@ -390,32 +391,32 @@ E_ERROR CmdbManager::DelAgentsJsonFile(const string &agentsFileName, const strin
 
     if (!agents.SaveFile(agentsFileName)) {
         Errorf("SaveFile error");
-        return ERROR_WRITE_FAIL;
+        return false;
     }
-    return ERROR_NONE;
+    return true;
 }
 
 //删除plugins文件夹下的真正的协议文件
-E_ERROR CmdbManager::RemovePluginFile(const string &pluginFilePath, const string &delName) {
+bool CmdbManager::RemovePluginFile(const string &pluginFilePath, const string &delName) {
     if (delName.size() == 0) {
         Errorf("delName is empty");
-        return ERROR_REMOVE_PLUGINFILE_FAIL;
+        return false;
     }
     string path = pluginFilePath + "/" + delName;
-    if (CanAccess(path)) {
-        writeSystemCmdWithoutResult("rm " + path);
+    if (File::Exist(path)) {
+        Shell::ExecCmdWithoutResult("rm " + path);
     } else {
-        Errorf("CanAccess error,path:%s", path.c_str());
-        return ERROR_READ_FAIL;
+        Errorf("File::Exist error,path:%s", path.c_str());
+        return false;
     }
-    return ERROR_NONE;
+    return true;
 }
 
 //处理config_ui.json文件
-E_ERROR CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName, const string &dstConfigUiFileName, const string &dealName) {
+bool CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName, const string &dstConfigUiFileName, const string &dealName) {
     if (tmpConfigUiFileName.size() == 0 || dealName.size() == 0) {
         Errorf("tmpConfigUiFileName or dealName empty");
-        return ERROR_PARAM_ERROR;
+        return false;
     }
     string tmpID = "";
     string tmpTitle = "";
@@ -427,8 +428,8 @@ E_ERROR CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName, const s
     if (dealName == "merge") {//合并
         CJsonObject srcConfObj;
         CJsonObject dstConfObj;
-        srcConfObj.BindFile(tmpConfigUiFileName);
-        dstConfObj.BindFile(dstConfigUiFileName);
+        srcConfObj.ParseFile(tmpConfigUiFileName);
+        dstConfObj.ParseFile(dstConfigUiFileName);
         for (int i = 0; i < srcConfObj[XwebLabel::GROUPS].GetArraySize(); i++) {
             int index = -1;
             srcConfObj[XwebLabel::GROUPS][i].Get(XwebLabel::ID, tmpID);
@@ -474,11 +475,11 @@ E_ERROR CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName, const s
         dstConfObj.SaveFile(dstConfigUiFileName);
     } else if (dealName == "cover") {
         //覆盖
-        writeSystemCmdWithoutResult("cp  " + tmpConfigUiFileName + " " + dstConfigUiFileName);
+        Shell::ExecCmdWithoutResult("cp  " + tmpConfigUiFileName + " " + dstConfigUiFileName);
     } else {
         Errorf("dealName:%s, illegal", dealName.c_str());
-        return ERROR_PARAM_ERROR;
+        return false;
     }
 
-    return ERROR_NONE;
+    return true;
 }

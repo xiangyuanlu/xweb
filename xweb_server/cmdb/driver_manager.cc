@@ -9,10 +9,10 @@ using namespace xbrother;
 using namespace Poco::Data::Keywords;
 using Poco::Data::Session;
 
-E_ERROR CmdbManager::initDrivers() {
+bool CmdbManager::initDrivers() {
     std::list<S_Driver> existDrivers;
-    auto err = getDrivers(existDrivers);
-    if (err != ERROR_NONE) {
+    bool err = GetDrivers(existDrivers);
+    if (!err) {
         return err;
     }
     map<string, S_Driver> mDrivers;
@@ -25,10 +25,10 @@ E_ERROR CmdbManager::initDrivers() {
 
     std::list<S_Driver> drivers;
     for (auto &drvFile : driverFiles) {
-        if (!stringEndWith(drvFile, ".xlsx")) {
+        if (!String::EndWith(drvFile, ".xlsx")) {
             continue;
         }
-        string deviceType = replaceString(stripString(drvFile, ".xlsx"), "_", ".");
+        string deviceType = String::Replace(String::Strip(drvFile, ".xlsx"), "_", ".");
         if (mDrivers.find(deviceType) != mDrivers.end()) {
             continue;
         }
@@ -37,7 +37,7 @@ E_ERROR CmdbManager::initDrivers() {
         auto x = loadManage::load(deviceType);
         if (!x) {
             Errorf("initDrivers loadManage load fail: %s", deviceType.c_str());
-            return ERROR_READ_FAIL;
+            return false;
         }
         baseInfo info = x->getBaseInfo();
         int readSpotCnt = x->getReadLineNum();
@@ -63,18 +63,17 @@ E_ERROR CmdbManager::initDrivers() {
         drv.m_iStatus = 0;
         drv.m_iDeleted = 0;
 
-
         drivers.push_back(drv);
 
         UpdateDriverSpotsToJsonFile(deviceType);
     }
 
-    return updateDriversToDb(drivers);
+    return UpdateDriversToDb(drivers);
 }
 
-E_ERROR CmdbManager::updateDriversToDb(std::list<S_Driver> &drivers) {
+bool CmdbManager::UpdateDriversToDb(std::list<S_Driver> &drivers) {
     if (drivers.size() == 0) {
-        return ERROR_NONE;
+        return true;
     }
 
     std::vector<string> deviceTypes;
@@ -87,11 +86,11 @@ E_ERROR CmdbManager::updateDriversToDb(std::list<S_Driver> &drivers) {
 
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
     if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
-        return ERROR_CONNECT_TIMEOUT;
+        return false;
     }
     session.setConnectionTimeout(5);
     if (!session.isConnected()) {
-        return ERROR_CONNECT_FAIL;
+        return false;
     }
 
     for (auto &d : drivers) {
@@ -111,7 +110,7 @@ E_ERROR CmdbManager::updateDriversToDb(std::list<S_Driver> &drivers) {
     for (int i = 0; i < cnt; i++) {
         string device_type = deviceTypes[i];
         std::list<S_Device> devices;
-        if (GetDeviceListByDeviceType(device_type, devices) != ERROR_NONE) {
+        if (GetDeviceListByDeviceType(device_type, devices) != true) {
             continue;
         }
         for (auto &device : devices) {
@@ -121,8 +120,8 @@ E_ERROR CmdbManager::updateDriversToDb(std::list<S_Driver> &drivers) {
 
     //通知采集模块
     if (vctResourceId.size() == 0) {
-        Warnf("updateDriversToDb resource id size == 0, not notify to xboard");
-        return ERROR_NONE;
+        Warnf("UpdateDriversToDb resource id size == 0, not notify to xboard");
+        return true;
     }
     CJsonObject dataObj;
     dataObj.AddEmptySubArray(XwebLabel::RESOURCE_ID);
@@ -131,17 +130,18 @@ E_ERROR CmdbManager::updateDriversToDb(std::list<S_Driver> &drivers) {
     }
     notifyToXboard(HTTP_POST, "/update", dataObj.ToString());
     system("killall xnorth");   //重新加载xnorth从而重新推送Resource
-    return ERROR_NONE;
+    malloc_trim(0);
+    return true;
 }
 
-E_ERROR CmdbManager::getDrivers(const string &query, S_Page &page, std::list<S_Driver> &drivers) {
+bool CmdbManager::GetDrivers(const string &query, S_Page &page, std::list<S_Driver> &drivers) {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
     if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
-        return ERROR_CONNECT_TIMEOUT;
+        return false;
     }
     session.setConnectionTimeout(5);
     if (!session.isConnected()) {
-        return ERROR_CONNECT_FAIL;
+        return false;
     }
 
     string q = "%" + query + "%";
@@ -181,43 +181,42 @@ E_ERROR CmdbManager::getDrivers(const string &query, S_Page &page, std::list<S_D
         drivers.push_back(drv);
     }
 
-    return ERROR_NONE;
+    malloc_trim(0);
+    return true;
 }
 
-E_ERROR CmdbManager::GetReadSpotCntByDeviceTypeFromDriverTable(string &deviceType, int &readSpotCnt) {
+bool CmdbManager::GetReadSpotCntByDeviceTypeFromDriverTable(string &deviceType, int &readSpotCnt) {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
     if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
-        return ERROR_CONNECT_TIMEOUT;
+        return false;
     }
     session.setConnectionTimeout(5);
     if (!session.isConnected()) {
-        return ERROR_CONNECT_FAIL;
+        return false;
     }
 
     std::vector<string> attrs;
     session << "SELECT attributes FROM drivers WHERE device_type LIKE ?", use(deviceType), into(attrs), now;
-
-    int cnt = attrs.size();
-    if (cnt >= 1) {
+    if (attrs.size() >= 1) {
         CJsonObject attrObj(attrs[0]);
         if (!attrObj.Get(XwebLabel::READ_SPOT_CNT, readSpotCnt)) {
-            return ERROR_READ_FAIL;
+            return false;
         }
     } else {
-        return ERROR_READ_FAIL;
+        return false;
     }
-
-    return ERROR_NONE;
+    malloc_trim(0);
+    return true;
 }
 
-E_ERROR CmdbManager::getDrivers(std::list<S_Driver> &drivers) {
+bool CmdbManager::GetDrivers(std::list<S_Driver> &drivers) {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
     if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
-        return ERROR_CONNECT_TIMEOUT;
+        return false;
     }
     session.setConnectionTimeout(5);
     if (!session.isConnected()) {
-        return ERROR_CONNECT_FAIL;
+        return false;
     }
 
     std::vector<string> deviceTypes;
@@ -230,7 +229,6 @@ E_ERROR CmdbManager::getDrivers(std::list<S_Driver> &drivers) {
 
     session << "SELECT device_type, device_info, protocol, up_time, file_name, status, attributes FROM drivers ORDER BY up_time DESC ",
             into(deviceTypes), into(deviceInfos), into(protocols), into(upTimes), into(fileNames), into(stats), into(attrs), now;
-
     int cnt = deviceTypes.size();
     for (int i = 0; i < cnt; i++) {
         S_Driver drv;
@@ -247,18 +245,19 @@ E_ERROR CmdbManager::getDrivers(std::list<S_Driver> &drivers) {
         drivers.push_back(drv);
     }
 
-    return ERROR_NONE;
+    malloc_trim(0);
+    return true;
 }
 
-E_ERROR CmdbManager::getDriversByDeviceType(string &deviceType, std::list<S_Driver> &drivers) {
+bool CmdbManager::GetDriversByDeviceType(string &deviceType, std::list<S_Driver> &drivers) {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
     if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
-        return ERROR_CONNECT_TIMEOUT;
+        return false;
     }
 
     session.setConnectionTimeout(5);
     if (!session.isConnected()) {
-        return ERROR_CONNECT_FAIL;
+        return false;
     }
 
     std::vector<string> deviceTypes;
@@ -271,7 +270,6 @@ E_ERROR CmdbManager::getDriversByDeviceType(string &deviceType, std::list<S_Driv
 
     session << "SELECT device_type, device_info, protocol, up_time, file_name, status, attributes FROM drivers WHERE device_type = ? ORDER BY up_time DESC",
             use(deviceType), into(deviceTypes), into(deviceInfos), into(protocols), into(upTimes), into(fileNames), into(stats), into(attrs), now;
-
     for (int i = 0; i < deviceTypes.size(); i++) {
         S_Driver drv;
         drv.m_sDeviceType = deviceTypes[i];
@@ -285,35 +283,36 @@ E_ERROR CmdbManager::getDriversByDeviceType(string &deviceType, std::list<S_Driv
         drivers.push_back(drv);
     }
 
-    return ERROR_NONE;
+    malloc_trim(0);
+    return true;
 }
 
 // 删除驱动信息
-E_ERROR CmdbManager::RemoveDriver(string &deviceType) {
+bool CmdbManager::RemoveDriver(string &deviceType) {
     //删除数据库
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
     if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
         Errorf("RemoveDriver get connect fail");
-        return ERROR_CONNECT_TIMEOUT;
+        return false;
     }
 
     session.setConnectionTimeout(5);
     if (!session.isConnected()) {
         Errorf("RemoveDriver connect db fail");
-        return ERROR_CONNECT_FAIL;
+        return false;
     }
     session << "DELETE FROM drivers WHERE device_type = ?", use(deviceType), now;
 
     // 删除驱动文件
     if (!loadManage::removeTemplate(deviceType)) {
         Errorf("RemoveDriver removeTemplate fail");
-        return ERROR_DRIVER_REMOVE_FAIL;
+        return false;
     }
 
     //删除测点列表json文件
     string path = m_sDriverJsonDir + deviceType + ".json";
-    if (CanAccess(path)) {
-        writeSystemCmdWithoutResult("rm " + path);
+    if (File::Exist(path)) {
+        Shell::ExecCmdWithoutResult("rm " + path);
     }
-    return ERROR_NONE;
+    return true;
 }

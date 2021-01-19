@@ -1,8 +1,7 @@
 #ifndef XWEB_MULTIPART_PARSER_H
 #define XWEB_MULTIPART_PARSER_H
-#include "../../common/typedef.h"
-#include "../../common/string_util.h"
 #include <list>
+#include "common/string.h"
 using namespace std;
 
 class PartParser {

@@ -1,7 +1,7 @@
 #ifndef XWEB_WORK_COM_IO_MANAGE_H
 #define XWEB_WORK_COM_IO_MANAGE_H
 
-#include "../utils.h"
+#include "utils.h"
 #include "transfer/transfer.h"
 
 using namespace xbrother::transfer;
@@ -20,9 +20,9 @@ public:
 
     ~TtySManager();
 
-    E_ERROR bindParam(const string &param);
+    bool bindParam(const string &param);
 
-    E_ERROR send(string &outputStr);
+    bool send(string &outputStr);
 
     string getSendMsg();
 
@@ -64,19 +64,19 @@ public:
 
     ComIoManager &operator=(const ComIoManager &) = delete;
 
-    E_ERROR readComAiModesFromFile();
+    bool ReadComAiModesFromFile();
 
-    string aiMode(const string &ai);
+    string AiMode(const string &ai);
 
-    E_ERROR writeAiMode(const string &ai, const string &mode);
+    bool WriteAiMode(const string &ai, const string &mode);
 
-    string comMode(const string &com);
+    string ComMode(const string &com);
 
-    string readComMode(const string &com);
+    string ReadComMode(const string &com);
 
-    E_ERROR writeComMode2File(const string &com, const string &mode);
+    bool WriteComMode2File(const string &com, const string &mode);
 
-    E_ERROR ChangeComMode(const string &com, const string &mode);
+    bool ChangeComMode(const string &com, const string &mode);
 
 private:
     static ComIoManager *m_pInstance;

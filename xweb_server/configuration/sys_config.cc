@@ -5,9 +5,8 @@
 
 #include <handy/handy.h>
 
-#include "common/time_util.h"
-#include "common/system_util.h"
-#include "common/config.h"
+#include "common/time.h"
+#include "common/system.h"
 #include "server_config.h"
 #include "com_io/com_io_manage.h"
 #include "network/net_manage.h"
@@ -31,9 +30,8 @@ void snHandler(const HttpConnPtr &con) {
     }
     respObj[XwebLabel::DATA].Set(XwebLabel::SN, sn);
 
-    XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
-    cfg->GetModule("global", globalCfg);
+    JsonConfig::Inst()->GetModule("global", globalCfg);
     if (sn.size() == 0) {
         Errorf("sn is empty");
     } else {
@@ -50,11 +48,11 @@ void snHandler(const HttpConnPtr &con) {
         string s_key = c_key_path;
         string s_key_bk = c_key_path_bk;
         //----------------------------------------------------------------------------------------------
-        if (!CanAccess(s_key) || GetFileSize(s_key) == 0) {
+        if (!File::Exist(s_key) || File::Size(s_key) == 0) {
             Errorf("s_key_bk: %s", s_key_bk.c_str());
-            if (CanAccess(s_key_bk)) {
-                writeSystemCmdWithoutResult("cp " + s_key_bk + " " + s_key);
-                writeSystemCmdWithoutResult("sync");
+            if (File::Exist(s_key_bk)) {
+                Shell::ExecCmdWithoutResult("cp " + s_key_bk + " " + s_key);
+                Shell::ExecCmdWithoutResult("sync");
                 Errorf("restore license:%s.key", sn.c_str());
             } else {
                 Errorf("license %s.key-bk not exist", sn.c_str());
@@ -74,9 +72,8 @@ void licenseUploadHandler(const HttpConnPtr &con) {
     HttpResponse &resp = con.getResponse();
     CJsonObject respObj;
 
-    XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
-    cfg->GetModule("global", globalCfg);
+    JsonConfig::Inst()->GetModule("global", globalCfg);
 
     if (req.method == "POST") { // 处理文件上传
         auto contentType = req.getHeader("content-type");
@@ -93,16 +90,16 @@ void licenseUploadHandler(const HttpConnPtr &con) {
                 tempkeyname = parser->fileName();
             }
         }
-        writeSystemCmdWithoutResult("sync");
+        Shell::ExecCmdWithoutResult("sync");
         string key_path = globalCfg["dir_license"] + "/" + tempkeyname;
         string key_bk_path = key_path + "-bk";
-        writeSystemCmdWithoutResult("cp " + key_path + " " + key_bk_path);
-        writeSystemCmdWithoutResult("sync");
-        if (GetFileSize(key_path) == 0 || !CanAccess(key_path)) {
-            Errorf("license upload fail size:%d, %s", GetFileSize(key_path), key_path.c_str());
-            respObj.SetFail(99);
+        Shell::ExecCmdWithoutResult("cp " + key_path + " " + key_bk_path);
+        Shell::ExecCmdWithoutResult("sync");
+        if (File::Size(key_path) == 0 || !File::Exist(key_path)) {
+            Errorf("license upload fail size:%d, %s", File::Size(key_path), key_path.c_str());
+            respObj.SetFail();
             con.getResponse().body = Slice(respObj.ToString());
-            OpLog::Instance()->writeOpLog("admin", "系统配置", "更新", getClientIp(con), "上传授权文件", "失败", "");
+            OpLog::Instance()->WriteOpLog("admin", "系统配置", "更新", getClientIp(con), "上传授权文件", "失败", "");
 
             return;
         }
@@ -110,7 +107,7 @@ void licenseUploadHandler(const HttpConnPtr &con) {
 
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
-    OpLog::Instance()->writeOpLog("admin", "系统配置", "更新", getClientIp(con), "上传授权文件", "成功", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "更新", getClientIp(con), "上传授权文件", "成功", "");
 }
 
 void loginHandler(const HttpConnPtr &con) {
@@ -122,10 +119,10 @@ void loginHandler(const HttpConnPtr &con) {
     if (!reqContentParser.Get("account", account)) {
         Errorf("loginHandler, not found account");
         setResponse(con, HTTP_BAD_REQUEST, "account null");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
 
-        OpLog::Instance()->writeOpLog("admin", "系统配置", "登录", getClientIp(con), "系统登录失败: 用户名为空", "失败", "");
+        OpLog::Instance()->WriteOpLog("admin", "系统配置", "登录", getClientIp(con), "系统登录失败: 用户名为空", "失败", "");
         return;
     }
 
@@ -133,19 +130,19 @@ void loginHandler(const HttpConnPtr &con) {
     if (!reqContentParser.Get("password", password)) {
         Errorf("loginHandler, not found password");
         setResponse(con, HTTP_BAD_REQUEST, "password null");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
-        OpLog::Instance()->writeOpLog("admin", "系统配置", "登录", getClientIp(con), "系统登录失败: 密码为空", "失败", "");
+        OpLog::Instance()->WriteOpLog("admin", "系统配置", "登录", getClientIp(con), "系统登录失败: 密码为空", "失败", "");
         return;
     }
 
     auto auth = AuthManager::Instance();
     string session;
-    auto err = auth->Login(getClientIp(con), account, password, session);
-    if (err != ERROR_NONE) {
-        respObj.SetFail(err);
+    bool err = auth->Login(getClientIp(con), account, password, session);
+    if (!err) {
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
-        OpLog::Instance()->writeOpLog("admin", "系统配置", "登录", getClientIp(con), "系统登录失败", "失败", "");
+        OpLog::Instance()->WriteOpLog("admin", "系统配置", "登录", getClientIp(con), "系统登录失败", "失败", "");
         return;
     }
 
@@ -159,7 +156,7 @@ void loginHandler(const HttpConnPtr &con) {
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
 
-    OpLog::Instance()->writeOpLog("admin", "系统配置", "登录", getClientIp(con), "系统登录", "成功", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "登录", getClientIp(con), "系统登录", "成功", "");
 }
 
 void logoutHandler(const HttpConnPtr &con) {
@@ -170,17 +167,17 @@ void logoutHandler(const HttpConnPtr &con) {
     if (!reqContentParser.Get(XwebLabel::SESSION, session)) {
         Errorf("logoutHandler not found session");
         setResponse(con, HTTP_BAD_REQUEST, "session null");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
 
-        OpLog::Instance()->writeOpLog("admin", "系统配置", "注销", getClientIp(con), "用户注销失败: 错误会话", "失败", "");
+        OpLog::Instance()->WriteOpLog("admin", "系统配置", "注销", getClientIp(con), "用户注销失败: 错误会话", "失败", "");
         return;
     }
 
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
 
-    OpLog::Instance()->writeOpLog("admin", "系统配置", "注销", getClientIp(con), "用户注销成功", "成功", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "注销", getClientIp(con), "用户注销成功", "成功", "");
 }
 
 void changePasswordHandler(const HttpConnPtr &con) {
@@ -195,17 +192,17 @@ void changePasswordHandler(const HttpConnPtr &con) {
     reqContentParser.Get("new_password", newPassword);
 
     auto auth = AuthManager::Instance();
-    auto err = auth->ChangePassword(req.headers["cookie"], oldPassword, newPassword);
-    if (err != ERROR_NONE) {
-        respObj.SetFail(err);
+    bool err = auth->ChangePassword(req.headers["cookie"], oldPassword, newPassword);
+    if (!err) {
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
-        OpLog::Instance()->writeOpLog("admin", "系统配置", "修改", getClientIp(con), "修改密码失败", "失败", "");
+        OpLog::Instance()->WriteOpLog("admin", "系统配置", "修改", getClientIp(con), "修改密码失败", "失败", "");
         return;
     }
 
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
-    OpLog::Instance()->writeOpLog("admin", "系统配置", "修改", getClientIp(con), "修改密码成功", "成功", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "修改", getClientIp(con), "修改密码成功", "成功", "");
 }
 
 void whiteListHandler(const HttpConnPtr &con) {
@@ -217,7 +214,7 @@ void whiteListHandler(const HttpConnPtr &con) {
     if (!reqContentParser.Get("ip", ipWhite)) {
         Errorf("whiteListHandler, not found ip");
         setResponse(con, HTTP_BAD_REQUEST, "ip null");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -252,7 +249,7 @@ void sysVersionInfoHandler(const HttpConnPtr &con) {
     respObj["modules"].Add(tempObject);
 
     S_UpgradeLog upgradeLog;
-    int ret = getUpgradeLogInfo(upgradeLog);
+    getUpgradeLogInfo(upgradeLog);
     tempObject.Clear();
     tempObject.Set("time", upgradeLog.time);
     tempObject.Set("from", upgradeLog.from_version);
@@ -309,9 +306,9 @@ void upgradeHandler(const HttpConnPtr &con) {
 
 void backupExportHandler(const HttpConnPtr &con) {
     HttpResponse &resp = con.getResponse();
-    string strDateTime = GetSystemTime();
-    string strTemp = stripString(stripString(strDateTime, "-"), ":");
-    string strExpDate = stripString(strTemp, " ");
+    string strDateTime = Time::GetSystemTime();
+    string strTemp = String::Strip(String::Strip(strDateTime, "-"), ":");
+    string strExpDate = String::Strip(strTemp, " ");
 
     resp.clear();
     resp.headers["Content-Type"] = "application/octet-stream";
@@ -319,13 +316,13 @@ void backupExportHandler(const HttpConnPtr &con) {
     resp.setStatus(200, "OK");
 
     //不备份plugins目录，避免还原后使用的是旧的so
-    writeSystemCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
-    writeSystemCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
-    writeSystemCmdWithoutResult("cp /xbrother/app/xboard/config/xtsdb.json /xbrother/app/xtemplate-bk");
-    writeSystemCmdWithoutResult("cd /xbrother/app && tar -czf /tmp/backup_"+strExpDate+".tgz xtemplate-bk");
+    Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
+    Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
+    Shell::ExecCmdWithoutResult("cp /xbrother/app/xboard/config/xtsdb.json /xbrother/app/xtemplate-bk");
+    Shell::ExecCmdWithoutResult("cd /xbrother/app && tar -czf /tmp/backup_"+strExpDate+".tgz xtemplate-bk");
     con.sendFile("/tmp/backup_" + strExpDate + ".tgz");
-    writeSystemCmdWithoutResult("rm -rf /tmp/backup_" + strExpDate + ".tgz");
-    OpLog::Instance()->writeOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份导出", "成功", "");
+    Shell::ExecCmdWithoutResult("rm -rf /tmp/backup_" + strExpDate + ".tgz");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份导出", "成功", "");
 }
 
 void backupImportHandler(const HttpConnPtr &con) {
@@ -349,23 +346,23 @@ void backupImportHandler(const HttpConnPtr &con) {
     }
 
     //xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
-    writeSystemCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /xbrother/app/");
-    writeSystemCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /tmp");
-    writeSystemCmdWithoutResult("rm -rf /tmp/backup.tgz");
+    Shell::ExecCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /xbrother/app/");
+    Shell::ExecCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /tmp");
+    Shell::ExecCmdWithoutResult("rm -rf /tmp/backup.tgz");
 
     //恢复文件
-    writeSystemCmdWithoutResult("mv /xbrother/app/xtemplate/xtsdb.json /xbrother/app/xboard/config/ ");
+    Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate/xtsdb.json /xbrother/app/xboard/config/ ");
 
     CJsonObject respObj;
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
-    OpLog::Instance()->writeOpLog("admin", "系统配置", "备份还原", getClientIp(con), "导入备份", "成功", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "导入备份", "成功", "");
 
     //等待超时再重启
     auto rebootHandler = [&]() {
-        WaitTimeout(5000); // 等待5000ms，足够回复resp给网页的时间
+        Time::msleep(5000); // 等待5000ms，足够回复resp给网页的时间
         Errorf("start reboot");
-        writeSystemCmdWithoutResult("reboot");
+        Shell::ExecCmdWithoutResult("reboot");
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.detach();
@@ -380,7 +377,7 @@ void sysRebootHandler(const HttpConnPtr &con) {
     if (!ret || commands != "reboot_system") {
         Errorf("sysRebootHandler, not found commands:%s", commands.c_str());
         setResponse(con, HTTP_BAD_REQUEST, "commands error");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -389,15 +386,15 @@ void sysRebootHandler(const HttpConnPtr &con) {
     dataObj.Set("commands_exec_result", "success");
     dataObj.Set("time_consuming", "60");
 
-    OpLog::Instance()->writeOpLog("admin", "系统配置", "重启", getClientIp(con), "系统重启", "成功", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "重启", getClientIp(con), "系统重启", "成功", "");
     respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
     con.getResponse().body = Slice(respObj.ToString());
 
     //等待超时再重启
     auto rebootHandler = [&]() {
-        WaitTimeout(2000); // 等待2000ms，足够回复resp给网页的时间
+        Time::msleep(2000); // 等待2000ms，足够回复resp给网页的时间
         Errorf("start reboot");
-        writeSystemCmdWithoutResult("reboot");
+        Shell::ExecCmdWithoutResult("reboot");
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.join();
@@ -405,21 +402,21 @@ void sysRebootHandler(const HttpConnPtr &con) {
 
 void getSysTimeHandler(const HttpConnPtr &con) {
     CJsonObject respObj, dataObj;
-    dataObj.Set("current_time", GetSystemTimeWithWeek());
+    dataObj.Set("current_time", Time::GetSystemTimeWithWeek());
     string timeServer;
-    writeSystemCmdWithResultNoEndl("cat /xbrother/app/xtemplate/sync_time.sh | grep 'NTP_SERVER=' | awk -F '=' '{print $2}'", timeServer);
+    Shell::ExecCmdWithResultNoEndl("cat /xbrother/app/xtemplate/sync_time.sh | grep 'NTP_SERVER=' | awk -F '=' '{print $2}'", timeServer);
     dataObj.Set("time_server", timeServer);
 
     string lastUpdate;
-    writeSystemCmdWithResultNoEndl("cat /xbrother/app/xtemplate/sync_time.sh | grep 'LAST_UPDATE=' | awk -F '=' '{print $2}'", lastUpdate);
+    Shell::ExecCmdWithResultNoEndl("cat /xbrother/app/xtemplate/sync_time.sh | grep 'LAST_UPDATE=' | awk -F '=' '{print $2}'", lastUpdate);
     dataObj.Set("last_update_time", lastUpdate);
     string updateStatus;
-    writeSystemCmdWithResultNoEndl("cat /xbrother/app/xtemplate/sync_time.sh | grep 'UPDATE_STATUS=' | awk -F '=' '{print $2}'", updateStatus);
+    Shell::ExecCmdWithResultNoEndl("cat /xbrother/app/xtemplate/sync_time.sh | grep 'UPDATE_STATUS=' | awk -F '=' '{print $2}'", updateStatus);
     dataObj.Set("update_status", updateStatus);
 
     string autoUpdate;
     bool bautoUpdate = false;
-    writeSystemCmdWithResultNoEndl("cat /xbrother/app/xtemplate/sync_time.sh | grep 'AUTO_UPDATE=' | awk -F '=' '{print $2}'", autoUpdate);
+    Shell::ExecCmdWithResultNoEndl("cat /xbrother/app/xtemplate/sync_time.sh | grep 'AUTO_UPDATE=' | awk -F '=' '{print $2}'", autoUpdate);
     if (autoUpdate == "1") {
         bautoUpdate = true;
     } else {
@@ -427,12 +424,11 @@ void getSysTimeHandler(const HttpConnPtr &con) {
     }
     dataObj.Set("auto_update", bautoUpdate);
 
-    XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
-    cfg->GetModule("global", globalCfg);
+    JsonConfig::Inst()->GetModule("global", globalCfg);
     string time_zone_file = globalCfg.at("file_time_zone");
     string time_zone_number;
-    if (GetTimeZone(time_zone_file, time_zone_number) != ERROR_NONE) {
+    if (!Time::GetTimeZone(time_zone_file, time_zone_number)) {
         respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
@@ -452,7 +448,7 @@ void setSysTimeHandler(const HttpConnPtr &con) {
     if (!reqContentParser.Get("current_time", sysTimeInfo.cur_time)) {
         Errorf("setSysTimeHandler, not found current_time");
         setResponse(con, HTTP_BAD_REQUEST, "current_time null");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -460,7 +456,7 @@ void setSysTimeHandler(const HttpConnPtr &con) {
     if (!reqContentParser.Get("sync_method", sysTimeInfo.sync_method)) {
         Errorf("setSysTimeHandler, not found sync_method");
         setResponse(con, HTTP_BAD_REQUEST, "sync_method null");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -468,26 +464,25 @@ void setSysTimeHandler(const HttpConnPtr &con) {
     if (!reqContentParser.Get("time_zone", sysTimeInfo.time_zone)) {
         Errorf("setSysTimeHandler, not found time_zone");
         setResponse(con, HTTP_BAD_REQUEST, "time_zone null");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
 
-    XwebConfig *cfg = XwebConfig::Instance();
     unordered_map<string, string> globalCfg;
-    cfg->GetModule("global", globalCfg);
+    JsonConfig::Inst()->GetModule("global", globalCfg);
     sysTimeInfo.time_zone_file = globalCfg.at("file_time_zone");
 
-    SetSysTimeInfo(sysTimeInfo);
-    OpLog::Instance()->writeOpLog("admin", "系统配置", "时间", getClientIp(con), "更改时间", "成功", "");
+    Time::SetSysTimeInfo(sysTimeInfo);
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "时间", getClientIp(con), "更改时间", "成功", "");
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
 }
 
 void getNetworkInfoHandler(const HttpConnPtr &con) {
     NetManager netManager;
-    netManager.searchNetConfig();
-    vector<S_NetConfig> vctNetConfig = netManager.getNetConfigs();
+    netManager.SearchNetConfig();
+    vector<S_NetConfig> vctNetConfig = netManager.GetNetConfigs();
     CJsonObject respObj, dataObj;
     dataObj.AddEmptySubArray("interfaces");
     for (auto &config : vctNetConfig) {
@@ -524,26 +519,26 @@ void setNetworkInfoHandler(const HttpConnPtr &con) {
         if (!reqContentParser["interfaces"][0].Get(key, output)) {
             Errorf("setNetworkInfoHandler, not found %s", key.c_str());
             setResponse(con, HTTP_BAD_REQUEST, key + " null");
-            respObj.SetFail(ERROR_PARAM_ERROR);
+            respObj.SetFail();
             con.getResponse().body = Slice(respObj.ToString());
-            return ERROR_READ_FAIL;
+            return false;
         }
-        return ERROR_NONE;
+        return true;
     };
 
-    if (parseNetConfig("interface_id", netConfig.m_sInterfaceId) != ERROR_NONE) {
+    if (!parseNetConfig("interface_id", netConfig.m_sInterfaceId)) {
         return;
     }
-    if (parseNetConfig("dhcp", netConfig.m_sDhcp) != ERROR_NONE) {
+    if (!parseNetConfig("dhcp", netConfig.m_sDhcp)) {
         return;
     }
-    if (parseNetConfig("ip", netConfig.m_sIp) != ERROR_NONE) {
+    if (!parseNetConfig("ip", netConfig.m_sIp)) {
         return;
     }
-    if (parseNetConfig("mask", netConfig.m_sNetmask) != ERROR_NONE) {
+    if (!parseNetConfig("mask", netConfig.m_sNetmask)) {
         return;
     }
-    if (parseNetConfig("gateway", netConfig.m_sGateway) != ERROR_NONE) {
+    if (!parseNetConfig("gateway", netConfig.m_sGateway)) {
         return;
     }
 
@@ -557,14 +552,14 @@ void setNetworkInfoHandler(const HttpConnPtr &con) {
     string result = "";
     NetManager netManager;
     int cur_status = netManager.GetBondStatus();
-    result = netManager.setNetConfig(netConfig, status) == ERROR_NONE ? "成功" : "失败";
+    result = netManager.SetNetConfig(netConfig, status) ? "成功" : "失败";
     if (status >= 0 && status != cur_status) {
         text = "更改网络及bond状态";
     } else {
         text = "更改网络";
     }
 
-    OpLog::Instance()->writeOpLog("admin", "系统配置", "网络", getClientIp(con), text, result, netConfig.m_sInterfaceId);
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "网络", getClientIp(con), text, result, netConfig.m_sInterfaceId);
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
     return;
@@ -574,9 +569,9 @@ void getHardwareConfigHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
 
     auto comIoManager = ComIoManager::GetInstance();
-    if (comIoManager->readComAiModesFromFile() != ERROR_NONE) {
+    if (!comIoManager->ReadComAiModesFromFile()) {
         Errorf("read com ai modes failed");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -586,7 +581,7 @@ void getHardwareConfigHandler(const HttpConnPtr &con) {
     auto genComArray = [&](const string &comName) {
         CJsonObject tempObj;
         tempObj.Set("com", comName);
-        tempObj.Set("mode", comIoManager->readComMode(comName));
+        tempObj.Set("mode", comIoManager->ReadComMode(comName));
 
         dataObj["com"].Add(tempObj);
     };
@@ -600,7 +595,7 @@ void getHardwareConfigHandler(const HttpConnPtr &con) {
         CJsonObject tempObj;
 
         tempObj.Set("io", ai);
-        tempObj.Set("mode", comIoManager->aiMode(ai));
+        tempObj.Set("mode", comIoManager->AiMode(ai));
 
         dataObj["io"].Add(tempObj);
     };
@@ -616,41 +611,40 @@ void getHardwareConfigHandler(const HttpConnPtr &con) {
 
 void setHardwareConfigHandler(const HttpConnPtr &con) {
     string content = con.getRequest().getBody().toString();
-    E_ERROR err_code;
     CJsonObject respObj;
 
     CJsonObject reqContentParser(content);
 
     auto comIoManager = ComIoManager::GetInstance();
-    comIoManager->readComAiModesFromFile();
+    comIoManager->ReadComAiModesFromFile();
 
     map<string, string> mapCom2Status;
-    mapCom2Status["COM1"] = comIoManager->readComMode("COM1");
-    mapCom2Status["COM2"] = comIoManager->readComMode("COM2");
-    mapCom2Status["AI1"] = comIoManager->aiMode("AI1");
-    mapCom2Status["AI2"] = comIoManager->aiMode("AI2");
-    mapCom2Status["AI3"] = comIoManager->aiMode("AI3");
-    mapCom2Status["AI4"] = comIoManager->aiMode("AI4");
+    mapCom2Status["COM1"] = comIoManager->ReadComMode("COM1");
+    mapCom2Status["COM2"] = comIoManager->ReadComMode("COM2");
+    mapCom2Status["AI1"] = comIoManager->AiMode("AI1");
+    mapCom2Status["AI2"] = comIoManager->AiMode("AI2");
+    mapCom2Status["AI3"] = comIoManager->AiMode("AI3");
+    mapCom2Status["AI4"] = comIoManager->AiMode("AI4");
 
     auto parseValue = [&](const string &content, const string &ioType, string &ioName, string &mode) {
         CJsonObject tempParser(content);
         if (!tempParser.Get(ioType, ioName)) {
             Errorf("setHardwareConfigHandler, not found com");
             con.getResponse().setStatus(400, "not found com");
-            respObj.SetFail(ERROR_PARAM_ERROR);
+            respObj.SetFail();
             con.getResponse().body = Slice(respObj.ToString());
-            return ERROR_READ_FAIL;
+            return false;
         }
-        ioName = toUpper(ioName);
+        ioName = String::ToUpper(ioName);
         if (!tempParser.Get("mode", mode)) {
             Errorf("setHardwareConfigHandler, not found mode");
             con.getResponse().setStatus(400, "not found com mode");
-            respObj.SetFail(ERROR_PARAM_ERROR);
+            respObj.SetFail();
             con.getResponse().body = Slice(respObj.ToString());
-            return ERROR_READ_FAIL;
+            return false;
         }
 
-        return ERROR_NONE;
+        return true;
     };
 
     int comArrayLen = reqContentParser["com"].GetArraySize();
@@ -662,17 +656,17 @@ void setHardwareConfigHandler(const HttpConnPtr &con) {
                 continue;
             }
             string com, mode;
-            if (parseValue(comObj.ToString(), "com", com, mode) != ERROR_NONE) {
+            if (!parseValue(comObj.ToString(), "com", com, mode)) {
                 string temp = "get com mode fail(" + com + ":" + mode + ")";
                 Errorf(temp.c_str());
-                respObj.SetFail(ERROR_PARAM_ERROR);
+                respObj.SetFail();
                 con.getResponse().body = Slice(respObj.ToString());
                 return;
             }
 
             if (mapCom2Status[com] != mode) {
                 change_log += com + "更改为" + (mode != "0" ? "RS485" : "RS232") + "; ";
-                if (comIoManager->ChangeComMode(com, mode) != ERROR_NONE) {
+                if (!comIoManager->ChangeComMode(com, mode)) {
                     string temp = "write com mode fail(" + com + ":" + mode + ")";
                     Errorf(temp.c_str());
                 }
@@ -689,16 +683,16 @@ void setHardwareConfigHandler(const HttpConnPtr &con) {
             }
 
             string ai, mode;
-            if (parseValue(ioObj.ToString(), "io", ai, mode) != ERROR_NONE) {
+            if (!parseValue(ioObj.ToString(), "io", ai, mode)) {
                 string temp = "get ai mode fail(" + ai + ":" + mode + ")";
                 Errorf(temp.c_str());
-                respObj.SetFail(ERROR_PARAM_ERROR);
+                respObj.SetFail();
                 con.getResponse().body = Slice(respObj.ToString());
                 return;
             }
             if (mapCom2Status[ai] != mode) {
                 change_log += ai + "更改为" + (mode == "0" ? "电压型" : "电流型") + "; ";
-                if (comIoManager->writeAiMode(ai, mode) != ERROR_NONE) {
+                if (!comIoManager->WriteAiMode(ai, mode)) {
                     Errorf("setHardwareConfigHandler, write io mode fail");
                 }
             }
@@ -708,7 +702,7 @@ void setHardwareConfigHandler(const HttpConnPtr &con) {
     }
 
     if (change_log.size() > 0) {
-        OpLog::Instance()->writeOpLog("admin", "系统配置", "硬件", getClientIp(con), "更改端口模式: " + change_log, "成功", "");
+        OpLog::Instance()->WriteOpLog("admin", "系统配置", "硬件", getClientIp(con), "更改端口模式: " + change_log, "成功", "");
     }
 
     respObj.SetSucceed();
@@ -720,22 +714,19 @@ void comMsgHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
 
     TtySManager ttySManager;
-    if (ttySManager.bindParam(content) != ERROR_NONE) {
+    if (!ttySManager.bindParam(content)) {
         Errorf("comMsgHandler, bindParam fail");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
     string outputStr;
-    E_ERROR ret = ttySManager.send(outputStr);
+    int ret = ttySManager.send(outputStr);
     CJsonObject dataObj;
     dataObj.Set("send_msg", ttySManager.getSendMsg());
-    if (ret == ERROR_NONE) {
+    if (ret) {
         dataObj.Set("recv_msg", outputStr);
         dataObj.Set("tips", "");
-    } else if (ret == ERROR_READ_FAIL) {
-        dataObj.Set("tips", "timeout");
-        dataObj.Set("recv_msg", "");
     } else {
         dataObj.Set("tips", "open " + ttySManager.getCom() + " fail");
         dataObj.Set("recv_msg", "");
@@ -744,7 +735,7 @@ void comMsgHandler(const HttpConnPtr &con) {
     respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
     con.getResponse().body = Slice(respObj.ToString());
 
-    OpLog::Instance()->writeOpLog("admin", "工程配置", "更新", getClientIp(con), "更新串口参数", "成功", content);
+    OpLog::Instance()->WriteOpLog("admin", "工程配置", "更新", getClientIp(con), "更新串口参数", "成功", content);
 }
 
 void getOperateRecord(const HttpConnPtr &con) {
@@ -817,9 +808,9 @@ void systemInformationHandler(const HttpConnPtr &con) {
     data.Set(XwebLabel::SN, sn);
 
     string hardware = "";
-    if (getMachineType() == "RBC02") {
+    if (System::GetMachineType() == "RBC02") {
         hardware = "彩虹C02";
-    } else if (getMachineType() == "RBA02") {
+    } else if (System::GetMachineType() == "RBA02") {
         hardware = "彩虹A02";
     } else {
         Errorf("wrong hardware info");
@@ -832,15 +823,15 @@ void systemInformationHandler(const HttpConnPtr &con) {
     data.Set(XwebLabel::VERSION, au_version);
 
     string result = "";
-    writeSystemCmdWithResultOriginal("df -k", result);
+    Shell::ExecCmdWithResultOriginal("df -k", result);
 
     vector<string> lineStr;
-    lineStr = splitString(result, "\n");
+    lineStr = String::Split(result, "\n");
     data.AddEmptySubArray("blocks");
 
     for (string &line : lineStr) {
         vector<string> tempV;
-        tempV = splitString(line, " ");
+        tempV = String::Split(line, " ");
 #ifdef ARMV5_GLIBC
         if (tempV.size() >= 6) {
             if (tempV[5].find("/home") != string::npos) {
@@ -913,7 +904,7 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
     if (!reqContentParser.Get("time_server", ntpInfo.time_server)) {
         Errorf("setSysTimeHandler, not found time_server");
         setResponse(con, HTTP_BAD_REQUEST, "time_server null");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -921,7 +912,7 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
     if (!reqContentParser.Get("auto_update", ntpInfo.auto_update)) {
         Errorf("setSysTimeHandler, not found auto_update");
         setResponse(con, HTTP_BAD_REQUEST, "auto_update null");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -929,7 +920,7 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
     if (!reqContentParser.Get("now_update", ntpInfo.now_update)) {
         Errorf("setSysTimeHandler, not found now_update");
         setResponse(con, HTTP_BAD_REQUEST, "now_update, null");
-        respObj.SetFail(ERROR_PARAM_ERROR);
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -939,29 +930,29 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
     string strCmd = "";
     string strOperatorLog;
     strCmd = "/bin/touch /xbrother/app/xtemplate/crond/root";
-    writeSystemCmdWithoutResult(strCmd);
+    Shell::ExecCmdWithoutResult(strCmd);
 
     if (!ntpInfo.auto_update && !ntpInfo.now_update) {
         // 非手动更新也非自动更新，则应只取消自动同步配置
         //不勾选 删除 定时任务
         strCmd = "sed -i '/sync_time.sh/d'  /xbrother/app/xtemplate/crond/root";
-        writeSystemCmdWithoutResult(strCmd);
+        Shell::ExecCmdWithoutResult(strCmd);
         string autoUpdate = "0";
         strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate + "/g'  /xbrother/app/xtemplate/sync_time.sh";
-        writeSystemCmdWithoutResult(strCmd);
+        Shell::ExecCmdWithoutResult(strCmd);
 
         bSyncSuccess = true;
         strOperatorLog = "清空时间同步";
     } else {
         strCmd = "sed -i -e 's/NTP_SERVER=.*/NTP_SERVER=" + ntpInfo.time_server + "/g'  /xbrother/app/xtemplate/sync_time.sh";
-        writeSystemCmdWithoutResult(strCmd);
+        Shell::ExecCmdWithoutResult(strCmd);
         if (ntpInfo.auto_update) {
             //勾选自动同步 写入定时同步任务
             string autoUpdate = "1";
             strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate + "/g'  /xbrother/app/xtemplate/sync_time.sh";
-            writeSystemCmdWithoutResult(strCmd);
+            Shell::ExecCmdWithoutResult(strCmd);
             strCmd = "echo  '0,15,30,45 * * * * /bin/sh /xbrother/app/xtemplate/sync_time.sh' > /xbrother/app/xtemplate/crond/root";
-            writeSystemCmdWithoutResult(strCmd);
+            Shell::ExecCmdWithoutResult(strCmd);
         }
         //立即同步
 #ifdef ARMV5_GLIBC
@@ -969,27 +960,27 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
 #else
         strCmd = "/usr/bin/ntpdate -b " + ntpInfo.time_server + " && hwclock -w";
 #endif
-        writeSystemCmdWithResultNoEndl(strCmd, strResult);
+        Shell::ExecCmdWithResultNoEndl(strCmd, strResult);
         if (strResult.find("step time server") != string::npos) {
             bSyncSuccess = true;
             strCmd = "sed -i -e 's/UPDATE_STATUS=.*/UPDATE_STATUS=1/g' /xbrother/app/xtemplate/sync_time.sh";
-            writeSystemCmdWithoutResult(strCmd);
+            Shell::ExecCmdWithoutResult(strCmd);
         } else {
             bSyncSuccess = false;
             strCmd = "sed -i -e 's/UPDATE_STATUS=.*/UPDATE_STATUS=0/g' /xbrother/app/xtemplate/sync_time.sh";
-            writeSystemCmdWithoutResult(strCmd);
+            Shell::ExecCmdWithoutResult(strCmd);
         }
-        strCmd = "sed -i -e 's/LAST_UPDATE=.*/LAST_UPDATE=" + GetSystemTime() + "/g'  /xbrother/app/xtemplate/sync_time.sh";
-        writeSystemCmdWithoutResult(strCmd);
+        strCmd = "sed -i -e 's/LAST_UPDATE=.*/LAST_UPDATE=" + Time::GetSystemTime() + "/g'  /xbrother/app/xtemplate/sync_time.sh";
+        Shell::ExecCmdWithoutResult(strCmd);
         strOperatorLog = "时间同步";
     }
     if (bSyncSuccess) {
-        OpLog::Instance()->writeOpLog("admin", "系统配置", "时间", getClientIp(con), strOperatorLog, "成功", "");
+        OpLog::Instance()->WriteOpLog("admin", "系统配置", "时间", getClientIp(con), strOperatorLog, "成功", "");
         respObj.SetSucceed();
         con.getResponse().body = Slice(respObj.ToString());
     } else {
-        OpLog::Instance()->writeOpLog("admin", "系统配置", "时间", getClientIp(con), strOperatorLog, "失败", "");
-        respObj.SetFail(ERROR_NTP_UPDATE_FAIL);
+        OpLog::Instance()->WriteOpLog("admin", "系统配置", "时间", getClientIp(con), strOperatorLog, "失败", "");
+        respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
     }
 }

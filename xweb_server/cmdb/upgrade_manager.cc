@@ -11,17 +11,17 @@ using namespace xbrother;
 using namespace Poco::Data::Keywords;
 using Poco::Data::Session;
 
-E_ERROR CmdbManager::checkUpgrade() {
+bool CmdbManager::checkUpgrade() {
     try {
         Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
         if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
             Errorf("CmdbManager::Init connect timeout");
-            return ERROR_CONNECT_TIMEOUT;
+            return false;
         }
         session.setConnectionTimeout(5);
         if (!session.isConnected()) {
             Errorf("CmdbManager::Init is not connect");
-            return ERROR_CONNECT_FAIL;
+            return false;
         }
 
         std::vector<string> vctCategory;
@@ -43,7 +43,7 @@ E_ERROR CmdbManager::checkUpgrade() {
         // 后续升级步骤在此处执行，实现数据库的向前兼容
     } catch (const std::exception &e) {
         Errorf("CmdbManager::checkUpgrade %s", e.what());
-        return ERROR_WRITE_FAIL;
+        return false;
     }
 }
 
