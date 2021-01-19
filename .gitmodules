@@ -7,3 +7,6 @@
 [submodule "build/toolchain"]
 	path = build/toolchain
 	url = git@gitlab.yanfa.xbrother.com:cpp/toolchain.git
+[submodule "build/xbox"]
+	path = build/xbox
+	url = git@gitlab.yanfa.xbrother.com:cpp/xbox.git
