@@ -2,6 +2,7 @@
 #define XWEB_UTIL_H
 #include <handy/handy.h>
 #include <vector>
+#include <mutex>
 #include "lib/log/log.h"
 
 #include "common/string.h"

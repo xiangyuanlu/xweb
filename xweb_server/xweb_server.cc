@@ -270,6 +270,9 @@ int XWebServer::ServerBind(int port) {
     server.onGet("/api/v2/system/comlist", jsonFileHandler(globalCfg["dir_templates"] + "/" + "config_sys_com.json"));
     server.onPost("/api/v2/tools/com/msg", authDecorate(comMsgHandler));
 
+    server.onGet("/api/v3/system/passthrough", jsonFileHandler(globalCfg["dir_templates"] + "/" + "config_passthrough.json"));
+    server.onPost("/api/v3/system/passthrough", authDecorate(passThroughHandler));
+
     server.onPost("/api/v2/system/op_record", authDecorate(getOperateRecord));
 
     /////////////////////////////////////////////////////////////////////////
@@ -623,4 +626,3 @@ void XWebServer::onDefault() {
         }
     });
 }
-
