@@ -83,8 +83,7 @@ list(APPEND allSrc ${parserSrc})
 list(APPEND allSrc ${protocolSrc})
 list(APPEND allSrc ${protoSrc})
 
-
-#add_subdirectory(../typedef typedef.out)
+#add xbox modules
 add_subdirectory(${XBOX_PATH}/algorithm algorithm.out)
 add_subdirectory(${XBOX_PATH}/string string.out)
 add_subdirectory(${XBOX_PATH}/system system.out)
@@ -93,15 +92,7 @@ add_subdirectory(${XBOX_PATH}/file file.out)
 add_subdirectory(${XBOX_PATH}/time time.out)
 add_subdirectory(${XBOX_PATH}/json json.out)
 add_subdirectory(${XBOX_PATH}/config config.out)
-#add_subdirectory(../error error.out)
-#add_subdirectory(../mqtt mqtt.out)
-#add_subdirectory(../serial serial.out)
-#add_subdirectory(../md5 md5.out)
 add_subdirectory(${XBOX_PATH}/tcp tcp.out)
-#add_subdirectory(../net net.out)
-#add_subdirectory(../shm shm.out)
-#add_subdirectory(../udp udp.out)
-#add_subdirectory(../tsdb tsdb.out)
 
 set(common_lib algorithm file json config time shell string tcp system)
 
@@ -117,4 +108,3 @@ link_directories("${THIRDPARTY_PATH}/lib/x86/release" "${BOARD_PATH}/xlib/lib/x8
 add_executable(${PROJECT_NAME} ${execSrc})
 
 target_link_libraries(${PROJECT_NAME} uuid ssl crypto glog PocoNet PocoDataSQLite PocoData PocoJSON PocoFoundation minizip tinyxml2 z handy dl xshm protobuf ${common_lib})
-

@@ -10,6 +10,7 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pthread")
 set(MODULE_PATH ${PROJECT_SOURCE_DIR}/../..)
 set(BOARD_PATH ${MODULE_PATH}/build/board)
 set(THIRDPARTY_PATH ${MODULE_PATH}/build/third_party)
+set(XBOX_PATH ${MODULE_PATH}/build/xbox)
 
 include_directories("${BOARD_PATH}/actions")
 include_directories("${THIRDPARTY_PATH}/include")
@@ -82,6 +83,19 @@ list(APPEND allSrc ${parserSrc})
 list(APPEND allSrc ${protocolSrc})
 list(APPEND allSrc ${protoSrc})
 
+#add xbox modules
+add_subdirectory(${XBOX_PATH}/algorithm algorithm.out)
+add_subdirectory(${XBOX_PATH}/string string.out)
+add_subdirectory(${XBOX_PATH}/system system.out)
+add_subdirectory(${XBOX_PATH}/shell shell.out)
+add_subdirectory(${XBOX_PATH}/file file.out)
+add_subdirectory(${XBOX_PATH}/time time.out)
+add_subdirectory(${XBOX_PATH}/json json.out)
+add_subdirectory(${XBOX_PATH}/config config.out)
+add_subdirectory(${XBOX_PATH}/tcp tcp.out)
+
+set(common_lib algorithm file json config time shell string tcp system)
+
 foreach(src ${allSrc})
     if (${src} MATCHES "_test")
         continue()
@@ -92,5 +106,5 @@ endforeach()
 link_directories("${THIRDPARTY_PATH}/lib/armv7l/release" "${BOARD_PATH}/xlib/lib/armv7l")
 add_executable(${PROJECT_NAME} ${execSrc})
 
-target_link_libraries(${PROJECT_NAME} uuid ssl crypto glog PocoNet PocoDataSQLite PocoData PocoJSON PocoFoundation minizip tinyxml2 z handy dl xshm protobuf)
+target_link_libraries(${PROJECT_NAME} uuid ssl crypto glog PocoNet PocoDataSQLite PocoData PocoJSON PocoFoundation minizip tinyxml2 z handy dl xshm protobuf ${common_lib})
 
