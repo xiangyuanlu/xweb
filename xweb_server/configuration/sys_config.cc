@@ -260,42 +260,37 @@ void sysVersionInfoHandler(const HttpConnPtr &con) {
 }
 
 void recvUpgradeFileHandler(const HttpConnPtr &con) {
-    HttpRequest req = con.getRequest();
-    Slice body = req.getBody();
+    HttpRequest &req = con.getRequest();
+    HttpResponse &resp = con.getResponse();
 
-    CJsonObject respObj, tempObject, versionObject;
+    if (req.method == "POST") { // 处理文件上传
+        auto contentType = req.getHeader("content-type");
+        string::size_type idx = contentType.find("boundary=");
+        string boundary = contentType.substr((int) idx + strlen("boundary="));
 
-    versionObject.Set("from", "1.0.0");
-    versionObject.Set("to", "1.0.1");
-    respObj.Set("version", versionObject);
+        MultiPartParser multiPartParser(boundary);
+        multiPartParser.Bind(req.getBody().toString());
+        string file_name, file_index;
+        for (int i = 0; i < multiPartParser.PartCount(); i++) {
+            PartParser *parser = multiPartParser.GetPart(i);
+            if (parser->GetPartType() == Part_Index) {
+                file_index = parser->Content();
+            } else if (parser->GetPartType() == Part_Filename) {
+                file_name = parser->Content();
+            } else if (parser->GetPartType() == Part_File) {
+                file_name += "-" + file_index;
+                File::Write("/xbrother/app/" + file_name, parser->Content());
+            } else if (parser->GetPartType() == Part_End) {
+                File::Merge("/xbrother/app/", "upgrade.tgz");
+            } else {
+                Errorf("part_type: error %d", parser->GetPartType());
+            }
+        }
+    }
 
-    respObj.AddEmptySubArray("modules");
-    versionObject.Clear();
-    tempObject.Clear();
-    versionObject.Set("from", "1.0.0");
-    versionObject.Set("to", "1.0.1");
-    tempObject.Set("version", versionObject);
-    tempObject.Set("module", "xconfig");
-    respObj["modules"].Add(tempObject);
-
-    versionObject.Clear();
-    tempObject.Clear();
-    versionObject.Set("from", "1.0.0");
-    versionObject.Set("to", "1.0.1");
-    tempObject.Set("version", versionObject);
-    tempObject.Set("module", "xboard");
-    respObj["modules"].Add(tempObject);
-
-    versionObject.Clear();
-    tempObject.Clear();
-    versionObject.Set("from", "1.0.0");
-    versionObject.Set("to", "1.0.1");
-    tempObject.Set("version", versionObject);
-    tempObject.Set("module", "xnorth");
-    respObj["modules"].Add(tempObject);
-
+    CJsonObject respObj;
     respObj.SetSucceed();
-    con.getResponse().body = Slice(respObj.ToString());
+    resp.body = Slice(respObj.ToString());
 }
 
 void upgradeHandler(const HttpConnPtr &con) {

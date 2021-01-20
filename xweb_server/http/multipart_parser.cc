@@ -17,7 +17,7 @@ MultiPartParser::~MultiPartParser() {
     }
 }
 
-void MultiPartParser::bind(const string &totalBody) {
+void MultiPartParser::Bind(const string &totalBody) {
     //先boundary尾去掉
     string endBoundary = m_sBoundary + "--";
     std::vector<string> vctContent = String::Split(totalBody, endBoundary);
@@ -31,26 +31,21 @@ void MultiPartParser::bind(const string &totalBody) {
     std::vector<string> vctPart = String::Split(usefulContent, m_sBoundary);
     for (auto &part : vctPart) {
         PartParser *parser = new PartParser();
-        parser->bind(part);
+        parser->Bind(part);
         m_vctPartParser.push_back(parser);
     }
 }
 
-PartParser *MultiPartParser::partParser(int index) {
+PartParser *MultiPartParser::PartParser(int index) {
     if (m_vctPartParser.size() <= 0 || m_vctPartParser.size() <= index) {
         Errorf("MultiPartParser partParser: cannot found useful content");
         return nullptr;
     }
-    int i = 0;
-    for (auto iter = m_vctPartParser.begin(); iter != m_vctPartParser.end(); iter++) {
-        if (i == index) {
-            return (*iter);
-        }
-        i++;
-    }
+
+    return m_vctPartParser.at(index);
 }
 
-int MultiPartParser::partCount() {
+int MultiPartParser::PartCount() {
     return m_vctPartParser.size();
 }
 
@@ -64,7 +59,7 @@ PartParser::PartParser() {
 PartParser::~PartParser() {
 }
 
-void PartParser::bind(const string &fileBody) {
+void PartParser::Bind(const string &fileBody) {
     string boundaryString = "\n\r\n";
     m_vctContent = String::Split(fileBody, boundaryString);
     if (m_vctContent.size() < 2) {
@@ -80,12 +75,28 @@ void PartParser::bind(const string &fileBody) {
     mapHeader();
 }
 
-string PartParser::content() {
+string PartParser::Content() {
     return m_sContent;
 }
 
-int PartParser::contentSize() {
+int PartParser::ContentSize() {
     return m_sContent.size();
+}
+
+string PartParser::ContentType() {
+    auto iter = m_mapHeader.find("Content-Type");
+    if (iter != m_mapHeader.end()) {
+        return m_mapHeader["Content-Type"];
+    }
+    return "";
+}
+
+string PartParser::FileName() {
+    auto iter = m_mapHeader.find("filename");
+    if (iter != m_mapHeader.end()) {
+        return m_mapHeader["filename"].substr(1, m_mapHeader["filename"].size() - 2);
+    }
+    return "";
 }
 
 void PartParser::mapHeader() {
@@ -117,23 +128,8 @@ void PartParser::mapSerialize(const string &src) {
     }
 }
 
-string PartParser::contentType() {
-    auto iter = m_mapHeader.find("Content-Type");
-    if (iter != m_mapHeader.end()) {
-        return m_mapHeader["Content-Type"];
-    }
-    return "";
-}
 
-string PartParser::fileName() {
-    auto iter = m_mapHeader.find("filename");
-    if (iter != m_mapHeader.end()) {
-        return m_mapHeader["filename"].substr(1, m_mapHeader["filename"].size() - 2);
-    }
-    return "";
-}
-
-string PartParser::name() {
+string PartParser::Name() {
     auto iter = m_mapHeader.find("name");
     if (iter != m_mapHeader.end()) {
         return m_mapHeader["name"].substr(1, m_mapHeader["name"].size() - 2);

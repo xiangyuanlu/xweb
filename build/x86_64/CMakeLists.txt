@@ -93,8 +93,9 @@ add_subdirectory(${XBOX_PATH}/time time.out)
 add_subdirectory(${XBOX_PATH}/json json.out)
 add_subdirectory(${XBOX_PATH}/config config.out)
 add_subdirectory(${XBOX_PATH}/tcp tcp.out)
+add_subdirectory(${XBOX_PATH}/http http.out)
 
-set(common_lib algorithm file json config time shell string tcp system)
+set(common_lib algorithm file json config time shell string tcp system http)
 
 
 foreach(src ${allSrc})

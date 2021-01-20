@@ -11,14 +11,14 @@ public:
     PartParser &operator=(const PartParser &) = delete;
     ~PartParser();
 
-    void bind(const string &partContent);
+    void Bind(const string &partContent);
 
-    string content();
-    int contentSize();
+    string Content();
+    int ContentSize();
 
-    string fileName();
-    string name();
-    string contentType();
+    string FileName();
+    string Name();
+    string ContentType();
 
 private:
     void mapHeader();
@@ -37,9 +37,9 @@ public:
     MultiPartParser &operator=(const MultiPartParser &) = delete;
     ~MultiPartParser();
 
-    void bind(const string &totalBody);
-    PartParser *partParser(int index);
-    int partCount();
+    void Bind(const string &totalBody);
+    PartParser *PartParser(int index);
+    int PartCount();
 
 private:
     int m_nMultiPartCount; //文件个数
