@@ -11,27 +11,27 @@ using namespace Poco::Data::Keywords;
 using Poco::Data::Session;
 
 bool CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
-    std::vector<S_DriverSpot> vctSpot;
     auto x = loadManage::load(deviceType);
     if (!x) {
-        Errorf("UpdateDriverSpotsToJsonFile fail: loadManage load fail: %s", deviceType.c_str());
-        return false;
-    }
-    int readSpotCnt = x->getReadLineNum();
-    if (readSpotCnt == 0) {
-        Errorf("UpdateDriverSpotsToJsonFile fail: getReadLineNum readSpotCnt == 0");
+        Errorf("%s: loadManage load fail: %s", __FUNCTION__, deviceType.c_str());
         return false;
     }
 
     string now_time = to_string(time(NULL));
     CJsonObject spotsObj;
     spotsObj.AddEmptySubArray(XwebLabel::DATA);
-    spotsObj.Set(XwebLabel::SPOT_COUNT, readSpotCnt);
     map<int, CJsonObject> mapIdToSpot;
+
+    //写入读测点
+    int readSpotCnt = x->getReadLineNum();
+    if (readSpotCnt == 0) {
+        Errorf("%s: getReadLineNum readSpotCnt == 0", __FUNCTION__);
+        return false;
+    }
     for (int i = 0; i < readSpotCnt; i++) {
         Spot *pSpot = x->GetReadSpot(i);
         if (pSpot == nullptr) {
-            Errorf("GetReadSpot %d fail, continue", i);
+            Errorf("%s: GetReadSpot %d fail, continue", __FUNCTION__, i);
             continue;
         }
 
@@ -68,14 +68,12 @@ bool CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         int id = atoi(pSpot->GetValue(label::Label_ID).c_str());
         mapIdToSpot[id] = spot;
     }
-
+    //写入写测点
     int writeSpotCnt = x->getWriteLineNum();
-
-    spotsObj.Set(XwebLabel::SPOT_COUNT, readSpotCnt + writeSpotCnt);
     for (int i = 0; i < writeSpotCnt; i++) {
         Spot *pSpot = x->GetWriteSpot(i);
         if (pSpot == nullptr) {
-            Errorf("GetReadSpot %d fail, continue", i);
+            Errorf("%s: GetReadSpot %d fail, continue", __FUNCTION__, i);
             continue;
         }
 
@@ -120,6 +118,7 @@ bool CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         spot.Set(XwebLabel::DATA_SOURCE, "0");
 
         mapIdToSpot[i_LabelId] = spot;
+
     }
     int size = mapIdToSpot.size();
     spotsObj.Set(XwebLabel::SPOT_COUNT, size);
