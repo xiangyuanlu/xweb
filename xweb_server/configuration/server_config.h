@@ -41,6 +41,8 @@ void versionHandler(const HttpConnPtr &con);
 void systemInformationHandler(const HttpConnPtr &con);
 void systemTimeSyncHandler(const HttpConnPtr &con);
 
+void passThroughHandler(const HttpConnPtr &con);
+
 /*------------------------------------device configuration------------------------------------*/
 void newDeviceHandler(const HttpConnPtr &con);
 void deleteDeviceHandler(const HttpConnPtr &con);

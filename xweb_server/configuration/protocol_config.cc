@@ -2,8 +2,6 @@
 #include <iostream>
 #include <time.h>
 
-#include "common/shell.h"
-#include "http/multipart_parser.h"
 #include "server_config.h"
 #include "template/loadManage.h"
 #include "cmdb/cmdb_manager.h"
@@ -91,22 +89,22 @@ void protocolImportHandler(const HttpConnPtr &con) {
 
     //0--解析出协议描述文件
     MultiPartParser multiPartParser(boundary);
-    multiPartParser.bind(req.getBody().toString());
+    multiPartParser.Bind(req.getBody().toString());
 
     unordered_map<string, string> globalCfg;
     JsonConfig::Inst()->GetModule("global", globalCfg);
-    for (int i = 0; i < multiPartParser.partCount(); i++) {
-        PartParser *parser = multiPartParser.partParser(i);
-        if (parser->fileName() == "") {
+    for (int i = 0; i < multiPartParser.PartCount(); i++) {
+        PartParser *parser = multiPartParser.GetPartParser(i);
+        if (parser->FileName() == "") {
             continue;
         }
-        string fpath = "/tmp/" + parser->fileName();
-        file::writeContent(fpath, parser->content());
+        string fpath = "/tmp/" + parser->FileName();
+        File::Write(fpath, parser->Content());
 
         //解压
         Shell::ExecCmdWithoutResult("mv " + fpath + " " + globalCfg["dir_protocol"]);
 
-        string new_path = globalCfg["dir_protocol"] + "/" + parser->fileName();
+        string new_path = globalCfg["dir_protocol"] + "/" + parser->FileName();
         CJsonObject srcObj, proObj, newObj;
         srcObj.ParseFile(new_path);
         if (File::Exist(globalCfg["file_protocols"])) {
@@ -153,7 +151,7 @@ void protocolImportHandler(const HttpConnPtr &con) {
         }
 
         proObj.SaveFile(globalCfg["file_protocols"]);
-        OpLog::Instance()->WriteOpLog("admin", "工程配置->协议描述文件管理", "新增", getClientIp(con), "add " + parser->fileName(), "成功");
+        OpLog::Instance()->WriteOpLog("admin", "工程配置->协议描述文件管理", "新增", getClientIp(con), "add " + parser->FileName(), "成功");
         files.push_back(fpath);
     }
 
@@ -270,18 +268,18 @@ void pluginImportHandler(const HttpConnPtr &con) {
 
     //0--解析出协议描述文件
     MultiPartParser multiPartParser(boundary);
-    multiPartParser.bind(req.getBody().toString());
+    multiPartParser.Bind(req.getBody().toString());
 
     unordered_map<string, string> globalCfg;
     JsonConfig::Inst()->GetModule("global", globalCfg);
-    for (int i = 0; i < multiPartParser.partCount(); i++) {
-        PartParser *parser = multiPartParser.partParser(i);
-        if (parser->fileName() == "") {
+    for (int i = 0; i < multiPartParser.PartCount(); i++) {
+        PartParser *parser = multiPartParser.GetPartParser(i);
+        if (parser->FileName() == "") {
             continue;
         }
-        string fpath = "/tmp/" + parser->fileName();
-        file::writeContent(fpath, parser->content());
-        oplog = "add " + parser->fileName();
+        string fpath = "/tmp/" + parser->FileName();
+        File::Write(fpath, parser->Content());
+        oplog = "add " + parser->FileName();
         //解压
         Errorf("fpath:%s", fpath.c_str());
         Shell::ExecCmdWithoutResult("tar xzf " + fpath + " -C /tmp/");

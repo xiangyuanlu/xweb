@@ -5,8 +5,6 @@
 
 #include <handy/handy.h>
 
-#include "common/time.h"
-#include "common/system.h"
 #include "server_config.h"
 #include "com_io/com_io_manage.h"
 #include "network/net_manage.h"
@@ -14,7 +12,6 @@
 #include "cmdb/cmdb_manager.h"
 #include "auth/auth_manager.h"
 #include "eeprom/eeprom.h"
-#include "http/multipart_parser.h"
 
 void snHandler(const HttpConnPtr &con) {
     CJsonObject respObj, contentObj;
@@ -81,13 +78,13 @@ void licenseUploadHandler(const HttpConnPtr &con) {
         string boundary = contentType.substr((int) idx + strlen("boundary="));
 
         MultiPartParser multiPartParser(boundary);
-        multiPartParser.bind(req.getBody().toString());
+        multiPartParser.Bind(req.getBody().toString());
         string tempkeyname = "";
-        for (int i = 0; i < multiPartParser.partCount(); i++) {
-            PartParser *parser = multiPartParser.partParser(i);
-            file::writeContent(globalCfg["dir_license"] + "/" + parser->fileName(), parser->content());
-            if (parser->fileName().size() > 0) {
-                tempkeyname = parser->fileName();
+        for (int i = 0; i < multiPartParser.PartCount(); i++) {
+            PartParser *parser = multiPartParser.GetPartParser(i);
+            File::Write(globalCfg["dir_license"] + "/" + parser->FileName(), parser->Content());
+            if (parser->FileName().size() > 0) {
+                tempkeyname = parser->FileName();
             }
         }
         Shell::ExecCmdWithoutResult("sync");
@@ -272,7 +269,7 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
         multiPartParser.Bind(req.getBody().toString());
         string file_name, file_index;
         for (int i = 0; i < multiPartParser.PartCount(); i++) {
-            PartParser *parser = multiPartParser.GetPart(i);
+            PartParser *parser = multiPartParser.GetPartParser(i);
             if (parser->GetPartType() == Part_Index) {
                 file_index = parser->Content();
             } else if (parser->GetPartType() == Part_Filename) {
@@ -280,6 +277,7 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
             } else if (parser->GetPartType() == Part_File) {
                 file_name += "-" + file_index;
                 File::Write("/xbrother/app/" + file_name, parser->Content());
+                Shell::ExecCmdWithoutResult("sync");
             } else if (parser->GetPartType() == Part_End) {
                 File::Merge("/xbrother/app/", "upgrade.tgz");
             } else {
@@ -295,8 +293,34 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
 
 void upgradeHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
+    HttpResponse &resp = con.getResponse();
+
+    if (!File::Exist("/xbrother/app/upgrade.tgz") || !File::Exist("/xbrother/app/install.sh")) {
+        Errorf("upgrade.tgz or install.sh not exist");
+        respObj.SetFail();
+        resp.body = Slice(respObj.ToString());
+        return;
+    }
+
     respObj.SetSucceed();
-    con.getResponse().body = Slice(respObj.ToString());
+    resp.body = Slice(respObj.ToString());
+
+    //等待超时再重启
+    auto installHandler = [&]() {
+        //先备份配置
+        Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
+        Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
+        //卸载
+        Shell::ExecCmdWithoutResult("sh /xbrother/app/install.sh -u");
+        //解压
+        Shell::ExecCmdWithoutResult("tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/app/");
+        //还原配置
+        Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate-bk /xbrother/app/xtemplate");
+        //安装
+        Shell::ExecCmdWithoutResult("sh /xbrother/app/install.sh -i");
+    };
+    std::thread installThread(installHandler);
+    installThread.detach();
 }
 
 void backupExportHandler(const HttpConnPtr &con) {
@@ -330,13 +354,13 @@ void backupImportHandler(const HttpConnPtr &con) {
         string boundary = contentType.substr((int) idx + strlen("boundary="));
 
         MultiPartParser multiPartParser(boundary);
-        multiPartParser.bind(req.getBody().toString());
-        for (int i = 0; i < multiPartParser.partCount(); i++) {
-            PartParser *parser = multiPartParser.partParser(i);
-            if (parser->fileName() == "") {
+        multiPartParser.Bind(req.getBody().toString());
+        for (int i = 0; i < multiPartParser.PartCount(); i++) {
+            PartParser *parser = multiPartParser.GetPartParser(i);
+            if (parser->FileName() == "") {
                 continue;
             }
-            file::writeContent("/tmp/backup.tgz", parser->content());
+            File::Write("/tmp/backup.tgz", parser->Content());
         }
     }
 
@@ -978,4 +1002,10 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
         respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
     }
+}
+
+void passThroughHandler(const HttpConnPtr &con) {
+    CJsonObject respObj;
+    respObj.SetSucceed();
+    con.getResponse().body = Slice(respObj.ToString());
 }

@@ -1,4 +1,5 @@
 #include <iostream>
+#include <thread>
 
 #include "Poco/Data/Date.h"
 #include "Poco/Data/LOB.h"
@@ -31,11 +32,6 @@
 #include "Poco/Delegate.h"
 
 #include "oplog.h"
-#include <thread>
-#include "lib/log/log.h"
-
-#include "common/string.h"
-#include "common/time.h"
 
 using namespace Poco::Data::Keywords;
 using Poco::Data::Session;

@@ -190,10 +190,9 @@ bool TtySManager::send(string &outputStr) {
         if (len <= 0) {
             break;
         }
-        for(int i=0; i<len;++i) {
+        for(int i = 0; i < len; ++i) {
             recvBuf.push_back(tmp_buf[i]);
         }
-        
     }
     Errorf("recvbufsize: %d", recvBuf.size());
     if (!recvBuf.empty()) {

@@ -1,16 +1,15 @@
 #ifndef XWEB_CMDB_H
 #define XWEB_CMDB_H
 
-#include <list>
-#include <thread>
-#include <mutex>
 #include "utils.h"
-#include "http_client.h"
+
+#include "lib/http_client/http_client.h"
 #include "oplog/oplog.h"
 
 #include "xshm.h"
 #include "proto/bizmod.v1/resource.pb.h"
 #include "proto/bizmod.v1/xbt_resource.pb.h"
+
 using namespace std;
 typedef struct DeviceSpot {
     int id;

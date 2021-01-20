@@ -5,7 +5,6 @@
 #include <uuid/uuid.h>
 
 #include "utils.h"
-#include "http/multipart_parser.h"
 
 string getXwebVersion() {
     return "1.0.0";
@@ -45,10 +44,10 @@ bool savePostFile(const HttpConnPtr &con) {
         string boundary = contentType.substr((int) idx + strlen("boundary="));
 
         MultiPartParser multiPartParser(boundary);
-        multiPartParser.bind(req.getBody().toString());
-        for (int i = 0; i < multiPartParser.partCount(); i++) {
-            PartParser *parser = multiPartParser.partParser(i);
-            file::writeContent(parser->fileName(), parser->content());
+        multiPartParser.Bind(req.getBody().toString());
+        for (int i = 0; i < multiPartParser.PartCount(); i++) {
+            PartParser *parser = multiPartParser.GetPartParser(i);
+            File::Write(parser->FileName(), parser->Content());
         }
         return true;
     }

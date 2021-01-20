@@ -2,18 +2,18 @@
 #include <unordered_map>
 #include <sstream>
 
-#include <handy/handy.h>
 #include <Poco/StreamCopier.h>
+#include "Poco/Net/HTTPRequest.h"
+#include "Poco/Net/HTTPResponse.h"
+#include "Poco/Net/HTTPClientSession.h"
+#include <handy/handy.h>
 
-#include "http/multipart_parser.h"
 #include "cmdb/cmdb_manager.h"
 #include "auth/auth_manager.h"
 #include "common/json_config.h"
 #include "xweb_server.h"
+#include "oplog/oplog.h"
 
-#include "Poco/Net/HTTPRequest.h"
-#include "Poco/Net/HTTPResponse.h"
-#include "Poco/Net/HTTPClientSession.h"
 
 using namespace std;
 using namespace Poco;
@@ -247,8 +247,8 @@ int XWebServer::ServerBind(int port) {
 
     server.onPost("/api/v2/sys/whitelist", authDecorate(whiteListHandler));
     server.onGet("/api/v2/sys/version/info", authDecorate(sysVersionInfoHandler));
-    server.onPost("/api/v2/sys/version/upload", authDecorate(recvUpgradeFileHandler));
-    server.onGet("/api/v2/sys/version/upgrade", authDecorate(upgradeHandler));
+    server.onPost("/api/v3/system/sysfile_upload", authDecorate(recvUpgradeFileHandler));
+    server.onGet("/api/v3/system/upgrade", authDecorate(upgradeHandler));
 
     server.onGet("/api/v3/system/backup/export", authEmptyDecorate(backupExportHandler));
     server.onPost("/api/v3/system/backup/import", authDecorate(backupImportHandler));

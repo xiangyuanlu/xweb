@@ -109,4 +109,3 @@ link_directories("${THIRDPARTY_PATH}/lib/armv5/release" "${BOARD_PATH}/xlib/lib/
 add_executable(${PROJECT_NAME} ${execSrc})
 
 target_link_libraries(${PROJECT_NAME} uuid ssl crypto glog PocoNet PocoDataSQLite PocoData PocoJSON PocoFoundation minizip tinyxml2 z handy dl xshm protobuf atomic ${common_lib})
-

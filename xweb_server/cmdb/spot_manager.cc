@@ -1,4 +1,3 @@
-#include <map>
 #include "Poco/Data/Statement.h"
 #include "Poco/Data/SQLChannel.h"
 #include "Poco/Data/SQLite/Connector.h"

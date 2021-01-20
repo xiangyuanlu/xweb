@@ -2,9 +2,6 @@
 #include <iostream>
 #include <time.h>
 
-#include "common/json_config.h"
-#include "common/shell.h"
-#include "http/multipart_parser.h"
 #include "server_config.h"
 #include "cmdb/cmdb_manager.h"
 #include "template/loadManage.h"
@@ -109,14 +106,14 @@ void driverImportHandler(const HttpConnPtr &con) {
 
     //解析出驱动文件
     MultiPartParser multiPartParser(boundary);
-    multiPartParser.bind(req.getBody().toString());
-    for (int i = 0; i < multiPartParser.partCount(); i++) {
-        PartParser *parser = multiPartParser.partParser(i);
-        if (parser->fileName() == "") {
+    multiPartParser.Bind(req.getBody().toString());
+    for (int i = 0; i < multiPartParser.PartCount(); i++) {
+        PartParser *parser = multiPartParser.GetPartParser(i);
+        if (parser->FileName() == "") {
             continue;
         }
-        string fpath = globalCfg.at("dir_driver_upload") + "/" + parser->fileName();
-        file::writeContent(fpath, parser->content());
+        string fpath = globalCfg.at("dir_driver_upload") + "/" + parser->FileName();
+        File::Write(fpath, parser->Content());
 
         auto x = loadManage::loadFile(fpath);
         if (!x) {

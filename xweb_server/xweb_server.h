@@ -4,7 +4,6 @@
 #include <iostream>
 #include <handy/handy.h>
 #include "configuration/server_config.h"
-#include "oplog/oplog.h"
 
 using namespace std;
 using namespace handy;

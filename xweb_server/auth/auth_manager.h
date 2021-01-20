@@ -1,9 +1,6 @@
 #ifndef XWEB_AUTH_H
 #define XWEB_AUTH_H
 
-#include <vector>
-#include <mutex>
-#include <unordered_map>
 #include "utils.h"
 
 using namespace std;

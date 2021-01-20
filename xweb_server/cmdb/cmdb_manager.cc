@@ -1,14 +1,12 @@
 #include <fstream>
-#include "cmdb_manager.h"
-
 #include "Poco/Data/Statement.h"
 #include "Poco/Data/SQLChannel.h"
 #include "Poco/Data/SQLite/Connector.h"
-#include "template/loadManage.h"
-
 #include "Poco/Net/HTTPRequest.h"
 #include "Poco/Net/HTTPResponse.h"
 #include "Poco/Net/HTTPClientSession.h"
+#include "template/loadManage.h"
+#include "cmdb_manager.h"
 
 using namespace xbrother;
 using namespace Poco::Data::Keywords;
@@ -263,10 +261,9 @@ bool CmdbManager::InitProtocolsJsonFile(const string &protoDir, const string &pr
         //0--遍历目录下所有的json文件
         std::vector<string> files;
         Dir::ScanDir(protoDir.c_str(), files);
-        for (auto file: files) {
+        for (auto file : files) {
             ReadProtoFile(file, protoFileName, protocols);
         }
-        int isize = protocols.size();
         //1--将解析出json文件的内容保存到protocols.json索引文件中
         obj.AddEmptySubArray(XwebLabel::PROTOCOLS);
         for (auto &proto : protocols) {

@@ -1,22 +1,31 @@
 #ifndef XWEB_UTIL_H
 #define XWEB_UTIL_H
-#include <handy/handy.h>
+#include <stdio.h>
+#include <iostream>
+#include <thread>
+
 #include <vector>
+#include <list>
 #include <mutex>
+#include <unordered_map>
+#include <map>
+
+#include "handy/handy.h"
 #include "lib/log/log.h"
 
 #include "common/string.h"
 #include "common/shell.h"
 #include "common/time.h"
+#include "common/system.h"
 #include "common/CJsonObject.h"
 #include "common/json_config.h"
 #include "common/algorithm.h"
+#include "common/multipart_parser.h"
 
 using namespace handy;
-using namespace std;
 using namespace xbrother;
+using namespace std;
 
-#define MAX_COM_NUM 10
 #define MAX_COM_RECV_LEN 100
 
 enum CMDB_DELETED {

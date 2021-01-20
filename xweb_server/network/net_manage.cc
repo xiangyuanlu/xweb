@@ -1,7 +1,6 @@
 #include <fcntl.h>
 #include <fstream>
 #include "net_manage.h"
-#include "common/file.h"
 
 NetManager::NetManager() {
     m_vctInterface2Config.clear();
