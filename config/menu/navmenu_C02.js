@@ -165,6 +165,14 @@ define({
 				},
 				{
 					"subMenu": null,
+					"id": "systemManagement.system_upgrade",
+					"url": "../system_upgrade/system_upgrade.html",
+					"name": "system_upgrade",
+					"title": "系统升级",
+					"target": "appzone"
+				},
+				{
+					"subMenu": null,
 					"id": "systemManagement.systemAuthorization",
 					"name": "systemAuthorization",
 					"url": "../system_authorization/system_authorization.html",

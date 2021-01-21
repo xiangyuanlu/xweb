@@ -1,7 +1,6 @@
 #include "actions/check_func.h"
 #include "com_io_manage.h"
 
-using namespace xbrother::transfer;
 using namespace xbrother::action;
 
 #ifdef ARMV5_GLIBC

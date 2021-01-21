@@ -157,6 +157,14 @@ define({
 				},
 				{
 					"subMenu": null,
+					"id": "systemManagement.system_upgrade",
+					"url": "../system_upgrade/system_upgrade.html",
+					"name": "system_upgrade",
+					"title": "系统升级",
+					"target": "appzone"
+				},
+				{
+					"subMenu": null,
 					"id": "systemManagement.backupRestore",
 					"url": "../backup_restore/backup_restore.html",
 					"name": "backupRestore",
