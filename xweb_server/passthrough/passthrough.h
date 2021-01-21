@@ -1,18 +1,17 @@
 #pragma once
 
 #include "utils.h"
-#include "common/tcp.h"
 
 struct ThroughConfig {
     string com;
     int server_port;
     int client_count;
-    int baudrate;
-    int stopbits;
-    int databits;
-    int parity;
+    string baudrate;
+    string stopbits;
+    string databits;
+    string parity;
+    string flow_control;
     bool enabled;
-    int flow_control;
 };
 
 class PassThrough {
@@ -29,6 +28,7 @@ public:
     }
     void SetConfigPath(const string &path);
     void Init();
+    void
 
 private:
     static PassThrough *m_inst;

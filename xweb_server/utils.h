@@ -16,6 +16,7 @@
 #include "common/string.h"
 #include "common/shell.h"
 #include "common/time.h"
+#include "common/tcp.h"
 #include "common/system.h"
 #include "common/CJsonObject.h"
 #include "common/json_config.h"

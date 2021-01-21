@@ -46,28 +46,21 @@ bool TtySManager::bindParam(const string &param) {
 
     CJsonObject paramObj(param);
     string baudrate, databits, stopbits, parity, flow_control, timeout, send_code_type, recv_code_type, msg;
-    if (!paramObj.Get("com", m_sCom))
+    bool ret = paramObj.Get("com", m_sCom);
+    ret &= paramObj.Get("baudrate", m_sBaudrate);
+    ret &= paramObj.Get("databits", m_sDataBits);
+    ret &= paramObj.Get("stopbits", m_sStopBits);
+    ret &= paramObj.Get("parity", m_sParity);
+    ret &= paramObj.Get("flow_control", m_sFlowControl);
+    ret &= paramObj.Get("timeout", m_sTimeout);
+    ret &= paramObj.Get("ignore_space", m_bIgnoreSpace);
+    ret &= paramObj.Get("send_code_type", m_sSendCodeType);
+    ret &= paramObj.Get("recv_code_type", m_sRecvCodeType);
+    ret &= paramObj.Get("msg", m_sMsg);
+    if (!ret) {
+        Errorf("%s parse fail", __FUNCTION__);
         return false;
-    if (!paramObj.Get("baudrate", m_sBaudrate))
-        return false;
-    if (!paramObj.Get("databits", m_sDataBits))
-        return false;
-    if (!paramObj.Get("stopbits", m_sStopBits))
-        return false;
-    if (!paramObj.Get("parity", m_sParity))
-        return false;
-    if (!paramObj.Get("flow_control", m_sFlowControl))
-        return false;
-    if (!paramObj.Get("timeout", m_sTimeout))
-        return false;
-    if (!paramObj.Get("ignore_space", m_bIgnoreSpace))
-        return false;
-    if (!paramObj.Get("send_code_type", m_sSendCodeType))
-        return false;
-    if (!paramObj.Get("recv_code_type", m_sRecvCodeType))
-        return false;
-    if (!paramObj.Get("msg", m_sMsg))
-        return false;
+    }
     if (m_bIgnoreSpace == true)
         m_sMsg = String::Strip(m_sMsg, " ");
 

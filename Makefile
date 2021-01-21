@@ -64,7 +64,7 @@ pack: arm webpack
 	mv xweb-$(VERSION)/www xweb-$(VERSION)/web_frontend
 	#cp -rf web_frontend xweb-$(VERSION)
 	cp -rf config xweb-$(VERSION)
-	mv xweb-$(VERSION)/config/global/config.armv5tejl.json xweb-$(VERSION)/config/global/config.json
+	mv xweb-$(VERSION)/config/global/config.armv5.json xweb-$(VERSION)/config/global/config.json
 	tar -czf xweb-$(VERSION).tar.gz xweb-$(VERSION)
 	rm -rf xweb-$(VERSION) www.tar.gz
 
