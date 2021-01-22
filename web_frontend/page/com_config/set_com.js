@@ -4,7 +4,8 @@
 
 'use strict';
 
-define(['vue','jquery', 'alert_dialog', 'simple_dialog', 'i18n!page/com_config/nls/vars', 'input_select_box','fetch','validationEngine','validationEngineLang'], function (Vue, $, AlertDialog, simpleDialog , i18n, inputSelectBox, Fetch, validation, validationEngineLang) {
+define(['vue','jquery', 'simple_dialog', 'i18n!page/com_config/nls/vars', 'input_select_box','fetch','validationEngine','validationEngineLang'], 
+function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, validationEngineLang) {
     language(i18n);
     var index = /index=(\w+)/.exec(document.URL)[1];
     index = parseInt(index);
@@ -16,6 +17,7 @@ define(['vue','jquery', 'alert_dialog', 'simple_dialog', 'i18n!page/com_config/n
             jyfs: [],
             lkz: []
     };
+    console.log(212)
     var json = {};
     var config_ui_ComTransfer = [];
     var mapParity = {};

@@ -91,7 +91,7 @@ require(['jquery','tab','i18n!page/link_edit_child_AU/nls/vars'], function($,tab
     // 监听来源描述
     // postMessage from link_root_info.js (code line 297 && 308  ==> to Check )
     window.addEventListener('message', function(e) {
-        console.log(e)
+        // console.log(e)
         if (e.data) {
             var data = JSON.parse(e.data);
 
