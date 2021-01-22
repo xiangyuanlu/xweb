@@ -28,16 +28,20 @@ public:
     }
     void SetConfigPath(const string &path);
     void Init();
+
     //更改透传状态
     void UpdateConfig(const ThroughConfig &config);
 
-
+    //获取com的使用状态，xboard根据该接口决定是否开启采集
+    bool GetComStatus(const string &com);
 
 private:
     static PassThrough *m_inst;
     static mutex m_mutex;
     PassThrough() {}
-    ~PassThrough(){};
+    ~PassThrough(){}
+
+    bool postComStatus(const string &com);
 
 private:
     string m_path;
