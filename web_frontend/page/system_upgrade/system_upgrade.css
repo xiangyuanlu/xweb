@@ -1,0 +1,15 @@
+.system_upgrade {
+  padding: 200px 0;
+  text-align: center;
+}
+.system_upgrade .input:focus, .system_upgrade .button:focus {
+  outline: none !important;
+}
+.system_upgrade .button {
+  color: white;
+  border-radius: 0;
+  vertical-align: top;
+}
+.system_upgrade .disabledBtn {
+  cursor: not-allowed;
+}
