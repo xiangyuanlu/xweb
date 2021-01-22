@@ -13,6 +13,7 @@ define(['jquery','fetch','alert_dialog', 'underscore', 'util', 'table',  'i18n!p
             {title: i18n.tzw, dataIndex: 'stopbits'},
             {title: i18n.sjw, dataIndex: 'databits'},
             {title: i18n.tcp, dataIndex: 'port'},
+            {title: i18n.max_count, dataIndex: 'count'},
             {title: i18n.lkz, dataIndex: 'flow_control'},
             {title: i18n.qyzt, dataIndex: 'enabled', render:function render(text) {
                 return (text === "1") ? i18n.enable: i18n.disable;
