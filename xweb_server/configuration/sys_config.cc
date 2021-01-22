@@ -748,21 +748,21 @@ void comMsgHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
 
     TtySManager ttySManager;
-    if (!ttySManager.bindParam(content)) {
+    if (!ttySManager.BindParam(content)) {
         Errorf("comMsgHandler, bindParam fail");
         respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
     string outputStr;
-    int ret = ttySManager.send(outputStr);
+    int ret = ttySManager.Send(outputStr);
     CJsonObject dataObj;
-    dataObj.Set("send_msg", ttySManager.getSendMsg());
+    dataObj.Set("send_msg", ttySManager.GetSendMsg());
     if (ret) {
         dataObj.Set("recv_msg", outputStr);
         dataObj.Set("tips", "");
     } else {
-        dataObj.Set("tips", "open " + ttySManager.getCom() + " fail");
+        dataObj.Set("tips", "open " + ttySManager.GetCom() + " fail");
         dataObj.Set("recv_msg", "");
     }
 

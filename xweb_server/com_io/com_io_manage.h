@@ -76,8 +76,6 @@ public:
 
     bool ChangeComMode(const string &com, const string &mode);
 
-    CJsonObject GetCom
-
 private:
     static ComIoManager *m_pInstance;
 
