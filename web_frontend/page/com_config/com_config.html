@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>串口配置</title>
+    <link rel="stylesheet" href="com_config.css">
+    <script src="../../js/plugin/require/require.js"></script>
+    <script src="com_config.js"></script>
+</head>
+<body>
+<section id="app"
+         class="p-reportTemplate"
+         transition="p-reportTemplate">
+    <div class="p-reportTemplate__right">
+        <div class="p-reportTemplate__right-title u-clearfix" :data-title="i18n.comList">
+            <label class="p-reportTemplate__table-sum">{{tableSum}}</label>
+        </div>
+        <div class="p-reportTemplate__right-content">
+            <div class="p-reportTemplate__table">
+                <div v-el:table></div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="set_com.css">
+    <script src="../../js/plugin/require/require.js" data-main="set_com_main"></script>
+</head>
+<body >
+<section id="app" class="p-warnStrategy" transition="p-warnStrategy">
+    <div class="link-add-basic_box">
+        <form id="linkInfo">
+            <header>
+                <div class="link-basic-item mt10" id="p-link-way" v-for="item in config" v-if="$index < 7">
+                    <span class="p-basic-item_label">
+                        <i class="not-null" v-if="$index !== 0">*</i>
+                        <label >{{ i18n[item.key]}}</label>
+                        <label class="colon">:</label>
+                    </span>
+                    <span class="p-basic-item_input" style="border: 0px;line-height: 30px"  v-if="$index === 0">{{ item.value }}</span>
+                    <input class="validate[required, custom[integer],min[1024],max[65535]] p-basic-item_input" data-prompt-position="topLeft" v-model="item.value" v-if="$index === 4" style="padding-left: 5px">
+                    <span name="" :id="item.key"  class="p-basic-item_select " v-if="$index != 0 && $index != 4"></span>
+                </div>
+
+                <div class="link-basic-item mt10" v-for="item in config" v-if="$index === 7">
+                   <span class="p-basic-item_label"></span>
+
+                    <span class="p-basic-item_input" style="border: 0px;line-height: 30px">
+                        <label class="p-warnStrategy__left-item__option-checkbox">
+                        <input  class="c-checkbox" type="checkbox" id="tc" v-model="item.value" >
+                        <label class="c-checkbox__label" for="tc" style="width: 15px; height: 15px; transform: translateY(-2px);"></label>
+                        <label> {{ i18n[item.key] }}</label>
+                        </label>
+                        </span>
+                        <!--<input  class="c-checkbox" type="checkbox" v-model="item.value" style=" margin-right: 5px">{{ i18n[item.key]}}</span>-->
+                </div>
+            </header>
+        </form>
+        <div class="p-btn-box">
+            <button class="p-link-add-save btn-save" @click="save"> {{ i18n.bc}}</button>
+            <button class="p-link-add-save btn-cancel" @click="cancel"> {{ i18n.qx}}</button>
+        </div>
+    </div>
+</section>
+</body>
+</html>

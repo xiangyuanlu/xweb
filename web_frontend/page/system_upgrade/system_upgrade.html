@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>System Upgrade</title>
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="system_upgrade.css">
+</head>
+<body>
+<section id="app" class="p-reportTemplate system_upgrade" transition="p-reportTemplate" v-cloak>
+    <form id="form1" method="post" enctype="multipart/form-data" style="visibility: hidden;">
+        <input type="file" name="upload_file" id="fileField" size="28" @change="uploadPatch($event)" accept=".tar.gz">
+    </form>
+    <div>
+        <input v-model="file" class="input" type="text" readonly style="height: 30px;width: 260px" />
+        <button class="button" onclick="$('#fileField').click()" :class="disabledUpload?'disabledBtn':''" :disabled="disabledUpload">{{i18n.uploadPackage}}</button>
+        <button class="button" @click="upgradeFn" style="margin-left: 10px;" :class="disabledUpgrade ? 'disabledBtn':''" :disabled="disabledUpgrade">{{i18n.aKeyUpgrade}}</button>
+    </div>
+</section>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="system_upgrade.js"></script>
+</body>
+</html>
