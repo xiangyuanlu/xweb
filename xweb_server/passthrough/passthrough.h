@@ -1,6 +1,7 @@
 #pragma once
 
 #include "utils.h"
+//#include "common/tcp.h"
 
 struct ThroughConfig {
     string com;
@@ -62,5 +63,5 @@ private:
     string m_path;
     string m_sConfig;
     map<string, shared_ptr<ThroughConfig>> m_configs;
-    map<string, shared_ptr<TcpServer>> m_servers;
+    //map<string, shared_ptr<TcpServer>> m_servers;
 };

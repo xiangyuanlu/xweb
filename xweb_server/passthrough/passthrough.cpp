@@ -1,7 +1,6 @@
 #include "passthrough.h"
 #include "common/system.h"
 #include "common/tty.h"
-#include "common/tcp.h"
 #include "common/transfer.h"
 
 PassThrough* PassThrough::m_inst = nullptr;
@@ -125,6 +124,7 @@ string PassThrough::GetConfigString() {
 }
 
 bool PassThrough::initServer() {
+    /*
     for (auto iter = m_configs.begin(); iter != m_configs.end(); iter++) {
         if (iter->second->enable) {
             string &com = iter->first;
@@ -135,5 +135,6 @@ bool PassThrough::initServer() {
             p->StartListen();
             m_servers[com] = p;
         }
-    }
+    }*/
+    return true;
 }
