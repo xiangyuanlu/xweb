@@ -1,5 +1,6 @@
 #include "passthrough.h"
-#include "transfer/transfer.h"
+#include "common/tcp.h"
+#include "common/transfer.h"
 
 PassThrough* PassThrough::m_inst = nullptr;
 mutex PassThrough::m_mutex;

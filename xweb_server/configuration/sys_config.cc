@@ -271,17 +271,26 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
         for (int i = 0; i < multiPartParser.PartCount(); i++) {
             PartParser *parser = multiPartParser.GetPartParser(i);
             if (parser->GetPartType() == Part_Index) {
+                Infof("part %d type:index", i);
                 file_index = parser->Content();
+                if (file_index == "0") {
+                    Infof("its first package, remove unused upgrade.tgz*");
+                    Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/upgrade.tgz*");
+                }
             } else if (parser->GetPartType() == Part_Filename) {
+                Infof("part %d type:filename", i);
                 file_name = parser->Content();
             } else if (parser->GetPartType() == Part_File) {
+                Infof("part %d type:file", i);
                 file_name += "-" + file_index;
                 File::Write("/xbrother/app/" + file_name, parser->Content());
                 Shell::ExecCmdWithoutResult("sync");
             } else if (parser->GetPartType() == Part_End) {
+                Infof("part %d type:end", i);
                 File::Merge("/xbrother/app/", "upgrade.tgz");
             } else {
-                Errorf("part_type: error %d", parser->GetPartType());
+                Errorf("part_type: error %d, rm -rf /xbrother/app/upgrade.tgz-*", parser->GetPartType());
+                Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/upgrade.tgz-*");
             }
         }
     }
@@ -294,6 +303,12 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
 void upgradeHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
     HttpResponse &resp = con.getResponse();
+
+    Errorf("upgradeHandler start");
+    //先检查是否需要合并
+    if (!File::Exist("/xbrother/app/upgrade.tgz")) {
+        File::Merge("/xbrother/app/", "upgrade.tgz");
+    }
 
     if (!File::Exist("/xbrother/app/upgrade.tgz") || !File::Exist("/xbrother/app/install.sh")) {
         Errorf("upgrade.tgz or install.sh not exist");
@@ -315,7 +330,9 @@ void upgradeHandler(const HttpConnPtr &con) {
         //解压
         Shell::ExecCmdWithoutResult("tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/app/");
         //还原配置
-        Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate-bk /xbrother/app/xtemplate");
+        Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate-bk/* /xbrother/app/xtemplate");
+        //删除升级文件
+        Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/upgrade.tgz");
         //安装
         Shell::ExecCmdWithoutResult("sh /xbrother/app/install.sh -i");
     };

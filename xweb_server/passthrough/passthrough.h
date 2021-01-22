@@ -28,7 +28,10 @@ public:
     }
     void SetConfigPath(const string &path);
     void Init();
-    void
+    //更改透传状态
+    void UpdateConfig(const ThroughConfig &config);
+
+
 
 private:
     static PassThrough *m_inst;
@@ -38,5 +41,5 @@ private:
 
 private:
     string m_path;
-    vector<shared_ptr<ThroughConfig>> m_configs;
+    map<string, ThroughConfig> m_mapComToConfig;
 };
