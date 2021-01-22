@@ -16,7 +16,8 @@
 #include "cmdb/cmdb_manager.h"
 #include "auth/auth_manager.h"
 #include "com_io/com_io_manage.h"
-#include "xweb_server/xweb_server.h"
+#include "xweb_server.h"
+#include "passthrough/passthrough.h"
 #include "version.h"
 
 using namespace std;
@@ -147,7 +148,6 @@ int main(int argc, char **argv) {
     // 初始化CMDB
     CmdbManager::Instance()->InitDb(globalCfg["dir_cmdb"]);
     CmdbManager::Instance()->SetXboardAddr(globalCfg["addr_xboard"]);
-    CmdbManager::Instance()->SetXbrokerAddr(globalCfg["addr_xbroker"]);
     CmdbManager::Instance()->SetXnorthAddr(globalCfg["addr_xnorth"]);
 
     //初始化protocols.json 索引文件
@@ -157,6 +157,11 @@ int main(int argc, char **argv) {
     ComIoManager::GetInstance()->Bind(globalCfg["file_com_io"]);
 
     AuthManager::Instance()->Init(globalCfg["file_auth"]);
+
+    PassThrough *passThrough = PassThrough::Inst();
+    string path;
+    JsonConfig::Inst()->GetValue("global", "file_passthrough", path);
+    passThrough->SetConfigPath(path);
 
     MultiBase base(15);
 

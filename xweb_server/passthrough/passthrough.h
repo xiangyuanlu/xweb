@@ -4,8 +4,8 @@
 
 struct ThroughConfig {
     string com;
-    int server_port;
-    int client_count;
+    int port;//tcp 监听端口
+    int count; //tcp 监听最大个数
     string baudrate;
     string stopbits;
     string databits;
@@ -14,6 +14,10 @@ struct ThroughConfig {
     bool enabled;
 };
 
+/*PassThrough
+ * 功能：接收配置更改、状态更改、
+ * 配置文件：
+ */
 class PassThrough {
 public:
     static PassThrough *Inst() {
@@ -27,13 +31,18 @@ public:
         return m_inst;
     }
     void SetConfigPath(const string &path);
-    void Init();
+
+    //更改透传配置
+    bool UpdateConfig(const ThroughConfig &config);
 
     //更改透传状态
-    void UpdateConfig(const ThroughConfig &config);
+    void UpdateStatus(const string &name, bool status);
 
     //获取com的使用状态，xboard根据该接口决定是否开启采集
-    bool GetComStatus(const string &com);
+    bool GetComStatus(const string &com, bool &status);
+
+    //从全集16个串口中选取硬件平台对应的个数，如A02只需要6个，C02需要10个
+    string GetConfigString();
 
 private:
     static PassThrough *m_inst;
@@ -41,9 +50,17 @@ private:
     PassThrough() {}
     ~PassThrough(){}
 
-    bool postComStatus(const string &com);
+    bool parseConfigFile();
+
+    bool postComStatusToXboard(const string &com);
+
+    bool initServer();
+
+    void msgProcess(int port, const string &msg);
 
 private:
     string m_path;
-    map<string, ThroughConfig> m_mapComToConfig;
+    string m_sConfig;
+    map<string, shared_ptr<ThroughConfig>> m_configs;
+    map<string, shared_ptr<TcpServer>> m_servers;
 };
