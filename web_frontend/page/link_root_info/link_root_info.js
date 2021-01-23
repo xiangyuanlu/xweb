@@ -16,6 +16,13 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
         columns: [{
             title: vars.deviceId,
             dataIndex: 'resource_id',
+            width: '4%',
+            render: function render(text) {
+                return '<input type="checkbox" class="c-checkbox" value="' + text + '" name="selectedItem">';
+            }
+        }, {
+            title: vars.deviceId,
+            dataIndex: 'resource_id',
             width: '10%',
             render: function render(text) {
                 var params = '-';
@@ -24,7 +31,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                 }
                 return params;
             }
-        },{
+        }, {
             title: vars.xtmc,
             dataIndex: 'name',
             width: '10%',
@@ -67,7 +74,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
         }, {
             title: vars.params,
             dataIndex: 'transferParams',
-            width: '37%',
+            width: '65%',
             render: function render(text) {
                 var params = '-';
                 if (text) {
@@ -322,6 +329,59 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
             this.sortGroups();
             this.getDeviceNumber();
             this.getSpotNumber();
+        }
+    });
+
+    // 单个勾选 事件
+    $(document).on('click', '[name=selectedItem]', function () {
+        var selectedIds = $('[name=selectedItem]:checked').get().map(function (item) { return $(item).val(); });
+        var isAllSelected = $('[name=selectedItem]:checked').get().length === $('[name=selectedItem]').get().length;
+
+        // 分组
+        var isGroupSelected = $(this).closest('.p-template-status-item').find('[name=selectedItem]:checked').get().length === $(this).closest('.p-template-status-item').find('[name=selectedItem]').get().length;
+        $(this).closest('.p-template-status-item').find('[name=selectedGroupItems]').prop('checked', isGroupSelected);
+
+        // 全选 保存所有勾选数据
+        $('[name=selectedItems]').prop('checked', isAllSelected);
+        if (!selectedIds.length) {
+            // 禁用 批量删除设备 按钮
+            $(window.parent.document).find('#delDevice').prop('disabled', true);
+        } else {
+            $(window.parent.document).find('#delDevice').removeProp('disabled');
+            $(window.parent.document).find('#delDevice').attr('ids', JSON.stringify(selectedIds));
+        }
+    });
+
+    // 分组全选 事件
+    $(document).on('click', '[name=selectedGroupItems]', function (evt) {
+        var isGroupSelected = $(this).prop('checked');
+        $('#' + $(this).val()).find('[name=selectedItem]').each(function (index, item) { $(item).prop('checked', isGroupSelected); });
+
+        var selectedIds = $('[name=selectedItem]:checked').get().map(function (item) { return $(item).val(); });
+        var isAllSelected = $('[name=selectedItem]:checked').get().length === $('[name=selectedItem]').get().length;
+        // 全选 保存所有勾选数据
+        $('[name=selectedItems]').prop('checked', isAllSelected);
+        if (!selectedIds.length) {
+            // 禁用 批量删除设备 按钮
+            $(window.parent.document).find('#delDevice').prop('disabled', true);
+        } else {
+            $(window.parent.document).find('#delDevice').removeProp('disabled');
+            $(window.parent.document).find('#delDevice').attr('ids', selectedIds);
+        }
+    });
+
+    // 全选 事件
+    $(document).on('click', '[name=selectedItems]', function () {
+        var isAllSelected = $(this).prop('checked');
+        $('[name=selectedGroupItems]').each(function (index, item) { $(item).prop('checked', isAllSelected); });
+        $('[name=selectedItem]').each(function (index, item) { $(item).prop('checked', isAllSelected); });
+        var selectedIds = isAllSelected ? $('[name=selectedItem]').get().map(function (item) {return $(item).val();}) : []
+        if (!selectedIds.length) {
+            // 禁用 批量删除设备 按钮
+            $(window.parent.document).find('#delDevice').prop('disabled', true);
+        } else {
+            $(window.parent.document).find('#delDevice').removeProp('disabled');
+            $(window.parent.document).find('#delDevice').attr('ids', selectedIds);
         }
     });
 

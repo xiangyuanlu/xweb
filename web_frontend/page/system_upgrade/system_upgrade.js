@@ -1,8 +1,7 @@
 'use strict';
 
-require(['vue2', 'iview', 'iview/locale', 'jquery', 'jquery-form', 'i18n!page/upgrade/nls/vars', 'simple_dialog', 'alert_dialog', 'fetch', 'ajax_service'], 
-function (Vue, iview, locale, $, jForm, i18n, SimpleDialog, AlertDialog, Fetch, ajaxService) {
-    Vue.use(iview, {locale: locale['default']});
+require(['vue2', 'jquery', 'jquery-form', 'i18n!page/upgrade/nls/vars', 'simple_dialog', 'ajax_service'], 
+function (Vue, $, jForm, i18n, SimpleDialog, ajaxService) {
     var ctx = ctx || '';
     var UPLOAD_URL = '/api/v3/system/sysfile_upload';
     var UPGRADE_URL = '/api/v3/system/upgrade';
@@ -12,8 +11,6 @@ function (Vue, iview, locale, $, jForm, i18n, SimpleDialog, AlertDialog, Fetch, 
         data: {
             i18n: i18n,
             file: '',
-            
-            operateType: 0, // 0--升级，1--回滚
             disabledUpload: false,
             disabledUpgrade: true,
         },
@@ -52,7 +49,7 @@ function (Vue, iview, locale, $, jForm, i18n, SimpleDialog, AlertDialog, Fetch, 
 
     // 上传文件，切片多次上传
     var bytesPerPiece = 2 * 1024 * 1024;
-    var totalNum = 0;
+    // var totalNum = 0;
     function upload () {
         var blob = document.getElementById('fileField').files[0];
         var start = 0;
@@ -112,9 +109,8 @@ function (Vue, iview, locale, $, jForm, i18n, SimpleDialog, AlertDialog, Fetch, 
     // 升级
     function doUpgrade() {
         ajaxService.get(UPGRADE_URL, 30000).then(function (json) {
-            vm.operateType = 0;
             if (json.error_code === "00") {
-                SimpleDialog.success(i18n.uploadSucceed);
+                SimpleDialog.success(i18n.upgradeSuccess);
             } else {
                 SimpleDialog.warning(i18n.upgradeFailed);
             }
@@ -128,20 +124,6 @@ function (Vue, iview, locale, $, jForm, i18n, SimpleDialog, AlertDialog, Fetch, 
                 errText = JSON.parse(err.responseText).error_msg;
             }
             SimpleDialog.error(errText, MAX_TIME);
-        });
-    }
-
-    function fetchData(url, option) {
-        return Fetch(url, option).then(function (response) {
-            if (response.ok) {
-                return response.json();
-            } else {
-                var error = new Error(response.statusText);
-                error.response = response;
-                throw error;
-            }
-        })['catch'](function (error) {
-            return console.error(error);
         });
     }
 });

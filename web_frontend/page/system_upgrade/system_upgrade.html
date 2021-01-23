@@ -9,9 +9,7 @@
 </head>
 <body>
 <section id="app" class="p-reportTemplate system_upgrade" transition="p-reportTemplate" v-cloak>
-    <form id="form1" method="post" enctype="multipart/form-data" style="visibility: hidden;">
-        <input type="file" name="upload_file" id="fileField" size="28" @change="uploadPatch($event)" accept=".tar.gz">
-    </form>
+    <input style="visibility: hidden;" type="file" name="upload_file" id="fileField" size="28" @change="uploadPatch($event)" accept=".tar.gz">
     <div>
         <input v-model="file" class="input" type="text" readonly style="height: 30px;width: 260px" />
         <button class="button" onclick="$('#fileField').click()" :class="disabledUpload?'disabledBtn':''" :disabled="disabledUpload">{{i18n.uploadPackage}}</button>

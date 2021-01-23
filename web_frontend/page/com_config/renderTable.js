@@ -9,11 +9,12 @@ define(['jquery','fetch','alert_dialog', 'underscore', 'util', 'table',  'i18n!p
         order: { startIndex: 1 },
         columns:[
             {title: i18n.mc, dataIndex: 'com'},
-            {title: i18n.btl, dataIndex: 'baudrate'},
-            {title: i18n.tzw, dataIndex: 'stopbits'},
-            {title: i18n.sjw, dataIndex: 'databits'},
             {title: i18n.tcp, dataIndex: 'port'},
-            {title: i18n.lkz, dataIndex: 'flow_control'},
+            {title: i18n.max_count, dataIndex: 'count'},
+            {title: i18n.btl, dataIndex: 'baudrate'},
+            // {title: i18n.tzw, dataIndex: 'stopbits'},
+            // {title: i18n.sjw, dataIndex: 'databits'},
+            // {title: i18n.lkz, dataIndex: 'flow_control'},
             {title: i18n.qyzt, dataIndex: 'enabled', render:function render(text) {
                 return (text === "1") ? i18n.enable: i18n.disable;
             }},
@@ -54,8 +55,8 @@ define(['jquery','fetch','alert_dialog', 'underscore', 'util', 'table',  'i18n!p
                     var _tableData = [];
                     for (var index = 0; index < data.length; index++) {
                         var _item = data[index];
-                        if(comMap['/dev/' + _item.com]){
-                            _item.com = comMap['/dev/' + _item.com];
+                        if(comMap[_item.com]){
+                            _item.com = comMap[_item.com];
                             _tableData.push(_item);
                         }
                     }

@@ -193,7 +193,7 @@ require([
                 fileName: '',
                 fileName2: '',
                 progressModal: false,
-
+                limit_interval: 1000,
                 errorMsg: '',
 
                 progress: 0,
@@ -1140,7 +1140,7 @@ require([
                     }];
                     var transferDialogs = this.configInfo.groups[transferIndex].dialogs;
                     this.updateCurrentDeviceInfo();
-                    this.connectParams = this.deviceInfo.list[0].transfer;
+                    this.connectParams = this.deviceInfo.list[0].protocol + ';' + this.deviceInfo.list[0].transfer + 'limit_interval=' + this.limit_interval;
                     // 校验每一个必填项是否都已经输入完成
                     var checkResult = _this8.checkRequire(this.deviceInfo.list[0].protocol.split(";"), protocolDialogs) && _this8.checkRequire(this.deviceInfo.list[0].transfer.split(";"), transferDialogs);
                     if (!checkResult) {
@@ -1150,7 +1150,8 @@ require([
                     let params = {
                         "board_type" : this.board_type,
                         "transfer": this.deviceInfo.list[0].transfer,
-                        "protocol":this.deviceInfo.list[0].protocol
+                        "protocol": this.deviceInfo.list[0].protocol,
+                        "limit_interval": this.limit_interval
                     };
                     let self = this;
                     ajax.postAsync("/api/v2/driver/setting" , params, 20000).then(function (json) {
@@ -1224,6 +1225,7 @@ require([
                             transfer: 'transfer=' + _this6.driverTemplateInfo.transfer[0],
                             limit_interval: parseInt(_this6.driverTemplateInfo.limit_interval)
                         };
+                        _this6.limit_interval =  _this6.connectParams.indexOf('limit_interval')>-1 ? _this6.connectParams.substr(_this6.connectParams.indexOf('limit_interval')+15) : _this6.driverTemplateInfo.limit_interval;
                         _this6.deviceInfo.list[0] = DeviceItem(defaultObj);
                         _this6.initDetailInfo();
                     } else {

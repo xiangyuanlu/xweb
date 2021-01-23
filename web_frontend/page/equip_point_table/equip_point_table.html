@@ -141,7 +141,7 @@
                     <div class="col-xs-4">
                         <input type="text" readonly :value="debugItem.device_info">
                     </div>
-                    <div class="col-xs-8">
+                    <div class="col-xs-8" :title="connectParams">
                         <input type="text" readonly :value="connectParams">
                     </div>
                 </div>
@@ -191,21 +191,25 @@
             </p>
 
         </Modal>
-        <!--设置参数的ｍｏｄａｌ -->
+        <!--设置参数的 modal -->
         <Modal :title="vars.setParameter" :auto="false" v-model="paramsConfigModal" class-name="paramsConfigModal" width="400" @on-ok="updateParams">
-            <!--协议参数-->
             <form id="linkInfo" class="com-form form-horizontal clearfix">
+                <div class="setParmsTitle">{{ vars.jbxx}}</div>
+                <div class="base-info">
+                    <div class="p-base-item">
+                        <span class="p-base-title"><i class="not-null">* </i> {{vars.cjjg}}： </span>
+                        <input v-model="limit_interval" type="text" class="p-base-input validate[required,custom[integer]]">
+                    </div>
+                </div>
+                <!--协议参数-->
                 <div class="setParmsTitle">{{ vars.protoParam}}</div>
-
                 <div class="protocol-param" v-if="showProtocol">
 
                 </div>
             <!--通信参数-->
                 <div class="setParmsTitle">{{ vars.txcs}}</div>
                     <div class="p-base-item">
-                    <span class="p-base-title"><i class="not-null">* </i>
-                        {{vars.txfs}}：
-                    </span>
+                        <span class="p-base-title"><i class="not-null">* </i> {{vars.txfs}}： </span>
                         <span>
                             <select v-model="connectMethod.current" filterable  class="p-base-input validate[required]" id="deviceNumber" @change="changeConnectMethod">
                                 <option v-for="item in connectMethod.list" :value="item.id" :key="item.id">{{ item.title }}</option>
