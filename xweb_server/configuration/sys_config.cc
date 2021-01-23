@@ -12,6 +12,7 @@
 #include "cmdb/cmdb_manager.h"
 #include "auth/auth_manager.h"
 #include "eeprom/eeprom.h"
+#include "passthrough/passthrough.h"
 
 void snHandler(const HttpConnPtr &con) {
     CJsonObject respObj, contentObj;
@@ -271,17 +272,26 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
         for (int i = 0; i < multiPartParser.PartCount(); i++) {
             PartParser *parser = multiPartParser.GetPartParser(i);
             if (parser->GetPartType() == Part_Index) {
+                Infof("part %d type:index", i);
                 file_index = parser->Content();
+                if (file_index == "0") {
+                    Infof("its first package, remove unused upgrade.tgz*");
+                    Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/upgrade.tgz*");
+                }
             } else if (parser->GetPartType() == Part_Filename) {
+                Infof("part %d type:filename", i);
                 file_name = parser->Content();
             } else if (parser->GetPartType() == Part_File) {
+                Infof("part %d type:file", i);
                 file_name += "-" + file_index;
                 File::Write("/xbrother/app/" + file_name, parser->Content());
                 Shell::ExecCmdWithoutResult("sync");
             } else if (parser->GetPartType() == Part_End) {
+                Infof("part %d type:end", i);
                 File::Merge("/xbrother/app/", "upgrade.tgz");
             } else {
-                Errorf("part_type: error %d", parser->GetPartType());
+                Errorf("part_type: error %d, rm -rf /xbrother/app/upgrade.tgz-*", parser->GetPartType());
+                Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/upgrade.tgz-*");
             }
         }
     }
@@ -294,6 +304,12 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
 void upgradeHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
     HttpResponse &resp = con.getResponse();
+
+    Errorf("upgradeHandler start");
+    //先检查是否需要合并
+    if (!File::Exist("/xbrother/app/upgrade.tgz")) {
+        File::Merge("/xbrother/app/", "upgrade.tgz");
+    }
 
     if (!File::Exist("/xbrother/app/upgrade.tgz") || !File::Exist("/xbrother/app/install.sh")) {
         Errorf("upgrade.tgz or install.sh not exist");
@@ -315,7 +331,9 @@ void upgradeHandler(const HttpConnPtr &con) {
         //解压
         Shell::ExecCmdWithoutResult("tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/app/");
         //还原配置
-        Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate-bk /xbrother/app/xtemplate");
+        Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate-bk/* /xbrother/app/xtemplate");
+        //删除升级文件
+        Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/upgrade.tgz");
         //安装
         Shell::ExecCmdWithoutResult("sh /xbrother/app/install.sh -i");
     };
@@ -731,21 +749,21 @@ void comMsgHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
 
     TtySManager ttySManager;
-    if (!ttySManager.bindParam(content)) {
+    if (!ttySManager.BindParam(content)) {
         Errorf("comMsgHandler, bindParam fail");
         respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
     string outputStr;
-    int ret = ttySManager.send(outputStr);
+    int ret = ttySManager.Send(outputStr);
     CJsonObject dataObj;
-    dataObj.Set("send_msg", ttySManager.getSendMsg());
+    dataObj.Set("send_msg", ttySManager.GetSendMsg());
     if (ret) {
         dataObj.Set("recv_msg", outputStr);
         dataObj.Set("tips", "");
     } else {
-        dataObj.Set("tips", "open " + ttySManager.getCom() + " fail");
+        dataObj.Set("tips", "open " + ttySManager.GetCom() + " fail");
         dataObj.Set("recv_msg", "");
     }
 
@@ -1002,8 +1020,22 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
     }
 }
 
-void passThroughHandler(const HttpConnPtr &con) {
+void passThroughGetHandler(const HttpConnPtr &con) {
+    cout<<"passThroughGetHandler"<<endl;
+    string config = PassThrough::Inst()->GetConfigString();
+    if (config.size() == 0) {
+        Errorf("%s fail", __FUNCTION__);
+        CJsonObject respObj;
+        respObj.SetFail();
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+    con.getResponse().body = Slice(config);
+}
+
+void passThroughPostHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
 }
+

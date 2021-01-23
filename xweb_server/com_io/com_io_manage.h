@@ -18,13 +18,13 @@ public:
 
     ~TtySManager();
 
-    bool bindParam(const string &param);
+    bool BindParam(const string &param);
 
-    bool send(string &outputStr);
+    bool Send(string &outputStr);
 
-    string getSendMsg();
+    string GetSendMsg();
 
-    string getCom();
+    string GetCom();
 
 private:
     void reset();
@@ -84,6 +84,7 @@ private:
     ~ComIoManager();
 
 private:
+
     string m_sConfigFilePath;
     map<string, string> m_mapDi2Mode;
     map<string, string> m_mapAi2Mode; //mode 0-电压型 1-电流型

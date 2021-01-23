@@ -100,4 +100,6 @@ void PoolStatistics(const HttpConnPtr &con);
 void InstanceStatistics(const HttpConnPtr &con);
 void TopSample(const HttpConnPtr &con);
 
+void passThroughGetHandler(const HttpConnPtr &con);
+void passThroughPostHandler(const HttpConnPtr &con);
 #endif

@@ -14,7 +14,6 @@
 #include "xweb_server.h"
 #include "oplog/oplog.h"
 
-
 using namespace std;
 using namespace Poco;
 using namespace std::placeholders;
@@ -207,7 +206,7 @@ int XWebServer::ServerBind(int port) {
 
 
     serverFile("/", globalCfg.at("dir_web_root"));
-    serverFile("/device_template/", globalCfg.at("dir_templates"));
+    serverFile("/device_template/", globalCfg.at("dir_xtemplate"));
     serverFile("/api/v2/system/", globalCfg.at("dir_sys"));
     serverFile("/api/v2/auth/menu/", globalCfg.at("dir_menu"));
 
@@ -219,7 +218,7 @@ int XWebServer::ServerBind(int port) {
     redirect("/", "/page/login/login.html");
 
     // 转发北向接口
-    streamRedirect("/api/v2/configs/xbroker/", globalCfg.at("addr_xbroker"));
+    streamRedirect("/api/v2/configs/xbroker/", globalCfg.at("addr_xnorth"));
 
     //////////////////////////////
     // 直接使用json文件模拟接口
@@ -267,11 +266,11 @@ int XWebServer::ServerBind(int port) {
     server.onPut("/api/v2/system/mode", authDecorate(setHardwareConfigHandler));
 
 
-    server.onGet("/api/v2/system/comlist", jsonFileHandler(globalCfg["dir_templates"] + "/" + "config_sys_com.json"));
+    server.onGet("/api/v2/system/comlist", jsonFileHandler(globalCfg["dir_xtemplate"] + "/" + "config_sys_com.json"));
     server.onPost("/api/v2/tools/com/msg", authDecorate(comMsgHandler));
 
-    server.onGet("/api/v3/system/passthrough", jsonFileHandler(globalCfg["dir_templates"] + "/" + "config_passthrough.json"));
-    server.onPost("/api/v3/system/passthrough", authDecorate(passThroughHandler));
+    server.onGet("/api/v2/system/penetrate/serial", authDecorate(passThroughGetHandler));
+    server.onPost("/api/v2/system/penetrate/serial", authDecorate(passThroughPostHandler));
 
     server.onPost("/api/v2/system/op_record", authDecorate(getOperateRecord));
 

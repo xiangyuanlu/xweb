@@ -40,7 +40,7 @@ void TtySManager::reset() {
     m_sCom = "/dev/ttyS1";
 }
 
-bool TtySManager::bindParam(const string &param) {
+bool TtySManager::BindParam(const string &param) {
     reset();
 
     CJsonObject paramObj(param);
@@ -77,7 +77,7 @@ bool TtySManager::bindParam(const string &param) {
     return true;
 }
 
-bool TtySManager::send(string &outputStr) {
+bool TtySManager::Send(string &outputStr) {
     if (m_sMsg.size() == 0) {
         Errorf("send msg is empty");
         return false;
@@ -213,11 +213,11 @@ bool TtySManager::send(string &outputStr) {
     }
 }
 
-string TtySManager::getSendMsg() {
+string TtySManager::GetSendMsg() {
     return m_sMsg;
 }
 
-string TtySManager::getCom() {
+string TtySManager::GetCom() {
     return m_sCom;
 }
 
