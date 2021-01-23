@@ -4,6 +4,7 @@ define({
         "ssz":"实时值",
         "tslj":"调试连接",
         "linkInfo":"监控系统",
+        "delDevice":"删除设备",
         "createDevice":"创建设备",
         deviceNum: "设备数量",
         spotNum: "测点数量"
@@ -13,6 +14,7 @@ define({
         'ssz': 'Real-time value',
         'tslj': 'Debugging connection',
         "linkInfo":"Centralized monitoring system",
+        "delDevice":"Delete Device",
         "createDevice":"Create Device",
         deviceNum: "Device number",
         spotNum: "Spot number"

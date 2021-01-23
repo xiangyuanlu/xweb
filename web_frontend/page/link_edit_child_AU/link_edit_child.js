@@ -1,9 +1,10 @@
 /**
  * Created by caijinguo on 2016/5/5.
  */
-require(['jquery','tab','i18n!page/link_edit_child_AU/nls/vars'], function($,tab,vars){
+require(['jquery','tab','i18n!page/link_edit_child_AU/nls/vars', 'simple_dialog'], function($, tab, vars, simpleDialog){
     var url = decodeURIComponent(window.location.href);//父窗口地址
     var resource_id = getQueryString(url,"resource_id");
+    var DELETE_DEVICE_URL = "/api/v3/project/device/delete?resource_id=";
     /*解析url获取对应的参数*/
     function getQueryString(url,key) {
         var reValue = "";
@@ -83,9 +84,39 @@ require(['jquery','tab','i18n!page/link_edit_child_AU/nls/vars'], function($,tab
     });
 
     $(".mainDiv_tab").css("border","0");
+    $("#delDevice").text(vars.delDevice);
     $("#createDevice").text(vars.createDevice);
     $("#createDevice").click(function(){
         parent.vm.changeMainContentUrl("../equip_add/equip_add.html?parent_id=project_root");
+    });
+
+    function delDevice (resource_id) {
+        var ret;
+        $.ajax({
+            url: DELETE_DEVICE_URL + resource_id,
+            type: "DELETE",
+            async: false, // 同步删除，避免采集器性能撑不住
+            success: function (data) {
+                if (data.error_code == "00") {
+                    ret = 1;
+                }else{
+                    simpleDialog.error(data.error_msg);
+                }
+            },
+            error: function () {
+                simpleDialog.error(vars.operateFailed);
+            }
+        });
+        return ret;
+    }
+
+    $('#delDevice'). on('click', function (e) {
+        var selectedIds = JSON.parse($(this).attr('ids') || '[]');
+        var ret;
+        selectedIds.map(function (id) {
+            ret = delDevice(id)
+        });
+        parent.parent &&  parent.parent.vm && parent.vm.refreshLinkTreeNodes();
     });
 
     // 监听来源描述

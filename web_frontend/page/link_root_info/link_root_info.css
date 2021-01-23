@@ -56,9 +56,6 @@ div.c-table__tbody tr:first-child {
 .table-thead th:first-child {
   border-left-width: 0; }
 
-.table-thead th:nth-of-type(1) {
-  width: 10%; }
-
 .table-thead th:nth-of-type(7) {
   border-right: none; }
 
