@@ -13,20 +13,22 @@
         <table>
             <thead>
             <tr>
+                <th width="4%"><input type="checkbox" class="c-checkbox" name="selectedItems"></th>
                 <th width="10%">{{ i18n.deviceId }}</th>
                 <th width="10%">{{ i18n.xtmc }}</th>
                 <th width="5%">{{ i18n.status }}</th>
-                <th width="37%">{{ i18n.params }}</th>
+                <th width="65%">{{ i18n.params }}</th>
                 <th width="3%">{{ i18n.cz }}</th>
-                <th width="7px"></th>
+                <th width="10px"></th>
             </tr>
             </thead>
         </table>
     </div>
     <section>
         <template v-for="group in groups">
-            <div class="p-template-status-item">
-                <div class="p-template-status-item_title" @click.stop="toggleTable(group.id)">
+            <div class="p-template-status-item" style="background-color: #ededed;">
+                <input type="checkbox" class="c-checkbox" :value="group.id" name="selectedGroupItems" style="width:4%;margin-left: 2px;">
+                <div class="p-template-status-item_title" @click.stop="toggleTable(group.id)" style="display: inline-block; width: 95%;">
                     <span  class="p-template-status-item_title_text">{{group.title}}</span>
                     <span class="p-template-status-item_title_icon icon-chevron-right"></span>
                 </div>

@@ -1,8 +1,44 @@
-/**
- * Created by xiaozui on 2016/5/4.
- */
 define({
-    'en-us': true,
-    'root': true,
-    'fr-fr': true
+    'en-us': {
+        comList: 'Serial port list',
+        mc: 'Name',
+        sjw: 'Data bit',
+        tzw: 'Stop bit',
+        btl: 'Baud rate',
+        tcp: 'TCP port',
+        max_count: 'Max count',
+        jyfs: 'Verify-mode',
+        lkz:  'Stream-ctrl',
+        qytc: 'Enable transparent transmission.',
+        qx: 'Cancel',
+        bc: 'Save',
+        qyzt: 'status',
+        cz: 'Operation',
+        sz: 'Set',
+        cksz: 'Serial port settings',
+        enable: 'Enable',
+        disable: 'Disable',
+        szsb: 'Set fail com got equipment'
+    },
+    'root': {
+        comList: '串口列表',
+        mc: '名称',
+        sjw: '数据位',
+        tzw: '停止位',
+        btl: '波特率',
+        tcp: 'tcp端口',
+        max_count: '最大数量',
+        jyfs: '校验方式',
+        lkz: '流控制',
+        qytc: '启用透传',
+        qx: '取消',
+        bc: '保存',
+        qyzt: '启用状态',
+        cz: '操作',
+        sz: '设置',
+        cksz: '串口设置',
+        enable: '启用',
+        disable: '未启用',
+        szsb: '设置失败，该串口下已接入设备'
+    }
 });

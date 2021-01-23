@@ -125,7 +125,7 @@ define([
 
         //连接树节点操作项悬浮触发生成。
         this.addHover = function (treeId, treeNode) {
-            if (treeNode.level == 0) {
+            if (treeNode.level === 0 || treeNode.level === 1 || treeNode.level === 2) {
                 var tid = treeNode.tId;
                 var spanObj = $("#" + tid + "_span");
                 if ($("#stop_collect").length > 0) {
@@ -1114,8 +1114,15 @@ define([
                 background: "url('../../images/treeicon/link_stop.png') no-repeat"
             }
         };
-        $("#start_collect").on("click", function () {
+        $("#start_collect").on("click", function (e) {
             var collectArr =  getDeviceList(0);
+            var treeId = $(e.target).closest('li').get(0).id;
+            var node = _self.treeObj.getNodeByTId(treeId);
+            if (node.level === 1) {
+                collectArr = (collectArr || []).filter(function (id) {return node.children.some(function (n) { return n.children.some(function (n) { return n.resource_id === id })})});
+            } else if (node.level === 2) {
+                collectArr = (collectArr || []).filter(function (id) {return node.children.find(function (n) { return n.resource_id === id })});
+            }
             if(collectArr.length == 0){
                 setNodes( _self.treeObj.getNodes(), 1);
             }else{
@@ -1133,11 +1140,18 @@ define([
             }
             $("#linkMenu").hide();
         });
-        $("#stop_collect").on("click", function () {
+        $("#stop_collect").on("click", function (e) {
             var collectArr =  getDeviceList(1);
+            var treeId = $(e.target).closest('li').get(0).id;
+            var node = _self.treeObj.getNodeByTId(treeId);
+            if (node.level === 1) {
+                collectArr = (collectArr || []).filter(function (id) {return node.children.some(function (n) { return n.children.some(function (n) { return n.resource_id === id })})});
+            } else if (node.level === 2) {
+                collectArr = (collectArr || []).filter(function (id) {return node.children.find(function (n) { return n.resource_id === id })});
+            }
             if(collectArr.length == 0){
                 setNodes( _self.treeObj.getNodes(), 0);
-            }else {
+            } else {
                 if (changeLinkArrayCollect(collectArr, 0)) {
                     for (var i = 0; i < collectArr.length; i++) {
                         var treeNode = _self.treeObj.getNodeByParam("resource_id", collectArr[i]);
