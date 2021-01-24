@@ -285,6 +285,7 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
                 Infof("part %d type:file", i);
                 file_name += "-" + file_index;
                 File::Write("/xbrother/app/" + file_name, parser->Content());
+                Errorf("recv file part:%s", file_index.c_str());
                 Shell::ExecCmdWithoutResult("sync");
             } else if (parser->GetPartType() == Part_End) {
                 Infof("part %d type:end", i);
@@ -324,17 +325,36 @@ void upgradeHandler(const HttpConnPtr &con) {
     //等待超时再重启
     auto installHandler = [&]() {
         //先备份配置
+        Errorf("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
         Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
+        Errorf("rm -rf /xbrother/app/xtemplate-bk/plugins");
         Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
         //卸载
+        while (Shell::ProcessExist("syswatch")) {
+            Errorf("killall syswatch");
+            Shell::ExecCmdWithoutResult("killall syswatch");
+        }
+        while (Shell::ProcessExist("xboard")) {
+            Errorf("killall xboard");
+            Shell::ExecCmdWithoutResult("killall xboard");
+        }
+        while (Shell::ProcessExist("xnorth")) {
+            Errorf("killall xnorth");
+            Shell::ExecCmdWithoutResult("killall xnorth");
+        }
+        Errorf("sh /xbrother/app/install.sh -u");
         Shell::ExecCmdWithoutResult("sh /xbrother/app/install.sh -u");
         //解压
+        Errorf("tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/app/");
         Shell::ExecCmdWithoutResult("tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/app/");
         //还原配置
-        Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate-bk/* /xbrother/app/xtemplate");
+        Errorf("cp -r /xbrother/app/xtemplate-bk/* /xbrother/app/xtemplate");
+        Shell::ExecCmdWithoutResult("");
         //删除升级文件
-        Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/upgrade.tgz");
+        Errorf("rm -rf /xbrother/app/upgrade.tgz");
+        Shell::ExecCmdWithoutResult("");
         //安装
+        Errorf("sh /xbrother/app/install.sh -i");
         Shell::ExecCmdWithoutResult("sh /xbrother/app/install.sh -i");
     };
     std::thread installThread(installHandler);
