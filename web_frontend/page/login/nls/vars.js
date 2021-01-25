@@ -18,6 +18,7 @@ define({
         deepBlue: "深空蓝",
         userUnuse : "帐号被禁用！",
         versionNumber: "版本号：",
+        hardwareInfo: "硬件信息：",
         userLogin: "用户登录"
     },
     'en-us': {
@@ -39,6 +40,7 @@ define({
         deepBlue: "Deep blue",
         userUnuse : "User was disbaled！",
         versionNumber: "Version number：",
+        hardwareInfo: "Hardware Info：",
         userLogin: "User Login"
     }
 });
