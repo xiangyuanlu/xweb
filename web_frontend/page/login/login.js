@@ -214,6 +214,7 @@ require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars'], function ($, Vu
             pickedSkin: curTheme,
             loginErrorSign: i18n.loginError,
             version: "",
+            hardware: "",
             pageInfo: pageInfo, // 页面信息
             loginTitleStyle: {},
             loginLogoStyle: {},
@@ -338,6 +339,7 @@ require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars'], function ($, Vu
                     url: url,
                     success: function success(data) {
                         vm.version = data.data.version;
+                        vm.hardware = data.data.hardware || '';
                     },
                     error: function error() {}
                 });
@@ -447,7 +449,7 @@ require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars'], function ($, Vu
         computed: {
             // 登录页的背景图片
             loginBackgroundStyle: function loginBackgroundStyle() {
-                var bgImage = './image/bg2.jpg';
+                var bgImage = './image/bg2.png';
                 if (this.pageInfo.background_image && this.pageInfo.background_image.length > 8) {
                     bgImage = this.pageInfo.background_image;
                 }
