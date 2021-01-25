@@ -1,8 +1,13 @@
-#pragma once
-
-#include "utils.h"
-//#include "common/tcp.h"
-
+#ifndef PASS_THROUGH
+#define PASS_THROUGH
+#include <map>
+#include <memory>
+#include <string>
+#include <mutex>
+#include "common/tcp.h"
+#include "common/log.h"
+#include "common/CJsonObject.h"
+using namespace std;
 struct ThroughConfig {
     string com;
     int port;//tcp 监听端口
@@ -53,9 +58,14 @@ private:
 
     bool parseConfigFile();
 
-    bool postComStatusToXboard(const string &com);
+    //把串口状态通知给采集
+    //bool postComStatusToXboard(const string &com);
 
-    bool initServer();
+    //初始化各监听端口
+    void initServer();
+
+    //更新监听状态
+    void changeServerStatus(const string &com);
 
     void msgProcess(int port, const string &msg);
 
@@ -63,5 +73,6 @@ private:
     string m_path;
     string m_sConfig;
     map<string, shared_ptr<ThroughConfig>> m_configs;
-    //map<string, shared_ptr<TcpServer>> m_servers;
+    map<string, shared_ptr<TcpServer>> m_tcpServers;
 };
+#endif

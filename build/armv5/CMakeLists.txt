@@ -100,7 +100,7 @@ add_subdirectory(${XBOX_PATH}/log log.out)
 add_subdirectory(${XBOX_PATH}/tty tty.out)
 add_subdirectory(${XBOX_PATH}/transfer transfer.out)
 
-set(common_lib algorithm file json config time shell string tcp system http log tty transfer)
+set(common_lib algorithm file json config time shell string tcp system http log transfer tty)
 
 foreach(src ${allSrc})
     if (${src} MATCHES "_test")

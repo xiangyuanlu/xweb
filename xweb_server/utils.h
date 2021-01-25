@@ -9,14 +9,13 @@
 #include <mutex>
 #include <unordered_map>
 #include <map>
+//#include <memory>
 
 #include "handy/handy.h"
-#include "lib/log/log.h"
-
+#include "common/log.h"
 #include "common/string.h"
 #include "common/shell.h"
 #include "common/time.h"
-#include "common/tcp.h"
 #include "common/system.h"
 #include "common/CJsonObject.h"
 #include "common/json_config.h"
@@ -24,7 +23,7 @@
 #include "common/multipart_parser.h"
 
 using namespace handy;
-using namespace xbrother;
+//using namespace xbrother;
 using namespace std;
 
 #define MAX_COM_RECV_LEN 100

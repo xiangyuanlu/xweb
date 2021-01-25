@@ -1,4 +1,4 @@
-#include "passthrough.h"
+#include "passthrough/passthrough.h"
 #include "common/system.h"
 #include "common/tty.h"
 #include "common/transfer.h"
@@ -58,6 +58,8 @@ bool PassThrough::UpdateConfig(const ThroughConfig &config) {
         Errorf("%s fail path none", __FUNCTION__);
         return false;
     }
+
+    //打开配置文件
     CJsonObject root_obj;
     root_obj.ParseFile(m_path);
     int com_count = root_obj["data"].GetArraySize();
@@ -73,6 +75,8 @@ bool PassThrough::UpdateConfig(const ThroughConfig &config) {
         Errorf("%s fail: not found /dev/ttyS%d in %s, com_count:%d", __FUNCTION__, index, m_path.c_str(), com_count);
         return false;
     }
+
+    //更新配置信息
     root_obj["data"][index].Set("port", config.port);
     root_obj["data"][index].Set("count", config.count);
     root_obj["data"][index].Set("baudrate", config.baudrate);
@@ -82,8 +86,12 @@ bool PassThrough::UpdateConfig(const ThroughConfig &config) {
     root_obj["data"][index].Set("flow_control", config.flow_control);
     root_obj["data"][index].Set("enabled", config.enabled);
 
+    //保存配置
     root_obj.SaveFile(m_path);
+    //重新解析配置到内存
     parseConfigFile();
+    //根据端口的新配置，更改监听状态
+    changeServerStatus(config.com);
     return true;
 }
 
@@ -123,18 +131,43 @@ string PassThrough::GetConfigString() {
     return dest_obj.ToString();
 }
 
-bool PassThrough::initServer() {
-    /*
+void PassThrough::initServer() {
     for (auto iter = m_configs.begin(); iter != m_configs.end(); iter++) {
-        if (iter->second->enable) {
-            string &com = iter->first;
-            shared_ptr <TcpServer> p = make_share<TcpServer>();
-            p->SetParam(iter->second->port, iter->second->count);
-            TcpRecvProcess recv_process = std::bind(&Test::update, this, _1, _2);
-            p->SetCallback(recv_process);
-            p->StartListen();
-            m_servers[com] = p;
+        if (iter->second->enabled) {
+            auto &com = iter->first;
+            if (m_tcpServers.find(com) == m_tcpServers.end()) {
+                shared_ptr<TcpServer> p = make_shared<TcpServer>();
+                p->SetParam(iter->second->port, iter->second->count);
+                TcpRecvProcess recv_process = std::bind(&PassThrough::msgProcess, this, _1, _2);
+                p->SetCallback(recv_process);
+                p->StartListen();
+                m_tcpServers[com] = p;
+                Infof("%s not have %s, new it and start listen", __FUNCTION__, com.c_str());
+            } else {
+                Infof("%s has %s, start listen", __FUNCTION__, com.c_str());
+                m_tcpServers[com]->StartListen();
+            }
         }
-    }*/
-    return true;
+    }
+    return;
+}
+
+void PassThrough::changeServerStatus(const string &com) {
+    if (m_tcpServers.find(com) == m_tcpServers.end()) {
+        shared_ptr<TcpServer> p = make_shared<TcpServer>();
+        p->SetParam(m_configs[com]->port, m_configs[com]->count);
+        TcpRecvProcess recv_process = std::bind(&PassThrough::msgProcess, this, _1, _2);
+        p->SetCallback(recv_process);
+        m_tcpServers[com] = p;
+        return;
+    }
+    if (m_configs[com]->enabled == true) {
+        m_tcpServers[com]->StartListen();
+    } else {
+        m_tcpServers[com]->StopListen();
+    }
+}
+
+void PassThrough::msgProcess(int port, const string &msg) {
+
 }

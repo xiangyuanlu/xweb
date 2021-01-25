@@ -8,7 +8,7 @@
 #include <handy/handy.h>
 #include <glog/logging.h>
 
-#include "lib/log/log.h"
+#include "common/log.h"
 #include "common/json_config.h"
 #include "common/file.h"
 #include "common/system.h"
@@ -17,7 +17,6 @@
 #include "auth/auth_manager.h"
 #include "com_io/com_io_manage.h"
 #include "xweb_server.h"
-#include "passthrough/passthrough.h"
 #include "version.h"
 
 using namespace std;
@@ -157,12 +156,6 @@ int main(int argc, char **argv) {
     ComIoManager::GetInstance()->Bind(globalCfg["file_com_io"]);
 
     AuthManager::Instance()->Init(globalCfg["file_auth"]);
-
-    PassThrough *passThrough = PassThrough::Inst();
-    string path;
-    JsonConfig::Inst()->GetValue("global", "file_passthrough", path);
-    passThrough->SetConfigPath(path);
-
     MultiBase base(15);
 
     int xwebPort = 80;

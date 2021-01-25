@@ -12,7 +12,7 @@
 #include "cmdb/cmdb_manager.h"
 #include "auth/auth_manager.h"
 #include "eeprom/eeprom.h"
-#include "passthrough/passthrough.h"
+//#include "passthrough/passthrough.h"
 
 void snHandler(const HttpConnPtr &con) {
     CJsonObject respObj, contentObj;
@@ -1042,14 +1042,14 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
 
 void passThroughGetHandler(const HttpConnPtr &con) {
     cout<<"passThroughGetHandler"<<endl;
-    string config = PassThrough::Inst()->GetConfigString();
+/*    string config = PassThrough::Inst()->GetConfigString();
     if (config.size() == 0) {
         Errorf("%s fail", __FUNCTION__);
         CJsonObject respObj;
         respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
-    }
+    }*/
     con.getResponse().body = Slice(config);
 }
 
