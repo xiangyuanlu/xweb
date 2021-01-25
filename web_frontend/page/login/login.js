@@ -447,7 +447,7 @@ require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars'], function ($, Vu
         computed: {
             // 登录页的背景图片
             loginBackgroundStyle: function loginBackgroundStyle() {
-                var bgImage = './image/bg2.jpg';
+                var bgImage = './image/bg2.png';
                 if (this.pageInfo.background_image && this.pageInfo.background_image.length > 8) {
                     bgImage = this.pageInfo.background_image;
                 }
