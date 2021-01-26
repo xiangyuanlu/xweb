@@ -1,5 +1,5 @@
-#ifndef PASS_THROUGH
-#define PASS_THROUGH
+#pragma once
+
 #include <map>
 #include <memory>
 #include <string>
@@ -73,6 +73,5 @@ private:
     string m_path;
     string m_sConfig;
     map<string, shared_ptr<ThroughConfig>> m_configs;
-    map<string, shared_ptr<TcpServer>> m_tcpServers;
+    map<string, shared_ptr<XTcpServer>> m_tcpServers;
 };
-#endif

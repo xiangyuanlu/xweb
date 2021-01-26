@@ -53,7 +53,7 @@ bool PassThrough::parseConfigFile() {
 }
 
 bool PassThrough::UpdateConfig(const ThroughConfig &config) {
-    Errorf("%s", __FUNCTION__);
+    Errorf("PassThrough %s", __FUNCTION__);
     if (m_path.size() == 0) {
         Errorf("%s fail path none", __FUNCTION__);
         return false;
@@ -61,18 +61,22 @@ bool PassThrough::UpdateConfig(const ThroughConfig &config) {
 
     //打开配置文件
     CJsonObject root_obj;
-    root_obj.ParseFile(m_path);
+    if (!root_obj.ParseFile(m_path)) {
+        Errorf("parse file fail:%s", m_path);
+        return false;
+    }
     int com_count = root_obj["data"].GetArraySize();
+    cout <<"com count:"<<com_count<<endl;
     int index;
     for (int index = 1; index <= com_count; index++) {
-        string com = "/dev/ttyS" + to_string(index);
+        cout<<"index:"<<index<<endl;
         CJsonObject &obj = root_obj["data"][index];
         if (obj("com") == config.com) {
             break;
         }
     }
     if (index > com_count) {
-        Errorf("%s fail: not found /dev/ttyS%d in %s, com_count:%d", __FUNCTION__, index, m_path.c_str(), com_count);
+        Errorf("%s fail: not found ttyS%d in %s, com_count:%d", __FUNCTION__, index, m_path.c_str(), com_count);
         return false;
     }
 
@@ -99,35 +103,38 @@ string PassThrough::GetConfigString() {
     int ttys_count = Tty::GetTtysCount();
     Errorf("%s ttys_count:%d", __FUNCTION__, ttys_count);
     CJsonObject dest_obj;
-    dest_obj.Set("error_code", "00");
-    dest_obj.Set("error_msg", "Succeed");
     dest_obj.AddEmptySubArray("data");
 
     if (!parseConfigFile()) {
         Errorf("%s parseConfigFile fail", __FUNCTION__);
-        return "";
+        return dest_obj.ToString();
     }
     int array_size = m_configs.size();
     int min_count = (ttys_count < array_size) ? ttys_count : array_size;
-
-    for (int index = 0; index < min_count; index++) {
-        string key = "/dev/ttyS" + to_string(index + 1);
+    if (min_count == 0) {
+        Errorf("%s fail min_count == 0");
+        return dest_obj.ToString();
+    }
+    for (int index = 1; index <= min_count; index++) {
+        string key = "ttyS" + to_string(index);
         if (m_configs.find(key) != m_configs.end()) {
             CJsonObject obj;
-            auto p = m_configs["/dev/ttyS" + to_string(index + 1)];
-            obj.Set("com", p->com);
-            obj.Set("port", p->port);
-            obj.Set("count", p->count);
-            obj.Set("baudrate", p->baudrate);
-            obj.Set("databits", p->databits);
-            obj.Set("stopbits", p->stopbits);
-            obj.Set("parity", p->parity);
-            obj.Set("flow_control", p->flow_control);
-            obj.Set("enabled", p->enabled);
+            obj.Set("com", m_configs[key]->com);
+            obj.Set("port", m_configs[key]->port);
+            obj.Set("count", m_configs[key]->count);
+            obj.Set("baudrate", m_configs[key]->baudrate);
+            obj.Set("databits", m_configs[key]->databits);
+            obj.Set("stopbits", m_configs[key]->stopbits);
+            obj.Set("parity", m_configs[key]->parity);
+            obj.Set("flow_control", m_configs[key]->flow_control);
+            obj.Set("enabled", m_configs[key]->enabled);
 
             dest_obj["data"].Add(obj);
+            Errorf("add key:%s", key.c_str());
         }
     }
+    dest_obj.Set("error_code", "00");
+    dest_obj.Set("error_msg", "Succeed");
     return dest_obj.ToString();
 }
 
@@ -136,7 +143,7 @@ void PassThrough::initServer() {
         if (iter->second->enabled) {
             auto &com = iter->first;
             if (m_tcpServers.find(com) == m_tcpServers.end()) {
-                shared_ptr<TcpServer> p = make_shared<TcpServer>();
+                shared_ptr<XTcpServer> p = make_shared<XTcpServer>();
                 p->SetParam(iter->second->port, iter->second->count);
                 TcpRecvProcess recv_process = std::bind(&PassThrough::msgProcess, this, _1, _2);
                 p->SetCallback(recv_process);
@@ -154,7 +161,7 @@ void PassThrough::initServer() {
 
 void PassThrough::changeServerStatus(const string &com) {
     if (m_tcpServers.find(com) == m_tcpServers.end()) {
-        shared_ptr<TcpServer> p = make_shared<TcpServer>();
+        shared_ptr<XTcpServer> p = make_shared<XTcpServer>();
         p->SetParam(m_configs[com]->port, m_configs[com]->count);
         TcpRecvProcess recv_process = std::bind(&PassThrough::msgProcess, this, _1, _2);
         p->SetCallback(recv_process);

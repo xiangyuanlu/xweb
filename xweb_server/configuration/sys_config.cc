@@ -12,8 +12,7 @@
 #include "cmdb/cmdb_manager.h"
 #include "auth/auth_manager.h"
 #include "eeprom/eeprom.h"
-//#include "passthrough/passthrough.h"
-#include "common/system.h"
+#include "passthrough/passthrough.h"
 
 void snHandler(const HttpConnPtr &con) {
     CJsonObject respObj, contentObj;
@@ -1051,20 +1050,50 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
 }
 
 void passThroughGetHandler(const HttpConnPtr &con) {
-    cout<<"passThroughGetHandler"<<endl;
-/*    string config = PassThrough::Inst()->GetConfigString();
+    string config = PassThrough::Inst()->GetConfigString();
     if (config.size() == 0) {
         Errorf("%s fail", __FUNCTION__);
         CJsonObject respObj;
         respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
-    }*/
+    }
+    Errorf("config:%s", config.c_str());
+    Errorf("%s passThroughGetHandler ok", __FUNCTION__);
     con.getResponse().body = Slice(config);
 }
 
 void passThroughPostHandler(const HttpConnPtr &con) {
+    string content = con.getRequest().getBody().toString();
+    Errorf("content:%s", content.c_str());
+    CJsonObject req_obj(content);
     CJsonObject respObj;
+
+    ThroughConfig new_config;
+    bool ret = req_obj.Get("com", new_config.com);
+    ret &= req_obj.Get("port", new_config.port);
+    ret &= req_obj.Get("count", new_config.count);
+    ret &= req_obj.Get("baudrate", new_config.baudrate);
+    ret &= req_obj.Get("stopbits", new_config.stopbits);
+    ret &= req_obj.Get("databits", new_config.databits);
+    ret &= req_obj.Get("parity", new_config.parity);
+    ret &= req_obj.Get("flow_control", new_config.flow_control);
+    ret &= req_obj.Get("enabled", new_config.enabled);
+    if (!ret) {
+        Errorf("PassThrough UpdateConfig Get enabled fail");
+        respObj.SetFail();
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+    ret = PassThrough::Inst()->UpdateConfig(new_config);
+    if (!ret) {
+        Errorf("PassThrough UpdateConfig fail");
+        respObj.SetFail();
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+
+    Errorf("%s update config success");
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
 }
