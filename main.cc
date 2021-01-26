@@ -173,7 +173,7 @@ int main(int argc, char **argv) {
     XWebServer xcmdbServer(&base);
     xcmdbServer.ServerBind(xcmdbPort);
 
-    System::SetMenuFile();
+    System::SetSystemFile();
 
     Signal::signal(SIGTERM, [&] {
         Infof("recved signal exit");

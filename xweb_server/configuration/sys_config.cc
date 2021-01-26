@@ -13,6 +13,7 @@
 #include "auth/auth_manager.h"
 #include "eeprom/eeprom.h"
 //#include "passthrough/passthrough.h"
+#include "common/system.h"
 
 void snHandler(const HttpConnPtr &con) {
     CJsonObject respObj, contentObj;
@@ -835,11 +836,20 @@ void itemsHandler(const HttpConnPtr &con) {
 
 void versionHandler(const HttpConnPtr &con) {
     CJsonObject data;
-    data.Set(XwebLabel::VERSION, "V300R004C00");
+    string au_version = getenv("AU_VERSION");
+    string hardware = "";
+    if (System::GetMachineType() == "RBC02") {
+        hardware = "彩虹C02";
+    } else if (System::GetMachineType() == "RBA02") {
+        hardware = "彩虹A02";
+    } else {
+        Errorf("wrong hardware info");
+    }
+    data.Set(XwebLabel::VERSION, au_version);
+    data.Set(XwebLabel::HARDWARE, hardware);
 
     CJsonObject respObj;
     respObj.SetSucceedWithData(XwebLabel::DATA, data);
-
     con.getResponse().body = Slice(respObj.ToString());
 }
 
