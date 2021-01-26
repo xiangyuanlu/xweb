@@ -260,6 +260,15 @@ void sysVersionInfoHandler(const HttpConnPtr &con) {
 void recvUpgradeFileHandler(const HttpConnPtr &con) {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
+    float f_available = System::AvailableStorage("home", "M");
+    Infof("%s available space: %f",__FUNCTION__, f_available);
+    if (f_available <= 25) {
+        CJsonObject respObj;
+        respObj.Add("error_code", "-99");
+        respObj.Add("error_msg", "No enough space");
+        resp.body = Slice(respObj.ToString());
+        return;
+    }
 
     if (req.method == "POST") { // 处理文件上传
         auto contentType = req.getHeader("content-type");
@@ -316,6 +325,19 @@ void upgradeHandler(const HttpConnPtr &con) {
         Errorf("upgrade.tgz or install.sh not exist");
         respObj.SetFail();
         resp.body = Slice(respObj.ToString());
+        return;
+    }
+
+    //判断升级包是否合法
+    Shell::ExecCmdWithoutResult("mkdir /tmp/upgrade/");
+    Shell::ExecCmdWithoutResult("tar -xzf /xbrother/app/upgrade.tgz -C /tmp/upgrade/");
+    if (!File::Exist("/tmp/upgrade/xweb/xweb") || !File::Exist("/tmp/upgrade/xboard/bin/xboard") || !File::Exist("/tmp/upgrade/syswatch/syswatch")) {
+        CJsonObject respObj;
+        respObj.Add("error_code", "-99");
+        respObj.Add("error_msg", "Update package error");
+        resp.body = Slice(respObj.ToString());
+        Shell::ExecCmdWithoutResult("rm -rf /tmp/upgrade");
+        Shell::ExecCmdWithoutResult("rm /xbrother/app/upgrade.tgz");
         return;
     }
 
