@@ -55,8 +55,8 @@ define(['jquery','fetch','alert_dialog', 'underscore', 'util', 'table',  'i18n!p
                     var _tableData = [];
                     for (var index = 0; index < data.length; index++) {
                         var _item = data[index];
-                        if(comMap[_item.com]){
-                            _item.com = comMap[_item.com];
+                        if(comMap['/dev/' + _item.com]){
+                            _item.com = comMap['/dev/' + _item.com];
                             _tableData.push(_item);
                         }
                     }

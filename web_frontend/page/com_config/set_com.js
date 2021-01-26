@@ -4,7 +4,7 @@
 
 'use strict';
 
-define(['vue','jquery', 'simple_dialog', 'i18n!page/com_config/nls/vars', 'input_select_box','fetch','validationEngine','validationEngineLang'], 
+require(['vue','jquery', 'simple_dialog', 'i18n!page/com_config/nls/vars', 'input_select_box','fetch','validationEngine','validationEngineLang'], 
 function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, validationEngineLang) {
     language(i18n);
     var index = /index=(\w+)/.exec(document.URL)[1];
@@ -17,7 +17,6 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
             jyfs: [],
             lkz: []
     };
-    console.log(212)
     var json = {};
     var config_ui_ComTransfer = [];
     var mapParity = {};
@@ -30,6 +29,7 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
             stopbits: '',
             databits: '',
             port: '',
+            count: '',
             flow_control: '',
             enabled: '',
             record_index: index,
@@ -41,7 +41,8 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
                 { key: 'tcp', value: ''},
                 { key: 'jyfs', value: ''},
                 { key: 'lkz', value: ''},
-                { key: 'qytc', value: false}
+                { key: 'qytc', value: false},
+                { key: 'count', value: '1'},
             ]
         },
         ready: function ready() {
@@ -91,7 +92,8 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
     //上传配置数据
     function putConfig(Vue) {
         var url = '/api/v2/system/penetrate/serial';
-        var parity = {};
+        //var parity = {};
+        var parity = 'None';
         for( var key in mapParity) {
             if (mapParity[key] === Vue.config[5].value) parity = key;
         }
@@ -103,7 +105,8 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
                 "parity": parity,
                 "flow_control": Vue.config[6].value,
                 "port": Vue.config[4].value,
-                "enabled":Vue.config[7].value ? "1" : "0"
+                "enabled":Vue.config[7].value ? true : false,
+                "count": Vue.config[8].value
         };
         //改com名称
         var comMap = {};
@@ -121,17 +124,8 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
             }
         }
 
-        // var option = {
-        //     method: 'PUT',
-        //     headers: {
-        //         'Accept': 'application/json',
-        //         'Content-Type': 'application/json'
-        //     },
-        //     body: json
-        // };
-        //fetchData(url, option);
         $.ajax({
-            type : "PUT",
+            type : "POST",
             url: url,
             dataType : "json",
             async: false,
@@ -160,7 +154,9 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
         Vue.config[4].value = record[Vue.record_index].port;
         Vue.config[5].value = record[Vue.record_index].parity;
         Vue.config[6].value = record[Vue.record_index].flow_control;
-        Vue.config[7].value = record[Vue.record_index].enabled === "0" ? false : true;
+        //Vue.config[7].value = record[Vue.record_index].enabled === "0" ? false : true;
+        Vue.config[7].value = record[Vue.record_index].enabled;
+        Vue.config[8].value = record[Vue.record_index].enabled;
     }
 
     //创建并初始化可编辑的下拉框
@@ -213,6 +209,22 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
         };
         new inputSelectBox(option);
         $("#btl").find(".inputClass").attr("readonly", "true");
+
+        //监听最大连接数
+        temp = [];
+        for (var i =0; i < myOptions.countOpts.length; i++) {
+            var item = {};
+            item.optionsId = myOptions.countOpts[i];
+            item.optionsName = myOptions.countOpts[i];
+            temp.push(item);
+        }
+        option = {
+            optionObjs: temp,
+            parentsDiv:'#count'
+        };
+        new inputSelectBox(option);
+        $("#count").find(".inputClass").attr("readonly", "true");
+
         //校验方式
         temp = [];
         for (var i =0; i < myOptions.jyfs.length; i++) {
@@ -270,8 +282,10 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
             url : url,
             async: false,
             success : function(json) {
-                json = json.groups[0].dialogs[0].params;
+                let group = (json.groups||[]).find(group => group.id === 'transfer')
+                json = (group.dialogs||[]).find(d => d.id === 'ComTransfer').params;
                 config_ui_ComTransfer = json;
+                myOptions.countOpts = ['1', '2', '3', '4', '5'];
                 for(var i = 0; i < json.length; i++) {
                     if (json[i].key === 'baudrate') {
                         myOptions.btl = json[i].value.split(',');
@@ -299,53 +313,5 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
                 }
             }
         });
-
-        // fetchData(url, option).then(
-        //     function (json) {
-        //         json = json.groups[0].dialogs[0].params;
-        //         config_ui_ComTransfer = json;
-        //         for(var i = 0; i < json.length; i++) {
-        //             if (json[i].key === 'baudrate') {
-        //                 myOptions.btl = json[i].value.split(',');
-        //             }
-        //             if (json[i].key === 'databits') {
-        //                 myOptions.sjw = json[i].value.split(',');
-        //             }
-        //             if (json[i].key === 'stopbits') {
-        //                 myOptions.tzw = json[i].value.split(',');
-        //             }
-        //             if (json[i].key === 'parity') {
-        //                 var mapArray = json[i].value.split(',');
-        //                 for (var m = 0; m < mapArray.length; m++) {
-        //                     var temp = mapArray[m].split(':');
-        //                     mapParity[temp[0]] = temp[1];
-        //                 }
-        //
-        //                 for( var item in mapParity) {
-        //                     myOptions.jyfs.push(mapParity[item]);
-        //                 }
-        //             }
-        //             if (json[i].key === 'flow_control') {
-        //                 myOptions.lkz = json[i].value.split(',');
-        //             }
-        //         }
-        //     }
-        // );
-    }
-
-    function fetchData(url, option) {
-        return Fetch(url, option)
-            .then(function(response) {
-                if (response.ok) {
-                    return response.json();
-                } else {
-                    var error = new Error(response.statusText);
-                    error.response = response;
-                    throw error;
-                }
-            })
-            .catch(function (error) {
-                return console.error(error);
-            });
     }
 });
