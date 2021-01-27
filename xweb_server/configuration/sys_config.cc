@@ -260,6 +260,7 @@ void sysVersionInfoHandler(const HttpConnPtr &con) {
 void recvUpgradeFileHandler(const HttpConnPtr &con) {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
+
     float f_available = System::AvailableStorage("home", "M");
     Infof("%s available space: %f",__FUNCTION__, f_available);
     if (f_available <= 25) {
@@ -332,6 +333,7 @@ void upgradeHandler(const HttpConnPtr &con) {
     Shell::ExecCmdWithoutResult("mkdir /tmp/upgrade/");
     Shell::ExecCmdWithoutResult("tar -xzf /xbrother/app/upgrade.tgz -C /tmp/upgrade/");
     if (!File::Exist("/tmp/upgrade/xweb/xweb") || !File::Exist("/tmp/upgrade/xboard/bin/xboard") || !File::Exist("/tmp/upgrade/syswatch/syswatch")) {
+        Errorf("%s Update package error");
         CJsonObject respObj;
         respObj.Add("error_code", "-99");
         respObj.Add("error_msg", "Update package error");
@@ -340,47 +342,49 @@ void upgradeHandler(const HttpConnPtr &con) {
         Shell::ExecCmdWithoutResult("rm /xbrother/app/upgrade.tgz");
         return;
     }
+    Shell::ExecCmdWithoutResult("rm -rf /tmp/upgrade");
 
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
 
+    Shell::ExecCmdWithoutResult("reboot");
     //等待超时再重启
-    auto installHandler = [&]() {
+    //auto installHandler = [&]() {
         //先备份配置
-        Errorf("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
-        Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
-        Errorf("rm -rf /xbrother/app/xtemplate-bk/plugins");
-        Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
+        //Errorf("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
+        //Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
+        //Errorf("rm -rf /xbrother/app/xtemplate-bk/plugins");
+        //Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
         //卸载
-        while (Shell::ProcessExist("syswatch")) {
-            Errorf("killall syswatch");
-            Shell::ExecCmdWithoutResult("killall syswatch");
-        }
-        while (Shell::ProcessExist("xboard")) {
-            Errorf("killall xboard");
-            Shell::ExecCmdWithoutResult("killall xboard");
-        }
-        while (Shell::ProcessExist("xnorth")) {
-            Errorf("killall xnorth");
-            Shell::ExecCmdWithoutResult("killall xnorth");
-        }
-        Errorf("sh /xbrother/app/install.sh -u");
-        Shell::ExecCmdWithoutResult("sh /xbrother/app/install.sh -u");
+        //while (Shell::ProcessExist("syswatch")) {
+            //Errorf("killall syswatch");
+            //Shell::ExecCmdWithoutResult("killall syswatch");
+        //}
+        //while (Shell::ProcessExist("xboard")) {
+            //Errorf("killall xboard");
+            //Shell::ExecCmdWithoutResult("killall xboard");
+        //}
+        //while (Shell::ProcessExist("xnorth")) {
+            //Errorf("killall xnorth");
+            //Shell::ExecCmdWithoutResult("killall xnorth");
+        //}
+        //Errorf("sh /xbrother/app/install.sh -u");
+        //Shell::ExecCmdWithoutResult("sh /xbrother/app/install.sh -u");
         //解压
-        Errorf("tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/app/");
-        Shell::ExecCmdWithoutResult("tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/app/");
+        //Errorf("tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/app/");
+        //Shell::ExecCmdWithoutResult("tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/app/");
         //还原配置
-        Errorf("cp -r /xbrother/app/xtemplate-bk/* /xbrother/app/xtemplate");
-        Shell::ExecCmdWithoutResult("");
+        //Errorf("cp -r /xbrother/app/xtemplate-bk/* /xbrother/app/xtemplate");
+        //Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate-bk/* /xbrother/app/xtemplate");
         //删除升级文件
-        Errorf("rm -rf /xbrother/app/upgrade.tgz");
-        Shell::ExecCmdWithoutResult("");
+        //Errorf("rm -rf /xbrother/app/upgrade.tgz");
+        //Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/upgrade.tgz");
         //安装
-        Errorf("sh /xbrother/app/install.sh -i");
-        Shell::ExecCmdWithoutResult("sh /xbrother/app/install.sh -i");
-    };
-    std::thread installThread(installHandler);
-    installThread.detach();
+        //Errorf("sh /xbrother/app/install.sh -i");
+        //Shell::ExecCmdWithoutResult("sh /xbrother/app/install.sh -i");
+    //};
+    //std::thread installThread(installHandler);
+    //installThread.detach();
 }
 
 void backupExportHandler(const HttpConnPtr &con) {
