@@ -823,6 +823,10 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
             // 智能填充按钮的点击事件
             smartFillEvent: function smartFillEvent() {
                 var _this9 = this;
+                if (!$('#linkInfo').validationEngine('validate')) {
+                    simpleDialog.warning(i18n.btxfirst);
+                    return;
+                }
 
                 AlertDialog.confirmBox({
                     title: i18n.prompt,
