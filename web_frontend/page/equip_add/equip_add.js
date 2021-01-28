@@ -785,7 +785,7 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                     'alertText': i18n.tszf
                 };
                 $.validationEngineLanguage.allRules["onlyNumber"] = {
-                    'regex': /^[1-9]\d*$/,
+                    'regex': /^[0-9]\d*$/,
                     'alertText': i18n.onlyNumber
                 };
                 $("#deviceNumber").validationEngine({
