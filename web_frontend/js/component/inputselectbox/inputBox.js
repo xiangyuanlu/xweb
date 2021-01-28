@@ -17,7 +17,7 @@ define(['css!js/component/inputselectbox/inputselectbox.css'], function () {
             return p + '<div class="optionClass" id="' + c.optionsId + '" data-id="' + c.optionsId + '">' + c.optionsName + '</div>';
         }, '');
 
-        return '\n            <div class="outDivClass" tabindex="0">\n                <div class="inputSelectClass">\n                    <input class="inputClass" type="text" optionidlabel="" value="">\n                    <div class="trangleClass"></div>\n                </div>\n                <div class="selectClass">\n                    ' + optionsHtml + '\n                </div>\n            </div>\n        ';
+        return '\n            <div class="outDivClass" tabindex="0">\n                <div class="inputSelectClass">\n                    <input class="inputClass" type="text" optionidlabel="" autocomplete="off" value="">\n                    <div class="trangleClass"></div>\n                </div>\n                <div class="selectClass">\n                    ' + optionsHtml + '\n                </div>\n            </div>\n        ';
     }
 
     function initEvent(oContainer, callback) {

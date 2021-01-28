@@ -7,7 +7,12 @@ define({
         "delDevice":"删除设备",
         "createDevice":"创建设备",
         deviceNum: "设备数量",
-        spotNum: "测点数量"
+        spotNum: "测点数量",
+        mustChoose: '请先选择记录!',
+        prompt: '删除确认',
+        deleteContent: '确定删除以下勾选设备吗？',
+        confirm: '删除',
+        cancel: '取消'
     },
     'en-us': {
         'ljcs': 'Connection parameter',
@@ -17,6 +22,11 @@ define({
         "delDevice":"Delete Device",
         "createDevice":"Create Device",
         deviceNum: "Device number",
-        spotNum: "Spot number"
+        spotNum: "Spot number",
+        mustChoose: 'Please choose records first!',
+        prompt: 'Delete Prompt',
+        deleteContent: 'Are You sure to delete what you choose？',
+        confirm: 'Delete',
+        cancel: 'Cancel'
     }
 });

@@ -55,7 +55,7 @@ define(["jquery", 'css!js/component/inputselectbox/inputselectbox.css'], functio
             titleHtml += '<div class="outDivClass">';
             titleHtml += '<div class="inputSelectClass" style="position:relative;">';
             //titleHtml += '<div class="inputClass" contenteditable="true"   ></div>';
-            titleHtml += '<input class="inputClass" type="text" optionIdlabel = "" value=""/>';
+            titleHtml += '<input class="inputClass" type="text" optionIdlabel = "" autocomplete="off" value=""/>';
             titleHtml += '<div class="trangleClass" ></div>';
             titleHtml += '</div>';
             titleHtml += '<div class="selectClass" ></div>';

@@ -1,7 +1,7 @@
 /**
  * Created by caijinguo on 2016/5/5.
  */
-require(['jquery','tab','i18n!page/link_edit_child_AU/nls/vars', 'simple_dialog'], function($, tab, vars, simpleDialog){
+require(['jquery','tab','i18n!page/link_edit_child_AU/nls/vars', 'simple_dialog', 'alert_dialog'], function($, tab, vars, simpleDialog, alertDialog){
     var url = decodeURIComponent(window.location.href);//父窗口地址
     var resource_id = getQueryString(url,"resource_id");
     var DELETE_DEVICE_URL = "/api/v3/project/device/delete?resource_id=";
@@ -112,11 +112,25 @@ require(['jquery','tab','i18n!page/link_edit_child_AU/nls/vars', 'simple_dialog'
 
     $('#delDevice'). on('click', function (e) {
         var selectedIds = JSON.parse($(this).attr('ids') || '[]');
-        var ret;
-        selectedIds.map(function (id) {
-            ret = delDevice(id)
+        if (selectedIds.length < 1) {
+            simpleDialog.warning(vars.mustChoose);
+        }
+
+        alertDialog.confirmBox({
+            title: vars.prompt,
+            detail: vars.deleteContent, //显示的提示信息，可以传入html字符串
+            confirm: vars.confirm, //确认按钮文本默认确定
+            cancel: vars.cancel, //取消按钮文本默认不展示
+            confirmFn: function confirmFn() {
+                return;
+                var ret;
+                selectedIds.map(function (id) {
+                    ret = delDevice(id)
+                });
+                parent.parent &&  parent.parent.vm && parent.vm.refreshLinkTreeNodes();
+            }
         });
-        parent.parent &&  parent.parent.vm && parent.vm.refreshLinkTreeNodes();
+        
     });
 
     // 监听来源描述
