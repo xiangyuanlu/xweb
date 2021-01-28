@@ -102,8 +102,8 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
                 "baudrate": Vue.config[3].value,
                 "databits": Vue.config[1].value,
                 "stopbits": Vue.config[2].value,
-                "parity": parity,
-                "flow_control": Vue.config[6].value,
+                "parity": Number(parity||0),
+                "flow_control": Number(Vue.config[6].value||0),
                 "port": Vue.config[4].value,
                 "enabled":Vue.config[7].value ? true : false,
                 "count": Vue.config[8].value
