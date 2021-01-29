@@ -43,6 +43,7 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
                 { key: 'lkz', value: ''},
                 { key: 'qytc', value: false},
                 { key: 'count', value: '1'},
+                { key: 'timeout', value: ''}
             ]
         },
         ready: function ready() {
@@ -64,7 +65,7 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
             save: function save() {
                 for (var index in this.config) {
                     //编辑下拉框不能vue绑定，故要手动取值，其它输入项直接绑定的vue
-                    if (index === "0" || index === "4" || index === "7") continue;
+                    if (index === "0" || index === "4" || index === "7" || index === "9") continue;
                     this.config[index].value = $('#'+ this.config[index].key).find(".inputClass").val();
                 }
                 if (isNaN(this.config[1].value) || parseInt(this.config[1].value) <= 0 || this.config[1].value.indexOf('.') > 0) {
@@ -106,7 +107,8 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
                 "flow_control": Vue.config[6].value,
                 "port": Number(Vue.config[4].value||0),
                 "enabled":Vue.config[7].value ? 1 : 0,
-                "count": Number(Vue.config[8].value||0)
+                "count": Number(Vue.config[8].value||0),
+                "timeout": Number(Vue.config[9].value||0)
         };
         //改com名称
         var comMap = {};
@@ -159,6 +161,7 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
         //Vue.config[7].value = item.enabled === "0" ? false : true;
         Vue.config[7].value = item.enabled;
         Vue.config[8].value = item.count;
+        Vue.config[9].value = item.timeout;
     }
 
     //创建并初始化可编辑的下拉框
@@ -171,10 +174,8 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
             item.optionsName = myOptions.sjw[i];
             temp.push(item);
         }
-
         var option = {
             optionObjs: temp,
-            //optionObjs:[{myOptionsId : "8", myOptionsName : "8"}, {myOptionsId : "5", myOptionsName : "5"}, {myOptionsId : "6", myOptionsName : "6"}, {myOptionsId : "7", myOptionsName : "7"},{myOptionsId : "8", myOptionsName : "8"}],
             parentsDiv:'#sjw'
         };
         new inputSelectBox(option);
@@ -189,7 +190,6 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
         }
         option = {
             optionObjs: temp,
-            //optionObjs:[{myOptionsId : "1", myOptionsName : "1"}, {myOptionsId : "1.5", myOptionsName : "1.5"}, {myOptionsId : "2", myOptionsName : "2"}],
             parentsDiv:'#tzw'
         };
 
@@ -206,7 +206,6 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
         }
         option = {
             optionObjs: temp,
-            //optionObjs:[{myOptionsId : "9600", myOptionsName : "9600"}, {myOptionsId : "11260", myOptionsName : "11260"}],
             parentsDiv:'#btl'
         };
         new inputSelectBox(option);
@@ -237,7 +236,6 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
         }
         option = {
             optionObjs: temp,
-            //optionObjs:[{myOptionsId : "无校验", myOptionsName : "无校验"}, {myOptionsId : "奇偶校验", myOptionsName : "奇偶校验"}],
             parentsDiv:'#jyfs'
         };
         new inputSelectBox(option);
@@ -253,7 +251,6 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
         }
         option = {
             optionObjs: temp,
-            //optionObjs:[{myOptionsId : "None", myOptionsName : "None"}, {myOptionsId : "有", myOptionsName : "有"}],
             parentsDiv:'#lkz'
         };
         new inputSelectBox(option);
