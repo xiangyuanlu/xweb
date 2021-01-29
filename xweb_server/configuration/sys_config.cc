@@ -1100,6 +1100,9 @@ void passThroughPostHandler(const HttpConnPtr &con) {
     ret &= req_obj.Get("databits", new_config.databits);
     ret &= req_obj.Get("parity", new_config.parity);
     ret &= req_obj.Get("flow_control", new_config.flow_control);
+    if (!req_obj.Get("timeout", new_config.timeout)) {
+        new_config.timeout = 1000;
+    }
     ret &= req_obj.Get("enabled", new_config.enabled);
     if (!ret) {
         Errorf("PassThrough UpdateConfig Get enabled fail");

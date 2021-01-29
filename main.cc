@@ -16,6 +16,7 @@
 #include "cmdb/cmdb_manager.h"
 #include "auth/auth_manager.h"
 #include "com_io/com_io_manage.h"
+#include "passthrough/passthrough.h"
 #include "xweb_server.h"
 #include "version.h"
 
@@ -148,6 +149,13 @@ int main(int argc, char **argv) {
     CmdbManager::Instance()->InitDb(globalCfg["dir_cmdb"]);
     CmdbManager::Instance()->SetXboardAddr(globalCfg["addr_xboard"]);
     CmdbManager::Instance()->SetXnorthAddr(globalCfg["addr_xnorth"]);
+
+    //初始化端口透传
+    string path;
+    if (JsonConfig::Inst()->GetValue("global", "file_passthrough", path)) {
+        PassThrough::Inst()->SetConfigPath(path);
+        PassThrough::Inst()->Init();
+    }
 
     //初始化protocols.json 索引文件
     CmdbManager::Instance()->InitProtocolsJsonFile(globalCfg["dir_protocol"], globalCfg["file_protocols"]);

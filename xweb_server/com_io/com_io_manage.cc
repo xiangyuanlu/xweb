@@ -163,7 +163,8 @@ bool TtySManager::Send(string &outputStr) {
     if (m_sRecvCodeType == "0") {
         //输出编码方式 0--HEX  1--ASCII
         char *b = new char[sendLength * 3 + 1];
-        String::ToHexString((unsigned char *) pMsgSend, sendLength, b, true);
+        String::ToHexCharArray((unsigned char *) pMsgSend, sendLength, b, true);
+
         m_sMsg.clear();
         m_sMsg.append(b, 0, sendLength * 3);
         *(b + sendLength * 3) = '\0';
