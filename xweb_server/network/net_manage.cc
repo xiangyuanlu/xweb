@@ -94,8 +94,10 @@ bool NetManager::SearchInterface(const string &ethString, S_NetConfig &netConfig
     }
     string cmd = "ifconfig -a " + netConfig.m_sInterfaceId + " | grep HWaddr | awk -F 'HWaddr ' '{print $2}'";
     string result;
-    if (!Shell::ExecCmdWithResultNoEndl(cmd, result)) {
+    if (Shell::ExecCmdWithResultNoEndl(cmd, result)) {
         netConfig.m_sHwaddr = result;
+    } else {
+        Errorf("%s %s: cannot get mac addr", __FUNCTION__, netConfig.m_sInterfaceId.c_str());
     }
 
     netConfig.m_sDhcp = "0";
