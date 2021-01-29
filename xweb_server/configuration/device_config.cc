@@ -67,6 +67,7 @@ void updateDeviceHandler(const HttpConnPtr &con) {
         obj[XwebLabel::DEVICES][i].Get(XwebLabel::RESOURCE_ID, tmp);
         rescIds += tmp + " ";
     }
+    content = String::Replace(content, "COM", "/dev/ttyS");
     if (!CmdbManager::Instance()->UpdateDevices(content)) {
         respObj.SetFail();
         OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", (content.find("virtual") == string::npos) ? "更改设备参数" : "设置虚拟设备", getClientIp(con), rescIds, "失败");
