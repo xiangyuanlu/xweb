@@ -93,20 +93,20 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
     function putConfig(Vue) {
         var url = '/api/v2/system/penetrate/serial';
         //var parity = {};
-        var parity = 'None';
+        var parity = '';
         for( var key in mapParity) {
             if (mapParity[key] === Vue.config[5].value) parity = key;
         }
         var json = {
                 "com": Vue.config[0].value,
-                "baudrate": Vue.config[3].value,
-                "databits": Vue.config[1].value,
-                "stopbits": Vue.config[2].value,
+                "baudrate": Number(Vue.config[3].value||0),
+                "databits": Number(Vue.config[1].value||0),
+                "stopbits": Number(Vue.config[2].value||0),
                 "parity": parity,
                 "flow_control": Vue.config[6].value,
-                "port": Vue.config[4].value,
-                "enabled":Vue.config[7].value ? true : false,
-                "count": Vue.config[8].value
+                "port": Number(Vue.config[4].value||0),
+                "enabled":Vue.config[7].value ? 1 : 0,
+                "count": Number(Vue.config[8].value||0)
         };
         //改com名称
         var comMap = {};
@@ -147,16 +147,18 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
 
     //加载页面传递数据
     function loadPageData(Vue) {
-        Vue.config[0].value = record[Vue.record_index].com;
-        Vue.config[1].value = record[Vue.record_index].databits;
-        Vue.config[2].value = record[Vue.record_index].stopbits;
-        Vue.config[3].value = record[Vue.record_index].baudrate;
-        Vue.config[4].value = record[Vue.record_index].port;
-        Vue.config[5].value = record[Vue.record_index].parity;
-        Vue.config[6].value = record[Vue.record_index].flow_control;
-        //Vue.config[7].value = record[Vue.record_index].enabled === "0" ? false : true;
-        Vue.config[7].value = record[Vue.record_index].enabled;
-        Vue.config[8].value = record[Vue.record_index].enabled;
+        var item = record[Vue.record_index];
+        Vue.config[0].value = item.com;
+        Vue.config[1].value = item.databits;
+        Vue.config[2].value = item.stopbits;
+        Vue.config[3].value = item.baudrate;
+        Vue.config[4].value = item.port;
+
+        Vue.config[5].value = item.parity;
+        Vue.config[6].value = item.flow_control;
+        //Vue.config[7].value = item.enabled === "0" ? false : true;
+        Vue.config[7].value = item.enabled;
+        Vue.config[8].value = item.count;
     }
 
     //创建并初始化可编辑的下拉框

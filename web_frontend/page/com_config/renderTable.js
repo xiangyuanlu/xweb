@@ -10,13 +10,13 @@ define(['jquery','fetch','alert_dialog', 'underscore', 'util', 'table',  'i18n!p
         columns:[
             {title: i18n.mc, dataIndex: 'com'},
             {title: i18n.tcp, dataIndex: 'port'},
-            {title: i18n.max_count, dataIndex: 'count'},
+            {title: i18n.count, dataIndex: 'count'},
             {title: i18n.btl, dataIndex: 'baudrate'},
             // {title: i18n.tzw, dataIndex: 'stopbits'},
             // {title: i18n.sjw, dataIndex: 'databits'},
             // {title: i18n.lkz, dataIndex: 'flow_control'},
             {title: i18n.qyzt, dataIndex: 'enabled', render:function render(text) {
-                return (text === "1") ? i18n.enable: i18n.disable;
+                return text == '1' ? i18n.enable: i18n.disable;
             }},
             {title: i18n.cz, dataIndex: '', render:function render(text) {
                 var str =  '<a href="#" class="setCom" data-index='+ curIndex + '>' + i18n.sz + '</a>';

@@ -382,6 +382,11 @@ require(['jquery',
             confirm: function confirm() {
                 var self = this;
                 var reg = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/;
+                
+                if (self.ip3 == '0' || self.ip3 == '255') {
+                    simpleDialog.warning(i18n.ipWarn);
+                    return;
+                }
                 if (this.paramMethod.current == "0") {
                     self._ip = [self.ip0, self.ip1, self.ip2, self.ip3].join('.');
                     self._mask = [self.mask0, self.mask1, self.mask2, self.mask3].join('.');
