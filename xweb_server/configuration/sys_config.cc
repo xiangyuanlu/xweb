@@ -634,8 +634,14 @@ void setNetworkInfoHandler(const HttpConnPtr &con) {
     NetManager netManager;
     int cur_status = netManager.GetBondStatus();
     result = netManager.SetNetConfig(netConfig, status) ? "成功" : "失败";
-    if (status >= 0 && status != cur_status) {
-        text = "更改网络及bond状态";
+    if (status != cur_status) {
+        if (status == 1) {
+            text = "打开IP Bonding";
+        } else if (status == 0) {
+            text = "关闭IP Bonding";
+        } else {
+            Errorf("%s status(%d) error", __FUNCTION__, status);
+        }
     } else {
         text = "更改网络";
     }
