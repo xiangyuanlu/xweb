@@ -511,7 +511,7 @@ void getSysTimeHandler(const HttpConnPtr &con) {
     JsonConfig::Inst()->GetModule("global", globalCfg);
     string time_zone_file = globalCfg.at("file_time_zone");
     string time_zone_number;
-    if (Time::GetTimeZone(time_zone_file, time_zone_number)) {
+    if (!Time::GetTimeZone(time_zone_file, time_zone_number)) {
         Errorf("timezone error: %s", time_zone_number.c_str());
     }
     dataObj.Set("time_zone", time_zone_number);
