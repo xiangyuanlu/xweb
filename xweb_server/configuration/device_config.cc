@@ -532,8 +532,10 @@ void spotCountHandler(const HttpConnPtr &con) {
     int spotCnt = 0;
     for (auto &device : devices) {
         int n = 0;
-        if (!CmdbManager::Instance()->GetReadSpotCntByDeviceTypeFromDriverTable(device.m_sDeviceType, n)) {
+        if (CmdbManager::Instance()->GetReadSpotCntByDeviceTypeFromDriverTable(device.m_sDeviceType, n)) {
             spotCnt += n;
+        } else {
+            Errorf("%s get read spot count from cmdb fail", __FUNCTION__);
         }
     }
     respObj.AddEmptySubObject(XwebLabel::DATA);
