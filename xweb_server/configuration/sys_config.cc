@@ -388,6 +388,7 @@ void upgradeHandler(const HttpConnPtr &con) {
 }
 
 void backupExportHandler(const HttpConnPtr &con) {
+    Infof(__FUNCTION__);
     HttpResponse &resp = con.getResponse();
     string strDateTime = Time::GetSystemTime();
     string strTemp = String::Strip(String::Strip(strDateTime, "-"), ":");
@@ -402,13 +403,16 @@ void backupExportHandler(const HttpConnPtr &con) {
     Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
     Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
     Shell::ExecCmdWithoutResult("cp /xbrother/app/xboard/config/xtsdb.json /xbrother/app/xtemplate-bk");
-    Shell::ExecCmdWithoutResult("cd /xbrother/app && tar -czf /tmp/backup_"+strExpDate+".tgz xtemplate-bk");
+    Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate-bk /tmp/xtemplate");
+    Shell::ExecCmdWithoutResult("cd /tmp && tar -czf backup_"+strExpDate+".tgz xtemplate");
     con.sendFile("/tmp/backup_" + strExpDate + ".tgz");
     Shell::ExecCmdWithoutResult("rm -rf /tmp/backup_" + strExpDate + ".tgz");
+    Shell::ExecCmdWithoutResult("rm -rf /tmp/xtemplate");
     OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份导出", "成功", "");
 }
 
 void backupImportHandler(const HttpConnPtr &con) {
+    Infof(__FUNCTION__);
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
 
@@ -430,8 +434,6 @@ void backupImportHandler(const HttpConnPtr &con) {
 
     //xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
     Shell::ExecCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /xbrother/app/");
-    Shell::ExecCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /tmp");
-    Shell::ExecCmdWithoutResult("rm -rf /tmp/backup.tgz");
 
     //恢复文件
     Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate/xtsdb.json /xbrother/app/xboard/config/ ");
