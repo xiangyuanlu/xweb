@@ -89,8 +89,10 @@ add_subdirectory(${XBOX_PATH}/http http.out)
 add_subdirectory(${XBOX_PATH}/log log.out)
 add_subdirectory(${XBOX_PATH}/tty tty.out)
 add_subdirectory(${XBOX_PATH}/transfer transfer.out)
+add_subdirectory(${XBOX_PATH}/com com.out)
+add_subdirectory(${XBOX_PATH}/serial_to_net serial_to_net.out)
 
-set(common_lib algorithm file json config time shell string tcp system http log transfer tty)
+set(common_lib algorithm file json config time shell string tcp system http log transfer tty com serial_to_net)
 
 foreach(src ${allSrc})
     if (${src} MATCHES "_test")

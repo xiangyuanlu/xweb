@@ -810,14 +810,14 @@ void comMsgHandler(const HttpConnPtr &con) {
         return;
     }
     string outputStr;
-    int ret = ttySManager.Send(outputStr);
+    bool ret = ttySManager.Send(outputStr);
     CJsonObject dataObj;
     dataObj.Set("send_msg", ttySManager.GetSendMsg());
     if (ret) {
         dataObj.Set("recv_msg", outputStr);
         dataObj.Set("tips", "");
     } else {
-        dataObj.Set("tips", "open " + ttySManager.GetCom() + " fail");
+        dataObj.Set("tips", "串口 " + ttySManager.GetCom() + " 打开失败");
         dataObj.Set("recv_msg", "");
     }
 
@@ -1084,7 +1084,7 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
 }
 
 void passThroughGetHandler(const HttpConnPtr &con) {
-    string config = PassThrough::Inst()->GetConfigString();
+    string config = PassThrough::Inst()->GetConfig();
     if (config.size() == 0) {
         Errorf("%s fail", __FUNCTION__);
         CJsonObject respObj;
@@ -1092,14 +1092,13 @@ void passThroughGetHandler(const HttpConnPtr &con) {
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
-    Errorf("config:%s", config.c_str());
-    Errorf("%s passThroughGetHandler ok", __FUNCTION__);
+    Infof("%s passThroughGetHandler ok", __FUNCTION__);
     con.getResponse().body = Slice(config);
 }
 
 void passThroughPostHandler(const HttpConnPtr &con) {
     string content = con.getRequest().getBody().toString();
-    Errorf("content:%s", content.c_str());
+    Infof("%s, content:%s", __FUNCTION__, content.c_str());
     CJsonObject req_obj(content);
     CJsonObject respObj;
 
@@ -1117,20 +1116,20 @@ void passThroughPostHandler(const HttpConnPtr &con) {
     }
     ret &= req_obj.Get("enabled", new_config.enabled);
     if (!ret) {
-        Errorf("PassThrough UpdateConfig Get enabled fail");
+        Errorf("%s Get enabled fail", __FUNCTION__);
         respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
     ret = PassThrough::Inst()->UpdateConfig(new_config);
     if (!ret) {
-        Errorf("PassThrough UpdateConfig fail");
+        Errorf("%s fail", __FUNCTION__);
         respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
 
-    Errorf("%s update config success");
+    Errorf("%s update config success", __FUNCTION__);
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
 }

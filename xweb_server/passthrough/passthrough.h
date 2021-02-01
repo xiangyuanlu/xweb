@@ -39,31 +39,49 @@ public:
         return m_inst;
     }
 
-    void SetConfigPath(const string &path);
+    //设置配置路径
+    void SetConfigPath(const string &path) {
+        m_path = path;
+    }
 
+    //初始化
     void Init();
 
     //更改透传配置
     bool UpdateConfig(const ThroughConfig &config);
 
     //从全集16个串口中选取硬件平台对应的个数，如A02只需要6个，C02需要10个
-    string GetConfigString();
+    string GetConfig();
 
 private:
     static PassThrough *m_inst;
     static mutex m_mutex;
-    PassThrough() {}
-    ~PassThrough(){}
+    PassThrough() {
+        m_configs.clear();
+        m_servers.clear();
+    }
+    ~PassThrough(){
+        m_configs.clear();
+        m_servers.clear();
+    }
 
+    //将配置从文件解析到内存中
+    bool configFileToMemory();
 
-    bool parseConfigFile();
+    //把内存的配置信息保存到文件中
+    bool configMemoryToFile();
 
     //更改透传状态
-    bool updateStatus(const string &name);
+    bool updateSerialToNetStatus(const string &name);
+
+    int comIndex(const string &com) {
+        int index = stoi(com.substr(4, string::npos));
+        return index;
+    }
 
 private:
     string m_path;
     string m_sConfig;
-    map<string, shared_ptr<ThroughConfig>> m_configs;
-    map<string, shared_ptr<SerialToNet>> m_servers;
+    map<string, shared_ptr<ThroughConfig>> m_configs;//com to config，只保存最小可用的配置
+    map<string, shared_ptr<SerialToNet>> m_servers;//com to SerialToNet
 };

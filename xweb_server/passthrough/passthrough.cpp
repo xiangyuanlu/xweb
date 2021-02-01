@@ -3,6 +3,7 @@
 #include "common/string.h"
 #include "common/tty.h"
 #include "common/transfer.h"
+#include "common/shell.h"
 
 PassThrough* PassThrough::m_inst = nullptr;
 mutex PassThrough::m_mutex;
@@ -24,25 +25,18 @@ mutex PassThrough::m_mutex;
 map<string, int> map_flowcontrol;
 map<string, int> map_parity;
 
-
-//设置配置文件，并解析配置文件
-void PassThrough::SetConfigPath(const string &path) {
-    m_path = path;
-    parseConfigFile();
-}
-
 //解析配置文件的内容，到内存中
-bool PassThrough::parseConfigFile() {
+bool PassThrough::configFileToMemory() {
     Errorf("%s path %s", __FUNCTION__, m_path.c_str());
     if (m_path.size() == 0) {
-        Errorf("%s fail path none", __FUNCTION__);
+        Errorf("%s fail: path none", __FUNCTION__);
         return false;
     }
     CJsonObject root_obj;
     root_obj.ParseFile(m_path);
     CJsonObject com_array = root_obj["data"];
     if (com_array.GetArraySize() == 0) {
-        Errorf("%s has no com", m_path.c_str());
+        Errorf("%s fail: has no com", m_path.c_str());
         return false;
     }
     //清空已有配置，生成新的配置
@@ -51,16 +45,21 @@ bool PassThrough::parseConfigFile() {
     int ttys_count = Tty::GetTtysCount();
     int min_count = (ttys_count < array_size) ? ttys_count : array_size;
     if (min_count == 0) {
-        Errorf("%s fail min_count == 0");
+        Errorf("%s fail: min_count == 0");
         return false;
     }
 
-    for (int i = 0; i < min_count; i++) {
+    for (int i = 0; i < com_array.GetArraySize(); i++) {
         CJsonObject obj = com_array[i];
+        string com = obj("com");
+        int index = comIndex(com);
+        if (index > min_count) {
+            Infof("%s not add com:%s", __FUNCTION__, com.c_str());
+            continue;
+        }
         shared_ptr<ThroughConfig> p = make_shared<ThroughConfig>();
-        bool ret = obj.Get("com", p->com);
-        if (!ret) Errorf("com error");
-        ret &= obj.Get("port", p->port);
+        p->com = com;
+        bool ret = obj.Get("port", p->port);
         if (!ret) Errorf("port error");
         ret &= obj.Get("count", p->count);
         if (!ret) Errorf("count error");
@@ -75,15 +74,57 @@ bool PassThrough::parseConfigFile() {
         ret &= obj.Get("flow_control", p->flow_control);
         if (!ret) Errorf("flow_control error");
         ret &= obj.Get("timeout", p->timeout);
+        p->timeout = (p->timeout > 0) ? p->timeout : 1000;
         if (!ret) Errorf("timeout error");
         ret &= obj.Get("enabled", p->enabled);
         if (!ret) {
-            Errorf("%s is illegal", m_path.c_str());
+            Errorf("%s fail: %s is illegal", __FUNCTION__, m_path.c_str());
             m_configs.clear();
             return false;
         }
+        p->enabled = (p->enabled == 1) ? 1 : 0;
         m_configs[p->com] = p;
     }
+    return true;
+}
+
+bool PassThrough::configMemoryToFile() {
+    Infof("%s start", __FUNCTION__);
+    if (m_configs.empty()) {
+        Errorf("%s fail: configs is empty", __FUNCTION__);
+        return false;
+    }
+    if (m_path.size() == 0) {
+        Errorf("%s fail path none", __FUNCTION__);
+        return false;
+    }
+    CJsonObject root_obj;
+    root_obj.ParseFile(m_path);
+    CJsonObject &com_array = root_obj["data"];
+    if (com_array.GetArraySize() == 0) {
+        Errorf("%s fail: has no com", m_path.c_str());
+        return false;
+    }
+
+    //遍历文件中的所有配置，与内存中的配置检查，检查文件中哪个需要更新
+    for (int i = 0; i < com_array.GetArraySize(); i++) {
+        string com = com_array[i]("com");
+        if (m_configs.find(com) != m_configs.end()) {
+            CJsonObject &obj = com_array[i];
+            obj.Set("port", m_configs[com]->port);
+            obj.Set("count", m_configs[com]->count);
+            obj.Set("parity", m_configs[com]->parity);
+            obj.Set("flow_control", m_configs[com]->flow_control);
+            obj.Set("baudrate", m_configs[com]->baudrate);
+            obj.Set("databits", m_configs[com]->databits);
+            obj.Set("stopbits", m_configs[com]->stopbits);
+            obj.Set("timeout", m_configs[com]->timeout);
+            m_configs[com]->enabled = m_configs[com]->enabled >= 1 ? 1 : 0;//确保enable只有0 和 1两种情况
+            obj.Set("enabled", m_configs[com]->enabled);
+        }
+    }
+    bool ret = root_obj.SaveFile(m_path);
+    Shell::ExecCmdWithoutResult("sync");
     return true;
 }
 
@@ -93,116 +134,85 @@ bool PassThrough::UpdateConfig(const ThroughConfig &config) {
         Errorf("%s fail path none", __FUNCTION__);
         return false;
     }
-
-    //打开配置文件
-    CJsonObject root_obj;
-    if (!root_obj.ParseFile(m_path)) {
-        Errorf("parse file fail:%s", m_path);
-        return false;
-    }
-    int com_count = root_obj["data"].GetArraySize();
-    int index;
-    for (index = 0; index < com_count; index++) {//ttyS从1开始增
-        CJsonObject &obj = root_obj["data"][index];
-        if (obj("com") == config.com) {
-            break;
-        }
-    }
-    if (index > com_count) {
-        Errorf("%s fail: not found ttyS%d in %s, com_count:%d", __FUNCTION__, index, m_path.c_str(), com_count);
+    if (config.port > 65535) {
+        Errorf("%s fail: config.port:%d > 65535", __FUNCTION__, config.port);
         return false;
     }
 
-    //更新配置信息
-    root_obj["data"][index].Set("port", config.port);
-    root_obj["data"][index].Set("count", config.count);
-    root_obj["data"][index].Set("baudrate", config.baudrate);
-    root_obj["data"][index].Set("databits", config.databits);
-    root_obj["data"][index].Set("stopbits", config.stopbits);
-    root_obj["data"][index].Set("parity", config.parity);
-    root_obj["data"][index].Set("flow_control", config.flow_control);
-    root_obj["data"][index].Set("enabled", config.enabled);
-
-    //保存配置
-    if (!root_obj.SaveFile(m_path)) {
-        Errorf("%s save config fail", __FUNCTION__);
+    string com = config.com;
+    if (m_configs.find(com) == m_configs.end()) {
+        Errorf("%s fail: cannot found com:%s", __FUNCTION__, com.c_str());
         return false;
     }
 
-    //重新解析配置到内存
-    if (!parseConfigFile()) {
-        Errorf("%s parseConfigFile fail", __FUNCTION__);
-        return false;
+    //检查是否需要更新配置文件
+    if (m_configs[com]->port == config.port && m_configs[com]->count == config.count && m_configs[com]->timeout == config.timeout
+        && m_configs[com]->parity == config.parity && m_configs[com]->flow_control == config.flow_control
+        && m_configs[com]->baudrate == config.baudrate && m_configs[com]->databits == config.databits
+        && m_configs[com]->stopbits == config.stopbits && m_configs[com]->enabled == config.enabled) {
+        Errorf("%s: %s config is same, not need update", __FUNCTION__, com.c_str());
+        return true;
     }
+    //更新配置到内存
+    m_configs[com]->port = config.port;
+    m_configs[com]->count = config.count > 0 ? config.count : 1; //保证最小接入个数
+    m_configs[com]->parity = config.parity;
+    m_configs[com]->flow_control = config.flow_control;
+    m_configs[com]->baudrate = config.baudrate;
+    m_configs[com]->databits = config.databits;
+    m_configs[com]->stopbits = config.stopbits;
+    m_configs[com]->timeout = config.timeout > 0 ? config.timeout : 1000;
+    m_configs[com]->enabled = config.enabled >= 1 ? 1 : 0; //确保写入只有0 和 1两种情况
+    Errorf("%s %s enabled:%d", __FUNCTION__, com.c_str(), m_configs[com]->enabled);
+
+    //保存配置文件
+    configMemoryToFile();
 
     //根据端口的新配置，更改监听状态
-    if (!updateStatus(config.com)) {
-        Errorf("%s updateStatus fail", __FUNCTION__);
+    if (!updateSerialToNetStatus(config.com)) {
         return false;
     }
     return true;
 }
 
-string PassThrough::GetConfigString() {
+//从内存取配置
+string PassThrough::GetConfig() {
     int ttys_count = Tty::GetTtysCount();
-    Errorf("%s ttys_count:%d", __FUNCTION__, ttys_count);
+    Infof("%s ttys_count:%d", __FUNCTION__, ttys_count);
     CJsonObject dest_obj;
     dest_obj.AddEmptySubArray("data");
-
-    if (!parseConfigFile()) {
-        Errorf("%s parseConfigFile fail", __FUNCTION__);
-        return dest_obj.ToString();
-    }
-    int array_size = m_configs.size();
-    int min_count = (ttys_count < array_size) ? ttys_count : array_size;
-    if (min_count == 0) {
-        Errorf("%s fail min_count == 0");
-        return dest_obj.ToString();
-    }
-    for (int index = 1; index <= min_count; index++) {
-        string key = "ttyS" + to_string(index);
-        if (m_configs.find(key) != m_configs.end()) {
-            CJsonObject obj;
-            obj.Set("com", m_configs[key]->com);
-            obj.Set("port", m_configs[key]->port);
-            obj.Set("count", m_configs[key]->count);
-            obj.Set("baudrate", m_configs[key]->baudrate);
-            obj.Set("databits", m_configs[key]->databits);
-            obj.Set("stopbits", m_configs[key]->stopbits);
-            obj.Set("parity", m_configs[key]->parity);
-            obj.Set("flow_control", m_configs[key]->flow_control);
-            obj.Set("enabled", m_configs[key]->enabled);
-
-            dest_obj["data"].Add(obj);
-            Errorf("add key:%s", key.c_str());
-        }
-    }
     dest_obj.Set("error_code", "00");
     dest_obj.Set("error_msg", "Succeed");
+
+    if (m_configs.empty()) {
+        configFileToMemory();
+    }
+
+    for (auto iter = m_configs.begin(); iter != m_configs.end(); iter++) {
+        string com = iter->first;
+        CJsonObject obj;
+        obj.Set("com", m_configs[com]->com);
+        obj.Set("port", m_configs[com]->port);
+        obj.Set("count", m_configs[com]->count);
+        obj.Set("baudrate", m_configs[com]->baudrate);
+        obj.Set("databits", m_configs[com]->databits);
+        obj.Set("stopbits", m_configs[com]->stopbits);
+        obj.Set("parity", m_configs[com]->parity);
+        obj.Set("flow_control", m_configs[com]->flow_control);
+        obj.Set("timeout", m_configs[com]->timeout);
+        obj.Set("enabled", m_configs[com]->enabled);
+
+        dest_obj["data"].Add(obj);
+        Infof("add key:%s", com.c_str());
+    }
     return dest_obj.ToString();
 }
 
 //初始化：实例化各个透传端口，根据enabled，开启/停止服务
 void PassThrough::Init() {
-    for (auto iter = m_configs.begin(); iter != m_configs.end(); iter++) {
-        auto &com = iter->first;
-        auto &c = iter->second;
-        if (m_servers.find(com) == m_servers.end()) {
-            shared_ptr<SerialToNet> p = make_shared<SerialToNet>();
-            p->SetTcpServerParam(c->port, c->count);
-            //把字符串转化为com模块需要的数字
-            int parity = (map_parity.find(c->parity) != map_parity.end() ? map_parity[c->parity] : 0);
-            int flow_control = (map_flowcontrol.find(c->flow_control) != map_flowcontrol.end() ? map_flowcontrol[c->flow_control] : 0);
-            string com_name = "/dev/" + c->com;
-            p->SetComParam(com_name, c->baudrate, parity,  c->databits, c->stopbits, flow_control, c->timeout);
-            m_servers[com] = p;
-            Infof("%s create %s SerialToNet", __FUNCTION__, com.c_str());
-        }
-        if (c->enabled > 0) {
-            m_servers[com]->Start();
-        } else {
-            m_servers[com]->Stop();
-        }
+    //读取配置文件到内存
+    if (m_configs.size() == 0) {
+        configFileToMemory();
     }
     map_flowcontrol["None"] = 0;
     map_flowcontrol["XON/XOFF"] = 1;
@@ -214,17 +224,53 @@ void PassThrough::Init() {
     map_parity["Mark"] = 3;
     map_parity["Space"] = 4;
 
+    for (auto iter = m_configs.begin(); iter != m_configs.end(); iter++) {
+        string com = iter->first;
+        auto &c = iter->second;
+        if (m_servers.find(com) == m_servers.end()) {
+            shared_ptr<SerialToNet> p = make_shared<SerialToNet>();
+            p->SetTcpServerParam(c->port, c->count);
+            //把字符串转化为com模块需要的数字
+            int parity = (map_parity.find(c->parity) != map_parity.end() ? map_parity[c->parity] : 0);
+            int flow_control = (map_flowcontrol.find(c->flow_control) != map_flowcontrol.end() ? map_flowcontrol[c->flow_control] : 0);
+            string com_name = "/dev/" + c->com;
+            p->SetComParam(com_name, c->baudrate, parity,  c->databits, c->stopbits, flow_control, c->timeout);
+            m_servers[com] = p;
+            Errorf("com:%s, baudrate:%d, parity%s, databit:%d, stopbit:%d, flow_control:%s, timeout:%d, enabled:%d, port:%d, count:%d",
+                   com_name.c_str(), c->baudrate, c->parity.c_str(), c->databits, c->stopbits, c->flow_control.c_str(), c->timeout, c->enabled, c->port, c->count);
+
+            Infof("%s create %s SerialToNet", __FUNCTION__, com.c_str());
+        }
+        if (c->enabled == 1) {//true
+            m_servers[com]->Stop();
+            m_servers[com]->Start();
+        }
+    }
+
     return;
 }
 
-bool PassThrough::updateStatus(const string &com) {
+bool PassThrough::updateSerialToNetStatus(const string &com) {
     if (m_configs.find(com) == m_configs.end()) {
+        Errorf("%s fail, not found %s in configs", __FUNCTION__, com.c_str());
         return false;
     }
     if (m_configs[com]->enabled > 0) {
+        //先停止服务
+        m_servers[com]->Stop();
+        //再设置新的参数
+        m_servers[com]->SetTcpServerParam(m_configs[com]->port, m_configs[com]->count);
+        string com_name = "/dev/" + com;
+        auto &c = m_configs[com];
+        int parity = (map_parity.find(c->parity) != map_parity.end() ? map_parity[c->parity] : 0);
+        int flow_control = (map_flowcontrol.find(c->flow_control) != map_flowcontrol.end() ? map_flowcontrol[c->flow_control] : 0);
+        m_servers[com]->SetComParam(com_name, c->baudrate, parity,  c->databits, c->stopbits, flow_control, c->timeout);
+        //最后启动服务
         m_servers[com]->Start();
+        Errorf("%s %s start finish", __FUNCTION__, com.c_str());
     } else {
         m_servers[com]->Stop();
+        Errorf("%s %s stop finish", __FUNCTION__, com.c_str());
     }
     return true;
 }
