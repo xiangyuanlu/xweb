@@ -203,7 +203,6 @@ string PassThrough::GetConfig() {
         obj.Set("enabled", m_configs[com]->enabled);
 
         dest_obj["data"].Add(obj);
-        Infof("add key:%s", com.c_str());
     }
     return dest_obj.ToString();
 }
