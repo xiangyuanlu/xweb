@@ -348,7 +348,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
             $(window.parent.document).find('#delDevice').prop('disabled', true);
         } else {
             $(window.parent.document).find('#delDevice').removeProp('disabled');
-            $(window.parent.document).find('#delDevice').attr('ids', JSON.stringify(selectedIds));
+            $(window.parent.document).find('#delDevice').attr('ids', selectedIds.join('^'));
         }
     });
 
@@ -366,7 +366,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
             $(window.parent.document).find('#delDevice').prop('disabled', true);
         } else {
             $(window.parent.document).find('#delDevice').removeProp('disabled');
-            $(window.parent.document).find('#delDevice').attr('ids', selectedIds);
+            $(window.parent.document).find('#delDevice').attr('ids', selectedIds.join('^'));
         }
     });
 
@@ -381,7 +381,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
             $(window.parent.document).find('#delDevice').prop('disabled', true);
         } else {
             $(window.parent.document).find('#delDevice').removeProp('disabled');
-            $(window.parent.document).find('#delDevice').attr('ids', selectedIds);
+            $(window.parent.document).find('#delDevice').attr('ids', selectedIds.join('^'));
         }
     });
 

@@ -111,8 +111,8 @@ require(['jquery','tab','i18n!page/link_edit_child_AU/nls/vars', 'simple_dialog'
     }
 
     $('#delDevice'). on('click', function (e) {
-        var selectedIds = JSON.parse($(this).attr('ids') || '[]');
-        if (selectedIds.length < 1) {
+        var selectedIds = ($(this).attr('ids') || '').split('^');
+        if (!$(this).attr('ids') || selectedIds.length < 1) {
             simpleDialog.warning(vars.mustChoose);
         }
 
