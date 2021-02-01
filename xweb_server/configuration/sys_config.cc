@@ -432,8 +432,18 @@ void backupImportHandler(const HttpConnPtr &con) {
         }
     }
 
+    //对上传的文件进行校验
+    Shell::ExecCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /tmp");
+    if (!Dir::Exist("/tmp/xtemplate")) {
+        Errorf("%s backup file error", __FUNCTION__);
+        CJsonObject respObj;
+        respObj.SetFail(-98, "wrong backup file");
+        resp.body = Slice(respObj.ToString());
+        OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份文件错误", "失败", "");
+        return;
+    }
     //xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
-    Shell::ExecCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /xbrother/app/");
+    Shell::ExecCmdWithoutResult("cp -r /tmp/xtemplate /xbrother/app/");
 
     //恢复文件
     Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate/xtsdb.json /xbrother/app/xboard/config/ ");
