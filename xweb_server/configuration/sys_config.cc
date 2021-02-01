@@ -435,6 +435,7 @@ void backupImportHandler(const HttpConnPtr &con) {
     //对上传的文件进行校验
     Shell::ExecCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /tmp");
     if (!Dir::Exist("/tmp/xtemplate")) {
+        Errorf("%s backup file error", __FUNCTION__);
         CJsonObject respObj;
         respObj.SetFail(-98, "wrong backup file");
         resp.body = Slice(respObj.ToString());
