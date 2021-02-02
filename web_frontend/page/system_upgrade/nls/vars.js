@@ -1,7 +1,7 @@
 define({
     'en-us': {
         warning: 'Confirm',
-        confirmUpgrade: 'Are you sure to upgrade the version？',
+        confirmUpgrade: 'This operate will restart the system, Are you sure to upgrade the version？',
         confirmBtn: 'Upgrade',
         cancel: 'cancel',
         'uploadPackage':'Upload Package',
@@ -14,7 +14,7 @@ define({
     },
     'root': {
         warning: '升级确认',
-        confirmUpgrade: '确定升级版本吗？',
+        confirmUpgrade: '升级过程中将进行重启，确定升级版本吗？',
         confirmBtn: '升级',
         cancel: '取消',
         'uploadPackage':'上传升级包',
