@@ -1,7 +1,7 @@
 'use strict';
 
-require(['vue2', 'jquery', 'jquery-form', 'i18n!page/upgrade/nls/vars', 'simple_dialog', 'ajax_service'], 
-function (Vue, $, jForm, i18n, SimpleDialog, ajaxService) {
+require(['vue2', 'jquery', 'jquery-form', 'i18n!page/system_upgrade/nls/vars', 'simple_dialog', 'alert_dialog', 'ajax_service'], 
+function (Vue, $, jForm, i18n, SimpleDialog, AlertDialog, ajaxService) {
     var ctx = ctx || '';
     var UPLOAD_URL = '/api/v3/system/sysfile_upload';
     var UPGRADE_URL = '/api/v3/system/upgrade';
@@ -42,7 +42,15 @@ function (Vue, $, jForm, i18n, SimpleDialog, ajaxService) {
             },
             // 文件上传，成功后  开始系统升级
             upgradeFn: function upgradeFn() {
-                upload();
+                AlertDialog.confirmBox({
+                    title: i18n.warning,
+                    detail: i18n.confirmUpgrade,
+                    confirm: i18n.confirmBtn,
+                    cancel: i18n.cancel,
+                    confirmFn: function () {
+                        upload();
+                    }
+                });
             },
         },
     });
