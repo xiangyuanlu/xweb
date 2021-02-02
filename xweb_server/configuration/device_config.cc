@@ -12,7 +12,10 @@ void newDeviceHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
     CJsonObject dataObj;
     dataObj.AddEmptySubArray(XwebLabel::DEVICES);
-    bool err = CmdbManager::Instance()->NewDevices(content, dataObj[XwebLabel::DEVICES]);
+
+    string msg;
+    bool err = CmdbManager::Instance()->NewDevices(content, dataObj[XwebLabel::DEVICES], msg);
+
     string firstDeviceRscId;
     dataObj[XwebLabel::DEVICES][0].Get(XwebLabel::RESOURCE_ID, firstDeviceRscId);
     int count = dataObj[XwebLabel::DEVICES].GetArraySize();
@@ -22,12 +25,14 @@ void newDeviceHandler(const HttpConnPtr &con) {
     }
     if (!err) {
         Errorf("newDeviceHandler fail");
-        respObj.SetFail();
-        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "新增设备", getClientIp(con), logString, "失败");
-    } else {
-        respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
-        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "新增设备", getClientIp(con), logString, "成功");
+        respObj.SetFail(-99, msg);
+        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "新增设备", getClientIp(con), "", "失败");
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
     }
+
+    respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "新增设备", getClientIp(con), logString, "成功");
     con.getResponse().body = Slice(respObj.ToString());
     malloc_trim(0);
 }
@@ -451,7 +456,7 @@ void getDeviceInfoFromXboardHandler(const HttpConnPtr &con) {
     "value": "24"
 }*/
 void spotCtrlHandler(const HttpConnPtr &con) {
-    Errorf(__FUNCTION__);
+    Infof(__FUNCTION__);
     CJsonObject respObj;
     string content = con.getRequest().getBody().toString();
     CJsonObject parser(content);
@@ -557,8 +562,7 @@ void getSpotStatusValuesHandler(const HttpConnPtr &con) {
     string resourceId;
     if (!reqContentParser.Get("resource_id", resourceId)) {
         Errorf("getSpotStatusValuesHandler, not found resource_id");
-        setResponse(con, HTTP_BAD_REQUEST, "resource_id null");
-        respObj.SetFail();
+        respObj.SetFail(-99, "resource_id为空");
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
