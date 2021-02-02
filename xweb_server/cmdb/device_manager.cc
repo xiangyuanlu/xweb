@@ -625,7 +625,7 @@ bool CmdbManager::getValueType(const string &resource_id, int id, string &value_
     return true;
 }
 
-bool CmdbManager::NewDevices(const string &req_content, CJsonObject &device_array) {
+bool CmdbManager::NewDevices(const string &req_content, CJsonObject &device_array, string &err_msg) {
     CJsonObject reqContentParser(req_content);
     int device_cnt = reqContentParser[XwebLabel::DEVICES].GetArraySize();
 
@@ -635,6 +635,7 @@ bool CmdbManager::NewDevices(const string &req_content, CJsonObject &device_arra
     bool err = askForDbDeviceList(device_cnt, devices);
     if (!err) {
         Errorf("%s: askForDbDeviceList fail", __FUNCTION__);
+        err_msg = "获取数据库失败";
         return false;
     }
 
@@ -668,6 +669,8 @@ bool CmdbManager::NewDevices(const string &req_content, CJsonObject &device_arra
                         String::DecStringToInt(mapTransfer["stopbit"]), map_flowcontrol[mapTransfer["flow_control"]]);
                 if (com.IsConnected()) {
                     Errorf("%s fail: com:%s has been open", __FUNCTION__, mapTransfer["com"].c_str());
+                    string s = "COM" + mapTransfer["com"].substr(9, string::npos);
+                    err_msg = "串口 " + s + " 被占用，请检查端口透传、串口工具等";
                     return false;
                 }
             }
@@ -839,9 +842,7 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice, S_Device &oldDevice)
         for (auto &d : groupDevices) {
             d.m_sTransfer = reqDevice.m_sTransfer;
         }
-        Errorf("a3");
         updateDevicesToDB(groupDevices);
-        Errorf("write db done");
     }
     return true;
 }
