@@ -503,7 +503,7 @@ require(['jquery',
                                     }
                                 });
                             } else {
-                                simpleDialog.error(i18n.dkszsb);
+                                simpleDialog.error(data.error_msg);
                             }
                         },
                         error: function error() {

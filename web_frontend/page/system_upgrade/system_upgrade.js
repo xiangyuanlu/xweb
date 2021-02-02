@@ -1,8 +1,9 @@
 'use strict';
 
-require(['vue2', 'jquery', 'jquery-form', 'i18n!page/system_upgrade/nls/vars', 'simple_dialog', 'alert_dialog', 'ajax_service'], 
-function (Vue, $, jForm, i18n, SimpleDialog, AlertDialog, ajaxService) {
+require(['vue2', 'jquery', 'jquery-form', 'i18n!page/system_upgrade/nls/vars', 'loading', 'simple_dialog', 'alert_dialog', 'ajax_service'], 
+function (Vue, $, jForm, i18n, Loading, SimpleDialog, AlertDialog, ajaxService) {
     var ctx = ctx || '';
+    var loading = new Loading();
     var UPLOAD_URL = '/api/v3/system/sysfile_upload';
     var UPGRADE_URL = '/api/v3/system/upgrade';
 
@@ -47,8 +48,14 @@ function (Vue, $, jForm, i18n, SimpleDialog, AlertDialog, ajaxService) {
                     detail: i18n.confirmUpgrade,
                     confirm: i18n.confirmBtn,
                     cancel: i18n.cancel,
-                    confirmFn: function () {
-                        upload();
+                    confirmFn: function (e) {
+                        $(e).parent().hide();
+                        loading.init({
+                            target: '.system_upgrade'
+                        });
+                        setTimeout(() => {
+                            upload();
+                        }, 0);
                     }
                 });
             },
@@ -118,6 +125,7 @@ function (Vue, $, jForm, i18n, SimpleDialog, AlertDialog, ajaxService) {
     function doUpgrade() {
         ajaxService.get(UPGRADE_URL, 30000).then(function (json) {
             if (json.error_code === "00") {
+                loading.stopLoading();
                 SimpleDialog.success(i18n.upgradeSuccess);
             } else {
                 SimpleDialog.warning(i18n.upgradeFailed);
