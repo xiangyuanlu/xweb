@@ -647,7 +647,8 @@ bool CmdbManager::NewDevices(const string &req_content, CJsonObject &device_arra
         reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::NAME, name);
         reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::DEVICE_TYPE, device_type);
         reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::TRANSFER, transfer);
-        {
+
+        if (String::Contain(transfer, "ComTransfer")) {
             map<string, int> map_flowcontrol, map_parity;
             map_flowcontrol["None"] = 0;
             map_flowcontrol["XON/XOFF"] = 1;
@@ -661,14 +662,17 @@ bool CmdbManager::NewDevices(const string &req_content, CJsonObject &device_arra
 
             map <string, string> mapTransfer;
             String::ToMap(transfer, mapTransfer);
-            Com com(mapTransfer["com"], String::DecStringToInt(mapTransfer["baudrate"]),
-                            map_parity[mapTransfer["parity"]], "12", String::DecStringToInt(mapTransfer["databit"]),
-                            String::DecStringToInt(mapTransfer["stopbit"]), map_flowcontrol[mapTransfer["flow_control"]]);
-            if (com.IsConnected()) {
-                Errorf("%s fail: com:%s has been open", __FUNCTION__, mapTransfer["com"]);
-                return false;
+            if (mapTransfer.size() > 0) {
+                Com com(mapTransfer["com"], String::DecStringToInt(mapTransfer["baudrate"]),
+                        map_parity[mapTransfer["parity"]], "12", String::DecStringToInt(mapTransfer["databit"]),
+                        String::DecStringToInt(mapTransfer["stopbit"]), map_flowcontrol[mapTransfer["flow_control"]]);
+                if (com.IsConnected()) {
+                    Errorf("%s fail: com:%s has been open", __FUNCTION__, mapTransfer["com"].c_str());
+                    return false;
+                }
             }
         }
+
         reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::PROTOCOL, protocol);
         reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::LIMIT_INTERVAL, limit_interval);
         reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::STATUS_RULE, status_rule);
