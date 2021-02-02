@@ -451,6 +451,7 @@ void getDeviceInfoFromXboardHandler(const HttpConnPtr &con) {
     "value": "24"
 }*/
 void spotCtrlHandler(const HttpConnPtr &con) {
+    Errorf(__FUNCTION__);
     CJsonObject respObj;
     string content = con.getRequest().getBody().toString();
     CJsonObject parser(content);
@@ -461,7 +462,11 @@ void spotCtrlHandler(const HttpConnPtr &con) {
 
     string err_code, err_msg;
     CmdbManager::Instance()->ControlSpotStatus(resource_id, value, err_code, err_msg);
-    respObj.SetFail();
+    if(err_code == "00") {
+        respObj.SetSucceed();
+    } else {
+        respObj.SetFail();
+    }
     con.getResponse().body = Slice(respObj.ToString());
 }
 
