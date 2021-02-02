@@ -1,5 +1,9 @@
 define({
     'en-us': {
+        warning: 'Confirm',
+        confirmUpgrade: 'Are you sure to upgrade the version？',
+        confirmBtn: 'Upgrade',
+        cancel: 'cancel',
         'uploadPackage':'Upload Package',
         'aKeyUpgrade': 'Upgrade Version',
         'selectPatchPackageFile': 'Please select a patch package file.',
@@ -9,6 +13,10 @@ define({
         'upgradeFail': 'Upgrade failed'
     },
     'root': {
+        warning: '升级确认',
+        confirmUpgrade: '确定升级版本吗？',
+        confirmBtn: '升级',
+        cancel: '取消',
         'uploadPackage':'上传升级包',
         'aKeyUpgrade': '升级版本',
         'selectPatchPackageFile': '请选择补丁包文件',

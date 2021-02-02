@@ -137,10 +137,8 @@ require(['jquery', 'i18n!page/system_time/nls/vars', 'jquery-form', 'simple_dial
                         "sync_method": "0",
                         "time_zone": this.time_zone == this.old_time_zone ? "" : this.time_zone
                     };
-                    if (obj.current_time == "" && obj.time_zone == "") {
-                        obj.current_time = this.system_time_now;
-                        obj.time_zone = this.time_zone;
-                    }
+                    obj.current_time = obj.current_time || this.system_time_now;
+                    obj.time_zone = obj.time_zone || this.time_zone;
                     $.ajax({
                         url: ctx + "/api/v2/system/time_info",
                         type: "POST",
