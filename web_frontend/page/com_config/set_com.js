@@ -138,7 +138,7 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
                     simpleDialog.showBox({
                         boxType: 'error',
                         time: 2000,
-                        text: res.err_msg || i18n.szsb
+                        text: res.error_msg || i18n.szsb
                     });
                 }
                 setTimeout(function () {
