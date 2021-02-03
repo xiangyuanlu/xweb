@@ -1,5 +1,6 @@
 #include "actions/check_func.h"
 #include "com_io_manage.h"
+#include "common/com.h"
 
 using namespace xbrother::action;
 
@@ -82,30 +83,34 @@ bool TtySManager::Send(string &outputStr) {
         Errorf("send msg is empty");
         return false;
     }
+    if (File::IsUsed(m_sCom)) {
+        Errorf("TtySManager send fail: com %s is working", m_sCom.c_str());
+        return false;
+    }
+
     string sAddr = "13";
     int flow_control = 0;
-    string param = "transfer=ComTransfer;";
-    param += "com=" + m_sCom + ";";
-    param += "baudrate=" + m_sBaudrate + ";";
-    param += "timeout=" + m_sTimeout + ";";
-    param += "addr=13;"; //该字段目前是出于无用处状态，可写为任意值
-    param += "parity=" + m_sParity + ";";
-    param += "databits=" + m_sDataBits + ";";
-    param += "stopbits=" + m_sStopBits + ";";
-    param += "flow_control=" + m_sFlowControl;
+    map<string, int> map_flowcontrol, map_parity;
+    map_flowcontrol["None"] = 0;
+    map_flowcontrol["XON/XOFF"] = 1;
+    map_flowcontrol["DTR/DSR"] = 2;
+    map_flowcontrol["RTS/CTS"] = 2;
+    map_parity["None"] = 0;
+    map_parity["Odd"] = 1;
+    map_parity["Even"] = 2;
+    map_parity["Mark"] = 3;
+    map_parity["Space"] = 4;
 
-    ITransfer *transfer = CreateTransfer(param.c_str());
-    if (transfer == nullptr) {
-        Errorf("%s open fail", m_sCom.c_str());
+    Com com(m_sCom, String::DecStringToInt(m_sBaudrate),
+            map_parity[m_sParity], "12", String::DecStringToInt(m_sDataBits),
+            String::DecStringToInt(m_sStopBits), map_flowcontrol[m_sFlowControl], String::DecStringToInt(m_sTimeout));
+
+    int ret = com.Connect();
+    if (ret < 0) {
+        Errorf("com %s open fail", m_sCom.c_str());
         return false;
     }
-    if (transfer->Connect() < 0) {
-        Errorf("%s Connect fail", m_sCom.c_str());
-        transfer->Close();
-        Destory(transfer);
-        return false;
-    }
-    transfer->Flush();
+    com.Flush();
 
     char *pMsgSend;
     int sendLength = 0;
@@ -123,6 +128,7 @@ bool TtySManager::Send(string &outputStr) {
     if (m_sCheckType.size() == 0) {
         Errorf("m_sCheckType is invalid");
         delete[]pMsgSend;
+        com.Close();
         return false;
     }
     std::vector<unsigned char> buf;
@@ -171,14 +177,14 @@ bool TtySManager::Send(string &outputStr) {
         delete b;
     }
 
-    auto length = transfer->Send((const char *) pMsgSend, sendLength);
+    auto length = com.Send((const char *) pMsgSend, sendLength);
     delete[] pMsgSend;
 
     std::vector<unsigned char> recvBuf;
     while (true) {
         std::vector<unsigned char> tmp_buf;
         tmp_buf.resize(MAX_COM_RECV_LEN);
-        int len = transfer->Recv((char *) &tmp_buf[0], MAX_COM_RECV_LEN);
+        int len = com.Recv((char *) &tmp_buf[0], MAX_COM_RECV_LEN);
         Errorf("len: %d", len);
         if (len <= 0) {
             break;
@@ -200,16 +206,12 @@ bool TtySManager::Send(string &outputStr) {
         }
         outputStr = outBuf;
         outputStr = String::ToUpper(outputStr);
-        transfer->Close();
-        Destory(transfer);
+        com.Close();
         delete[] outBuf;
         return true;
     } else {
-        Errorf("%s close", m_sCom.c_str());
-        transfer->Close();
+        com.Close();
         Errorf("%s close finish", m_sCom.c_str());
-        Destory(transfer);
-        Errorf("%s Destory", m_sCom.c_str());
         return false;
     }
 }
@@ -226,11 +228,9 @@ string TtySManager::GetCom() {
 ComIoManager *ComIoManager::m_pInstance = nullptr;
 
 ComIoManager::ComIoManager() {
-
 }
 
 ComIoManager::~ComIoManager() {
-
 }
 
 void ComIoManager::Bind(const string &config_file) {

@@ -2,7 +2,6 @@
 #include "common/system.h"
 #include "common/string.h"
 #include "common/tty.h"
-#include "common/transfer.h"
 #include "common/shell.h"
 
 PassThrough* PassThrough::m_inst = nullptr;
@@ -128,20 +127,23 @@ bool PassThrough::configMemoryToFile() {
     return true;
 }
 
-bool PassThrough::UpdateConfig(const ThroughConfig &config) {
+bool PassThrough::UpdateConfig(const ThroughConfig &config, string &err_msg) {
     Infof("PassThrough %s", __FUNCTION__);
     if (m_path.size() == 0) {
         Errorf("%s fail path none", __FUNCTION__);
+        err_msg = "端口透传配置文件不存在";
         return false;
     }
     if (config.port > 65535) {
         Errorf("%s fail: config.port:%d > 65535", __FUNCTION__, config.port);
+        err_msg = "端口透传，端口异常: " + to_string(config.port);
         return false;
     }
 
     string com = config.com;
     if (m_configs.find(com) == m_configs.end()) {
         Errorf("%s fail: cannot found com:%s", __FUNCTION__, com.c_str());
+        err_msg = "端口透传，端口不存在: " + com;
         return false;
     }
 
@@ -169,7 +171,7 @@ bool PassThrough::UpdateConfig(const ThroughConfig &config) {
     configMemoryToFile();
 
     //根据端口的新配置，更改监听状态
-    if (!updateSerialToNetStatus(config.com)) {
+    if (!updateSerialToNetStatus(config.com, err_msg)) {
         return false;
     }
     return true;
@@ -241,22 +243,22 @@ void PassThrough::Init() {
             Infof("%s create %s SerialToNet", __FUNCTION__, com.c_str());
         }
         if (c->enabled == 1) {//true
-            m_servers[com]->Stop();
-            m_servers[com]->Start();
+            string msg;
+            Errorf("Init goto start");
+            bool ret = m_servers[com]->Start(msg);
+            if (ret == false) {
+                m_configs[com]->enabled = 0;
+            }
         }
     }
 
+    configMemoryToFile();
     return;
 }
 
-bool PassThrough::updateSerialToNetStatus(const string &com) {
-    if (m_configs.find(com) == m_configs.end()) {
-        Errorf("%s fail, not found %s in configs", __FUNCTION__, com.c_str());
-        return false;
-    }
+bool PassThrough::updateSerialToNetStatus(const string &com, string &err_msg) {
     if (m_configs[com]->enabled > 0) {
         //先停止服务
-        m_servers[com]->Stop();
         //再设置新的参数
         m_servers[com]->SetTcpServerParam(m_configs[com]->port, m_configs[com]->count);
         string com_name = "/dev/" + com;
@@ -265,8 +267,14 @@ bool PassThrough::updateSerialToNetStatus(const string &com) {
         int flow_control = (map_flowcontrol.find(c->flow_control) != map_flowcontrol.end() ? map_flowcontrol[c->flow_control] : 0);
         m_servers[com]->SetComParam(com_name, c->baudrate, parity,  c->databits, c->stopbits, flow_control, c->timeout);
         //最后启动服务
-        m_servers[com]->Start();
+        Errorf("goto start");
+        bool ret = m_servers[com]->Start(err_msg);
         Errorf("%s %s start finish", __FUNCTION__, com.c_str());
+        if (ret == false) {
+            m_configs[com]->enabled = 0;
+            configMemoryToFile();
+        }
+        return ret;
     } else {
         m_servers[com]->Stop();
         Errorf("%s %s stop finish", __FUNCTION__, com.c_str());
