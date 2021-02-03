@@ -122,7 +122,6 @@ require(['jquery','tab','i18n!page/link_edit_child_AU/nls/vars', 'simple_dialog'
             confirm: vars.confirm, //确认按钮文本默认确定
             cancel: vars.cancel, //取消按钮文本默认不展示
             confirmFn: function confirmFn() {
-                return;
                 var ret;
                 selectedIds.map(function (id) {
                     ret = delDevice(id)
