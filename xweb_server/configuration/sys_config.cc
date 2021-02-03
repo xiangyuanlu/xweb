@@ -1137,7 +1137,13 @@ void passThroughPostHandler(const HttpConnPtr &con) {
     ret &= req_obj.Get("port", new_config.port);
     ret &= req_obj.Get("count", new_config.count);
     ret &= req_obj.Get("baudrate", new_config.baudrate);
-    ret &= req_obj.Get("stopbits", new_config.stopbits);
+    float stopbits;
+    ret &= req_obj.Get("stopbits", stopbits);
+    if (stopbits == 1.5) {
+        new_config.stopbits = 3;
+    } else {
+        new_config.stopbits = stopbits;
+    }
     ret &= req_obj.Get("databits", new_config.databits);
     ret &= req_obj.Get("parity", new_config.parity);
     ret &= req_obj.Get("flow_control", new_config.flow_control);

@@ -198,7 +198,11 @@ string PassThrough::GetConfig() {
         obj.Set("count", m_configs[com]->count);
         obj.Set("baudrate", m_configs[com]->baudrate);
         obj.Set("databits", m_configs[com]->databits);
-        obj.Set("stopbits", m_configs[com]->stopbits);
+        if (m_configs[com]->stopbits == 3) {
+            obj.Set("stopbits", 1.5);
+        } else {
+            obj.Set("stopbits", m_configs[com]->stopbits);
+        }
         obj.Set("parity", m_configs[com]->parity);
         obj.Set("flow_control", m_configs[com]->flow_control);
         obj.Set("timeout", m_configs[com]->timeout);
