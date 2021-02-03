@@ -637,7 +637,7 @@ bool CmdbManager::NewDevices(const string &req_content, CJsonObject &device_arra
         String::ToMap(transfer, mapTransfer);
         if (File::IsUsed(mapTransfer["com"])) {
             Errorf("NewDevices fail: com %s is working", mapTransfer["com"].c_str());
-            err_msg = "创建失败，串口" + mapTransfer["com"] + "被占用";
+            err_msg = "创建失败，串口被占用";
             return false;
         }
     }
