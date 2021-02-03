@@ -2,7 +2,6 @@
 #define XWEB_WORK_COM_IO_MANAGE_H
 
 #include "utils.h"
-#include "common/transfer.h"
 
 /*ttyS0为调试打印串口。
  * ttyS1-ttyS2默认为 RS485 接口,可通过操作gpio脚切换为 RS232。

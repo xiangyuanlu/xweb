@@ -1137,7 +1137,13 @@ void passThroughPostHandler(const HttpConnPtr &con) {
     ret &= req_obj.Get("port", new_config.port);
     ret &= req_obj.Get("count", new_config.count);
     ret &= req_obj.Get("baudrate", new_config.baudrate);
-    ret &= req_obj.Get("stopbits", new_config.stopbits);
+    float stopbits;
+    ret &= req_obj.Get("stopbits", stopbits);
+    if (stopbits == 1.5) {
+        new_config.stopbits = 3;
+    } else {
+        new_config.stopbits = stopbits;
+    }
     ret &= req_obj.Get("databits", new_config.databits);
     ret &= req_obj.Get("parity", new_config.parity);
     ret &= req_obj.Get("flow_control", new_config.flow_control);
@@ -1145,16 +1151,18 @@ void passThroughPostHandler(const HttpConnPtr &con) {
         new_config.timeout = 1000;
     }
     ret &= req_obj.Get("enabled", new_config.enabled);
+    string err_msg;
     if (!ret) {
         Errorf("%s Get enabled fail", __FUNCTION__);
+        err_msg = "启动失败，参数错误";
         respObj.SetFail();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
-    ret = PassThrough::Inst()->UpdateConfig(new_config);
+    ret = PassThrough::Inst()->UpdateConfig(new_config, err_msg);
     if (!ret) {
         Errorf("%s fail", __FUNCTION__);
-        respObj.SetFail();
+        respObj.SetFail(-99, err_msg);
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -1162,5 +1170,43 @@ void passThroughPostHandler(const HttpConnPtr &con) {
     Errorf("%s update config success", __FUNCTION__);
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
+}
+
+void comlistGetHandler(const HttpConnPtr &con) {
+    string content = con.getRequest().getBody().toString();
+    Infof("%s, content:%s", __FUNCTION__, content.c_str());
+    CJsonObject req_obj(content);
+    CJsonObject respObj;
+    string path;
+    if (!JsonConfig::Inst()->GetValue("global", "file_sys_com", path)) {
+        respObj.SetFail(-99, "file_sys_com路径不存在");
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+    CJsonObject root_obj;
+    if (!root_obj.ParseFile(path)) {
+        respObj.SetFail(-99, "解析失败:" + path);
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+
+    CJsonObject dest_obj, dest_data_obj;
+    dest_obj.Set("error_code", "00");
+    dest_obj.Set("error_msg", "Succeed");
+
+    CJsonObject data_obj = root_obj["data"];
+    list<string> keys = data_obj.GetKeyList();
+    for (string &key : keys) {
+        string res;
+        Shell::ExecCmdWithResultOriginal("fuser " + key, res);
+        if (res.size() == 0) {
+            dest_data_obj.Set(key, data_obj(key));
+        }
+    }
+    dest_obj.Set("data", dest_data_obj);
+
+    Errorf("%s update config success", __FUNCTION__);
+    respObj.SetSucceed();
+    con.getResponse().body = Slice(dest_obj.ToString());
 }
 

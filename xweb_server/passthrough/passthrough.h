@@ -48,7 +48,7 @@ public:
     void Init();
 
     //更改透传配置
-    bool UpdateConfig(const ThroughConfig &config);
+    bool UpdateConfig(const ThroughConfig &config, string &err_msg);
 
     //从全集16个串口中选取硬件平台对应的个数，如A02只需要6个，C02需要10个
     string GetConfig();
@@ -72,7 +72,7 @@ private:
     bool configMemoryToFile();
 
     //更改透传状态
-    bool updateSerialToNetStatus(const string &name);
+    bool updateSerialToNetStatus(const string &name, string &err_msg);
 
     int comIndex(const string &com) {
         int index = stoi(com.substr(4, string::npos));

@@ -133,11 +133,20 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
             async: false,
             data: JSON.stringify(json),
             contentType : "application/json",
-            success : function(json2) {
+            success : function(res) {
+                if (res.error_code !== '00') {
+                    simpleDialog.showBox({
+                        boxType: 'error',
+                        time: 2000,
+                        text: res.error_msg || i18n.szsb
+                    });
+                }
+                setTimeout(function () {
+                    parent.window.location.reload(true);
+                }, 3000);
                 //刷新父页面
-                parent.window.location.reload(true);
             },
-            error: function (json) {
+            error: function (res) {
                 simpleDialog.showBox({
                     boxType: 'error', //配置提示框样式类型，默认值为：'ok'，取值范围为：['ok', 'warn', 'confirm', 'error']
                     time: 2000,  //配置提示框自动消失时间, 默认为2秒
