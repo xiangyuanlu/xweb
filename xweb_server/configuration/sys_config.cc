@@ -618,8 +618,15 @@ void setNetworkInfoHandler(const HttpConnPtr &con) {
         }
         return true;
     };
+
+    int status;
+    if (!reqContentParser.Get("status", status)) {
+        status = -1;
+    }
+
     //校验是否两个interface的IP相同
     NetManager netManager;
+    int cur_status = netManager.GetBondStatus();
     netManager.SearchNetConfig();
     vector<S_NetConfig> vctNetConfig = netManager.GetNetConfigs();
     for (auto &config : vctNetConfig) {
@@ -632,7 +639,7 @@ void setNetworkInfoHandler(const HttpConnPtr &con) {
         if (tmpInterface == config.m_sInterfaceId) {
             continue;
         }
-        if (tmpIp == config.m_sIp) {
+        if (tmpIp == config.m_sIp && status == cur_status) {
             Errorf("%s same ip: %s", __FUNCTION__, tmpIp.c_str());
             respObj.SetFail(-97,"不可将两个端口设置为同一IP");
             con.getResponse().body = Slice(respObj.ToString());
@@ -655,16 +662,10 @@ void setNetworkInfoHandler(const HttpConnPtr &con) {
         return;
     }
 
-    int status;
-    if (!reqContentParser.Get("status", status)) {
-        status = -1;
-    }
-
     //将获取到的配置值写进系统
     string text = "";
     string result = "";
     //NetManager netManager;
-    int cur_status = netManager.GetBondStatus();
     result = netManager.SetNetConfig(netConfig, status) ? "成功" : "失败";
     if (status != cur_status) {
         if (status == 1) {
