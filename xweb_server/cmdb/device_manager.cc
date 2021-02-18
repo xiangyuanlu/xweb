@@ -6,9 +6,9 @@
 #include "Poco/Net/HTTPClientSession.h"
 #include <Poco/StreamCopier.h>
 
-#include "common/com.h"
 #include "template/loadManage.h"
 #include "template/label.h"
+#include "common/file.h"
 #include "cmdb_manager.h"
 
 using namespace Poco;
@@ -628,6 +628,27 @@ bool CmdbManager::getValueType(const string &resource_id, int id, string &value_
 bool CmdbManager::NewDevices(const string &req_content, CJsonObject &device_array, string &err_msg) {
     CJsonObject reqContentParser(req_content);
     int device_cnt = reqContentParser[XwebLabel::DEVICES].GetArraySize();
+    for (int i = 0; i < device_cnt; i++) {
+        string transfer;
+        reqContentParser["devices"][i].Get("transfer", transfer);
+        if (!String::Contain(transfer, "ComTransfer"))
+            continue;
+        map <string, string> mapTransfer;
+        String::ToMap(transfer, mapTransfer);
+        if (File::IsUsed(mapTransfer["com"])) {
+            int xboard_id = Shell::ProcessId("xboard");
+            string res;
+            Shell::ExecCmdWithResultOriginal("fuser " + mapTransfer["com"], res);
+            if (String::Contain(res, to_string(xboard_id))) {
+                Errorf("it is xboard use %s", mapTransfer["com"].c_str());
+                continue;
+            }
+
+            Errorf("NewDevices fail: com %s is working", mapTransfer["com"].c_str());
+            err_msg = "创建失败，串口被占用";
+            return false;
+        }
+    }
 
     //先向数据库申请设备列表空间，用于保存新的设备信息，获取到resource id
     std::list<S_Device> devices;
@@ -648,34 +669,6 @@ bool CmdbManager::NewDevices(const string &req_content, CJsonObject &device_arra
         reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::NAME, name);
         reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::DEVICE_TYPE, device_type);
         reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::TRANSFER, transfer);
-
-        if (String::Contain(transfer, "ComTransfer")) {
-            map<string, int> map_flowcontrol, map_parity;
-            map_flowcontrol["None"] = 0;
-            map_flowcontrol["XON/XOFF"] = 1;
-            map_flowcontrol["DTR/DSR"] = 2;
-            map_flowcontrol["RTS/CTS"] = 2;
-            map_parity["None"] = 0;
-            map_parity["Odd"] = 1;
-            map_parity["Even"] = 2;
-            map_parity["Mark"] = 3;
-            map_parity["Space"] = 4;
-
-            map <string, string> mapTransfer;
-            String::ToMap(transfer, mapTransfer);
-            if (mapTransfer.size() > 0) {
-                Com com(mapTransfer["com"], String::DecStringToInt(mapTransfer["baudrate"]),
-                        map_parity[mapTransfer["parity"]], "12", String::DecStringToInt(mapTransfer["databit"]),
-                        String::DecStringToInt(mapTransfer["stopbit"]), map_flowcontrol[mapTransfer["flow_control"]]);
-                if (com.IsConnected()) {
-                    Errorf("%s fail: com:%s has been open", __FUNCTION__, mapTransfer["com"].c_str());
-                    string s = "COM" + mapTransfer["com"].substr(9, string::npos);
-                    err_msg = "串口 " + s + " 被占用，请检查端口透传、串口工具等";
-                    return false;
-                }
-            }
-        }
-
         reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::PROTOCOL, protocol);
         reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::LIMIT_INTERVAL, limit_interval);
         reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::STATUS_RULE, status_rule);

@@ -103,4 +103,6 @@ void TopSample(const HttpConnPtr &con);
 
 void passThroughGetHandler(const HttpConnPtr &con);
 void passThroughPostHandler(const HttpConnPtr &con);
+
+void comlistGetHandler(const HttpConnPtr &con);
 #endif
