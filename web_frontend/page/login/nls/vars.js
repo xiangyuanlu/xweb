@@ -17,8 +17,8 @@ define({
         quietBlack: '静谧黑',
         deepBlue: "深空蓝",
         userUnuse : "帐号被禁用！",
-        versionNumber: "版本号：",
-        hardwareInfo: "硬件信息：",
+        versionNumber: "软件版本：",
+        hardwareInfo: "硬件型号：",
         userLogin: "用户登录"
     },
     'en-us': {
@@ -39,7 +39,7 @@ define({
         quietBlack: 'Quiet Black',
         deepBlue: "Deep blue",
         userUnuse : "User was disbaled！",
-        versionNumber: "Version number：",
+        versionNumber: "Software Version：",
         hardwareInfo: "Hardware Info：",
         userLogin: "User Login"
     }

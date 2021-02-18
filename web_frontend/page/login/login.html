@@ -10,7 +10,7 @@
     <link rel="shortcut icon" id="shortIcon">
 </head>
 <body class="p-main" transition="p-main" :style="loginBackgroundStyle">
-<div class="version-number" v-if="pageInfo.version_show">{{version}}</div>
+<div class="version-number" v-if="pageInfo.version_show">{{i18n.versionNumber + version}}</div>
 <div class="version-number" style="clear: both;" v-if="pageInfo.version_show">{{i18n.hardwareInfo + hardware}}</div>
 <img id="loginLOGO" :src="pageInfo.login_logo" v-if="pageInfo.login_logo.length > 8" :style="loginLogoStyle"/>
 <div class="sysName logo-title" :style="loginTitleStyle">{{ pageInfo.login_title }}</div>
