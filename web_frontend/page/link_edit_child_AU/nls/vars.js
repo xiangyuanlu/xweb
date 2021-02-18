@@ -10,7 +10,7 @@ define({
         spotNum: "测点数量",
         mustChoose: '请先选择记录!',
         prompt: '删除确认',
-        deleteContent: '确定删除以下勾选设备吗？',
+        deleteContent: '确定删除勾选设备吗？',
         confirm: '删除',
         cancel: '取消'
     },
