@@ -140,6 +140,7 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
                         time: 2000,
                         text: res.error_msg || i18n.szsb
                     });
+                    return;
                 }
                 setTimeout(function () {
                     parent.window.location.reload(true);
