@@ -125,7 +125,7 @@ define([
 
         //连接树节点操作项悬浮触发生成。
         this.addHover = function (treeId, treeNode) {
-            if (treeNode.level === 0 || treeNode.level === 1 || treeNode.level === 2) {
+            if ((treeNode.level === 0 || treeNode.level === 1 || treeNode.level === 2) && treeNode.ci_type !== '2') {
                 var tid = treeNode.tId;
                 var spanObj = $("#" + tid + "_span");
                 if ($("#stop_collect").length > 0) {
@@ -1118,10 +1118,12 @@ define([
             var collectArr =  getDeviceList(0);
             var treeId = $(e.target).closest('li').get(0).id;
             var node = _self.treeObj.getNodeByTId(treeId);
-            if (node.level === 1) {
-                collectArr = (collectArr || []).filter(function (id) {return node.children.some(function (n) { return n.children.some(function (n) { return n.resource_id === id })})});
-            } else if (node.level === 2) {
-                collectArr = (collectArr || []).filter(function (id) {return node.children.find(function (n) { return n.resource_id === id })});
+            if (node.ci_type !== '2') {
+                if (node.level === 1) {
+                    collectArr = (collectArr || []).filter(function (id) {return node.children.some(function (n) { return n.children.some(function (n) { return n.resource_id === id })})});
+                } else if (node.level === 2) {
+                    collectArr = (collectArr || []).filter(function (id) {return node.children.find(function (n) { return n.resource_id === id })});
+                }
             }
             if(collectArr.length == 0){
                 setNodes( _self.treeObj.getNodes(), 1);
@@ -1144,10 +1146,12 @@ define([
             var collectArr =  getDeviceList(1);
             var treeId = $(e.target).closest('li').get(0).id;
             var node = _self.treeObj.getNodeByTId(treeId);
-            if (node.level === 1) {
-                collectArr = (collectArr || []).filter(function (id) {return node.children.some(function (n) { return n.children.some(function (n) { return n.resource_id === id })})});
-            } else if (node.level === 2) {
-                collectArr = (collectArr || []).filter(function (id) {return node.children.find(function (n) { return n.resource_id === id })});
+            if (node.ci_type !== '2') {
+                if (node.level === 1) {
+                    collectArr = (collectArr || []).filter(function (id) {return node.children.some(function (n) { return n.children.some(function (n) { return n.resource_id === id })})});
+                } else if (node.level === 2) {
+                    collectArr = (collectArr || []).filter(function (id) {return node.children.find(function (n) { return n.resource_id === id })});
+                }
             }
             if(collectArr.length == 0){
                 setNodes( _self.treeObj.getNodes(), 0);
