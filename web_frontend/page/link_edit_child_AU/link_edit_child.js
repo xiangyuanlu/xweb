@@ -90,15 +90,15 @@ require(['jquery','tab','i18n!page/link_edit_child_AU/nls/vars', 'simple_dialog'
         parent.vm.changeMainContentUrl("../equip_add/equip_add.html?parent_id=project_root");
     });
 
-    function delDevice (resource_id) {
+    function delDevice (ids) {
         var ret;
         $.ajax({
-            url: DELETE_DEVICE_URL + resource_id,
+            url: DELETE_DEVICE_URL + ids,
             type: "DELETE",
-            async: false, // 同步删除，避免采集器性能撑不住
+            async: false, // 同步删除
             success: function (data) {
                 if (data.error_code == "00") {
-                    ret = 1;
+                    simpleDialog.success(vars.delSuccess);
                 }else{
                     simpleDialog.error(data.error_msg);
                 }
@@ -122,10 +122,7 @@ require(['jquery','tab','i18n!page/link_edit_child_AU/nls/vars', 'simple_dialog'
             confirm: vars.confirm, //确认按钮文本默认确定
             cancel: vars.cancel, //取消按钮文本默认不展示
             confirmFn: function confirmFn() {
-                var ret;
-                selectedIds.map(function (id) {
-                    ret = delDevice(id)
-                });
+                delDevice(selectedIds.join(','));
                 parent.parent &&  parent.parent.vm && parent.vm.refreshLinkTreeNodes();
             }
         });
