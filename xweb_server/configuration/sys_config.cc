@@ -1160,7 +1160,7 @@ void passThroughPostHandler(const HttpConnPtr &con) {
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
-    ret = PassThrough::Inst()->UpdateConfig(new_config, err_msg);
+    ret = PassThrough::Inst()->UpdateConfig(new_config, err_msg, con);
     if (!ret) {
         Errorf("%s fail", __FUNCTION__);
         respObj.SetFail(-99, err_msg);

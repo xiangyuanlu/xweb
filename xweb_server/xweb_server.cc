@@ -115,9 +115,7 @@ HttpCallBack authEmptyDecorate(const HttpCallBack &cb) {
         }
 
         try {
-
             cb(con);
-
         } catch (const std::exception &e) {
             Errorf("%s", e.what());
             resp.setStatus(500, "Internal server error");
