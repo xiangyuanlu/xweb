@@ -49,13 +49,20 @@ void deleteDeviceHandler(const HttpConnPtr &con) {
         vctResourceId.push_back(resource_id_arg);
     }
 
+    string firstDeviceRscId = vctResourceId[0];
+    int count = vctResourceId.size();
+    string logString = firstDeviceRscId;
+    if (count > 1) {
+        logString += " 等 " + to_string(count) + " 个设备";
+    }
+
     if (!CmdbManager::Instance()->DeleteDevices(vctResourceId)) {
         Errorf("deleteDeviceHandler fail");
         respObj.SetFail();
-        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "删除设备", getClientIp(con), resource_id_arg, "失败");
+        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "删除设备", getClientIp(con), logString, "失败");
     } else {
         respObj.SetSucceed();
-        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "删除设备", getClientIp(con), resource_id_arg, "成功");
+        OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "删除设备", getClientIp(con), logString, "成功");
     }
     con.getResponse().body = Slice(respObj.ToString());
     malloc_trim(0);
