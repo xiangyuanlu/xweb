@@ -28,7 +28,7 @@ define({
         tzw: '停止位',
         btl: '波特率',
         tcp: 'tcp端口',
-        count: '最大数量',
+        count: '最大连接数',
         jyfs: '校验方式',
         lkz: '流控制',
         qytc: '启用透传',
