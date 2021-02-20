@@ -12,7 +12,8 @@ define({
         prompt: '删除确认',
         deleteContent: '确定删除勾选设备吗？',
         confirm: '删除',
-        cancel: '取消'
+        cancel: '取消',
+        delSuccess: '删除成功'
     },
     'en-us': {
         'ljcs': 'Connection parameter',
@@ -27,6 +28,7 @@ define({
         prompt: 'Delete Prompt',
         deleteContent: 'Are You sure to delete what you choose？',
         confirm: 'Delete',
-        cancel: 'Cancel'
+        cancel: 'Cancel',
+        delSuccess: 'Delete success'
     }
 });
