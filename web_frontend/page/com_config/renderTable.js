@@ -9,9 +9,9 @@ define(['jquery','fetch','alert_dialog', 'underscore', 'util', 'table',  'i18n!p
         order: { startIndex: 1 },
         columns:[
             {title: i18n.mc, dataIndex: 'com'},
+            {title: i18n.btl, dataIndex: 'baudrate'},
             {title: i18n.tcp, dataIndex: 'port'},
             {title: i18n.count, dataIndex: 'count'},
-            {title: i18n.btl, dataIndex: 'baudrate'},
             // {title: i18n.tzw, dataIndex: 'stopbits'},
             // {title: i18n.sjw, dataIndex: 'databits'},
             // {title: i18n.lkz, dataIndex: 'flow_control'},
