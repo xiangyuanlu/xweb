@@ -437,7 +437,7 @@ void backupImportHandler(const HttpConnPtr &con) {
     if (!Dir::Exist("/tmp/xtemplate")) {
         Errorf("%s backup file error", __FUNCTION__);
         CJsonObject respObj;
-        respObj.SetFail(-98, "wrong backup file");
+        respObj.SetFail(-98, "导入的备份文件有误");
         resp.body = Slice(respObj.ToString());
         OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份文件错误", "失败", "");
         return;
