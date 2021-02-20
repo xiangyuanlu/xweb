@@ -752,10 +752,13 @@ bool CmdbManager::DeleteDevices(const std::vector<string> &vctReqResourceId) {
     for (auto &device : oldDevices) {
         device.m_iDeleted = DELETED_YES; //find it, set delete = YES
     }
-    
+
     updateDevicesToDB(oldDevices);
 
     string uri = "/delete?resource_id=" + vctReqResourceId[0];
+    for (int i = 1; i < vctReqResourceId.size(); ++i) {
+        uri += ("," + vctReqResourceId[i]);
+    }
     notifyToXboard(HTTP_DELETE, uri, "");
 
     //POST To xbroker
@@ -964,7 +967,7 @@ bool CmdbManager::UpdateDevicesStatus(const std::vector<string> &vctReqResourceI
     for (auto &device : devices) {
         device.m_iIsCollect = is_collect;
     }
-    
+
     bool ec = updateDevicesToDB(devices);
     if (!ec) {
         return false;
