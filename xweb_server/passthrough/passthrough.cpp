@@ -1,8 +1,9 @@
-#include "passthrough/passthrough.h"
 #include "common/system.h"
 #include "common/string.h"
 #include "common/tty.h"
 #include "common/shell.h"
+#include "oplog/op_log_manage.h"
+#include "passthrough/passthrough.h"
 
 PassThrough* PassThrough::m_inst = nullptr;
 mutex PassThrough::m_mutex;
@@ -127,8 +128,8 @@ bool PassThrough::configMemoryToFile() {
     return true;
 }
 
-bool PassThrough::UpdateConfig(const ThroughConfig &config, string &err_msg) {
-    Infof("PassThrough %s", __FUNCTION__);
+bool PassThrough::UpdateConfig(const ThroughConfig &config, string &err_msg, const HttpConnPtr &con) {
+    Infof("%s", __FUNCTION__);
     if (m_path.size() == 0) {
         Errorf("%s fail path none", __FUNCTION__);
         err_msg = "端口透传配置文件不存在";
@@ -147,6 +148,44 @@ bool PassThrough::UpdateConfig(const ThroughConfig &config, string &err_msg) {
         return false;
     }
 
+    for (auto &iter : m_configs) {
+        if (iter.first == config.com) {
+            continue;
+        }
+        if (iter.second->port == config.port) {
+            string s = iter.first.substr(4, string::npos);//4: ttyS
+            err_msg = "端口与串口 COM" + s + " 重复";
+            Errorf("%s fail: port same %d", __FUNCTION__, config.port);
+            return false;
+        }
+    }
+
+    if (m_configs[com]->enabled > 0) {
+        Errorf("%s stop first", __FUNCTION__);
+        m_servers[com]->Stop();
+    }
+
+    int enabled_old = m_configs[com]->enabled;
+    auto op_logging = [&] (const string &res) {
+        string op_log = "COM" + config.com.substr(4, string::npos)
+                        + "参数: port:" + to_string(config.port) + ", count:" + to_string(config.count)
+                        + ", timeout:" + to_string(config.timeout) + ", parity:" + config.parity
+                        + ", baudrate:" + to_string(config.baudrate) + ", flow_control:" + config.flow_control
+                        + ", databits:" + to_string(config.databits) + ", stopbits:" + to_string(config.stopbits);
+        Errorf("config.enable:%d, m_config enable:%d", config.enabled, m_configs[com]->enabled);
+        if (enabled_old == 0 && config.enabled > 0) {
+            Errorf("start");
+            OpLog::Instance()->WriteOpLog("admin", "工程配置->端口透传", "启用", getClientIp(con), op_log, res, "");
+        } else if (enabled_old > 0 && config.enabled == 0) {
+            Errorf("stop");
+            OpLog::Instance()->WriteOpLog("admin", "工程配置->端口透传", "停止", getClientIp(con), op_log, res, "");
+        } else {
+            Errorf("modify");
+            OpLog::Instance()->WriteOpLog("admin", "工程配置->端口透传", "修改", getClientIp(con), op_log, res, "");
+        }
+    };
+    int change_service = (config.enabled | m_configs[com]->enabled);
+    Errorf("change_service:%d", change_service);
     //检查是否需要更新配置文件
     if (m_configs[com]->port == config.port && m_configs[com]->count == config.count && m_configs[com]->timeout == config.timeout
         && m_configs[com]->parity == config.parity && m_configs[com]->flow_control == config.flow_control
@@ -171,9 +210,16 @@ bool PassThrough::UpdateConfig(const ThroughConfig &config, string &err_msg) {
     configMemoryToFile();
 
     //根据端口的新配置，更改监听状态
-    if (!updateSerialToNetStatus(config.com, err_msg)) {
-        return false;
+    if (change_service) {
+        if (!updateSerialToNetStatus(config.com, err_msg)) {
+            op_logging("失败");
+            return false;
+        }
+    } else {
+        Errorf("not update service");
     }
+
+    op_logging("成功");
     return true;
 }
 
@@ -271,9 +317,9 @@ bool PassThrough::updateSerialToNetStatus(const string &com, string &err_msg) {
         int flow_control = (map_flowcontrol.find(c->flow_control) != map_flowcontrol.end() ? map_flowcontrol[c->flow_control] : 0);
         m_servers[com]->SetComParam(com_name, c->baudrate, parity,  c->databits, c->stopbits, flow_control, c->timeout);
         //最后启动服务
-        Errorf("goto start");
+        Errorf("%s goto start", __FUNCTION__);
         bool ret = m_servers[com]->Start(err_msg);
-        Errorf("%s %s start finish", __FUNCTION__, com.c_str());
+        Errorf("%s %s start finish, result:%d", __FUNCTION__, com.c_str(), ret);
         if (ret == false) {
             m_configs[com]->enabled = 0;
             configMemoryToFile();

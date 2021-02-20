@@ -48,7 +48,7 @@ public:
     void Init();
 
     //更改透传配置
-    bool UpdateConfig(const ThroughConfig &config, string &err_msg);
+    bool UpdateConfig(const ThroughConfig &config, string &err_msg, const HttpConnPtr &con);
 
     //从全集16个串口中选取硬件平台对应的个数，如A02只需要6个，C02需要10个
     string GetConfig();
