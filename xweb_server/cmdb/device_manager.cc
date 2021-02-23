@@ -861,6 +861,7 @@ bool CmdbManager::UpdateDevices(const string &req_content) {
     std::vector<string> vctResourceId;
     for (int i = 0; i < array_size; i++) {
         S_Device device;
+        Infof("%s deleted: %d", __FUNCTION__, device.m_iDeleted);
         if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::RESOURCE_ID, device.m_sResourceId)) {
             Errorf("UpdateDevices device %d not found resource id", i);
             return false;
@@ -883,6 +884,7 @@ bool CmdbManager::UpdateDevices(const string &req_content) {
         if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval)) {
             device.m_iLimitInterval = 0;
         }
+        device.m_iDeleted = 0;
         vctResourceId.push_back(device.m_sResourceId);
         vctReqDevice.push_back(device);
     }
@@ -1177,6 +1179,7 @@ bool CmdbManager::GetLocalResourceDataByDevice(const S_Device &device, bizmod::R
     pOneResource->set_parent_id("project_root");
     pOneResource->set_version((int64) device.m_iVersion);
     if (deleted == -1) {
+        Infof("%s set_deleted: %d", __FUNCTION__, device.m_iDeleted);
         pOneResource->set_deleted(device.m_iDeleted);
     } else {
         pOneResource->set_deleted(deleted); //设置成固定的值
