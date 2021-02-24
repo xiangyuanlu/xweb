@@ -1,6 +1,6 @@
 .system_upgrade {
   height: 100%;
-  padding: 200px 0;
+  padding: 150px 0 200px;
   text-align: center;
 }
 .system_upgrade .input:focus, .system_upgrade .button:focus {
