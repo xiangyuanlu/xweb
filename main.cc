@@ -61,7 +61,7 @@ bool initLog(const unordered_map<string, string> &params) {
             flush_ttl = 5;
     }
 
-    log::getLog().installLog(log_path, level, b_console, log_size, file_count, flush_ttl, "xweb");
+    Log::getLog().installLog(log_path, level, b_console, log_size, file_count, flush_ttl, "xweb");
     Infof("log init");
     return true;
 }
