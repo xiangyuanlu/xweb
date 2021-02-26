@@ -160,11 +160,6 @@ bool PassThrough::UpdateConfig(const ThroughConfig &config, string &err_msg, con
         }
     }
 
-    if (m_configs[com]->enabled > 0) {
-        Errorf("%s stop first", __FUNCTION__);
-        m_servers[com]->Stop();
-    }
-
     int enabled_old = m_configs[com]->enabled;
     auto op_logging = [&] (const string &res) {
         string op_log = "COM" + config.com.substr(4, string::npos)
@@ -194,6 +189,13 @@ bool PassThrough::UpdateConfig(const ThroughConfig &config, string &err_msg, con
         Errorf("%s: %s config is same, not need update", __FUNCTION__, com.c_str());
         return true;
     }
+
+    if (m_configs[com]->enabled > 0) {
+        Errorf("%s stop first", __FUNCTION__);
+        m_servers[com]->Stop();
+    }
+
+
     //更新配置到内存
     m_configs[com]->port = config.port;
     m_configs[com]->count = config.count > 0 ? config.count : 1; //保证最小接入个数
