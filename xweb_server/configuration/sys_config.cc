@@ -403,6 +403,7 @@ void backupExportHandler(const HttpConnPtr &con) {
     Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
     Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
     Shell::ExecCmdWithoutResult("cp /xbrother/app/xboard/config/xtsdb.json /xbrother/app/xtemplate-bk");
+    Shell::ExecCmdWithoutResult("cp /xbrother/data/oplog.db /xbrother/app/xtemplate-bk");
     Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate-bk /tmp/xtemplate");
     Shell::ExecCmdWithoutResult("cd /tmp && tar -czf backup_"+strExpDate+".tgz xtemplate");
     con.sendFile("/tmp/backup_" + strExpDate + ".tgz");
@@ -447,7 +448,7 @@ void backupImportHandler(const HttpConnPtr &con) {
 
     //恢复文件
     Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate/xtsdb.json /xbrother/app/xboard/config/ ");
-
+    Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate/oplog.db /xbrother/data/ ");
     CJsonObject respObj;
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
