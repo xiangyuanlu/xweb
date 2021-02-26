@@ -28,7 +28,7 @@ char **g_argv;
 bool initLog(const unordered_map<string, string> &params) {
     string log_path("/tmp");
     //DEBUG=0,INFO=1,WARNING=2,ERROR=3,FATAL=4, 默认开启所有级别LOG，运行中由配置文件设置级别
-    log::logLevel level = log::logLevel::DEBUG;
+    Log::logLevel level = Log::logLevel::DEBUG;
     bool b_console = false;
     int log_size = 1; //2MB
     int file_count = 2;//2个LOG
@@ -39,7 +39,7 @@ bool initLog(const unordered_map<string, string> &params) {
     if (params.find("level") != params.end()) {
         int i = atoi(params.at("level").c_str());
         if (i >= 0 && i <= 4)
-            level = (log::logLevel) i;
+            level = (Log::logLevel) i;
     }
     if (params.find("stderr") != params.end()) {
         if (params.at("stderr") == "true")
