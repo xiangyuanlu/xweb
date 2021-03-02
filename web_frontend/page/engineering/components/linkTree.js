@@ -1120,9 +1120,9 @@ define([
             var node = _self.treeObj.getNodeByTId(treeId);
             if (node.ci_type !== '2') {
                 if (node.level === 1) {
-                    collectArr = (collectArr || []).filter(function (id) {return node.children.some(function (n) { return n.children.some(function (n) { return n.resource_id === id })})});
+                    collectArr = (collectArr || []).filter(function (id) {return (node.children||[]).some(function (n) { return (n.children||[]).some(function (n) { return n.resource_id === id })})});
                 } else if (node.level === 2) {
-                    collectArr = (collectArr || []).filter(function (id) {return node.children.find(function (n) { return n.resource_id === id })});
+                    collectArr = (collectArr || []).filter(function (id) {return (node.children||[]).find(function (n) { return n.resource_id === id })});
                 }
             }
             if(collectArr.length == 0){
@@ -1148,9 +1148,9 @@ define([
             var node = _self.treeObj.getNodeByTId(treeId);
             if (node.ci_type !== '2') {
                 if (node.level === 1) {
-                    collectArr = (collectArr || []).filter(function (id) {return node.children.some(function (n) { return n.children.some(function (n) { return n.resource_id === id })})});
+                    collectArr = (collectArr || []).filter(function (id) {return (node.children||[]).some(function (n) { return (n.children||[]).some(function (n) { return n.resource_id === id })})});
                 } else if (node.level === 2) {
-                    collectArr = (collectArr || []).filter(function (id) {return node.children.find(function (n) { return n.resource_id === id })});
+                    collectArr = (collectArr || []).filter(function (id) {return (node.children||[]).find(function (n) { return n.resource_id === id })});
                 }
             }
             if(collectArr.length == 0){
