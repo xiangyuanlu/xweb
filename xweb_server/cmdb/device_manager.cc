@@ -636,7 +636,7 @@ bool CmdbManager::NewDevices(const string &req_content, CJsonObject &device_arra
         map <string, string> mapTransfer;
         String::ToMap(transfer, mapTransfer);
         if (File::IsUsed(mapTransfer["com"])) {
-            int xboard_id = Shell::ProcessId("xboard");
+            int xboard_id = Shell::ProcessId("xboard -f");
             string res;
             Shell::ExecCmdWithResultOriginal("fuser " + mapTransfer["com"], res);
             if (String::Contain(res, to_string(xboard_id))) {
