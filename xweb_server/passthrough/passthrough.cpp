@@ -162,11 +162,7 @@ bool PassThrough::UpdateConfig(const ThroughConfig &config, string &err_msg, con
 
     int enabled_old = m_configs[com]->enabled;
     auto op_logging = [&] (const string &res) {
-        string op_log = "COM" + config.com.substr(4, string::npos)
-                        + "参数: port:" + to_string(config.port) + ", count:" + to_string(config.count)
-                        + ", timeout:" + to_string(config.timeout) + ", parity:" + config.parity
-                        + ", baudrate:" + to_string(config.baudrate) + ", flow_control:" + config.flow_control
-                        + ", databits:" + to_string(config.databits) + ", stopbits:" + to_string(config.stopbits);
+        string op_log = "COM" + config.com.substr(4, string::npos);
         Errorf("config.enable:%d, m_config enable:%d", config.enabled, m_configs[com]->enabled);
         if (enabled_old == 0 && config.enabled > 0) {
             Errorf("start");
