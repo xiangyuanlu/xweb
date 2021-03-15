@@ -849,7 +849,7 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice, S_Device &oldDevice)
  * step3: 读取出device的attribute，将request中的attribute相关字段更新入device
  * step4: 更新数据库
 */
-bool CmdbManager::UpdateDevices(const string &req_content) {
+bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
     CJsonObject reqParser(req_content);
     int array_size = reqParser["devices"].GetArraySize();
     if (array_size == 0) {
@@ -860,6 +860,26 @@ bool CmdbManager::UpdateDevices(const string &req_content) {
     std::vector<S_Device> vctReqDevice;
     std::vector<string> vctResourceId;
     for (int i = 0; i < array_size; i++) {
+        //update之前先检查即将使用的COM口是否已经被透传占用
+        string transfer;
+        reqParser["devices"][i].Get("transfer", transfer);
+        if(String::Contain(transfer, "ComTransfer")) {
+            map<string, string> mapTransfer;
+            String::ToMap(transfer, mapTransfer);
+            if (File::IsUsed(mapTransfer["com"])) {
+            int xboard_id = Shell::ProcessId("\"xboard -f\"");
+            string res;
+            Shell::ExecCmdWithResultOriginal("fuser " + mapTransfer["com"], res);
+            if (String::Contain(res, to_string(xboard_id))) {
+                Errorf("%s it is xboard use %s", __FUNCTION__, mapTransfer["com"].c_str());
+            }else{
+                Errorf("%s fail: com %s is been occupied", __FUNCTION__, mapTransfer["com"].c_str());
+                err_msg = "修改失败，串口被占用";
+                return false;
+            }
+        }
+        }
+        //---------------------------------------------
         S_Device device;
         Infof("%s deleted: %d", __FUNCTION__, device.m_iDeleted);
         if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::RESOURCE_ID, device.m_sResourceId)) {

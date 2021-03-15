@@ -80,8 +80,9 @@ void updateDeviceHandler(const HttpConnPtr &con) {
         rescIds += tmp + " ";
     }
     content = String::Replace(content, "COM", "/dev/ttyS");
-    if (!CmdbManager::Instance()->UpdateDevices(content)) {
-        respObj.SetFail();
+    string msg;
+    if (!CmdbManager::Instance()->UpdateDevices(content, msg)) {
+        respObj.SetFail(-99, msg);
         OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", (content.find("virtual") == string::npos) ? "更改设备参数" : "设置虚拟设备", getClientIp(con), rescIds, "失败");
     } else {
         respObj.SetSucceed();

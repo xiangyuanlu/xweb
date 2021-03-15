@@ -108,11 +108,11 @@ public:
     string GetCmdbJsonDriverPath(const string &device_type);
 
     /*------------------------------------设备相关--------------------------------------------*/
-    bool NewDevices(const string &req_content, CJsonObject &device_array, string &msg);
+    bool NewDevices(const string &req_content, CJsonObject &device_array, string &err_msg);
 
     bool DeleteDevices(const std::vector<string> &vctDeviceId);
 
-    bool UpdateDevices(const string &req_content);
+    bool UpdateDevices(const string &req_content, string &err_msg);
 
     bool UpdateDevicesStatus(const std::vector<string> &vctResourceId, int is_collect);
 
