@@ -1118,12 +1118,8 @@ define([
             var collectArr =  getDeviceList(0);
             var treeId = $(e.target).closest('li').get(0).id;
             var node = _self.treeObj.getNodeByTId(treeId);
-            if (node.ci_type !== '2') {
-                if (node.level === 1) {
-                    collectArr = (collectArr || []).filter(function (id) {return (node.children||[]).some(function (n) { return (n.children||[]).some(function (n) { return n.resource_id === id })})});
-                } else if (node.level === 2) {
-                    collectArr = (collectArr || []).filter(function (id) {return (node.children||[]).find(function (n) { return n.resource_id === id })});
-                }
+            if (node.level === 1 || node.level === 2) {
+                collectArr = (collectArr || []).filter(function (id) {return (node.children||[]).some(function (n) { return (n.resource_id === id) || (n.children||[]).some(function (n) { return n.resource_id === id })})});
             }
             if(collectArr.length == 0){
                 setNodes( _self.treeObj.getNodes(), 1);
@@ -1146,12 +1142,8 @@ define([
             var collectArr =  getDeviceList(1);
             var treeId = $(e.target).closest('li').get(0).id;
             var node = _self.treeObj.getNodeByTId(treeId);
-            if (node.ci_type !== '2') {
-                if (node.level === 1) {
-                    collectArr = (collectArr || []).filter(function (id) {return (node.children||[]).some(function (n) { return (n.children||[]).some(function (n) { return n.resource_id === id })})});
-                } else if (node.level === 2) {
-                    collectArr = (collectArr || []).filter(function (id) {return (node.children||[]).find(function (n) { return n.resource_id === id })});
-                }
+            if (node.level === 1 || node.level === 2) {
+                collectArr = (collectArr || []).filter(function (id) {return (node.children||[]).some(function (n) { return (n.resource_id === id) || (n.children||[]).some(function (n) { return n.resource_id === id })})});
             }
             if(collectArr.length == 0){
                 setNodes( _self.treeObj.getNodes(), 0);
