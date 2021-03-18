@@ -56,7 +56,7 @@ var requirejs,require,define;(function(global){var req,s,head,baseElement,dataMa
             'commandTreeSearch':'js/component/commandTree/jquery.xbSearch',
             'commandTree':'js/component/commandTree/jquery.xbTree',
             'cTreeUtil':'js/component/commandTree/treeUtil',
-            'iview': '/js/plugin/iview/iview',
+            'iview': '/js/plugin/iview/iview.min',
             'iview/locale': isEnglish? '/js/plugin/iview/locale/en-US':'/js/plugin/iview/locale/zh-CN',
             'v-form': '/js/component/v-Form/v-form',
             'Panigition':"/js/component/panigition/panigition",
