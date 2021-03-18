@@ -326,6 +326,7 @@ void upgradeHandler(const HttpConnPtr &con) {
         Errorf("upgrade.tgz or install.sh not exist");
         respObj.SetFail();
         resp.body = Slice(respObj.ToString());
+        OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "失败", "");
         return;
     }
 
@@ -340,6 +341,7 @@ void upgradeHandler(const HttpConnPtr &con) {
         resp.body = Slice(respObj.ToString());
         Shell::ExecCmdWithoutResult("rm -rf /tmp/upgrade");
         Shell::ExecCmdWithoutResult("rm /xbrother/app/upgrade.tgz");
+        OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "失败", "");
         return;
     }
     Shell::ExecCmdWithoutResult("rm -rf /tmp/upgrade");
@@ -347,6 +349,7 @@ void upgradeHandler(const HttpConnPtr &con) {
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
 
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "成功", "");
     Shell::ExecCmdWithoutResult("reboot");
     //等待超时再重启
     //auto installHandler = [&]() {
