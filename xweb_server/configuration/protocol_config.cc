@@ -368,7 +368,7 @@ void pluginImportHandler(const HttpConnPtr &con) {
         Shell::ExecCmdWithoutResult("rm -rf /tmp/config_ui.json");
     }
 
-    system("killall xboard");
+    system("killall -9 xboard");
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
 }
