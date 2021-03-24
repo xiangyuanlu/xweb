@@ -263,7 +263,7 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
 
     float f_available = System::AvailableStorage("home", "M");
     Infof("%s available space: %f",__FUNCTION__, f_available);
-    if (f_available <= 36) {
+    if (f_available <= 37) {
         CJsonObject respObj;
         respObj.Add("error_code", "-99");
         respObj.Add("error_msg", "No enough space");
