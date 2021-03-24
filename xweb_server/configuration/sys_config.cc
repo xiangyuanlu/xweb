@@ -344,50 +344,13 @@ void upgradeHandler(const HttpConnPtr &con) {
         OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "失败", "");
         return;
     }
-    Shell::ExecCmdWithoutResult("rm -rf /tmp/upgrade");
+    //Shell::ExecCmdWithoutResult("rm -rf /tmp/upgrade");
 
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
 
     OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "成功", "");
     Shell::ExecCmdWithoutResult("reboot");
-    //等待超时再重启
-    //auto installHandler = [&]() {
-        //先备份配置
-        //Errorf("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
-        //Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
-        //Errorf("rm -rf /xbrother/app/xtemplate-bk/plugins");
-        //Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
-        //卸载
-        //while (Shell::ProcessExist("syswatch")) {
-            //Errorf("killall syswatch");
-            //Shell::ExecCmdWithoutResult("killall syswatch");
-        //}
-        //while (Shell::ProcessExist("xboard")) {
-            //Errorf("killall xboard");
-            //Shell::ExecCmdWithoutResult("killall xboard");
-        //}
-        //while (Shell::ProcessExist("xnorth")) {
-            //Errorf("killall xnorth");
-            //Shell::ExecCmdWithoutResult("killall xnorth");
-        //}
-        //Errorf("sh /xbrother/app/install.sh -u");
-        //Shell::ExecCmdWithoutResult("sh /xbrother/app/install.sh -u");
-        //解压
-        //Errorf("tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/app/");
-        //Shell::ExecCmdWithoutResult("tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/app/");
-        //还原配置
-        //Errorf("cp -r /xbrother/app/xtemplate-bk/* /xbrother/app/xtemplate");
-        //Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate-bk/* /xbrother/app/xtemplate");
-        //删除升级文件
-        //Errorf("rm -rf /xbrother/app/upgrade.tgz");
-        //Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/upgrade.tgz");
-        //安装
-        //Errorf("sh /xbrother/app/install.sh -i");
-        //Shell::ExecCmdWithoutResult("sh /xbrother/app/install.sh -i");
-    //};
-    //std::thread installThread(installHandler);
-    //installThread.detach();
 }
 
 void backupExportHandler(const HttpConnPtr &con) {
