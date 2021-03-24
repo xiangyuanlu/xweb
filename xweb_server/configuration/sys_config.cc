@@ -261,16 +261,6 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
 
-    float f_available = System::AvailableStorage("home", "M");
-    Infof("%s available space: %f",__FUNCTION__, f_available);
-    if (f_available <= 37) {
-        CJsonObject respObj;
-        respObj.Add("error_code", "-99");
-        respObj.Add("error_msg", "No enough space");
-        resp.body = Slice(respObj.ToString());
-        return;
-    }
-
     if (req.method == "POST") { // 处理文件上传
         auto contentType = req.getHeader("content-type");
         string::size_type idx = contentType.find("boundary=");
@@ -285,6 +275,16 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
                 Infof("part %d type:index", i);
                 file_index = parser->Content();
                 if (file_index == "0") {
+                    float f_available = System::AvailableStorage("home", "M");
+                    Infof("%s available space: %f",__FUNCTION__, f_available);
+                    if (f_available <= 37) {
+                        CJsonObject respObj;
+                        respObj.Add("error_code", "-99");
+                        respObj.Add("error_msg", "No enough space");
+                        resp.body = Slice(respObj.ToString());
+                        Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/upgrade.tgz*");
+                        return;
+                    }
                     Infof("its first package, remove unused upgrade.tgz*");
                     Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/upgrade.tgz*");
                 }
