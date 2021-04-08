@@ -1140,9 +1140,10 @@ bool CmdbManager::DeviceConnectionTest(const string &resourceId, string &respStr
 bool CmdbManager::GetLocalResourceByDevice(const S_Device &device, string &result, int deleted) {
     //先取设备
     CJsonObject deviceObj;
+    int curTime = Time::GetSystemTimeCount();
     deviceObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId);
     deviceObj.Set(XwebLabel::PARENT_ID, "project_root");
-    deviceObj.Set(XwebLabel::VERSION, to_string(device.m_iVersion));
+    deviceObj.Set(XwebLabel::VERSION, to_string(curTime));
     if (deleted == -1) {
         deviceObj.Set(XwebLabel::DELETED, device.m_iDeleted); //设置成固定的值
     } else {
@@ -1174,7 +1175,7 @@ bool CmdbManager::GetLocalResourceByDevice(const S_Device &device, string &resul
         return false;
     }
     int spot_size = resultObj[XwebLabel::DATA].GetArraySize();
-    string version = to_string(device.m_iVersion);
+    string version = to_string(curTime);
     string map_ids;
     for (int i = 0; i < spot_size; i++) {
         CJsonObject tmpObj;
@@ -1193,11 +1194,12 @@ bool CmdbManager::GetLocalResourceByDevice(const S_Device &device, string &resul
 //GetLocalResourceDataByDevice 根据提供的设备信息，整理设备和测点的信息，组合成北向需要的格式Protobuf
 bool CmdbManager::GetLocalResourceDataByDevice(const S_Device &device, bizmod::ResourceBundle &result, int deleted) {
     bizmod::Resource *pOneResource = nullptr;
+    int curTime = Time::GetSystemTimeCount();
     //先取设备
     pOneResource = result.add_resources();
     pOneResource->set_resource_id(device.m_sResourceId);
     pOneResource->set_parent_id("project_root");
-    pOneResource->set_version((int64) device.m_iVersion);
+    pOneResource->set_version((int64)curTime);
     if (deleted == -1) {
         Infof("%s set_deleted: %d", __FUNCTION__, device.m_iDeleted);
         pOneResource->set_deleted(device.m_iDeleted);
@@ -1233,7 +1235,7 @@ bool CmdbManager::GetLocalResourceDataByDevice(const S_Device &device, bizmod::R
         resultObj[XwebLabel::DATA][i].Get(XwebLabel::MAP_IDS, map_ids);
         pOneResource->set_resource_id(device.m_sResourceId + "_" + map_ids);
         pOneResource->set_parent_id(device.m_sResourceId);
-        pOneResource->set_version((int64) device.m_iVersion);
+        pOneResource->set_version((int64)curTime);
         pOneResource->set_deleted(device.m_iDeleted);
         pOneResource->set_attributes(resultObj[XwebLabel::DATA][i].ToString());
     }
