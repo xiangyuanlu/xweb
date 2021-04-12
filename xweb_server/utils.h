@@ -204,6 +204,7 @@ public:
     constexpr static const char *APP        = "app";
     constexpr static const char *USED       = "used";
     constexpr static const char *AVAILABLE  = "available";
+    constexpr static const char *PLATFORM   = "platform";
 };
 
 string getXwebVersion();

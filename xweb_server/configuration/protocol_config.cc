@@ -314,7 +314,7 @@ void pluginImportHandler(const HttpConnPtr &con) {
         descObj.ParseFile("/tmp/desc.json");
         string strPlugins = "|plugins:";
         for (int i = 0; i < descObj[XwebLabel::AGENTS].GetArraySize(); i++) {
-            string src_md5, name, dest_md5, srcName, version, desc;
+            string src_md5, name, dest_md5, srcName, version, desc, platForm;
             descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PLUGIN, name);
             strPlugins = strPlugins + name;
             if (i != descObj[XwebLabel::AGENTS].GetArraySize() - 1) {
@@ -323,9 +323,16 @@ void pluginImportHandler(const HttpConnPtr &con) {
             descObj[XwebLabel::AGENTS][i].Get(XwebLabel::NAME, srcName);
             descObj[XwebLabel::AGENTS][i].Get(XwebLabel::VERSION, version);
             descObj[XwebLabel::AGENTS][i].Get(XwebLabel::DESC, desc);
+            descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PLATFORM, platForm);
             if (name == "" || srcName == "" || version == "" || desc == "") {
                 Errorf("desc.json file format error, name:%s, srcName:%s, version:%s, desc:%s", name.c_str(), srcName.c_str(), version.c_str(), desc.c_str());
                 respObj.SetFail();
+                resp.body = Slice(respObj.ToString());
+                return;
+            }
+            if(platForm != "armv5") {
+                Errorf("%s import wrong platform file", __FUNCTION__);
+                respObj.SetFail(-99, "Wrong platform file");
                 resp.body = Slice(respObj.ToString());
                 return;
             }
