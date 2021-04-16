@@ -225,16 +225,24 @@ bool NetManager::SetNetConfig(NetConfig &netConfig, int status) {
               Shell::ExecCmdWithoutResult(cmd);
               cmd = "/sbin/route del default gw " + cur_gw;
               Shell::ExecCmdWithoutResult(cmd);
-          } else {
+            } else {
               cmd = "[ x`/sbin/route -n | grep " + t_gw + " | awk '{print $1}'` != x ] || /sbin/route add default gw " + t_gw + " dev " + t_name;
               Shell::ExecCmdWithoutResult(cmd);
-          }
-      };
-      std::thread tThread(setnetworkHandler, netConfig.m_sInterfaceId, netConfig.m_sIp, netConfig.m_sNetmask, netConfig.m_sGateway);
-      tThread.detach();
-  } else {
-      SetBondStatus(status);
-  }
+            }
+        };
+        std::thread tThread(setnetworkHandler, netConfig.m_sInterfaceId, netConfig.m_sIp, netConfig.m_sNetmask, netConfig.m_sGateway);
+        tThread.detach();
+    } else {
+        SetBondStatus(status);
+    }
+
+    auto rebootHandler = [&]() {
+        std::this_thread::sleep_for(std::chrono::seconds(2));  // 等待2s，足够回复resp给网页的时间
+        system("reboot");
+    };
+    std::thread rebootThread(rebootHandler);
+    rebootThread.detach();
+
     return true;
 }
 
