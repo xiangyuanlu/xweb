@@ -84,8 +84,15 @@ bool TtySManager::Send(string &outputStr) {
         return false;
     }
     if (File::IsUsed(m_sCom)) {
-        Errorf("TtySManager send fail: com %s is working", m_sCom.c_str());
-        return false;
+        int xboard_id = Shell::ProcessId("\"xboard -f\"");
+            string res;
+            Shell::ExecCmdWithResultOriginal("fuser " + m_sCom, res);
+            if (String::Contain(res, to_string(xboard_id))) {
+                //Errorf("%s it is xboard use %s", __FUNCTION__, mapTransfer["com"].c_str());
+            }else {
+                Errorf("TtySManager send fail: com %s is working", m_sCom.c_str());
+                return false;
+            }
     }
 
     string sAddr = "13";
