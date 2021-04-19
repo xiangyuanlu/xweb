@@ -123,7 +123,7 @@ function (Vue, $, jForm, i18n, Loading, SimpleDialog, AlertDialog, ajaxService) 
 
     // 升级
     function doUpgrade() {
-        ajaxService.get(UPGRADE_URL, 30000).then(function (json) {
+        ajaxService.get(UPGRADE_URL, 120000).then(function (json) {
             if (json.error_code === "00") {
                 loading.stopLoading();
                 SimpleDialog.success(i18n.upgradeSuccess);
