@@ -265,7 +265,7 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
     string res;
     Shell::ExecCmdWithResultOriginal("free | grep buffers/cache | awk '{print $4}'", res);
     int iRes = atoi(res.c_str());
-    if(iRes < 102400) {
+    if(iRes < 10240) {
         CJsonObject respObj;
         respObj.Add("error_code", "-98");
         respObj.Add("error_msg", "系统内存不足");
