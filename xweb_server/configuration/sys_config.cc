@@ -261,6 +261,18 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
 
+    //检查系统是否有足够内存
+    string res;
+    Shell::ExecCmdWithResultOriginal("free | grep buffers/cache | awk '{print $4}'", res);
+    int iRes = atoi(res.c_str());
+    if(iRes < 102400) {
+        CJsonObject respObj;
+        respObj.Add("error_code", "-98");
+        respObj.Add("error_msg", "系统内存不足");
+        resp.body = Slice(respObj.ToString());
+        return;
+    }
+
     if (req.method == "POST") { // 处理文件上传
         auto contentType = req.getHeader("content-type");
         string::size_type idx = contentType.find("boundary=");
@@ -793,6 +805,24 @@ void setHardwareConfigHandler(const HttpConnPtr &con) {
     }
 
     respObj.SetSucceed();
+    con.getResponse().body = Slice(respObj.ToString());
+}
+
+void getComlistHandler(const HttpConnPtr &con) {
+    CJsonObject respObj, dataObj;
+    string res;
+    Shell::ExecCmdWithResultOriginal("ls -l /dev/ttyS* | awk -F 'ttyS' '{print $2}'", res);
+
+    vector<string> vRes = String::Split(res, "\n");
+    std::sort(vRes.begin(), vRes.end());
+    //respObj.AddEmptySubArray(XwebLabel::DATA);
+    for(int i = 1; i < vRes.size(); i++) {
+        dataObj.Add("/dev/ttyS" + vRes[i], "COM" + vRes[i]);
+    }
+    respObj.Add(XwebLabel::DATA, dataObj);
+    respObj.Add("error_code", "00");
+    respObj.Add("error_msg", "success");
+
     con.getResponse().body = Slice(respObj.ToString());
 }
 

@@ -32,6 +32,7 @@ void setNetworkInfoHandler(const HttpConnPtr &con);
 void getHardwareConfigHandler(const HttpConnPtr &con);
 void setHardwareConfigHandler(const HttpConnPtr &con);
 
+void getComlistHandler(const HttpConnPtr &con);
 void comMsgHandler(const HttpConnPtr &con);
 
 void getOperateRecord(const HttpConnPtr &con);

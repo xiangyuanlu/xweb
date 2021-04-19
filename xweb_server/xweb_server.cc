@@ -263,8 +263,8 @@ int XWebServer::ServerBind(int port) {
     server.onGet("/api/v2/system/mode", authDecorate(getHardwareConfigHandler));
     server.onPut("/api/v2/system/mode", authDecorate(setHardwareConfigHandler));
 
-
-    server.onGet("/api/v2/system/comlist", jsonFileHandler(globalCfg["dir_xtemplate"] + "/" + "config_sys_com.json"));
+    server.onGet("/api/v2/system/comlist", authDecorate(getComlistHandler));
+    //server.onGet("/api/v2/system/comlist", jsonFileHandler(globalCfg["dir_xtemplate"] + "/" + "config_sys_com.json"));
     server.onPost("/api/v2/tools/com/msg", authDecorate(comMsgHandler));
 
     server.onGet("/api/v2/system/penetrate/serial", authDecorate(passThroughGetHandler));
