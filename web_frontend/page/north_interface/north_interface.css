@@ -114,7 +114,7 @@ body {
   vertical-align: text-bottom;
   cursor: pointer; }
 .tab-contentBox-interface-param {
-  height: 140px;
+  height: 100px;
   margin: 20px;
   border: 1px solid #dcdcdc;
   border-radius: 4px;
