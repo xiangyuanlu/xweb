@@ -821,7 +821,7 @@ void getComlistHandler(const HttpConnPtr &con) {
     }
 
     for(auto iter = mRes.begin(); iter != mRes.end(); iter++) {
-        Errorf("%s", iter->second.c_str());
+        Infof("%s", iter->second.c_str());
         dataObj.Add("/dev/ttyS" + iter->second, "COM" + iter->second);
     }
     respObj.Add(XwebLabel::DATA, dataObj);
@@ -850,7 +850,7 @@ void comMsgHandler(const HttpConnPtr &con) {
         dataObj.Set("recv_msg", outputStr);
         dataObj.Set("tips", "");
     } else {
-        dataObj.Set("tips", "串口 " + ttySManager.GetCom() + " 打开失败");
+        dataObj.Set("tips", "串口 " + ttySManager.GetCom() + " 打开失败或正在工作");
         dataObj.Set("recv_msg", "");
     }
 
