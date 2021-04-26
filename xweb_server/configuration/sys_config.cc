@@ -811,13 +811,18 @@ void setHardwareConfigHandler(const HttpConnPtr &con) {
 void getComlistHandler(const HttpConnPtr &con) {
     CJsonObject respObj, dataObj;
     string res;
-    Shell::ExecCmdWithResultOriginal("ls -l /dev/ttyS* | awk -F 'ttyS' '{print $2}'", res);
-
+    Shell::ExecCmdWithResultOriginal("ls /dev/ttyS* | awk -F 'ttyS' '{print $2}'", res);
     vector<string> vRes = String::Split(res, "\n");
-    std::sort(vRes.begin(), vRes.end());
-    //respObj.AddEmptySubArray(XwebLabel::DATA);
+
+    //对向量进行排序，使前端下拉框列表按递增书序排列
+    map<int, string> mRes;
     for(int i = 1; i < vRes.size(); i++) {
-        dataObj.Add("/dev/ttyS" + vRes[i], "COM" + vRes[i]);
+        mRes[stoi(vRes[i])] = vRes[i];
+    }
+
+    for(auto iter = mRes.begin(); iter != mRes.end(); iter++) {
+        Errorf("%s", iter->second.c_str());
+        dataObj.Add("/dev/ttyS" + iter->second, "COM" + iter->second);
     }
     respObj.Add(XwebLabel::DATA, dataObj);
     respObj.Add("error_code", "00");
