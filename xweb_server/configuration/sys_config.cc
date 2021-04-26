@@ -362,6 +362,7 @@ void upgradeHandler(const HttpConnPtr &con) {
     resp.body = Slice(respObj.ToString());
 
     OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "成功", "");
+    Time::msleep(1000);
     Shell::ExecCmdWithoutResult("reboot");
 }
 
