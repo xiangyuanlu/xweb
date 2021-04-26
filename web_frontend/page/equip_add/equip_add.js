@@ -724,11 +724,12 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                             simpleDialog.success(i18n.cjcg);
                             setTimeout(function(){
                                 _this8.cancelEvent();
+                                _this8.isSaving = false;
                             }, 2000);
                         } else {
                             simpleDialog.error(json.error_msg);
+                            _this8.isSaving = false;
                         }
-                        _this8.isSaving = false;
                     })['catch'](function (err) {
                         simpleDialog.error(i18n.cjsb);
                         _this8.isSaving = false;
