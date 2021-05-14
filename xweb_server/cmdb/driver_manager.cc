@@ -33,7 +33,7 @@ bool CmdbManager::initDrivers() {
             continue;
         }
 
-        //¶ÁÈ¡²âµã×ÜÊı£¬²¢¸üĞÂµ½Êı¾İ±íÖĞ
+        //è¯»å–æµ‹ç‚¹æ€»æ•°ï¼Œå¹¶æ›´æ–°åˆ°æ•°æ®è¡¨ä¸­
         auto x = loadManage::load(deviceType);
         if (!x) {
             Errorf("initDrivers loadManage load fail: %s", deviceType.c_str());
@@ -118,7 +118,7 @@ bool CmdbManager::UpdateDriversToDb(std::list<S_Driver> &drivers) {
         }
     }
 
-    //Í¨Öª²É¼¯Ä£¿é
+    //é€šçŸ¥é‡‡é›†æ¨¡å—
     if (vctResourceId.size() == 0) {
         Warnf("UpdateDriversToDb resource id size == 0, not notify to xboard");
         return true;
@@ -129,7 +129,7 @@ bool CmdbManager::UpdateDriversToDb(std::list<S_Driver> &drivers) {
         dataObj[XwebLabel::RESOURCE_ID].Add(vctResourceId[i]);
     }
     notifyToXboard(HTTP_POST, "/update", dataObj.ToString());
-    system("killall xnorth");   //ÖØĞÂ¼ÓÔØxnorth´Ó¶øÖØĞÂÍÆËÍResource
+    system("killall xnorth");   //é‡æ–°åŠ è½½xnorthä»è€Œé‡æ–°æ¨é€Resource
     malloc_trim(0);
     return true;
 }
@@ -159,11 +159,11 @@ bool CmdbManager::GetDrivers(const string &query, S_Page &page, std::list<S_Driv
     std::vector<int> totals;
     std::vector<string> attrs;
 
-    session << "SELECT count(*) FROM drivers WHERE device_type LIKE ? OR device_info LIKE ?", use(q), use(q), into(totals), now;
+    session << "SELECT count(*) FROM drivers WHERE device_type LIKE ? OR device_info LIKE ? OR protocol LIKE ?", use(q), use(q),use(q), into(totals), now;
     page.total = totals[0];
 
-    session << "SELECT device_type, device_info, protocol, up_time, file_name, status, attributes FROM drivers WHERE device_type LIKE ? OR device_info LIKE ? ORDER BY up_time DESC LIMIT ?, ?",
-            use(q), use(q), use(offset), use(page.size), into(deviceTypes), into(deviceInfos), into(protocols), into(upTimes), into(fileNames), into(stats), into(attrs), now;
+    session << "SELECT device_type, device_info, protocol, up_time, file_name, status, attributes FROM drivers WHERE device_type LIKE ? OR device_info LIKE ? OR protocol LIKE ? ORDER BY up_time DESC LIMIT ?, ?",
+            use(q), use(q), use(q), use(offset), use(page.size), into(deviceTypes), into(deviceInfos), into(protocols), into(upTimes), into(fileNames), into(stats), into(attrs), now;
     int count = deviceTypes.size();
     for (int i = 0; i < count; i++) {
         S_Driver drv;
@@ -287,9 +287,9 @@ bool CmdbManager::GetDriversByDeviceType(string &deviceType, std::list<S_Driver>
     return true;
 }
 
-// É¾³ıÇı¶¯ĞÅÏ¢
+// åˆ é™¤é©±åŠ¨ä¿¡æ¯
 bool CmdbManager::RemoveDriver(string &deviceType) {
-    //É¾³ıÊı¾İ¿â
+    //åˆ é™¤æ•°æ®åº“
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
     if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
         Errorf("RemoveDriver get connect fail");
@@ -303,13 +303,13 @@ bool CmdbManager::RemoveDriver(string &deviceType) {
     }
     session << "DELETE FROM drivers WHERE device_type = ?", use(deviceType), now;
 
-    // É¾³ıÇı¶¯ÎÄ¼ş
+    // åˆ é™¤é©±åŠ¨æ–‡ä»¶
     if (!loadManage::removeTemplate(deviceType)) {
         Errorf("RemoveDriver removeTemplate fail");
         return false;
     }
 
-    //É¾³ı²âµãÁĞ±íjsonÎÄ¼ş
+    //åˆ é™¤æµ‹ç‚¹åˆ—è¡¨jsonæ–‡ä»¶
     string path = m_sDriverJsonDir + deviceType + ".json";
     if (File::Exist(path)) {
         Shell::ExecCmdWithoutResult("rm " + path);

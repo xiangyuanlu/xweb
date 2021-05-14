@@ -257,6 +257,7 @@ void sysVersionInfoHandler(const HttpConnPtr &con) {
     con.getResponse().body = Slice(respObj.ToString());
 }
 
+//升级文件上传，分包上传
 void recvUpgradeFileHandler(const HttpConnPtr &con) {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
@@ -324,11 +325,12 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
     resp.body = Slice(respObj.ToString());
 }
 
+//执行升级过程
 void upgradeHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
     HttpResponse &resp = con.getResponse();
 
-    Errorf("upgradeHandler start");
+    Infof("upgradeHandler start");
     //先检查是否需要合并
     if (!File::Exist("/xbrother/app/upgrade.tgz")) {
         File::Merge("/xbrother/app/", "upgrade.tgz");
@@ -344,7 +346,8 @@ void upgradeHandler(const HttpConnPtr &con) {
 
     //判断升级包是否合法
     Shell::ExecCmdWithoutResult("mkdir /tmp/upgrade/");
-    Shell::ExecCmdWithoutResult("tar -xzf /xbrother/app/upgrade.tgz -C /tmp/upgrade/");
+    Infof("%s check upgrade file", __FUNCTION__);
+     Shell::ExecCmdWithoutResult("tar -xzf /xbrother/app/upgrade.tgz -C /tmp/upgrade/");
     if (!File::Exist("/tmp/upgrade/xweb/xweb") || !File::Exist("/tmp/upgrade/xboard/bin/xboard") || !File::Exist("/tmp/upgrade/syswatch/syswatch")) {
         Errorf("%s Update package error");
         CJsonObject respObj;
@@ -356,14 +359,19 @@ void upgradeHandler(const HttpConnPtr &con) {
         OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "失败", "");
         return;
     }
-    //Shell::ExecCmdWithoutResult("rm -rf /tmp/upgrade");
-
+    Infof("%s strat upgrade", __FUNCTION__);
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
 
     OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "成功", "");
-    Time::msleep(1000);
-    Shell::ExecCmdWithoutResult("reboot");
+    //等待超时再重启
+    auto rebootHandler = [&]() {
+        Time::msleep(2000); // 等待2000ms，足够回复resp给网页的时间
+        Infof("start reboot");
+        Shell::ExecCmdWithoutResult("reboot");
+    };
+    std::thread rebootThread(rebootHandler);
+    rebootThread.join();
 }
 
 void backupExportHandler(const HttpConnPtr &con) {
@@ -1213,4 +1221,3 @@ void comlistGetHandler(const HttpConnPtr &con) {
     respObj.SetSucceed();
     con.getResponse().body = Slice(dest_obj.ToString());
 }
-
