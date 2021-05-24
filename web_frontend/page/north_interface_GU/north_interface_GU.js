@@ -16,7 +16,6 @@ require(['i18n!page/north_interface_GU/nls/vars',
     'md5'], function (vars, Vue, $, validationEngineLang_cn, validationEngine, SimpleDialog, env, renderTree, Util, ajaxService, pointSort, loading, alertDialog, Md5) {
     var ITEM_URL = "/api/v2/configs/xbroker/xnorth/"; // 单项配置的url
     const MAX_TIME = 20 * 24 * 60 * 60 * 1000; // 时间最大值（20天）
-
     var id, ip;
     $.validationEngineLanguage.allRules["id"] = {
         'regex': /^[0-9a-zA-Z-]+$/,
