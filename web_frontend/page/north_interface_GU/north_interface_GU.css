@@ -76,7 +76,7 @@
   position: relative;
   right: 4px; }
 
-.break-point label {
+.break-point label, .timing-push label {
   display: inline-block;
   margin-right: 15px;
 }

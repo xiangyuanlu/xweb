@@ -36,12 +36,26 @@
                         <span>{{ i18n.systemName }}: </span><span class="systemName" :title="item.name">{{ item.name }}</span>
                     </div>
                     <div class="interface-param">
-                        <span>{{ i18n.breakPoint }}: </span><span class="systemName" :title="item.breakPoint">{{item.breakPoint? i18n.open : i18n.close}}</span>
+                        <span class="break-point">
+                            <span>{{ i18n.breakPoint }}: </span>
+                            <span class="systemName" :title="item.breakPoint">{{item.breakPoint? i18n.open : i18n.close}}</span>
+                        </span>
+                        <span class="break-point-time" v-show="item.breakPoint">
+                            <span style="margin-left: 10px;">{{ i18n.continueTime }}: </span>
+                            <span class="systemName" :title="item.continueTime">
+                            {{ item.continueTime == "0.5" ? i18n.halfDay : item.continueTime+i18n.day }}
+                        </span>
                     </div>
-                    <div class="interface-param" v-show="item.breakPoint">
-                        <span>{{ i18n.continueTime }}: </span><span class="systemName" :title="item.continueTime">
-                        {{ item.continueTime == "0.5" ? i18n.halfDay : item.continueTime+i18n.day }}
-                    </span>
+                    <div class="interface-param">
+                        <span class="timing-push">
+                            <span>{{ i18n.timingPush }}: </span>
+                            <span class="systemName">{{item.timingPush? i18n.open : i18n.close}}</span>
+                        </span>
+                        <span class="break-point-time" v-show="item.timingPush">
+                            <span style="margin-left: 10px;">{{ i18n.pushInterval }}: </span>
+                            <span class="systemName" :title="item.pushInterval">
+                            {{ item.pushInterval + i18n.minute }}
+                        </span>
                     </div>
                 </div>
             </div>

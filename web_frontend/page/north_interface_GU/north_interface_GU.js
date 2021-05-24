@@ -35,6 +35,8 @@ require(['i18n!page/north_interface_GU/nls/vars',
                 guid: "",
                 breakPoint: 0,
                 continueTime: 3,
+                timingPush: 0,
+                pushInterval: 1,
                 // saveDate: 5
             },
             showInformation: true, // 用于标识是否显示tab中的北向配置信息
@@ -170,6 +172,8 @@ require(['i18n!page/north_interface_GU/nls/vars',
 
                     vm.interfaceInfo.breakPoint = data.breakPoint;
                     vm.interfaceInfo.continueTime= data.continueTime;
+                    vm.interfaceInfo.timingPush = data.timingPush;
+                    vm.interfaceInfo.pushInterval= data.pushInterval || 1;
                     // vm.interfaceInfo.saveDate= data.saveDate;
                     // TODO:
 
@@ -222,6 +226,8 @@ require(['i18n!page/north_interface_GU/nls/vars',
                     let config = JSON.parse(data.payload);
                     vm.interfaceInfo.breakPoint = config.breakPoint;
                     vm.interfaceInfo.continueTime = config.continueTime;
+                    vm.interfaceInfo.timingPush = config.timingPush;
+                    vm.interfaceInfo.pushInterval = config.pushInterval;
                     parent.vm.interfaceList.list.splice(parent.vm.interfaceList.current, 1, JSON.parse(JSON.stringify(vm.interfaceInfo)));
                     vm.disabledButton = true;
                     $(".saveShow").attr("disabled", true);
@@ -276,6 +282,8 @@ require(['i18n!page/north_interface_GU/nls/vars',
                     let config = JSON.parse(data.payload);
                     vm.interfaceInfo.breakPoint = config.breakPoint;
                     vm.interfaceInfo.continueTime = config.continueTime;
+                    vm.interfaceInfo.timingPush = config.timingPush;
+                    vm.interfaceInfo.pushInterval = config.pushInterval;
                     vm.interfaceInfo.guid = config.guid;
                     parent.vm.interfaceList.list.push(JSON.parse(JSON.stringify(vm.interfaceInfo)));
                     if(parent.vm.interfaceList.list.length >=5 ){

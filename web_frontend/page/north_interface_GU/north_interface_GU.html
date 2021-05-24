@@ -61,6 +61,22 @@
                 &lt;!&ndash;</label>&ndash;&gt; -->
             </label>
         </p>
+        <p>
+            <label class="interface-param-name">{{ i18n.timingPush }}:</label>
+            <label class="interface-param timing-push">
+                <label class="check-box">
+                    <input type="checkbox" name="timingPush" value="" v-model="interfaceInfo.timingPush"/> <span>{{i18n.open}}</span>
+                </label>
+                <label>{{i18n.pushInterval}}:
+                    <select name="pushInterval" v-model="interfaceInfo.pushInterval">
+                        <option value="1">1{{i18n.minute}}</option>
+                        <option value="3">3{{i18n.minute}}</option>
+                        <option value="5">5{{i18n.minute}}</option>
+                        <option value="10">10{{i18n.minute}}</option>
+                    </select>
+                </label>
+            </label>
+        </p>
     </form>
     <!--<div v-show="!showInformation" class="tree-box">-->
     <!--<p class="tree-box-p">-->
