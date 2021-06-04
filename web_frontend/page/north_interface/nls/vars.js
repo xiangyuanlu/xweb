@@ -14,6 +14,8 @@ define({
         "systemName" : "系统名称",
         "breakPoint": "断点续传",
         "continueTime": "续传时间",
+        "timingPush": "定时推送",
+        "pushInterval": "推送间隔",
         "deleteSuccess" : "删除成功",
         "notify": "提示",
         "sureToDeleteThisConfig": "确定要删除该配置吗?",
@@ -44,7 +46,8 @@ define({
         open:"开启",
         close:"关闭",
         halfDay:"12小时",
-        day:"天"
+        day:"天",
+        minute: '分'
     },
     'en-us': {
         "addNew" : "Add a new",
@@ -60,6 +63,8 @@ define({
         "northPort":"Northbound Port",
         "systemName" : "System Name",
         "breakPoint": "Break Point",
+        "timingPush": "Timing push",
+        "pushInterval": "Push Interval",
         "continueTime": "Resume Time",
         "deleteSuccess" : "Deletion succeeded",
         "notify": "Prompt",
@@ -91,6 +96,7 @@ define({
         "open" : "Open",
         "close" : "Close",
         halfDay:"12Hour",
-        day:"Day"
+        day:"Day",
+        minute: "Minute"
     }
 });
