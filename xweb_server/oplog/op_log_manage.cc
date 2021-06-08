@@ -74,8 +74,9 @@ void OpLogManager::bind(const string &content) {
         "type": "DESC"
     }],
      */
-    reqContentParser["sorts"].Get("field", m_sSortField);
-    reqContentParser["sorts"].Get("type", m_sSortsType);
+    reqContentParser["sorts"][0].Get("field", m_sSortField);
+    reqContentParser["sorts"][0].Get("type", m_sSortsType);
+    Errorf("%s, %s", m_sSortField.c_str(), m_sSortsType.c_str());
     /*--------------------page process-------------------*/
     /*"page": {
         "number": 1,
@@ -88,7 +89,7 @@ void OpLogManager::bind(const string &content) {
 bool OpLogManager::search(CJsonObject &dataObj) {
     string temp = m_sWhereDesc;
     int iResultCount = 0;
-    OpLog::Instance()->GetOpLog(m_opLogResult, m_sWhereUser, m_sWhereTimeGt, m_sWhereTimeLt, temp, m_iPageNumer, m_iPageSize, iResultCount);
+    OpLog::Instance()->GetOpLog(m_opLogResult, m_sWhereUser, m_sWhereTimeGt, m_sWhereTimeLt, temp, m_sSortField, m_sSortsType, m_iPageNumer, m_iPageSize, iResultCount);
     dataObj.AddEmptySubArray("records");
     if (m_opLogResult.id.size() == 0) {
         CJsonObject pageObject;

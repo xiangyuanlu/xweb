@@ -871,6 +871,7 @@ void comMsgHandler(const HttpConnPtr &con) {
 
 void getOperateRecord(const HttpConnPtr &con) {
     string content = con.getRequest().getBody().toString();
+    Infof("%s request content: %s", __FUNCTION__, content.c_str());
     CJsonObject respObj, dataObj;
     OpLogManager opLogManager(content);
     opLogManager.search(dataObj);

@@ -159,7 +159,7 @@ void OpLog::WriteOpLog(const string &user, const string &module, const string &t
     return;
 }
 
-bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &timeGt, const string &timeLt, const string &desc, int pageStart, int pageSize, int &resultCount) {
+bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &timeGt, const string &timeLt, const string &desc, const string &orderField, const string &orderType, int pageStart, int pageSize, int &resultCount) {
     if (pageSize <= 0) {
         pageStart = 1;
     }
@@ -173,7 +173,7 @@ bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &ti
             return false;
         }
 
-        string user2, timeGt2, timeLt2, desc2;
+        string user2, timeGt2, timeLt2, desc2, orderField2, orderType2;
         if (user.size() == 0) {
             user2 = "%%";
         } else {
@@ -197,8 +197,22 @@ bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &ti
             desc2 = "%" + desc + "%";
         }
 
-        tmp << "SELECT id, user, time, module, type, ip, desc, result, args FROM oplog WHERE user LIKE ? AND time > ? AND time < ? AND desc LIKE ? ORDER BY time DESC;", use(user2), use(timeGt2), use(
-                timeLt2), use(desc2),
+        if (orderField.size() == 0) {
+            orderField2 = "time";
+        } else {
+            orderField2 = orderField;
+        }
+
+        if (orderType.size() == 0) {
+            orderType2 = "DESC";
+        } else {
+            orderType2 = orderType;
+        }
+        Errorf("%s, %s", orderField2.c_str(), orderType2.c_str());
+        string sessionStr = "SELECT id, user, time, module, type, ip, desc, result, args FROM oplog WHERE user LIKE \'" + user2 + "\' AND time > \'" + timeGt2
+                            + "\' AND time < \'" + timeLt2 + "\' AND desc LIKE \'" + desc2 + "\' ORDER BY " + orderField2 + " " + orderType2 + ";";
+        Errorf("%s", sessionStr.c_str());
+        tmp << sessionStr,
                 into(result.id), into(result.user), into(result.time), into(result.module), into(result.type), into(result.ip), into(result.desc), into(result.result), into(result.args), now;
         resultCount = result.id.size();
         if (resultCount == 0) {
@@ -209,9 +223,12 @@ bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &ti
         if (size > pageSize) {
             size = pageSize;
         }
-        int start = (pageStart - 1) * pageSize;
-        tmp << "SELECT id, user, time, module, type, ip, desc, result, args FROM oplog WHERE user LIKE ? AND time > ? AND time < ? AND desc LIKE ? ORDER BY time DESC LIMIT ?, ?;",
-                use(user2), use(timeGt2), use(timeLt2), use(desc2), use(start), use(size),
+        string start = to_string((pageStart - 1) * pageSize);
+        string size2 = to_string(size);
+        string sessionStr2 = "SELECT id, user, time, module, type, ip, desc, result, args FROM oplog WHERE user LIKE \'" + user2 +"\' AND time > \'" + timeGt2
+                             + "\' AND time < \'" + timeLt2 + "\' AND desc LIKE \'" + desc2 + "\' ORDER BY " + orderField2 + " " + orderType2 + " LIMIT " + start + ", " + size2 + ";";
+        Errorf("%s", sessionStr2.c_str());
+        tmp << sessionStr2,
                 into(result.id), into(result.user), into(result.time), into(result.module), into(result.type), into(result.ip), into(result.desc), into(result.result), into(result.args), now;
     } catch (const std::exception &e) {
         Errorf("GetOpLog exception:%s", e.what());
