@@ -316,6 +316,7 @@ require(['i18n!page/north_interface_GU/nls/vars',
     // 获取参数
     function getParam(){
         vm.interfaceInfo.breakPoint = vm.interfaceInfo.breakPoint ? 1 : 0;
+        vm.interfaceInfo.timingPush = vm.interfaceInfo.timingPush ? 1 : 0;
         vm.interfaceInfo.continueTime = Number(vm.interfaceInfo.continueTime);
         var param  = JSON.parse(JSON.stringify(vm.interfaceInfo));
         if(!param.guid){
