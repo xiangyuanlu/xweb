@@ -35,7 +35,7 @@ require(['i18n!page/north_interface_GU/nls/vars',
                 breakPoint: 0,
                 continueTime: 3,
                 timingPush: 0,
-                pushInterval: 5,
+                pushInterval: 15,
                 // saveDate: 5
             },
             showInformation: true, // 用于标识是否显示tab中的北向配置信息
@@ -172,7 +172,7 @@ require(['i18n!page/north_interface_GU/nls/vars',
                     vm.interfaceInfo.breakPoint = data.breakPoint;
                     vm.interfaceInfo.continueTime= data.continueTime;
                     vm.interfaceInfo.timingPush = data.timingPush;
-                    vm.interfaceInfo.pushInterval= data.pushInterval || 5;
+                    vm.interfaceInfo.pushInterval= data.pushInterval || 15;
                     // vm.interfaceInfo.saveDate= data.saveDate;
                     // TODO:
 
@@ -317,6 +317,9 @@ require(['i18n!page/north_interface_GU/nls/vars',
     function getParam(){
         vm.interfaceInfo.breakPoint = vm.interfaceInfo.breakPoint ? 1 : 0;
         vm.interfaceInfo.timingPush = vm.interfaceInfo.timingPush ? 1 : 0;
+        if (vm.interfaceInfo.pushInterval) {
+            vm.interfaceInfo.pushInterval = parseInt(vm.interfaceInfo.pushInterval, 10);
+        }
         vm.interfaceInfo.continueTime = Number(vm.interfaceInfo.continueTime);
         var param  = JSON.parse(JSON.stringify(vm.interfaceInfo));
         if(!param.guid){
