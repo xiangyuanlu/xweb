@@ -317,6 +317,9 @@ require(['i18n!page/north_interface_GU/nls/vars',
     function getParam(){
         vm.interfaceInfo.breakPoint = vm.interfaceInfo.breakPoint ? 1 : 0;
         vm.interfaceInfo.timingPush = vm.interfaceInfo.timingPush ? 1 : 0;
+        if (vm.interfaceInfo.pushInterval) {
+            vm.interfaceInfo.pushInterval = parseInt(vm.interfaceInfo.pushInterval, 10);
+        }
         vm.interfaceInfo.continueTime = Number(vm.interfaceInfo.continueTime);
         var param  = JSON.parse(JSON.stringify(vm.interfaceInfo));
         if(!param.guid){
