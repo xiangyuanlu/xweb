@@ -193,7 +193,7 @@ bool NetManager::SetNetConfig(NetConfig &netConfig, int status) {
             } else {
                 newContent += "#netmask " + t_maks + "\n";
             }
-            if (t_gateway.size() > 0) {
+            if (t_gateway.size() > 0 || t_gateway != "...") {
                 newContent += "gateway " + t_gateway + "\n\n";
             } else {
                 newContent += "#gateway " + t_gateway + "\n\n";
@@ -220,12 +220,18 @@ bool NetManager::SetNetConfig(NetConfig &netConfig, int status) {
           string cmd = "/sbin/ifconfig " + t_name + " " + t_ip + " netmask " + t_mask;
           Shell::ExecCmdWithoutResult(cmd);
 
+          if (t_gw.size() == 0 || t_gw == "...") {
+              return;
+          }
           if (cur_gw.compare(t_gw.c_str()) != 0) {
-              cmd = "/sbin/route add default gw " + t_gw + " dev " + t_name;
-              Shell::ExecCmdWithoutResult(cmd);
               cmd = "/sbin/route del default gw " + cur_gw;
               Shell::ExecCmdWithoutResult(cmd);
-            } else {
+              Errorf("%s", cmd.c_str());
+
+              cmd = "/sbin/route add default gw " + t_gw + " dev " + t_name;
+              Shell::ExecCmdWithoutResult(cmd);
+              Errorf("%s", cmd.c_str());
+          } else {
               cmd = "[ x`/sbin/route -n | grep " + t_gw + " | awk '{print $1}'` != x ] || /sbin/route add default gw " + t_gw + " dev " + t_name;
               Shell::ExecCmdWithoutResult(cmd);
             }
