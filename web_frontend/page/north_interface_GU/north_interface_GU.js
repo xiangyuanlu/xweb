@@ -121,6 +121,12 @@ require(['i18n!page/north_interface_GU/nls/vars',
             vm.disabledButton = false;
         }
     });
+    vm.$watch('interfaceInfo.pushInterval', (value, legacy) => {
+        // 编辑状态 改变推送间隔的时间 触发保存按钮变蓝可点击
+        if (vm.interfaceInfo.id && (value != legacy)) {
+            vm.disabledButton = false;
+        }
+    });
     // vm.$watch('interfaceInfo.saveDate', (val,oldVal) => {
     //     // 编辑状态 改变断点续传的时间 触发保存按钮变蓝可点击
     //     if (vm.interfaceInfo.id && (val != oldVal)) {
