@@ -1041,7 +1041,7 @@ define([
                 if (node) {
                     var name = node.name.toLocaleLowerCase(); // 全部转换成小写，用于不区分大小写
                     // 设备节点&&名称包含搜索关键字，则展示，否则不展示
-                    if (showAllFlag || (node.ci_type == '2' && name.indexOf(key) > -1) || node.ci_type == '3') {
+                    if (showAllFlag || (node.ci_type == '2' && name.indexOf(key) > -1) || (node.ci_type == '3' && ~name.indexOf(key))) {
                         _self.treeObj.showNode(node);
                         setParentNodeStatus(node, showAllFlag);
                         if (showAllFlag) {
