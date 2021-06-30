@@ -200,7 +200,13 @@ require(['i18n!page/north_interface_GU/nls/vars',
         //遍历已经存在的北向连接信息，如果ip地址和系统名称均相同的连接已经存在，则不能原有的北向配置
         var interfaceLists = parent.vm.interfaceList.list;
         for (var i = 0; i < interfaceLists.length; i++) {
-            if (i != parent.vm.interfaceList.current && interfaceLists[i].target == vm.interfaceInfo.target) {
+            // 不输入端口号时，后端会默认一个端口号，所以只输入 ip 也要检测是否已存在
+            if (i != parent.vm.interfaceList.current &&
+                ((interfaceLists[i].target == vm.interfaceInfo.target && vm.interfaceInfo.target.indexOf(':') > -1) ||
+                    vm.interfaceInfo.target.indexOf(':') === -1 && interfaceLists[i].target.indexOf(vm.interfaceInfo.target) > -1
+                )
+            )
+             {
                 SimpleDialog.showBox({
                     boxType: 'error',
                     time: 2000,
@@ -261,7 +267,10 @@ require(['i18n!page/north_interface_GU/nls/vars',
         //遍历已经存在的北向连接信息，如果ip地址和系统名称均相同的连接已经存在，则不能新建
         var interfaceLists = parent.vm.interfaceList.list;
         for (var i = 0; i < interfaceLists.length; i++) {
-            if (interfaceLists[i].target == vm.interfaceInfo.target) {
+            // 不输入端口号时，后端会默认一个端口号，所以只输入 ip 也要检测是否已存在
+            if ((interfaceLists[i].target == vm.interfaceInfo.target && vm.interfaceInfo.target.indexOf(':') > -1) ||
+                vm.interfaceInfo.target.indexOf(':') === -1 && interfaceLists[i].target.indexOf(vm.interfaceInfo.target) > -1
+            ) {
                 SimpleDialog.showBox({
                     boxType: 'error',
                     time: 2000,
