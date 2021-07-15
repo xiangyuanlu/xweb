@@ -345,20 +345,26 @@ void upgradeHandler(const HttpConnPtr &con) {
     }
 
     //判断升级包是否合法
-    Shell::ExecCmdWithoutResult("mkdir /tmp/upgrade/");
+    Shell::ExecCmdWithoutResult("mkdir /xbrother/upgrade/");
     Infof("%s check upgrade file", __FUNCTION__);
-     Shell::ExecCmdWithoutResult("tar -xzf /xbrother/app/upgrade.tgz -C /tmp/upgrade/");
-    if (!File::Exist("/tmp/upgrade/xweb/xweb") || !File::Exist("/tmp/upgrade/xboard/bin/xboard") || !File::Exist("/tmp/upgrade/syswatch/syswatch")) {
+    Shell::ExecCmdWithoutResult("tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/upgrade/");
+    if (!File::Exist("/xbrother/upgrade/xweb/xweb") || !File::Exist("/xbrother/upgrade/xboard/bin/xboard") || !File::Exist("/xbrother/upgrade/syswatch/syswatch")) {
         Errorf("%s Update package error");
         CJsonObject respObj;
         respObj.Add("error_code", "-99");
         respObj.Add("error_msg", "Update package error");
         resp.body = Slice(respObj.ToString());
-        Shell::ExecCmdWithoutResult("rm -rf /tmp/upgrade");
+        Shell::ExecCmdWithoutResult("rm -rf /xbrother/upgrade");
         Shell::ExecCmdWithoutResult("rm /xbrother/app/upgrade.tgz");
         OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "失败", "");
         return;
     }
+
+    Shell::ExecCmdWithoutResult("rm -rf /xbrother/upgrade");
+    Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
+    Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
+    Shell::ExecCmdWithoutResult("cp /xbrother/app/xboard/config/xtsdb.json /xbrother/app/xtemplate-bk");
+    Shell::ExecCmdWithoutResult("cp /xbrother/data/oplog.db /xbrother/app/xtemplate-bk");
     Infof("%s strat upgrade", __FUNCTION__);
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
@@ -366,8 +372,9 @@ void upgradeHandler(const HttpConnPtr &con) {
     OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "成功", "");
     //等待超时再重启
     auto rebootHandler = [&]() {
-        Time::msleep(2000); // 等待2000ms，足够回复resp给网页的时间
         Infof("start reboot");
+        Shell::ExecCmdWithoutResult("sh /xbrother/app/install.sh -u");
+        Time::msleep(2000); // 等待2000ms，足够回复resp给网页的时间
         Shell::ExecCmdWithoutResult("reboot");
     };
     std::thread rebootThread(rebootHandler);
