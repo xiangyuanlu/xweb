@@ -438,6 +438,8 @@ void backupImportHandler(const HttpConnPtr &con) {
         return;
     }
     //xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
+    Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate/agents.json /tmp/xtemplate/");
+    Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate/plugins /tmp/xtemplate/");
     Shell::ExecCmdWithoutResult("cp -r /tmp/xtemplate /xbrother/app/");
 
     //恢复文件
