@@ -2,6 +2,7 @@
 #include "common/string.h"
 #include "common/tty.h"
 #include "common/shell.h"
+#include "common/file.h"
 #include "oplog/op_log_manage.h"
 #include "passthrough/passthrough.h"
 
@@ -310,6 +311,15 @@ bool PassThrough::updateSerialToNetStatus(const string &com, string &err_msg) {
         //再设置新的参数
         m_servers[com]->SetTcpServerParam(m_configs[com]->port, m_configs[com]->count);
         string com_name = "/dev/" + com;
+
+        if (File::IsUsed(com_name)) {
+            string res;
+            err_msg = "启动失败：串口被占用";
+            m_configs[com]->enabled = 0;
+            configMemoryToFile();
+            return false;
+        }
+
         auto &c = m_configs[com];
         int parity = (map_parity.find(c->parity) != map_parity.end() ? map_parity[c->parity] : 0);
         int flow_control = (map_flowcontrol.find(c->flow_control) != map_flowcontrol.end() ? map_flowcontrol[c->flow_control] : 0);
