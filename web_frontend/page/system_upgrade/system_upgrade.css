@@ -14,3 +14,6 @@
 .system_upgrade .disabledBtn {
   cursor: not-allowed;
 }
+
+[v-cloak] {
+  display: none !important; }
