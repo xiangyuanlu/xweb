@@ -861,14 +861,26 @@ void comMsgHandler(const HttpConnPtr &con) {
         return;
     }
     string outputStr;
-    bool ret = ttySManager.Send(outputStr);
+    int ret = ttySManager.Send(outputStr);
     CJsonObject dataObj;
     dataObj.Set("send_msg", ttySManager.GetSendMsg());
-    if (ret) {
+    if (ret == 0) {
         dataObj.Set("recv_msg", outputStr);
         dataObj.Set("tips", "");
-    } else {
-        dataObj.Set("tips", "串口 " + ttySManager.GetCom() + " 打开失败或正在工作");
+    } else if (ret == -1) {
+        dataObj.Set("tips", "串口 " + ttySManager.GetCom() + " 发送数据为空");
+        dataObj.Set("recv_msg", "");
+    } else if (ret == -2) {
+        dataObj.Set("tips", "串口 " + ttySManager.GetCom() + " 正在工作");
+        dataObj.Set("recv_msg", "");
+    } else if (ret == -3) {
+        dataObj.Set("tips", "串口 " + ttySManager.GetCom() + " 打开失败");
+        dataObj.Set("recv_msg", "");
+    } else if (ret == -4) {
+        dataObj.Set("tips", "串口 " + ttySManager.GetCom() + " 没有奇偶校验方式");
+        dataObj.Set("recv_msg", "");
+    } else if (ret == -5) {
+        dataObj.Set("tips", "串口 " + ttySManager.GetCom() + " 接收数据失败");
         dataObj.Set("recv_msg", "");
     }
 

@@ -19,7 +19,7 @@ public:
 
     bool BindParam(const string &param);
 
-    bool Send(string &outputStr);
+    int Send(string &outputStr);
 
     string GetSendMsg();
 

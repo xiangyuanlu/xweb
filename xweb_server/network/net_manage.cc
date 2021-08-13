@@ -180,7 +180,7 @@ bool NetManager::SetNetConfig(NetConfig &netConfig, int status) {
                 if (!isFind) {
                     t_ip = netName == "eth0" ? "192.168.5.249" : "192.168.88.249";
                     t_maks = "255.255.255.0";
-                    t_gateway = netName == "eth0" ? "192.168.5.1" : "";
+                    t_gateway = net.m_sGateway;
                 }
             }
             if (t_ip.size() > 0) {

@@ -61,7 +61,7 @@ bool TtySManager::BindParam(const string &param) {
         Errorf("%s parse fail", __FUNCTION__);
         return false;
     }
-    if (m_bIgnoreSpace == true)
+    if (m_bIgnoreSpace)
         m_sMsg = String::Strip(m_sMsg, " ");
 
     CJsonObject checkObj;
@@ -78,10 +78,10 @@ bool TtySManager::BindParam(const string &param) {
     return true;
 }
 
-bool TtySManager::Send(string &outputStr) {
+int TtySManager::Send(string &outputStr) {
     if (m_sMsg.size() == 0) {
         Errorf("send msg is empty");
-        return false;
+        return -1;
     }
     if (File::IsUsed(m_sCom)) {
         int xboard_id = Shell::ProcessId("\"xboard -f\"");
@@ -91,7 +91,7 @@ bool TtySManager::Send(string &outputStr) {
                 //Errorf("%s it is xboard use %s", __FUNCTION__, mapTransfer["com"].c_str());
             }else {
                 Errorf("TtySManager send fail: com %s is working", m_sCom.c_str());
-                return false;
+                return -2;
             }
     }
 
@@ -115,7 +115,7 @@ bool TtySManager::Send(string &outputStr) {
     int ret = com.Connect();
     if (ret < 0) {
         Errorf("com %s open fail", m_sCom.c_str());
-        return false;
+        return -3;
     }
     com.Flush();
 
@@ -136,7 +136,7 @@ bool TtySManager::Send(string &outputStr) {
         Errorf("m_sCheckType is invalid");
         delete[]pMsgSend;
         com.Close();
-        return false;
+        return -4;
     }
     std::vector<unsigned char> buf;
     char cCheck = m_sCheckType[0];
@@ -215,11 +215,11 @@ bool TtySManager::Send(string &outputStr) {
         outputStr = String::ToUpper(outputStr);
         com.Close();
         delete[] outBuf;
-        return true;
+        return 0;
     } else {
         com.Close();
         Errorf("%s close finish", m_sCom.c_str());
-        return false;
+        return -5;
     }
 }
 
