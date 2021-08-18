@@ -1266,14 +1266,16 @@ bool CmdbManager::GetLocalResource(string &result, bool isAsync, string token) {
             }
             std::lock_guard<std::mutex> lock(m_mt);
             string msgToXbroker;
+            int msgSize = 0;
             for (auto &device : devices) {
                 bizmod::ResourceBundle resourceBundle;
                 GetLocalResourceDataByDevice(device, resourceBundle);
                 resourceBundle.SerializeToString(&msgToXbroker);
                 writeXnorthShm(msgToXbroker, token);
+                msgSize += msgToXbroker.size();
             }
             //发送Resource结束标志
-            writeXnorthShm("@EOF", token);
+            writeXnorthShm("@EOF" + to_string(msgSize), token);
             google::protobuf::ShutdownProtobufLibrary();
         };
         thread t1(fn);
