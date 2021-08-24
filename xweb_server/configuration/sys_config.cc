@@ -563,6 +563,7 @@ void setSysTimeHandler(const HttpConnPtr &con) {
     JsonConfig::Inst()->GetModule("global", globalCfg);
     sysTimeInfo.time_zone_file = globalCfg.at("file_time_zone");
 
+    Shell::ExecCmdWithoutResult("killall xnorth");//由于北向中使用了时间戳，修改时间后重启北向服务
     Time::SetSysTimeInfo(sysTimeInfo);
     OpLog::Instance()->WriteOpLog("admin", "系统配置", "时间", getClientIp(con), "更改时间", "成功", "");
     respObj.SetSucceed();
