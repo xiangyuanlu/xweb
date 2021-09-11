@@ -965,7 +965,7 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
     string msgToXbroker = "";
     std::lock_guard<std::mutex> lock(m_mt);
     bizmod::ResourceBundle resourceBundle;
-    for (auto &device : vctReqDevice) {
+    for (auto &device : oldDevices) {
         GetLocalResourceDataByDevice(device, resourceBundle);
     }
     resourceBundle.SerializeToString(&msgToXbroker);
