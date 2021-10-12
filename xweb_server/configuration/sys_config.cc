@@ -360,6 +360,8 @@ void upgradeHandler(const HttpConnPtr &con) {
         return;
     }
 
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "成功", "");
+
     Shell::ExecCmdWithoutResult("rm -rf /xbrother/upgrade");
     Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
     Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
@@ -369,7 +371,6 @@ void upgradeHandler(const HttpConnPtr &con) {
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
 
-    OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "成功", "");
     //等待超时再重启
     auto rebootHandler = [&]() {
         Infof("start reboot");
