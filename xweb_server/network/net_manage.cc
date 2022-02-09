@@ -1,16 +1,15 @@
-#include <fcntl.h>
-#include <fstream>
 #include "net_manage.h"
 
-NetManager::NetManager() {
-    m_vctInterface2Config.clear();
-}
+#include <fcntl.h>
 
-NetManager::~NetManager() {
-}
+#include <fstream>
+
+NetManager::NetManager() { m_vctInterface2Config.clear(); }
+
+NetManager::~NetManager() {}
 
 vector<S_NetConfig> NetManager::GetNetConfigs() {
-    return m_vctInterface2Config;
+  return m_vctInterface2Config;
 }
 
 /*
@@ -30,263 +29,291 @@ netmask 255.255.255.0
 gateway 192.168.6.1
  */
 void NetManager::SearchNetConfig() {
-    if (!File::Exist("/etc/network/interfaces")) {
-        Errorf("/etc/network/interfaces not exist");
-        return;
+  if (!File::Exist("/etc/network/interfaces")) {
+    Errorf("/etc/network/interfaces not exist");
+    return;
+  }
+  string result;
+  string cmd = "cat /etc/network/interfaces";
+  Shell::ExecCmdWithResultOriginal(cmd, result);
+  //将interface根据\n\n进行切割
+  vector<string> vctResult = String::Split(result, "auto ");
+  for (auto &result : vctResult) {
+    S_NetConfig netConfig;
+    if (SearchInterface(result, netConfig)) {
+      m_vctInterface2Config.push_back(netConfig);
     }
-    string result;
-    string cmd = "cat /etc/network/interfaces";
-    Shell::ExecCmdWithResultOriginal(cmd, result);
-    //将interface根据\n\n进行切割
-    vector<string> vctResult = String::Split(result, "auto ");
-    for (auto &result : vctResult) {
-        S_NetConfig netConfig;
-        if (SearchInterface(result, netConfig)) {
-            m_vctInterface2Config.push_back(netConfig);
-        }
-    }
-    if (m_vctInterface2Config.size() < 2) {
-        Errorf("SearchNetConfig: cannot parse net config");
-    }
+  }
+  if (m_vctInterface2Config.size() < 2) {
+    Errorf("SearchNetConfig: cannot parse net config");
+  }
 }
 
 //解析每个interface内容
-bool NetManager::SearchInterface(const string &ethString, S_NetConfig &netConfig) {
-    //非eth0 eth1的内容，不采用
-    if (ethString.find("eth0") == string::npos && ethString.find("eth1") == string::npos
-        && ethString.find("bond0") == string::npos) {
-        Errorf("SearchInterface:cannot found eth0 and eth1：%s", ethString.c_str());
-        return false;
+bool NetManager::SearchInterface(const string &ethString,
+                                 S_NetConfig &netConfig) {
+  //非eth0 eth1的内容，不采用
+  if (ethString.find("eth0") == string::npos &&
+      ethString.find("eth1") == string::npos &&
+      ethString.find("bond0") == string::npos) {
+    Errorf("SearchInterface:cannot found eth0 and eth1：%s", ethString.c_str());
+    return false;
+  }
+  //分析每一行内容
+  vector<string> vctEthString = String::Split(ethString, "\n");
+
+  map<string, string> mapEth2LAN;
+  mapEth2LAN["eth0"] = "LAN1";
+  mapEth2LAN["eth1"] = "LAN2";
+  mapEth2LAN["bond0"] = "bond0";
+
+  for (int idx = 0; idx < vctEthString.size(); idx++) {
+    string tempString = vctEthString[idx];
+    if (tempString.find("eth0") != string::npos) {
+      netConfig.m_sInterfaceId = "eth0";
+    } else if (tempString.find("eth1") != string::npos) {
+      netConfig.m_sInterfaceId = "eth1";
+    } else if (tempString.find("bond0") != string::npos) {
+      netConfig.m_sInterfaceId = "bond0";
     }
-    //分析每一行内容
-    vector<string> vctEthString = String::Split(ethString, "\n");
+    netConfig.m_sHardname = mapEth2LAN[netConfig.m_sInterfaceId];
 
-    map<string, string> mapEth2LAN;
-    mapEth2LAN["eth0"] = "LAN1";
-    mapEth2LAN["eth1"] = "LAN2";
-    mapEth2LAN["bond0"] = "bond0";
-
-    for (int idx = 0; idx < vctEthString.size(); idx++) {
-        string tempString = vctEthString[idx];
-        if (tempString.find("eth0") != string::npos) {
-            netConfig.m_sInterfaceId = "eth0";
-        } else if (tempString.find("eth1") != string::npos) {
-            netConfig.m_sInterfaceId = "eth1";
-        } else if (tempString.find("bond0") != string::npos) {
-          netConfig.m_sInterfaceId = "bond0";
-        }
-        netConfig.m_sHardname = mapEth2LAN[netConfig.m_sInterfaceId];
-
-        //以下的判断，都是基于先判断是否存在#，再判断正常存在
-        auto getParam = [&](const string &patten, string &result) {
-            if (tempString.find("#" + patten + " ") != string::npos) {
-                result = "";
-            } else if (tempString.find(patten + " ") != string::npos) {
-                result = String::Split(tempString, patten + " ")[0];
-            }
-        };
-        if (tempString.find("hwaddress ") != string::npos) {
-            continue;
-        }
-        getParam("address", netConfig.m_sIp);
-        getParam("netmask", netConfig.m_sNetmask);
-        getParam("gateway", netConfig.m_sGateway);
+    //以下的判断，都是基于先判断是否存在#，再判断正常存在
+    auto getParam = [&](const string &patten, string &result) {
+      if (tempString.find("#" + patten + " ") != string::npos) {
+        result = "";
+      } else if (tempString.find(patten + " ") != string::npos) {
+        result = String::Split(tempString, patten + " ")[0];
+      }
+    };
+    if (tempString.find("hwaddress ") != string::npos) {
+      continue;
     }
-    string cmd = "ifconfig -a " + netConfig.m_sInterfaceId + " | grep HWaddr | awk -F 'HWaddr ' '{print $2}'";
-    string result;
-    if (Shell::ExecCmdWithResultNoEndl(cmd, result)) {
-        netConfig.m_sHwaddr = result;
-    } else {
-        Errorf("%s %s: cannot get mac addr", __FUNCTION__, netConfig.m_sInterfaceId.c_str());
-    }
+    getParam("address", netConfig.m_sIp);
+    getParam("netmask", netConfig.m_sNetmask);
+    getParam("gateway", netConfig.m_sGateway);
+  }
+  string cmd = "ifconfig -a " + netConfig.m_sInterfaceId +
+               " | grep HWaddr | awk -F 'HWaddr ' '{print $2}'";
+  string result;
+  if (Shell::ExecCmdWithResultNoEndl(cmd, result)) {
+    netConfig.m_sHwaddr = result;
+  } else {
+    Errorf("%s %s: cannot get mac addr", __FUNCTION__,
+           netConfig.m_sInterfaceId.c_str());
+  }
 
-    netConfig.m_sDhcp = "0";
-    netConfig.m_sDns1 = "";
-    netConfig.m_sDns2 = "";
-    return true;
+  netConfig.m_sDhcp = "0";
+  netConfig.m_sDns1 = "";
+  netConfig.m_sDns2 = "";
+  return true;
 }
 
 bool NetManager::SetNetConfig(NetConfig &netConfig, int status) {
-    int check_status = GetBondStatus();
-    if (check_status == 1 && netConfig.m_sInterfaceId == "eth") {
-        string temp = "";
-        Shell::ExecCmdWithResultNoEndl("cat /proc/net/bonding/bond0 | grep \"Currently Active Slave\" | awk -F ' ' '{print $4}'", temp);
-        if (temp.find("eth0") != string::npos) {
-            netConfig.m_sInterfaceId = "eth0";
-        } else {
-            netConfig.m_sInterfaceId = "eth1";
-        }
-    }
-
-    if (status >= 0) {
-        check_status = status;
-    }
-
-    if (netConfig.m_sInterfaceId != "eth0" && netConfig.m_sInterfaceId != "eth1" && netConfig.m_sInterfaceId != "bond0") {
-        Errorf("SetNetConfig:cannot found eth0 and eth1 and bond0");
-        return false;
-    }
-
-    if ((check_status == 0 && netConfig.m_sInterfaceId == "bond0") || (check_status == 1 && netConfig.m_sInterfaceId != "bond0")) {
-        Errorf("bond status and setNetName false.");
-        return false;
-    }
-
-    string newContent;
-    if (netConfig.m_sInterfaceId == "bond0") {
-        //根据参数生成内容并写入文件
-        newContent = "# interface file auto-generated by buildroot\n\nauto lo\n";
-        newContent += "iface lo inet loopback\n\nauto bond0\niface bond0 inet static\n";
-        if (netConfig.m_sIp.size() == 0) {
-            Errorf("bond0 Ip error.");
-            return false;
-        }
-        newContent += "address " + netConfig.m_sIp + "\n";
-
-        if (netConfig.m_sIp.size() == 0) {
-            Errorf("bond0 mask error.");
-            return false;
-        }
-        newContent += "netmask " + netConfig.m_sNetmask + "\n";
-
-        if (netConfig.m_sGateway.size() < 7) { //网关为空
-            newContent += "#gateway";
-        } else {
-            newContent += "gateway " + netConfig.m_sGateway + "\n";
-        }
-        string macStr = "";
-        Shell::ExecCmdWithResultNoEndl("ifconfig -a eth0 | grep HWaddr | awk -F 'HWaddr ' '{print $2}'", macStr);
-        newContent += "hwaddress bond0 " + macStr + "\n";
+  int check_status = GetBondStatus();
+  if (check_status == 1 && netConfig.m_sInterfaceId == "eth") {
+    string temp = "";
+    Shell::ExecCmdWithResultNoEndl(
+        "cat /proc/net/bonding/bond0 | grep \"Currently Active Slave\" | awk "
+        "-F ' ' '{print $4}'",
+        temp);
+    if (temp.find("eth0") != string::npos) {
+      netConfig.m_sInterfaceId = "eth0";
     } else {
-        SearchNetConfig();
-
-        //修改对应文件内容
-        newContent = "# interface file auto-generated by buildroot\n\nauto lo\niface lo inet loopback\n\n";
-        auto addNetString = [&] (const string& netName) {
-            string t_ip = netConfig.m_sIp;
-            string t_maks = netConfig.m_sNetmask;
-            string t_gateway = netConfig.m_sGateway;
-            if (netName != netConfig.m_sInterfaceId) {
-                bool isFind = false;
-                for (auto &net : m_vctInterface2Config) {
-                    if (net.m_sInterfaceId == netName) {
-                        t_ip = net.m_sIp;
-                        t_maks = net.m_sNetmask;
-                        t_gateway = net.m_sGateway;
-                        isFind = true;
-                        break;
-                    }
-                }
-                if (!isFind) {
-                    t_ip = netName == "eth0" ? "192.168.5.249" : "192.168.88.249";
-                    t_maks = "255.255.255.0";
-                    t_gateway = "";
-                }
-            }
-            if (t_ip.size() > 0) {
-                newContent += "address " + t_ip + "\n";
-            } else {
-                newContent += "#address " + t_ip + "\n";
-            }
-            if (t_maks.size() > 0) {
-                newContent += "netmask " + t_maks + "\n";
-            } else {
-                newContent += "#netmask " + t_maks + "\n";
-            }
-            if (t_gateway.size() >= 7) {
-                newContent += "gateway " + t_gateway + "\n\n";
-            } else {
-                newContent += "#gateway " + t_gateway + "\n\n";
-            }
-        };
-        newContent += "auto eth0\niface eth0 inet static\n";
-        addNetString("eth0");
-        newContent += "auto eth1\niface eth1 inet static\n";
-        addNetString("eth1");
+      netConfig.m_sInterfaceId = "eth1";
     }
+  }
 
-    if (newContent.size() == 0) {
-        Errorf("SetNetConfig fail, new content:%s", newContent.c_str());
-        return false;
+  if (status >= 0) {
+    check_status = status;
+  }
+
+  if (netConfig.m_sInterfaceId != "eth0" &&
+      netConfig.m_sInterfaceId != "eth1" &&
+      netConfig.m_sInterfaceId != "bond0") {
+    Errorf("SetNetConfig:cannot found eth0 and eth1 and bond0");
+    return false;
+  }
+
+  if ((check_status == 0 && netConfig.m_sInterfaceId == "bond0") ||
+      (check_status == 1 && netConfig.m_sInterfaceId != "bond0")) {
+    Errorf("bond status and setNetName false.");
+    return false;
+  }
+
+  string newContent;
+  if (netConfig.m_sInterfaceId == "bond0") {
+    //根据参数生成内容并写入文件
+    newContent = "# interface file auto-generated by buildroot\n\nauto lo\n";
+    newContent +=
+        "iface lo inet loopback\n\nauto bond0\niface bond0 inet static\n";
+    if (netConfig.m_sIp.size() == 0) {
+      Errorf("bond0 Ip error.");
+      return false;
     }
-    //write new interface content to /etc/network/interfaces
-    Shell::ExecCmdWithoutResult("echo \"" + newContent + "\" > /etc/network/interfaces");
+    newContent += "address " + netConfig.m_sIp + "\n";
 
-  if (status == GetBondStatus() || status < 0) {//不切换绑定状态，直接修改ip
-      auto setnetworkHandler = [=](string t_name, string t_ip, string t_mask, string t_gw) {
-          std::this_thread::sleep_for(std::chrono::seconds(2));  // 等待2s，足够回复resp给网页的时间
-          string cur_gw;
-          Shell::ExecCmdWithResultNoEndl("route | grep " + t_name + " | grep default | awk -F ' ' '{print $2}'", cur_gw);
-          string cmd = "/sbin/ifconfig " + t_name + " " + t_ip + " netmask " + t_mask;
-          Shell::ExecCmdWithoutResult(cmd);
+    if (netConfig.m_sIp.size() == 0) {
+      Errorf("bond0 mask error.");
+      return false;
+    }
+    newContent += "netmask " + netConfig.m_sNetmask + "\n";
 
-          if (cur_gw.compare(t_gw.c_str()) != 0) {
-              if (cur_gw.size() >= 7) {
-                  cmd = "/sbin/route del default gw " + cur_gw;
-                  Shell::ExecCmdWithoutResult(cmd);
-                  Errorf("%s", cmd.c_str());
-              }
-
-              if (t_gw.size() >= 7) {
-                  cmd = "/sbin/route add default gw " + t_gw + " dev " + t_name;
-                  Shell::ExecCmdWithoutResult(cmd);
-                  Errorf("%s", cmd.c_str());
-              }
-          } else {
-              cmd = "[ x`/sbin/route -n | grep " + t_gw + " | awk '{print $1}'` != x ] || /sbin/route add default gw " + t_gw + " dev " + t_name;
-              Shell::ExecCmdWithoutResult(cmd);
-            }
-        };
-        std::thread tThread(setnetworkHandler, netConfig.m_sInterfaceId, netConfig.m_sIp, netConfig.m_sNetmask, netConfig.m_sGateway);
-        tThread.detach();
+    if (netConfig.m_sGateway.size() < 7) {  //网关为空
+      newContent += "#gateway";
     } else {
-        SetBondStatus(status);
+      newContent += "gateway " + netConfig.m_sGateway + "\n";
     }
+    string macStr = "";
+    Shell::ExecCmdWithResultNoEndl(
+        "ifconfig -a eth0 | grep HWaddr | awk -F 'HWaddr ' '{print $2}'",
+        macStr);
+    newContent += "hwaddress bond0 " + macStr + "\n";
+  } else {
+    SearchNetConfig();
 
-    auto rebootHandler = [&]() {
-        std::this_thread::sleep_for(std::chrono::seconds(2));  // 等待2s，足够回复resp给网页的时间
-        system("reboot");
+    //修改对应文件内容
+    newContent =
+        "# interface file auto-generated by buildroot\n\nauto lo\niface lo "
+        "inet loopback\n\n";
+    auto addNetString = [&](const string &netName) {
+      string t_ip = netConfig.m_sIp;
+      string t_maks = netConfig.m_sNetmask;
+      string t_gateway = netConfig.m_sGateway;
+      if (netName != netConfig.m_sInterfaceId) {
+        bool isFind = false;
+        for (auto &net : m_vctInterface2Config) {
+          if (net.m_sInterfaceId == netName) {
+            t_ip = net.m_sIp;
+            t_maks = net.m_sNetmask;
+            t_gateway = net.m_sGateway;
+            isFind = true;
+            break;
+          }
+        }
+        if (!isFind) {
+          t_ip = netName == "eth0" ? "192.168.5.249" : "192.168.88.249";
+          t_maks = "255.255.255.0";
+          t_gateway = "";
+        }
+      }
+      if (t_ip.size() > 0) {
+        newContent += "address " + t_ip + "\n";
+      } else {
+        newContent += "#address " + t_ip + "\n";
+      }
+      if (t_maks.size() > 0) {
+        newContent += "netmask " + t_maks + "\n";
+      } else {
+        newContent += "#netmask " + t_maks + "\n";
+      }
+      if (t_gateway.size() >= 7) {
+        newContent += "gateway " + t_gateway + "\n\n";
+      } else {
+        newContent += "#gateway " + t_gateway + "\n\n";
+      }
     };
-    std::thread rebootThread(rebootHandler);
-    rebootThread.detach();
+    newContent += "auto eth0\niface eth0 inet static\n";
+    addNetString("eth0");
+    newContent += "auto eth1\niface eth1 inet static\n";
+    addNetString("eth1");
+  }
 
-    return true;
+  if (newContent.size() == 0) {
+    Errorf("SetNetConfig fail, new content:%s", newContent.c_str());
+    return false;
+  }
+  // write new interface content to /etc/network/interfaces
+  Shell::ExecCmdWithoutResult("echo \"" + newContent +
+                              "\" > /etc/network/interfaces");
+
+  if (status == GetBondStatus() || status < 0) {  //不切换绑定状态，直接修改ip
+    auto setnetworkHandler = [=](string t_name, string t_ip, string t_mask,
+                                 string t_gw) {
+      std::this_thread::sleep_for(
+          std::chrono::seconds(2));  // 等待2s，足够回复resp给网页的时间
+      string cur_gw;
+      Shell::ExecCmdWithResultNoEndl(
+          "route | grep " + t_name +
+              " | grep default | awk -F ' ' '{print $2}'",
+          cur_gw);
+      string cmd =
+          "/sbin/ifconfig " + t_name + " " + t_ip + " netmask " + t_mask;
+      Shell::ExecCmdWithoutResult(cmd);
+
+      if (cur_gw.compare(t_gw.c_str()) != 0) {
+        if (cur_gw.size() >= 7) {
+          cmd = "/sbin/route del default gw " + cur_gw;
+          Shell::ExecCmdWithoutResult(cmd);
+          Errorf("%s", cmd.c_str());
+        }
+
+        if (t_gw.size() >= 7) {
+          cmd = "/sbin/route add default gw " + t_gw + " dev " + t_name;
+          Shell::ExecCmdWithoutResult(cmd);
+          Errorf("%s", cmd.c_str());
+        }
+      } else {
+        cmd = "[ x`/sbin/route -n | grep " + t_gw +
+              " | awk '{print $1}'` != x ] || /sbin/route add default gw " +
+              t_gw + " dev " + t_name;
+        Shell::ExecCmdWithoutResult(cmd);
+      }
+    };
+    std::thread tThread(setnetworkHandler, netConfig.m_sInterfaceId,
+                        netConfig.m_sIp, netConfig.m_sNetmask,
+                        netConfig.m_sGateway);
+    tThread.detach();
+  } else {
+    SetBondStatus(status);
+  }
+
+  auto rebootHandler = [&]() {
+    std::this_thread::sleep_for(
+        std::chrono::seconds(2));  // 等待2s，足够回复resp给网页的时间
+    system("reboot");
+  };
+  std::thread rebootThread(rebootHandler);
+  rebootThread.detach();
+
+  return true;
 }
 
 int NetManager::GetBondStatus() {
-    string res = "";
-    Shell::ExecCmdWithResultOriginal("ip r s | grep default", res);
-    return res.find("bond") != string::npos ? 1 : 0;
-
+  string res = "";
+  Shell::ExecCmdWithResultOriginal("ip r s | grep default", res);
+  return res.find("bond") != string::npos ? 1 : 0;
 }
 bool NetManager::SetBondStatus(int status) {
-    if (status == 1) {//切换到bond
-        string Sbond30 = "/etc/init.d/S30bond";
-        if (access(Sbond30.c_str(), F_OK) == 0) {
-            Shell::ExecCmdWithoutResult("rm -rf " + Sbond30);
-        }
-
-        int fd = open(Sbond30.c_str(), O_RDWR | O_CREAT, 0660);
-        if (fd >= 0) {
-            string text = "#!/bin/sh\necho balance-alb > /sys/class/net/bond0/bonding/mode\n";
-            text += "echo 100 > /sys/class/net/bond0/bonding/miimon\n";
-            text += "echo +eth0 > /sys/class/net/bond0/bonding/slaves\n";
-            text += "echo +eth1 > /sys/class/net/bond0/bonding/slaves\n";
-            int r = write(fd, text.c_str(), text.size());
-            close(fd);
-        }
-        Shell::ExecCmdWithoutResult("chmod +x /etc/init.d/S30bond");
-    } else {//切换到normal
-        Shell::ExecCmdWithoutResult("rm -rf /etc/init.d/S30bond");
+  if (status == 1) {  //切换到bond
+    string Sbond30 = "/etc/init.d/S30bond";
+    if (access(Sbond30.c_str(), F_OK) == 0) {
+      Shell::ExecCmdWithoutResult("rm -rf " + Sbond30);
     }
 
-    //等待超时再重启
-    auto rebootHandler = [&]() {
-        std::this_thread::sleep_for(std::chrono::seconds(2));  // 等待2s，足够回复resp给网页的时间
-        system("reboot");
-    };
-    std::thread rebootThread(rebootHandler);
-    rebootThread.detach();
+    int fd = open(Sbond30.c_str(), O_RDWR | O_CREAT, 0660);
+    if (fd >= 0) {
+      string text =
+          "#!/bin/sh\necho active-backup > /sys/class/net/bond0/bonding/mode\n";
+      text += "echo 100 > /sys/class/net/bond0/bonding/miimon\n";
+      text += "echo +eth0 > /sys/class/net/bond0/bonding/slaves\n";
+      text += "echo +eth1 > /sys/class/net/bond0/bonding/slaves\n";
+      int r = write(fd, text.c_str(), text.size());
+      close(fd);
+    }
+    Shell::ExecCmdWithoutResult("chmod +x /etc/init.d/S30bond");
+  } else {  //切换到normal
+    Shell::ExecCmdWithoutResult("rm -rf /etc/init.d/S30bond");
+  }
 
-    return true;
+  //等待超时再重启
+  auto rebootHandler = [&]() {
+    std::this_thread::sleep_for(
+        std::chrono::seconds(2));  // 等待2s，足够回复resp给网页的时间
+    system("reboot");
+  };
+  std::thread rebootThread(rebootHandler);
+  rebootThread.detach();
+
+  return true;
 }
