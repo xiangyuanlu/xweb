@@ -2,6 +2,11 @@
 #include <iostream>
 #include "server_config.h"
 #include "cmdb/cmdb_manager.h"
+#include "fstream"
+#include "rapidjson/document.h"
+#include "rapidjson/istreamwrapper.h"
+#include "rapidjson/prettywriter.h"
+#include "rapidjson/writer.h"
 
 using namespace xbrother;
 
@@ -279,25 +284,57 @@ void getDeviceSpotListInfoHandler(const HttpConnPtr &con) {
         return;
     }
 
-    //直接取设备json文件的地址，解析，发送
-    string path = CmdbManager::Instance()->GetCmdbJsonDriverPath(device_type);
-    if (!respObj.ParseFile(path)) {
-        Errorf("getDeviceSpotListInfoHandler bind %s fail", path.c_str());
-        respObj.SetFail();
-        con.getResponse().body = Slice(respObj.ToString());
-        return;
-    }
-    int spot_size = respObj[XwebLabel::DATA].GetArraySize();
 
-    //提取CJsonObject，添加到数组中
-    string map_ids;
-    for (int i = 0; i < spot_size; i++) {
-        respObj[XwebLabel::DATA][i].Get(XwebLabel::MAP_IDS, map_ids);
-        respObj[XwebLabel::DATA][i].Set(XwebLabel::RESOURCE_ID, resource_id + "_" + map_ids);//将resource id和spotid进行拼接
+
+    // //直接取设备json文件的地址，解析，发送
+    string path = CmdbManager::Instance()->GetCmdbJsonDriverPath(device_type);
+    
+    std::ifstream t(path); // 输入流
+    rapidjson::IStreamWrapper isw(t);
+    rapidjson::Document d;
+    d.ParseStream(isw);
+
+    rapidjson::Value &valData = d["data"];
+
+    if (valData.IsArray()) {
+        for (int i = 0; i < valData.Size(); i++) {
+        rapidjson::Value &spot = valData[i];
+
+        rapidjson::Value resourceId;
+        char buffer[128];
+        int len = sprintf(buffer, "%s%s%s", resource_id,"_", spot["map_ids"].GetString());
+        resourceId.SetString(buffer, len, d.GetAllocator());
+
+        spot.AddMember("resource_id", resourceId, d.GetAllocator());
+        }
     }
+
+    // 转成字符串
+    rapidjson::StringBuffer stringbuffer;
+    rapidjson::Writer<rapidjson::StringBuffer> jsWriter(stringbuffer);
+
+    d.Accept(jsWriter);
 
     respObj.SetSucceed();
-    con.getResponse().body = Slice(respObj.ToString());
+    con.getResponse().body = Slice(jsWriter.GetString());
+
+    // if (!respObj.ParseFile(path)) {
+    //     Errorf("getDeviceSpotListInfoHandler bind %s fail", path.c_str());
+    //     respObj.SetFail();
+    //     con.getResponse().body = Slice(respObj.ToString());
+    //     return;
+    // }
+    // int spot_size = respObj[XwebLabel::DATA].GetArraySize();
+
+    // //提取CJsonObject，添加到数组中
+    // string map_ids;
+    // for (int i = 0; i < spot_size; i++) {
+    //     respObj[XwebLabel::DATA][i].Get(XwebLabel::MAP_IDS, map_ids);
+    //     respObj[XwebLabel::DATA][i].Set(XwebLabel::RESOURCE_ID, resource_id + "_" + map_ids);//将resource id和spotid进行拼接
+    // }
+
+    // respObj.SetSucceed();
+    // con.getResponse().body = Slice(respObj.ToString());
 }
 
 //[GET]/api/v3/project/device/children/status?resource_id=0_1
