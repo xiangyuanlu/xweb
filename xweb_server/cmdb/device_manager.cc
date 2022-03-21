@@ -679,7 +679,7 @@ bool CmdbManager::NewDevices(const string &req_content,
     map<string, string> mapTransfer;
     String::ToMap(transfer, mapTransfer);
     if (File::IsUsed(mapTransfer["com"])) {
-      int xboard_id = Shell::ProcessId("\"xboard -f\"");
+      int xboard_id = Shell::ProcessId("\"xboard.v2 -f\"");
       string res;
       Shell::ExecCmdWithResultOriginal("fuser " + mapTransfer["com"], res);
       if (String::Contain(res, to_string(xboard_id))) {
