@@ -422,9 +422,12 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
     //重新连接北向
     auto id = String::Strip(res, ":refresh");
     uri = "/api/v2/configs/xbroker/xnorth/refresh";
+    string body = req.getBody().toString();
+    nlohmann::json jsonPost = nlohmann::json::parse(body);
+    jsonPost["id"] = id;
     HTTPRequest request("POST", uri);
-    request.setContentLength(req.getBody().toString().length());
-    s.sendRequest(request) << req.getBody().toString();
+    request.setContentLength(jsonPost.dump().length());
+    s.sendRequest(request) << jsonPost.dump();
   } else if (req.method == "DELETE") {
     //删除北向
     uri = "/api/v2/configs/xbroker/xnorth/delete?id=" + res;
@@ -447,10 +450,42 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
     return;
   } else if (req.method == "PATCH") {
     //更新北向信息
+
+    string body = req.getBody().toString();
+    nlohmann::json jsonPost = nlohmann::json::parse(body);
+
+    if (body.size() > 0) {
+      if (jsonPost.contains("payload")) {
+        string ptc = "mqtt";
+        string srcPayload = jsonPost["payload"];
+        nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
+        jsonPayload["protocol"] = ptc;
+        jsonPost["payload"] = jsonPayload;
+
+      } else {
+        Errorf("string:%s", body.c_str());
+      }
+      jsonPost.erase("error_code");
+      jsonPost.erase("error_msg");
+    }
     uri = "/api/v2/configs/xbroker/xnorth/update";
     HTTPRequest request("POST", uri);
-    request.setContentLength(req.getBody().toString().length());
-    s.sendRequest(request) << req.getBody().toString();
+    request.setContentLength(jsonPost.dump().length());
+    s.sendRequest(request) << jsonPost.dump();
+
+    HTTPResponse response;
+    std::istream &rs = s.receiveResponse(response);
+    std::ostringstream ostr;
+    StreamCopier::copyStream(rs, ostr);
+    nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
+
+    if (jsonResp.contains("payload")) {
+      string temp = jsonResp["payload"].dump();
+      jsonResp["payload"] = temp;
+    }
+    resp.body = jsonResp.dump();
+
+    return;
   } else if (String::Contain(uri, "list")) {
     //获取北向列表
     HTTPRequest request(req.method, uri);
@@ -497,29 +532,23 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
       request.setContentLength(jsonPost.dump().length());
       s.sendRequest(request) << jsonPost.dump();
 
-      HTTPResponse response;
-      std::istream &rs = s.receiveResponse(response);
-      std::ostringstream ostr;
-      StreamCopier::copyStream(rs, ostr);
-      nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
-
-      if (jsonResp.contains("payload")) {
-        string temp = jsonResp["payload"].dump();
-        jsonResp["payload"] = temp;
-      }
-      resp.body = jsonResp.dump();
-
     } else if (req.method == "GET") {
       uri = "/api/v2/configs/xbroker/xnorth/info?id=" + res;
       HTTPRequest request("GET", uri);
       request.setContentLength(req.getBody().toString().length());
       s.sendRequest(request) << req.getBody().toString();
-      HTTPResponse response;
-      std::istream &rs = s.receiveResponse(response);
-      std::ostringstream ostr;
-      StreamCopier::copyStream(rs, ostr);
-      resp.body = ostr.str();
     }
+    HTTPResponse response;
+    std::istream &rs = s.receiveResponse(response);
+    std::ostringstream ostr;
+    StreamCopier::copyStream(rs, ostr);
+    nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
+
+    if (jsonResp.contains("payload")) {
+      string temp = jsonResp["payload"].dump();
+      jsonResp["payload"] = temp;
+    }
+    resp.body = jsonResp.dump();
 
     return;
   }
