@@ -13,14 +13,13 @@
         "dir_driver_upload": "/tmp/driver_upload",
         "dir_protocol_upload": "/tmp/protocol_upload",
         "dir_cmdb": "/xbrother/app/xtemplate/cmdb",
-        "dir_plugins":  "/xbrother/app/xtemplate/plugins",
+        "dir_plugins": "/xbrother/app/xtemplate/plugins",
         "dir_config_root": "config",
         "dir_sys": "config/sys",
         "dir_menu": "config/menu",
         "dir_protocol": "config/protocol",
         "dir_drivers": "config/drivers",
         "dir_xtemplate": "build/board/xtemplate",
-
         "file_oplog": "/xbrother/data/oplog.db",
         "file_config_ui": "config/templates/config_ui.json",
         "file_com_io": "config/templates/com_io_select.json",
@@ -29,7 +28,7 @@
         "file_protocols": "build/board/xtemplate/protocols.json",
         "file_agents": "build/board/xtemplate/agents.json",
         "file_passthrough": "build/board/xtemplate/config_passthrough.json",
-        "addr_xnorth": "127.0.0.1:6000",
+        "addr_xnorth": "127.0.0.1:6100",
         "addr_xboard": "127.0.0.1:6100"
     },
     "xcmdb": {
