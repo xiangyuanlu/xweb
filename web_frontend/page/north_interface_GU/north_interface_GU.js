@@ -338,7 +338,7 @@ require(['i18n!page/north_interface_GU/nls/vars',
         vm.interfaceInfo.continueTime = Number(vm.interfaceInfo.continueTime);
         var param  = JSON.parse(JSON.stringify(vm.interfaceInfo));
         if(!param.guid){
-            param.guid = Md5(param.name)
+            param.guid = Md5(param.target)
         }
         vm.info.payload = JSON.stringify(param);
         return  vm.info || {};
