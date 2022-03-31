@@ -11,7 +11,8 @@
 #include "proto/bizmod.v1/xbt_resource.pb.h"
 
 using namespace std;
-typedef struct DeviceSpot {
+typedef struct DeviceSpot
+{
     int id;
     string resource_id;
     string name;
@@ -22,12 +23,14 @@ typedef struct DeviceSpot {
     string unit;
 } S_DeviceSpot;
 
-typedef struct ID {
+typedef struct ID
+{
     int id;
     string resource_id;
 } S_ID;
 
-typedef struct Device {
+typedef struct Device
+{
     int m_iId;
     string m_sName;
     string m_sResourceId;
@@ -47,7 +50,8 @@ typedef struct Device {
     string m_sStatusRule;
 } S_Device;
 
-typedef struct Driver {
+typedef struct Driver
+{
     string m_sDeviceType;
     string m_sDeviceInfo;
     string m_sProtocol;
@@ -59,7 +63,8 @@ typedef struct Driver {
     int m_iDeleted;
 } S_Driver;
 
-typedef struct DriverSpot {
+typedef struct DriverSpot
+{
     string m_sDeviceType;
     string m_sSpotId;
     string m_sExtern;
@@ -67,12 +72,14 @@ typedef struct DriverSpot {
     int m_iDeleted;
 } S_DriverSpot;
 
-typedef struct Page {
-    int number;//页码
-    int size; //单页大小
+typedef struct Page
+{
+    int number; //页码
+    int size;   //单页大小
     int total;
 } S_Page;
-typedef struct Proto {
+typedef struct Proto
+{
     string m_sName;
     string m_sDesc;
     string m_sAgent;
@@ -81,14 +88,17 @@ typedef struct Proto {
     int m_iBuiltin;
 } S_Proto;
 
-class CmdbManager {
+class CmdbManager
+{
 public:
     CmdbManager(const CmdbManager &) = delete;
 
     CmdbManager &operator=(const CmdbManager &) = delete;
 
-    static CmdbManager *Instance() {
-        if (m_pCmdb != nullptr) {
+    static CmdbManager *Instance()
+    {
+        if (m_pCmdb != nullptr)
+        {
             return m_pCmdb;
         }
         m_pCmdb = new CmdbManager();
@@ -143,11 +153,12 @@ public:
 
     bool RefreshXnorth();
 
+    bool WriteDeviceAndSpot(const S_Device &device, int &msgsize, std::string token = "");
+
     /*测点相关*/
     bool GetDeviceReadSpotList(const string &resourceId, string &path);
 
     bool GetDeviceSpotsStatus(const string &resourceId, CJsonObject &spotStatusArray);
-
 
     bool ControlSpotStatus(const string &resourceId, const string &value, string &errCode, string &errorMsg);
 
