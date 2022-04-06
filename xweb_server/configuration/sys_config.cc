@@ -34,7 +34,7 @@ void snHandler(const HttpConnPtr &con) {
     Errorf("sn is empty");
   } else {
     //----------------------------------------restore
-    //license----------------------------------------
+    // license----------------------------------------
     string s_tempkeyname = globalCfg["dir_license"] + "/" + sn;
     string s_fix = ".key";
     string s_fix_bk = ".key-bk";
@@ -425,18 +425,16 @@ void backupExportHandler(const HttpConnPtr &con) {
 
   //不备份plugins目录，避免还原后使用的是旧的so
   Shell::ExecCmdWithoutResult(
-      "cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
-  Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
-  // Shell::ExecCmdWithoutResult("cp /xbrother/app/xboard/config/xtsdb.json
-  // /xbrother/app/xtemplate-bk");
+      "cp /xbrother/data/oplog.db /xbrother/app/xtemplate");
   Shell::ExecCmdWithoutResult(
-      "cp /xbrother/data/oplog.db /xbrother/app/xtemplate-bk");
-  Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate-bk /tmp/xtemplate");
-  Shell::ExecCmdWithoutResult("cd /tmp && tar -czf backup_" + strExpDate +
-                              ".tgz xtemplate");
-  con.sendFile("/tmp/backup_" + strExpDate + ".tgz");
-  Shell::ExecCmdWithoutResult("rm -rf /tmp/backup_" + strExpDate + ".tgz");
-  Shell::ExecCmdWithoutResult("rm -rf /tmp/xtemplate");
+      "cd  /xbrother/app/xtemplate && tar -zcvf backup_" + strExpDate + ".tgz" +
+      " --exclude=./plugins --exclude=agents.json --exclude=backup_" +
+      strExpDate + ".tgz" + " ./");
+
+  con.sendFile("/xbrother/app/xtemplate/backup_" + strExpDate + ".tgz");
+  Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup_" +
+                              strExpDate +
+                              ".tgz /xbrother/app/xtemplate/oplog.db");
   OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原",
                                 getClientIp(con), "备份导出", "成功", "");
 }
@@ -458,13 +456,14 @@ void backupImportHandler(const HttpConnPtr &con) {
       if (parser->FileName() == "") {
         continue;
       }
-      File::Write("/tmp/backup.tgz", parser->Content());
+      File::Write("/xbrother/app/xtemplate/backup.tgz", parser->Content());
     }
   }
 
   //对上传的文件进行校验
-  Shell::ExecCmdWithoutResult("tar -zxf /tmp/backup.tgz -C /tmp");
-  if (!Dir::Exist("/tmp/xtemplate")) {
+  Shell::ExecCmdWithoutResult(
+      "tar -zxf /xbrother/app/xtemplate/backup.tgz -C /xbrother/app/xtemplate");
+  if (!Dir::Exist("/xbrother/app/xtemplate/backup.tgz")) {
     Errorf("%s backup file error", __FUNCTION__);
     CJsonObject respObj;
     respObj.SetFail(-98, "导入的备份文件有误");
@@ -474,11 +473,6 @@ void backupImportHandler(const HttpConnPtr &con) {
     return;
   }
   // xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
-  Shell::ExecCmdWithoutResult(
-      "cp -r /xbrother/app/xtemplate/agents.json /tmp/xtemplate/");
-  Shell::ExecCmdWithoutResult(
-      "cp -r /xbrother/app/xtemplate/plugins /tmp/xtemplate/");
-  Shell::ExecCmdWithoutResult("cp -r /tmp/xtemplate /xbrother/app/");
 
   //恢复文件
   // Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate/xtsdb.json
