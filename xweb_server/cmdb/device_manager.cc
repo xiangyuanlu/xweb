@@ -21,16 +21,13 @@ using namespace Poco::Data::Keywords;
 
 using Poco::Data::Session;
 
-bool CmdbManager::newID(int n, std::list<S_ID> &idPairs)
-{
+bool CmdbManager::newID(int n, std::list<S_ID> &idPairs) {
   std::list<int> ids;
-  if (!askForDbIdList(n, ids))
-  {
+  if (!askForDbIdList(n, ids)) {
     return false;
   }
 
-  for (auto &id : ids)
-  {
+  for (auto &id : ids) {
     S_ID idPair;
     idPair.id = id;
     char buf[32];
@@ -44,20 +41,16 @@ bool CmdbManager::newID(int n, std::list<S_ID> &idPairs)
 
 // askForDbIdList
 // 向数据库申请存储空间reqDeviceCnt，先查找已delete的，重新利用，如果不够再申请
-bool CmdbManager::askForDbIdList(int reqDeviceCnt, std::list<int> &ids)
-{
+bool CmdbManager::askForDbIdList(int reqDeviceCnt, std::list<int> &ids) {
   Infof("askForDbIdList start");
-  try
-  {
+  try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
-    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT)
-    {
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
       Errorf("askForDbIdList session connect timeout");
       return false;
     }
     session.setConnectionTimeout(5);
-    if (!session.isConnected())
-    {
+    if (!session.isConnected()) {
       Errorf("askForDbIdList session is not connect");
       return false;
     }
@@ -68,20 +61,16 @@ bool CmdbManager::askForDbIdList(int reqDeviceCnt, std::list<int> &ids)
     //查找到的delete个数少于要求的存储空间，需要再向数据库申请新的id
     std::vector<int> id_;
     session << "begin transaction", now;
-    for (; ids.size() < reqDeviceCnt;)
-    {
+    for (; ids.size() < reqDeviceCnt;) {
       session << "INSERT INTO devices (deleted) VALUES(1); SELECT "
                  "LAST_INSERT_ROWID() FROM devices LIMIT 1;",
           into(id_), now;
-      if (id_.size() == 1)
-      {
+      if (id_.size() == 1) {
         ids.push_back(id_[0]);
       }
     }
     session << "commit transaction", now;
-  }
-  catch (const std::exception &e)
-  {
+  } catch (const std::exception &e) {
     Errorf("askForDbIdList fail: %s", e.what());
     return false;
   }
@@ -91,17 +80,14 @@ bool CmdbManager::askForDbIdList(int reqDeviceCnt, std::list<int> &ids)
 
 // askForDbDeviceList 向数据库申请空间，并初始化设备
 bool CmdbManager::askForDbDeviceList(int reqDeviceCnt,
-                                     std::list<S_Device> &devices)
-{
+                                     std::list<S_Device> &devices) {
   std::list<int> ids;
   auto err = askForDbIdList(reqDeviceCnt, ids);
-  if (err != true)
-  {
+  if (err != true) {
     return err;
   }
 
-  for (auto &id : ids)
-  {
+  for (auto &id : ids) {
     S_Device device;
     device.m_iId = id;
     char buf[32];
@@ -109,12 +95,12 @@ bool CmdbManager::askForDbDeviceList(int reqDeviceCnt,
     device.m_sName = "";
     device.m_sResourceId = buf;
     device.m_sDeviceType = "";
-    device.m_iIsCollect = 0; // 默认stop
+    device.m_iIsCollect = 0;  // 默认stop
     device.m_sProtocol = "";
     device.m_sTransfer = "";
     device.m_sAttributes = "{}";
     device.m_iVersion = 0;
-    device.m_iDeleted = DELETED_YES; //默认YES
+    device.m_iDeleted = DELETED_YES;  //默认YES
     devices.push_back(device);
   }
 
@@ -123,26 +109,21 @@ bool CmdbManager::askForDbDeviceList(int reqDeviceCnt,
 }
 
 // updateDevicesToDB 将设备列表的信息更新到数据库中
-bool CmdbManager::updateDevicesToDB(std::list<S_Device> &vctDevice)
-{
-  try
-  {
+bool CmdbManager::updateDevicesToDB(std::list<S_Device> &vctDevice) {
+  try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
-    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT)
-    {
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
       Errorf("updateDevicesToDB session connect timeout");
       return false;
     }
     session.setConnectionTimeout(5);
-    if (!session.isConnected())
-    {
+    if (!session.isConnected()) {
       Errorf("updateDevicesToDB session is not connect");
       return false;
     }
 
     session << "begin transaction", now;
-    for (auto &device : vctDevice)
-    {
+    for (auto &device : vctDevice) {
       device.m_sTransfer =
           String::Replace(device.m_sTransfer, "COM", "/dev/ttyS");
       session << "REPLACE INTO devices (id, name, resource_id, device_type, "
@@ -155,9 +136,7 @@ bool CmdbManager::updateDevicesToDB(std::list<S_Device> &vctDevice)
           use(device.m_iDeleted), now;
     }
     session << "commit transaction", now;
-  }
-  catch (const std::exception &e)
-  {
+  } catch (const std::exception &e) {
     Errorf("updateDevicesToDB fail: %s", e.what());
     return false;
   }
@@ -168,19 +147,15 @@ bool CmdbManager::updateDevicesToDB(std::list<S_Device> &vctDevice)
 //根据resource
 // id，读取数据库，寻找到对应的device_type，再去寻找加载设备驱动excel文件，
 bool CmdbManager::FindDeviceTypeByResourceId(const string &resource_id,
-                                             string &device_type)
-{
-  try
-  {
+                                             string &device_type) {
+  try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
-    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT)
-    {
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
       Errorf("FindDeviceTypeByResourceId db connect timeout");
       return false;
     }
     session.setConnectionTimeout(5);
-    if (!session.isConnected())
-    {
+    if (!session.isConnected()) {
       Errorf("FindDeviceTypeByResourceId db cannot connect");
       return false;
     }
@@ -188,15 +163,12 @@ bool CmdbManager::FindDeviceTypeByResourceId(const string &resource_id,
     std::vector<string> vctDeviceType;
     session << "SELECT device_type FROM devices WHERE resource_id=?;",
         use(dest_res_id), into(vctDeviceType), now;
-    if (vctDeviceType.size() == 0)
-    {
+    if (vctDeviceType.size() == 0) {
       Errorf("FindDeviceTypeByResourceId find no useful device");
       return false;
     }
     device_type = vctDeviceType[0];
-  }
-  catch (const std::exception &e)
-  {
+  } catch (const std::exception &e) {
     Errorf("FindDeviceTypeByResourceId fail:%s", e.what());
     return false;
   }
@@ -205,8 +177,7 @@ bool CmdbManager::FindDeviceTypeByResourceId(const string &resource_id,
 }
 
 bool CmdbManager::GetDeviceListByDeviceType(const string &deviceType,
-                                            std::list<S_Device> &devices)
-{
+                                            std::list<S_Device> &devices) {
   std::vector<int> ids;
   std::vector<string> names;
   std::vector<string> resourceIds;
@@ -217,17 +188,14 @@ bool CmdbManager::GetDeviceListByDeviceType(const string &deviceType,
   std::vector<string> attrs;
   std::vector<int> vers;
   std::vector<int> deleteds;
-  try
-  {
+  try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
-    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT)
-    {
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
       Errorf("GetDeviceListByDeviceType connect db timeout");
       return false;
     }
     session.setConnectionTimeout(5);
-    if (!session.isConnected())
-    {
+    if (!session.isConnected()) {
       Errorf("GetDeviceListByDeviceType cannot connect db");
       return false;
     }
@@ -239,14 +207,12 @@ bool CmdbManager::GetDeviceListByDeviceType(const string &deviceType,
         use(device_type), into(ids), into(names), into(resourceIds),
         into(deviceTypes), into(isCollects), into(protocols), into(transfers),
         into(attrs), into(vers), into(deleteds), now;
-    if (ids.size() == 0)
-    {
+    if (ids.size() == 0) {
       Errorf("GetDeviceListByDeviceType find no useful device");
       return false;
     }
 
-    for (int i = 0; i < ids.size(); i++)
-    {
+    for (int i = 0; i < ids.size(); i++) {
       S_Device device;
       device.m_iId = ids[i];
       device.m_sName = names[i];
@@ -260,17 +226,14 @@ bool CmdbManager::GetDeviceListByDeviceType(const string &deviceType,
 
       device.m_sAttributes = attrs[i];
       CJsonObject attrObj(device.m_sAttributes);
-      if (!attrObj.Get(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval))
-      {
+      if (!attrObj.Get(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval)) {
         device.m_iLimitInterval = 1000;
       }
       attrObj.Get(XwebLabel::READ_SPOT_CNT, device.m_iReadSpotCnt);
 
       devices.push_back(device);
     }
-  }
-  catch (const std::exception &e)
-  {
+  } catch (const std::exception &e) {
     Errorf("GetDeviceListByDeviceType fail:%s", e.what());
     return false;
   }
@@ -279,8 +242,7 @@ bool CmdbManager::GetDeviceListByDeviceType(const string &deviceType,
 }
 
 bool CmdbManager::GetDeviceListByTransfer(const string &transfer_str,
-                                          std::list<S_Device> &devices)
-{
+                                          std::list<S_Device> &devices) {
   std::vector<int> ids;
   std::vector<string> names;
   std::vector<string> resourceIds;
@@ -291,17 +253,14 @@ bool CmdbManager::GetDeviceListByTransfer(const string &transfer_str,
   std::vector<string> attrs;
   std::vector<int> vers;
   std::vector<int> deleteds;
-  try
-  {
+  try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
-    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT)
-    {
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
       Errorf("GetDeviceListByDeviceType connect db timeout");
       return false;
     }
     session.setConnectionTimeout(5);
-    if (!session.isConnected())
-    {
+    if (!session.isConnected()) {
       Errorf("GetDeviceListByDeviceType cannot connect db");
       return false;
     }
@@ -312,24 +271,20 @@ bool CmdbManager::GetDeviceListByTransfer(const string &transfer_str,
         into(ids), into(names), into(resourceIds), into(deviceTypes),
         into(isCollects), into(protocols), into(transfers), into(attrs),
         into(vers), into(deleteds), now;
-    if (ids.size() == 0)
-    {
+    if (ids.size() == 0) {
       Errorf("GetDeviceListByTransfer find no useful device");
       return false;
     }
     Errorf("ids cnt:%d", ids.size());
-    for (int i = 0; i < ids.size(); i++)
-    {
+    for (int i = 0; i < ids.size(); i++) {
       map<string, string> mapTransfer;
       String::ToMap(transfers[i], mapTransfer);
-      if (mapTransfer.find("com") == mapTransfer.end())
-      {
+      if (mapTransfer.find("com") == mapTransfer.end()) {
         Errorf("not found com");
         continue;
       }
       Errorf("com(%d): %s", i, mapTransfer["com"].c_str());
-      if (mapTransfer["com"] != transfer_str)
-      {
+      if (mapTransfer["com"] != transfer_str) {
         continue;
       }
 
@@ -346,8 +301,7 @@ bool CmdbManager::GetDeviceListByTransfer(const string &transfer_str,
 
       device.m_sAttributes = attrs[i];
       CJsonObject attrObj(device.m_sAttributes);
-      if (!attrObj.Get(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval))
-      {
+      if (!attrObj.Get(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval)) {
         device.m_iLimitInterval = 1000;
       }
       attrObj.Get(XwebLabel::READ_SPOT_CNT, device.m_iReadSpotCnt);
@@ -356,9 +310,7 @@ bool CmdbManager::GetDeviceListByTransfer(const string &transfer_str,
     }
 
     Errorf("GetDeviceListByTransfer size:%d", devices.size());
-  }
-  catch (const std::exception &e)
-  {
+  } catch (const std::exception &e) {
     Errorf("GetDeviceListByDeviceType fail:%s", e.what());
     return false;
   }
@@ -368,8 +320,7 @@ bool CmdbManager::GetDeviceListByTransfer(const string &transfer_str,
 
 //从数据库里根据resource id，读取所有设备信息
 bool CmdbManager::GetDeviceByResourceId(const string &resourceId,
-                                        S_Device &device)
-{
+                                        S_Device &device) {
   std::vector<int> ids;
   std::vector<string> names;
   std::vector<string> resourceIds;
@@ -381,23 +332,19 @@ bool CmdbManager::GetDeviceByResourceId(const string &resourceId,
   std::vector<int> vers;
   std::vector<int> deleteds;
 
-  if (resourceId.size() == 0)
-  {
+  if (resourceId.size() == 0) {
     Errorf("GetDeviceListByResourceId req resource id size == 0, fail");
     return false;
   }
 
-  try
-  {
+  try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
-    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT)
-    {
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
       Errorf("sesson connect timeout");
       return false;
     }
     session.setConnectionTimeout(5);
-    if (!session.isConnected())
-    {
+    if (!session.isConnected()) {
       Errorf("sesson cannot connect");
       return false;
     }
@@ -408,8 +355,7 @@ bool CmdbManager::GetDeviceByResourceId(const string &resourceId,
         use(rid), into(ids), into(names), into(resourceIds), into(deviceTypes),
         into(isCollects), into(protocols), into(transfers), into(attrs),
         into(vers), into(deleteds), now;
-    if (ids.size() == 0)
-    {
+    if (ids.size() == 0) {
       Errorf("GetDeviceListByResourceId find no useful device");
       return false;
     }
@@ -426,18 +372,14 @@ bool CmdbManager::GetDeviceByResourceId(const string &resourceId,
 
     device.m_sAttributes = attrs[0];
     CJsonObject attrObj(device.m_sAttributes);
-    if (!attrObj.Get(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval))
-    {
+    if (!attrObj.Get(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval)) {
       device.m_iLimitInterval = 1000;
     }
-    if (!attrObj.Get(XwebLabel::STATUS_RULE, device.m_sStatusRule))
-    {
+    if (!attrObj.Get(XwebLabel::STATUS_RULE, device.m_sStatusRule)) {
       device.m_sStatusRule = "";
     }
     attrObj.Get(XwebLabel::READ_SPOT_CNT, device.m_iReadSpotCnt);
-  }
-  catch (const std::exception &e)
-  {
+  } catch (const std::exception &e) {
     Errorf("CmdbManager GetDeviceListByResourceId %s", e.what());
     return false;
   }
@@ -448,8 +390,7 @@ bool CmdbManager::GetDeviceByResourceId(const string &resourceId,
 
 //从数据库里根据resource id，读取所有设备信息
 bool CmdbManager::GetDeviceListByResourceId(
-    const std::vector<string> &vctResourceId, std::list<S_Device> &devices)
-{
+    const std::vector<string> &vctResourceId, std::list<S_Device> &devices) {
   std::vector<int> ids;
   std::vector<string> names;
   std::vector<string> resourceIds;
@@ -461,27 +402,22 @@ bool CmdbManager::GetDeviceListByResourceId(
   std::vector<int> vers;
   std::vector<int> deleteds;
 
-  if (vctResourceId.size() == 0)
-  {
+  if (vctResourceId.size() == 0) {
     Errorf("GetDeviceListByResourceId req resource id size == 0, fail");
     return false;
   }
   std::vector<string> reqResourceIds;
-  for (auto rsId : vctResourceId)
-  {
+  for (auto rsId : vctResourceId) {
     reqResourceIds.push_back(rsId);
   }
-  try
-  {
+  try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
-    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT)
-    {
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
       Errorf("sesson connect timeout");
       return false;
     }
     session.setConnectionTimeout(5);
-    if (!session.isConnected())
-    {
+    if (!session.isConnected()) {
       Errorf("sesson cannot connect");
       return false;
     }
@@ -491,14 +427,12 @@ bool CmdbManager::GetDeviceListByResourceId(
         in(reqResourceIds), into(ids), into(names), into(resourceIds),
         into(deviceTypes), into(isCollects), into(protocols), into(transfers),
         into(attrs), into(vers), into(deleteds), now;
-    if (ids.size() == 0)
-    {
+    if (ids.size() == 0) {
       Errorf("GetDeviceListByResourceId find no useful device");
       return false;
     }
 
-    for (int i = 0; i < ids.size(); i++)
-    {
+    for (int i = 0; i < ids.size(); i++) {
       S_Device device;
       device.m_iId = ids[i];
       device.m_sName = names[i];
@@ -512,21 +446,17 @@ bool CmdbManager::GetDeviceListByResourceId(
 
       device.m_sAttributes = attrs[i];
       CJsonObject attrObj(device.m_sAttributes);
-      if (!attrObj.Get(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval))
-      {
+      if (!attrObj.Get(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval)) {
         device.m_iLimitInterval = 1000;
       }
-      if (!attrObj.Get(XwebLabel::STATUS_RULE, device.m_sStatusRule))
-      {
+      if (!attrObj.Get(XwebLabel::STATUS_RULE, device.m_sStatusRule)) {
         device.m_sStatusRule = "";
       }
       attrObj.Get(XwebLabel::READ_SPOT_CNT, device.m_iReadSpotCnt);
 
       devices.push_back(device);
     }
-  }
-  catch (const std::exception &e)
-  {
+  } catch (const std::exception &e) {
     Errorf("CmdbManager GetDeviceListByResourceId %s", e.what());
     return false;
   }
@@ -536,8 +466,7 @@ bool CmdbManager::GetDeviceListByResourceId(
 
 // GetDeviceListByPage 根据page信息从数据库里读取所有deleted=0的设备信息
 bool CmdbManager::GetDeviceListByPage(S_Page &page,
-                                      std::list<S_Device> &devices)
-{
+                                      std::list<S_Device> &devices) {
   std::vector<int> ids;
   std::vector<string> names;
   std::vector<string> resourceIds;
@@ -549,24 +478,20 @@ bool CmdbManager::GetDeviceListByPage(S_Page &page,
   std::vector<int> vers;
   std::vector<int> deleteds;
 
-  try
-  {
+  try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
-    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT)
-    {
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
       Errorf("sesson connect timeout");
       return false;
     }
     session.setConnectionTimeout(5);
-    if (!session.isConnected())
-    {
+    if (!session.isConnected()) {
       Errorf("sesson cannot connect");
       return false;
     }
 
     int offset = (page.number - 1) * page.size;
-    if (offset < 0)
-    {
+    if (offset < 0) {
       offset = 0;
     }
 
@@ -576,15 +501,13 @@ bool CmdbManager::GetDeviceListByPage(S_Page &page,
         use(offset), use(page.size), into(ids), into(names), into(resourceIds),
         into(deviceTypes), into(isCollects), into(protocols), into(transfers),
         into(attrs), into(vers), into(deleteds), now;
-    if (ids.size() == 0)
-    {
+    if (ids.size() == 0) {
       Errorf("GetDeviceListByPage find no useful device");
       page.total = 0;
       return true;
     }
 
-    for (int i = 0; i < ids.size(); i++)
-    {
+    for (int i = 0; i < ids.size(); i++) {
       S_Device device;
       device.m_iId = ids[i];
       device.m_sName = names[i];
@@ -598,13 +521,11 @@ bool CmdbManager::GetDeviceListByPage(S_Page &page,
 
       device.m_sAttributes = attrs[i];
       CJsonObject attrObj(device.m_sAttributes);
-      if (!attrObj.Get(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval))
-      {
+      if (!attrObj.Get(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval)) {
         device.m_iLimitInterval = 1000;
       }
 
-      if (!attrObj.Get(XwebLabel::STATUS_RULE, device.m_sStatusRule))
-      {
+      if (!attrObj.Get(XwebLabel::STATUS_RULE, device.m_sStatusRule)) {
         device.m_sStatusRule = "";
       }
       attrObj.Get(XwebLabel::READ_SPOT_CNT, device.m_iReadSpotCnt);
@@ -615,9 +536,7 @@ bool CmdbManager::GetDeviceListByPage(S_Page &page,
     session << "SELECT count(*) FROM devices WHERE deleted = 0;", into(totals),
         now;
     page.total = totals[0];
-  }
-  catch (const std::exception &e)
-  {
+  } catch (const std::exception &e) {
     Errorf("CmdbManager::GetDeviceListByPage %s", e.what());
     return false;
   }
@@ -627,19 +546,15 @@ bool CmdbManager::GetDeviceListByPage(S_Page &page,
 }
 
 bool CmdbManager::getDeviceIsCollect(const string &resource_id,
-                                     int &is_collect)
-{
-  try
-  {
+                                     int &is_collect) {
+  try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
-    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT)
-    {
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
       Errorf("sesson connect timeout");
       return false;
     }
     session.setConnectionTimeout(5);
-    if (!session.isConnected())
-    {
+    if (!session.isConnected()) {
       Errorf("sesson cannot connect");
       return false;
     }
@@ -648,13 +563,10 @@ bool CmdbManager::getDeviceIsCollect(const string &resource_id,
     vctResourceId.push_back(resource_id);
     session << "SELECT is_collect FROM devices WHERE resource_id in (?);",
         use(vctResourceId), into(vctIsCollect), now;
-    if (vctIsCollect.size() > 0)
-    {
+    if (vctIsCollect.size() > 0) {
       is_collect = vctIsCollect[0];
     }
-  }
-  catch (const std::exception &e)
-  {
+  } catch (const std::exception &e) {
     Errorf("CmdbManager::getDeviceIsCollect %s", e.what());
     return false;
   }
@@ -662,19 +574,15 @@ bool CmdbManager::getDeviceIsCollect(const string &resource_id,
 }
 
 // GetDeviceList 从数据库里读取所有deleted=0的设备信息
-bool CmdbManager::GetDeviceList(std::list<S_Device> &devices)
-{
-  try
-  {
+bool CmdbManager::GetDeviceList(std::list<S_Device> &devices) {
+  try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
-    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT)
-    {
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
       Errorf("GetDeviceList cmdb session connect timeout");
       return false;
     }
     session.setConnectionTimeout(5);
-    if (!session.isConnected())
-    {
+    if (!session.isConnected()) {
       Errorf("GetDeviceList session cannot connect");
       return false;
     }
@@ -695,13 +603,11 @@ bool CmdbManager::GetDeviceList(std::list<S_Device> &devices)
         into(ids), into(names), into(resourceIds), into(deviceTypes),
         into(isCollects), into(protocols), into(transfers), into(attrs),
         into(vers), into(deleteds), now;
-    if (ids.size() == 0)
-    {
+    if (ids.size() == 0) {
       Errorf("GetDeviceList find no useful device");
       return true;
     }
-    for (int i = 0; i < ids.size(); i++)
-    {
+    for (int i = 0; i < ids.size(); i++) {
       S_Device device;
       device.m_iId = ids[i];
       device.m_sResourceId = resourceIds[i];
@@ -714,21 +620,17 @@ bool CmdbManager::GetDeviceList(std::list<S_Device> &devices)
       device.m_iDeleted = deleteds[i];
 
       CJsonObject attrObj(device.m_sAttributes);
-      if (!attrObj.Get(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval))
-      {
+      if (!attrObj.Get(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval)) {
         device.m_iLimitInterval = 1000;
       }
-      if (!attrObj.Get(XwebLabel::STATUS_RULE, device.m_sStatusRule))
-      {
+      if (!attrObj.Get(XwebLabel::STATUS_RULE, device.m_sStatusRule)) {
         device.m_sStatusRule = "";
       }
       attrObj.Get(XwebLabel::READ_SPOT_CNT, device.m_iReadSpotCnt);
 
       devices.push_back(device);
     }
-  }
-  catch (const std::exception &e)
-  {
+  } catch (const std::exception &e) {
     Errorf("CmdbManager::GetDeviceList %s", e.what());
     return false;
   }
@@ -737,32 +639,27 @@ bool CmdbManager::GetDeviceList(std::list<S_Device> &devices)
 }
 
 bool CmdbManager::getValueType(const string &resource_id, int id,
-                               string &value_type)
-{
+                               string &value_type) {
   string device_type;
-  if (!FindDeviceTypeByResourceId(resource_id, device_type))
-  {
+  if (!FindDeviceTypeByResourceId(resource_id, device_type)) {
     Errorf("getValueType cannot find device type");
     return false;
   }
   auto x = loadManage::load(device_type);
-  if (!x)
-  {
+  if (!x) {
     Errorf("getValueType loadManage load fail:%s", device_type.c_str());
     return false;
   }
 
   int readSpotCnt = x->getReadLineNum();
-  if (readSpotCnt == 0 || id > readSpotCnt)
-  {
+  if (readSpotCnt == 0 || id > readSpotCnt) {
     Errorf("getValueType get no useful spot, or id(%d) >= readSpotCnt(%d)", id,
            readSpotCnt);
     return false;
   }
 
   Spot *pSpot = x->GetReadSpot(id - 1);
-  if (pSpot == nullptr)
-  {
+  if (pSpot == nullptr) {
     Errorf("getValueType pSpot nullptr");
     return false;
   }
@@ -772,25 +669,20 @@ bool CmdbManager::getValueType(const string &resource_id, int id,
 }
 
 bool CmdbManager::NewDevices(const string &req_content,
-                             CJsonObject &device_array, string &err_msg)
-{
+                             CJsonObject &device_array, string &err_msg) {
   CJsonObject reqContentParser(req_content);
   int device_cnt = reqContentParser[XwebLabel::DEVICES].GetArraySize();
-  for (int i = 0; i < device_cnt; i++)
-  {
+  for (int i = 0; i < device_cnt; i++) {
     string transfer;
     reqContentParser["devices"][i].Get("transfer", transfer);
-    if (!String::Contain(transfer, "ComTransfer"))
-      continue;
+    if (!String::Contain(transfer, "ComTransfer")) continue;
     map<string, string> mapTransfer;
     String::ToMap(transfer, mapTransfer);
-    if (File::IsUsed(mapTransfer["com"]))
-    {
+    if (File::IsUsed(mapTransfer["com"])) {
       int xboard_id = Shell::ProcessId("\"xboard.v2 -f\"");
       string res;
       Shell::ExecCmdWithResultOriginal("fuser " + mapTransfer["com"], res);
-      if (String::Contain(res, to_string(xboard_id)))
-      {
+      if (String::Contain(res, to_string(xboard_id))) {
         Errorf("%s it is xboard use %s", __FUNCTION__,
                mapTransfer["com"].c_str());
         continue;
@@ -807,8 +699,7 @@ bool CmdbManager::NewDevices(const string &req_content,
   std::list<S_Device> devices;
   int curTimeCount = Time::GetSystemTimeCount();
   bool err = askForDbDeviceList(device_cnt, devices);
-  if (!err)
-  {
+  if (!err) {
     Errorf("%s: askForDbDeviceList fail", __FUNCTION__);
     err_msg = "获取数据库失败";
     return false;
@@ -816,8 +707,7 @@ bool CmdbManager::NewDevices(const string &req_content,
 
   //根据request信息，实例化相关设备
   int i = 0;
-  for (auto &device : devices)
-  {
+  for (auto &device : devices) {
     string arrayValue, name, device_type, transfer, protocol, status_rule;
     int limit_interval;
 
@@ -851,7 +741,7 @@ bool CmdbManager::NewDevices(const string &req_content,
     device.m_sStatusRule = status_rule;
     device.m_sDeviceType = device_type;
     device.m_iIsCollect =
-        COLLECT_COLLECTING; //修改新建设备默认为采集状态 2020-2-25 wuzhixi
+        COLLECT_COLLECTING;  //修改新建设备默认为采集状态 2020-2-25 wuzhixi
     device.m_iDeleted = DELETED_NO;
     device.m_iLimitInterval = limit_interval;
     device.m_iVersion = curTimeCount;
@@ -868,10 +758,10 @@ bool CmdbManager::NewDevices(const string &req_content,
     attrObj.Set(XwebLabel::DELETED, DELETED_NO);
     attrObj.Set(XwebLabel::CI_TYPE, "2");
     attrObj.Set(XwebLabel::PROTOCOL,
-                protocol); //不使用模板的protocol，使用网页新增的protocol
+                protocol);  //不使用模板的protocol，使用网页新增的protocol
     attrObj.Set(XwebLabel::STATUS_RULE, status_rule);
     attrObj.Set(XwebLabel::LIMIT_INTERVAL,
-                limit_interval); //不使用模板的protocol，使用网页新增的protocol
+                limit_interval);  //不使用模板的protocol，使用网页新增的protocol
     attrObj.Set(XwebLabel::READ_SPOT_CNT, readSpotCnt);
 
     device.m_sAttributes = attrObj.ToString();
@@ -884,66 +774,65 @@ bool CmdbManager::NewDevices(const string &req_content,
   // Post to xboard
   CJsonObject dataObj;
   dataObj.AddEmptySubArray(XwebLabel::RESOURCE_ID);
-  for (auto &device : devices)
-  {
+  for (auto &device : devices) {
     dataObj[XwebLabel::RESOURCE_ID].Add(device.m_sResourceId);
   }
   notifyToXboard(HTTP_POST, "/update", dataObj.ToString());
 
   // POST To xbroker
-  std::lock_guard<std::mutex> lock(m_mt);
-  int msgsize = 0;
-  for (auto &device : devices)
-  {
-    WriteDeviceAndSpot(device, msgsize, "");
-  }
-  google::protobuf::ShutdownProtobufLibrary();
-  Infof("NewDevices end, msg size:%d", msgsize);
-  google::protobuf::ShutdownProtobufLibrary();
+  auto fn = [=]() {
+    std::lock_guard<std::mutex> lock(m_mt);
+    int msgsize = 0;
+    for (auto &device : devices) {
+      WriteDeviceAndSpot(device, msgsize, "");
+    }
+    google::protobuf::ShutdownProtobufLibrary();
+    Infof("NewDevices end, msg size:%d", msgsize);
+  };
+  thread t1(fn);
+  t1.detach();
   return true;
 }
 
 //根据resource id，找到符合的设备列表，依次将设备的deleted设为YES
-bool CmdbManager::DeleteDevices(const std::vector<string> &vctReqResourceId)
-{
+bool CmdbManager::DeleteDevices(const std::vector<string> &vctReqResourceId) {
   std::list<S_Device> oldDevices;
   GetDeviceListByResourceId(vctReqResourceId, oldDevices);
-  if (oldDevices.size() == 0)
-  {
+  if (oldDevices.size() == 0) {
     Errorf("DeleteDevices found device size:%d", oldDevices.size());
     return false;
   }
-  for (auto &device : oldDevices)
-  {
-    device.m_iDeleted = DELETED_YES; // find it, set delete = YES
+  for (auto &device : oldDevices) {
+    device.m_iDeleted = DELETED_YES;  // find it, set delete = YES
   }
 
   updateDevicesToDB(oldDevices);
 
   string uri = "/delete?resource_id=" + vctReqResourceId[0];
-  for (int i = 1; i < vctReqResourceId.size(); ++i)
-  {
+  for (int i = 1; i < vctReqResourceId.size(); ++i) {
     uri += ("," + vctReqResourceId[i]);
   }
   notifyToXboard(HTTP_DELETE, uri, "");
 
   // POST To xbroker
+  auto fn = [=]() {
+    std::lock_guard<std::mutex> lock(m_mt);
+    int msgsize = 0;
+    for (auto &device : oldDevices) {
+      WriteDeviceAndSpot(device, msgsize, "");
+    }
+    Infof("DeleteDevices end, msg size:%d", msgsize);
+    google::protobuf::ShutdownProtobufLibrary();
+  };
+  thread t1(fn);
+  t1.detach();
 
-  std::lock_guard<std::mutex> lock(m_mt);
-  int msgsize = 0;
-  for (auto &device : oldDevices)
-  {
-    WriteDeviceAndSpot(device, msgsize, "");
-  }
-  Infof("DeleteDevices end, msg size:%d", msgsize);
-  google::protobuf::ShutdownProtobufLibrary();
   return true;
 }
 
 //写入设备信息到共享内存
 bool CmdbManager::WriteDeviceAndSpot(const S_Device &device, int &msgsize,
-                                     std::string token)
-{
+                                     std::string token) {
   bizmod::ResourceBundle result;
   bizmod::Resource *pOneResource = nullptr;
   int curTime = Time::GetSystemTimeCount();
@@ -960,30 +849,24 @@ bool CmdbManager::WriteDeviceAndSpot(const S_Device &device, int &msgsize,
 
   std::vector<string> devType =
       String::SplitByIndex(device.m_sDeviceType, ".", 3);
-  if (devType.size() == 2)
-  {
+  if (devType.size() == 2) {
     attrParser.Set(XwebLabel::DEVICE_INFO, devType[0]);
     attrParser.Set(XwebLabel::VENDOR_INFO, devType[1]);
-  }
-  else
-  {
+  } else {
     Errorf("Unexpected device_type: %s", device.m_sDeviceType.c_str());
   }
   pOneResource->set_attributes(attrParser.ToString());
-
   //再取设备的各个测点
   string spotJsonPath = string();
   GetDeviceReadSpotList(device.m_sResourceId, spotJsonPath);
   CJsonObject resultObj;
-  if (!resultObj.ParseFile(spotJsonPath))
-  {
+  if (!resultObj.ParseFile(spotJsonPath)) {
     Errorf("GetLocalResourceByDevice cannot found %s", spotJsonPath.c_str());
     return false;
   }
   int spot_size = resultObj[XwebLabel::DATA].GetArraySize();
   string map_ids;
-  for (int i = 0; i < spot_size; i++)
-  {
+  for (int i = 0; i < spot_size; i++) {
     pOneResource = result.add_resources();
     resultObj[XwebLabel::DATA][i].Get(XwebLabel::MAP_IDS, map_ids);
     pOneResource->set_resource_id(device.m_sResourceId + "_" + map_ids);
@@ -993,28 +876,28 @@ bool CmdbManager::WriteDeviceAndSpot(const S_Device &device, int &msgsize,
     pOneResource->set_attributes(resultObj[XwebLabel::DATA][i].ToString());
 
     // 2000测点发一次，大约700k左右
-    if (i % 2000 == 0 && i != 0)
-    {
+    if (i % 2000 == 0 && i != 0) {
       std::string data;
       result.SerializeToString(&data);
       msgsize += data.size();
       writeXnorthShm(data, token);
 
       result.clear_resources();
-      Infof("=======>the device:%s is to big, split it use 2000, spot_size:%d, current pos:%d",
-            device.m_sResourceId.c_str(), spot_size, i);
+      Infof(
+          "=======>the device:%s is to big, split it use 2000, spot_size:%d, "
+          "current pos:%d",
+          device.m_sResourceId.c_str(), spot_size, i);
     }
   }
 
-  if (result.ByteSizeLong() > 0)
-  {
+  if (result.ByteSizeLong() > 0) {
     std::string data;
     result.SerializeToString(&data);
     msgsize += data.size();
     writeXnorthShm(data, token);
     result.clear_resources();
-    Infof("=======>the device:%s , spot_size:%d",
-          device.m_sResourceId.c_str(), spot_size);
+    Infof("=======>the device:%s , spot_size:%d", device.m_sResourceId.c_str(),
+          spot_size);
   }
 
   malloc_trim(0);
@@ -1022,42 +905,32 @@ bool CmdbManager::WriteDeviceAndSpot(const S_Device &device, int &msgsize,
 }
 
 bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
-                                 S_Device &oldDevice)
-{
+                                 S_Device &oldDevice) {
   map<string, string> mapReqTransfer, mapOldTransfer;
   String::ToMap(reqDevice.m_sTransfer, mapReqTransfer);
-  enum TypeUpdate
-  {
-    Update_none,
-    Update_group
-  };
+  enum TypeUpdate { Update_none, Update_group };
   TypeUpdate type = Update_none;
 
-  do
-  {
+  do {
     //原设备无transfer，直接替换
-    if (oldDevice.m_sTransfer.size() == 0)
-    {
+    if (oldDevice.m_sTransfer.size() == 0) {
       Errorf("device.m_sTransfer.size() == 0");
       oldDevice.m_sTransfer = reqDevice.m_sTransfer;
       //若是com，需进行更新
-      if (mapReqTransfer["transfer"] == "ComTransfer")
-      {
+      if (mapReqTransfer["transfer"] == "ComTransfer") {
         type = Update_group;
       }
       break;
     }
 
     //新请求为tcp，无论现有是tcp或者com，都直接覆盖
-    if (mapReqTransfer["transfer"] == "TcpTransfer")
-    {
+    if (mapReqTransfer["transfer"] == "TcpTransfer") {
       Errorf("new transfer is Tcp, write direct");
       oldDevice.m_sTransfer = reqDevice.m_sTransfer;
       break;
     }
     //新请求不是tcp, 也不是Com，认为是异常，直接返回
-    if (mapReqTransfer["transfer"] != "ComTransfer")
-    {
+    if (mapReqTransfer["transfer"] != "ComTransfer") {
       Errorf("req transfer wrong: %s", mapReqTransfer["transfer"].c_str());
       break;
     }
@@ -1066,16 +939,14 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
         String::Replace(oldDevice.m_sTransfer, "/dev/ttyS", "COM");
     String::ToMap(oldDevice.m_sTransfer, mapOldTransfer);
     //现有是Tcp，则刷写本身，再进行覆盖新com下的通信参数
-    if (mapOldTransfer["transfer"] == "TcpTransfer")
-    {
+    if (mapOldTransfer["transfer"] == "TcpTransfer") {
       Errorf("new transfer is Com, old is tcp");
       oldDevice.m_sTransfer = reqDevice.m_sTransfer;
       type = Update_group;
       break;
     }
     //若现有设备不是tcp, 也不是com，直接刷
-    if (mapOldTransfer["transfer"] != "ComTransfer")
-    {
+    if (mapOldTransfer["transfer"] != "ComTransfer") {
       oldDevice.m_sTransfer = reqDevice.m_sTransfer;
       break;
     }
@@ -1089,16 +960,14 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
   } while (0);
 
   //若需要刷组信息，则覆盖组下设备的transfer
-  if (type == Update_group)
-  {
+  if (type == Update_group) {
     Errorf("update group");
     std::list<S_Device> groupDevices;
 
     string com = String::Replace(mapReqTransfer["com"], "COM", "/dev/ttyS");
     Errorf("old:%s, com:%s", mapReqTransfer["com"].c_str(), com.c_str());
     GetDeviceListByTransfer(com, groupDevices);
-    for (auto &d : groupDevices)
-    {
+    for (auto &d : groupDevices) {
       d.m_sTransfer = reqDevice.m_sTransfer;
     }
     updateDevicesToDB(groupDevices);
@@ -1112,39 +981,31 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
  * step3: 读取出device的attribute，将request中的attribute相关字段更新入device
  * step4: 更新数据库
  */
-bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg)
-{
+bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
   CJsonObject reqParser(req_content);
   int array_size = reqParser["devices"].GetArraySize();
-  if (array_size == 0)
-  {
+  if (array_size == 0) {
     Errorf("UpdateDevices devices len==0");
     return false;
   }
   //解析出每个device的attribute信息
   std::vector<S_Device> vctReqDevice;
   std::vector<string> vctResourceId;
-  for (int i = 0; i < array_size; i++)
-  {
+  for (int i = 0; i < array_size; i++) {
     // update之前先检查即将使用的COM口是否已经被透传占用
     string transfer;
     reqParser["devices"][i].Get("transfer", transfer);
-    if (String::Contain(transfer, "ComTransfer"))
-    {
+    if (String::Contain(transfer, "ComTransfer")) {
       map<string, string> mapTransfer;
       String::ToMap(transfer, mapTransfer);
-      if (File::IsUsed(mapTransfer["com"]))
-      {
+      if (File::IsUsed(mapTransfer["com"])) {
         int xboard_id = Shell::ProcessId("\"xboard.v2 -f\"");
         string res;
         Shell::ExecCmdWithResultOriginal("fuser " + mapTransfer["com"], res);
-        if (String::Contain(res, to_string(xboard_id)))
-        {
+        if (String::Contain(res, to_string(xboard_id))) {
           Errorf("%s it is xboard use %s", __FUNCTION__,
                  mapTransfer["com"].c_str());
-        }
-        else
-        {
+        } else {
           Errorf("%s fail: com %s is been occupied", __FUNCTION__,
                  mapTransfer["com"].c_str());
           err_msg = "修改失败，串口被占用";
@@ -1156,39 +1017,32 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg)
     S_Device device;
     Infof("%s deleted: %d", __FUNCTION__, device.m_iDeleted);
     if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::RESOURCE_ID,
-                                              device.m_sResourceId))
-    {
+                                              device.m_sResourceId)) {
       Errorf("UpdateDevices device %d not found resource id", i);
       return false;
     }
     if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::DEVICE_TYPE,
-                                              device.m_sDeviceType))
-    {
+                                              device.m_sDeviceType)) {
       device.m_sDeviceType = "";
     }
     if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::NAME,
-                                              device.m_sName))
-    {
+                                              device.m_sName)) {
       device.m_sName = "";
     }
     if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::PROTOCOL,
-                                              device.m_sProtocol))
-    {
+                                              device.m_sProtocol)) {
       device.m_sProtocol = "";
     }
     if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::TRANSFER,
-                                              device.m_sTransfer))
-    {
+                                              device.m_sTransfer)) {
       device.m_sTransfer = "";
     }
     if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::STATUS_RULE,
-                                              device.m_sStatusRule))
-    {
+                                              device.m_sStatusRule)) {
       device.m_sStatusRule = "";
     }
     if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::LIMIT_INTERVAL,
-                                              device.m_iLimitInterval))
-    {
+                                              device.m_iLimitInterval)) {
       device.m_iLimitInterval = 0;
     }
     device.m_iDeleted = 0;
@@ -1200,54 +1054,39 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg)
   std::list<S_Device> oldDevices;
   GetDeviceListByResourceId(vctResourceId, oldDevices);
 
-  enum TypeUpdate
-  {
-    Update_none,
-    Update_group
-  };
+  enum TypeUpdate { Update_none, Update_group };
   TypeUpdate type = Update_none;
   //再将其中每一个device的attribute值覆盖掉
-  for (int reqDevIdx = 0; reqDevIdx < vctReqDevice.size(); reqDevIdx++)
-  {
+  for (int reqDevIdx = 0; reqDevIdx < vctReqDevice.size(); reqDevIdx++) {
     S_Device reqDevice = vctReqDevice[reqDevIdx];
     string req_attr = vctReqDevice[reqDevIdx].m_sAttributes;
-    for (auto &device : oldDevices)
-    {
+    for (auto &device : oldDevices) {
       if (reqDevice.m_sResourceId ==
-          device.m_sResourceId)
-      { //找到后，更新以下字段
-        if (reqDevice.m_sName.size() > 0)
-        {
+          device.m_sResourceId) {  //找到后，更新以下字段
+        if (reqDevice.m_sName.size() > 0) {
           device.m_sName = reqDevice.m_sName;
         }
         if (reqDevice.m_sTransfer.size() > 0 &&
-            reqDevice.m_sTransfer != device.m_sTransfer)
-        {
+            reqDevice.m_sTransfer != device.m_sTransfer) {
           UpdateTransfer(reqDevice, device);
         }
-        if (reqDevice.m_sDeviceType.size() > 0)
-        {
+        if (reqDevice.m_sDeviceType.size() > 0) {
           device.m_sDeviceType = reqDevice.m_sDeviceType;
         }
-        if (reqDevice.m_sProtocol.size() > 0)
-        {
+        if (reqDevice.m_sProtocol.size() > 0) {
           device.m_sProtocol = reqDevice.m_sProtocol;
         }
-        if (reqDevice.m_sStatusRule.size() > 0)
-        {
+        if (reqDevice.m_sStatusRule.size() > 0) {
           device.m_sStatusRule = reqDevice.m_sStatusRule;
         }
         CJsonObject parser(device.m_sAttributes);
-        if (reqDevice.m_iLimitInterval != 0)
-        {
+        if (reqDevice.m_iLimitInterval != 0) {
           parser.Set(XwebLabel::LIMIT_INTERVAL, reqDevice.m_iLimitInterval);
         }
-        if (reqDevice.m_sStatusRule.size() > 0)
-        {
+        if (reqDevice.m_sStatusRule.size() > 0) {
           parser.Set(XwebLabel::STATUS_RULE, reqDevice.m_sStatusRule);
         }
-        if (reqDevice.m_sName.size() > 0)
-        {
+        if (reqDevice.m_sName.size() > 0) {
           parser.Set(XwebLabel::NAME, reqDevice.m_sName);
         }
         device.m_sAttributes = parser.ToString();
@@ -1260,23 +1099,26 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg)
   //通知采集模块
   CJsonObject dataObj;
   dataObj.AddEmptySubArray(XwebLabel::RESOURCE_ID);
-  for (int i = 0; i < array_size; i++)
-  {
+  for (int i = 0; i < array_size; i++) {
     dataObj[XwebLabel::RESOURCE_ID].Add(vctReqDevice[i].m_sResourceId);
   }
   notifyToXboard(HTTP_POST, "/update", dataObj.ToString());
 
   // POST To xbroker
-  string msgToXbroker = "";
-  std::lock_guard<std::mutex> lock(m_mt);
-  bizmod::ResourceBundle resourceBundle;
-  for (auto &device : oldDevices)
-  {
-    GetLocalResourceDataByDevice(device, resourceBundle);
-  }
-  resourceBundle.SerializeToString(&msgToXbroker);
-  writeXnorthShm(msgToXbroker);
-  google::protobuf::ShutdownProtobufLibrary();
+  auto fn = [=]() {
+    string msgToXbroker = "";
+    std::lock_guard<std::mutex> lock(m_mt);
+    bizmod::ResourceBundle resourceBundle;
+    for (auto &device : oldDevices) {
+      GetLocalResourceDataByDevice(device, resourceBundle);
+    }
+    resourceBundle.SerializeToString(&msgToXbroker);
+    writeXnorthShm(msgToXbroker);
+    google::protobuf::ShutdownProtobufLibrary();
+  };
+  thread t1(fn);
+  t1.detach();
+
   malloc_trim(0);
   return true;
 }
@@ -1284,35 +1126,29 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg)
 // UpdateDevicesStatus
 // 启动/停止采集，更改设备状态，根据resource_id列表，找到相关设备，更新状态，再更新到数据库中，over
 bool CmdbManager::UpdateDevicesStatus(
-    const std::vector<string> &vctReqResourceId, int is_collect)
-{
-  if (vctReqResourceId.size() == 0)
-  {
+    const std::vector<string> &vctReqResourceId, int is_collect) {
+  if (vctReqResourceId.size() == 0) {
     return false;
   }
 
   std::list<S_Device> devices;
-  if (!GetDeviceListByResourceId(vctReqResourceId, devices))
-  {
+  if (!GetDeviceListByResourceId(vctReqResourceId, devices)) {
     Errorf("UpdateDevicesStatus get none device");
     return false;
   }
-  for (auto &device : devices)
-  {
+  for (auto &device : devices) {
     device.m_iIsCollect = is_collect;
   }
 
   bool ec = updateDevicesToDB(devices);
-  if (!ec)
-  {
+  if (!ec) {
     return false;
   }
 
   // Post to xboard
   CJsonObject dataObj;
   dataObj.AddEmptySubArray(XwebLabel::RESOURCE_ID);
-  for (auto &device : devices)
-  {
+  for (auto &device : devices) {
     dataObj[XwebLabel::RESOURCE_ID].Add(device.m_sResourceId);
   }
   dataObj.Set(XwebLabel::IS_COLLECT, is_collect);
@@ -1324,17 +1160,14 @@ bool CmdbManager::UpdateDevicesStatus(
 // GetDeviceReadSpotList 根据resourceid
 // 寻找到device_type，再去加载驱动json文件中的测点信息内容
 bool CmdbManager::GetDeviceReadSpotList(const string &resourceId,
-                                        string &path)
-{
+                                        string &path) {
   string device_type;
-  if (!FindDeviceTypeByResourceId(resourceId, device_type))
-  {
+  if (!FindDeviceTypeByResourceId(resourceId, device_type)) {
     Errorf("GetDeviceReadSpotList cannot find device type");
     return false;
   }
   auto err = GetDriverSpotsCJsonObject(device_type, path);
-  if (err != true)
-  {
+  if (err != true) {
     Errorf("GetDeviceReadSpotList GetDriverSpotList fail");
     return err;
   }
@@ -1345,8 +1178,7 @@ bool CmdbManager::GetDeviceReadSpotList(const string &resourceId,
 // GetDeviceSpotsStatus 根据resourceid 寻找到设备测点状态
 //向采集模块获取resource_id下的测点状态
 bool CmdbManager::GetDeviceSpotsStatus(const string &resourceId,
-                                       CJsonObject &spotStatusArray)
-{
+                                       CJsonObject &spotStatusArray) {
   HTTPClientSession s(m_sXboardIp, m_iXboardPort);
   string uri = "/value?resource_id=" + resourceId +
                "&debug_id=de427434365111e9896a0050563ff0cf";
@@ -1360,14 +1192,12 @@ bool CmdbManager::GetDeviceSpotsStatus(const string &resourceId,
   string respContent = ostr.str();
   CJsonObject parser(respContent);
   if (parser.IsNull(XwebLabel::DATA) ||
-      parser[XwebLabel::DATA].IsNull(XwebLabel::SPOTS))
-  {
+      parser[XwebLabel::DATA].IsNull(XwebLabel::SPOTS)) {
     Errorf("GetDeviceSpotsStatus return value is invalid");
     return false;
   }
   int spotCount = parser[XwebLabel::DATA][XwebLabel::SPOTS].GetArraySize();
-  if (spotCount == 0)
-  {
+  if (spotCount == 0) {
     Errorf("GetDeviceSpotsStatus get value fail");
     return false;
   }
@@ -1375,8 +1205,7 @@ bool CmdbManager::GetDeviceSpotsStatus(const string &resourceId,
   string device_type;
   FindDeviceTypeByResourceId(resourceId, device_type);
 
-  for (int i = 0; i < spotCount; i++)
-  {
+  for (int i = 0; i < spotCount; i++) {
     int time;
     string value;
     string spot_id;
@@ -1394,11 +1223,10 @@ bool CmdbManager::GetDeviceSpotsStatus(const string &resourceId,
     obj.Set(XwebLabel::STATUS, status);
     obj.Set(XwebLabel::RESOURCE_ID, spot_id);
 
-    { //根据0_2_1_600_0，得到stardard id 1_600_0
+    {  //根据0_2_1_600_0，得到stardard id 1_600_0
       //根据0_101_1，获取到的id 1，查找对应测点spot_id 1_1_2
       std::vector<string> vctSpotId = String::Split(spot_id, "_");
-      if (vctSpotId.size() < 5)
-      {
+      if (vctSpotId.size() < 5) {
         Errorf("GetDeviceSpotsStatus spot id size wrong:%d", vctSpotId.size());
         return false;
       }
@@ -1407,12 +1235,9 @@ bool CmdbManager::GetDeviceSpotsStatus(const string &resourceId,
       string value_type = "";
       GetSpotValueType(device_type, standard_id, value_type);
       obj.Set(XwebLabel::VALUE_TYPE, value_type);
-      if (value_type == "float")
-      {
+      if (value_type == "float") {
         obj.Set(XwebLabel::PRECISION, "2");
-      }
-      else
-      {
+      } else {
         obj.Set(XwebLabel::PRECISION, "0");
       }
     }
@@ -1425,8 +1250,7 @@ bool CmdbManager::GetDeviceSpotsStatus(const string &resourceId,
 
 bool CmdbManager::ControlSpotStatus(const string &resourceId,
                                     const string &value, string &errCode,
-                                    string &errorMsg)
-{
+                                    string &errorMsg) {
   CJsonObject obj;
   obj.Set(XwebLabel::RESOURCE_ID, resourceId);
   obj.Set(XwebLabel::VALUE, value);
@@ -1452,21 +1276,18 @@ bool CmdbManager::ControlSpotStatus(const string &resourceId,
 }
 
 bool CmdbManager::DeviceConnectionTest(const string &resourceId,
-                                       string &respString)
-{
+                                       string &respString) {
   string uri = "/test?resource_id=" + resourceId;
 
   httpClient client(m_sXboardIp, m_iXboardPort, 10000);
   auto req = client.GetRequest();
   auto resp = client.GET(uri, req);
-  if (resp.status != 200)
-  {
+  if (resp.status != 200) {
     Errorf("DeviceConnectionTest resp invalid, status:%d", resp.status);
     return false;
   }
 
-  if (resp.body.size() == 0)
-  {
+  if (resp.body.size() == 0) {
     Errorf("DeviceConnectionTest resp size == 0");
     return false;
   }
@@ -1478,20 +1299,16 @@ bool CmdbManager::DeviceConnectionTest(const string &resourceId,
 // GetLocalResourceByDevice
 // 根据提供的设备信息，整理设备和测点的信息，组合成北向需要的格式
 bool CmdbManager::GetLocalResourceByDevice(const S_Device &device,
-                                           string &result, int deleted)
-{
+                                           string &result, int deleted) {
   //先取设备
   CJsonObject deviceObj;
   int curTime = Time::GetSystemTimeCount();
   deviceObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId);
   deviceObj.Set(XwebLabel::PARENT_ID, "project_root");
   deviceObj.Set(XwebLabel::VERSION, to_string(curTime));
-  if (deleted == -1)
-  {
-    deviceObj.Set(XwebLabel::DELETED, device.m_iDeleted); //设置成固定的值
-  }
-  else
-  {
+  if (deleted == -1) {
+    deviceObj.Set(XwebLabel::DELETED, device.m_iDeleted);  //设置成固定的值
+  } else {
     deviceObj.Set(XwebLabel::DELETED, deleted);
   }
 
@@ -1503,13 +1320,10 @@ bool CmdbManager::GetLocalResourceByDevice(const S_Device &device,
         device.m_sDeviceType.c_str());
   std::vector<string> devType =
       String::SplitByIndex(device.m_sDeviceType, ".", 3);
-  if (devType.size() == 2)
-  {
+  if (devType.size() == 2) {
     attrParser.Set(XwebLabel::DEVICE_INFO, devType[0]);
     attrParser.Set(XwebLabel::VENDOR_INFO, devType[1]);
-  }
-  else
-  {
+  } else {
     Errorf("Unexpected device_type: %s", device.m_sDeviceType.c_str());
   }
 
@@ -1520,16 +1334,14 @@ bool CmdbManager::GetLocalResourceByDevice(const S_Device &device,
   string spotJsonPath = "";
   GetDeviceReadSpotList(device.m_sResourceId, spotJsonPath);
   CJsonObject resultObj;
-  if (!resultObj.ParseFile(spotJsonPath))
-  {
+  if (!resultObj.ParseFile(spotJsonPath)) {
     Errorf("GetLocalResourceByDevice cannot found %s", spotJsonPath.c_str());
     return false;
   }
   int spot_size = resultObj[XwebLabel::DATA].GetArraySize();
   string version = to_string(curTime);
   string map_ids;
-  for (int i = 0; i < spot_size; i++)
-  {
+  for (int i = 0; i < spot_size; i++) {
     CJsonObject tmpObj;
     resultObj[XwebLabel::DATA][i].Get(XwebLabel::MAP_IDS, map_ids);
     tmpObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId + "_" + map_ids);
@@ -1547,8 +1359,7 @@ bool CmdbManager::GetLocalResourceByDevice(const S_Device &device,
 // 根据提供的设备信息，整理设备和测点的信息，组合成北向需要的格式Protobuf
 bool CmdbManager::GetLocalResourceDataByDevice(const S_Device &device,
                                                bizmod::ResourceBundle &result,
-                                               int deleted)
-{
+                                               int deleted) {
   bizmod::Resource *pOneResource = nullptr;
   int curTime = Time::GetSystemTimeCount();
   //先取设备
@@ -1556,14 +1367,11 @@ bool CmdbManager::GetLocalResourceDataByDevice(const S_Device &device,
   pOneResource->set_resource_id(device.m_sResourceId);
   pOneResource->set_parent_id("project_root");
   pOneResource->set_version((int64)curTime);
-  if (deleted == -1)
-  {
+  if (deleted == -1) {
     Infof("%s set_deleted: %d", __FUNCTION__, device.m_iDeleted);
     pOneResource->set_deleted(device.m_iDeleted);
-  }
-  else
-  {
-    pOneResource->set_deleted(deleted); //设置成固定的值
+  } else {
+    pOneResource->set_deleted(deleted);  //设置成固定的值
   }
 
   CJsonObject attrParser(device.m_sAttributes);
@@ -1572,13 +1380,10 @@ bool CmdbManager::GetLocalResourceDataByDevice(const S_Device &device,
 
   std::vector<string> devType =
       String::SplitByIndex(device.m_sDeviceType, ".", 3);
-  if (devType.size() == 2)
-  {
+  if (devType.size() == 2) {
     attrParser.Set(XwebLabel::DEVICE_INFO, devType[0]);
     attrParser.Set(XwebLabel::VENDOR_INFO, devType[1]);
-  }
-  else
-  {
+  } else {
     Errorf("Unexpected device_type: %s", device.m_sDeviceType.c_str());
   }
   pOneResource->set_attributes(attrParser.ToString());
@@ -1587,15 +1392,13 @@ bool CmdbManager::GetLocalResourceDataByDevice(const S_Device &device,
   string spotJsonPath = string();
   GetDeviceReadSpotList(device.m_sResourceId, spotJsonPath);
   CJsonObject resultObj;
-  if (!resultObj.ParseFile(spotJsonPath))
-  {
+  if (!resultObj.ParseFile(spotJsonPath)) {
     Errorf("GetLocalResourceByDevice cannot found %s", spotJsonPath.c_str());
     return false;
   }
   int spot_size = resultObj[XwebLabel::DATA].GetArraySize();
   string map_ids;
-  for (int i = 0; i < spot_size; i++)
-  {
+  for (int i = 0; i < spot_size; i++) {
     pOneResource = result.add_resources();
     resultObj[XwebLabel::DATA][i].Get(XwebLabel::MAP_IDS, map_ids);
     pOneResource->set_resource_id(device.m_sResourceId + "_" + map_ids);
@@ -1609,38 +1412,29 @@ bool CmdbManager::GetLocalResourceDataByDevice(const S_Device &device,
 }
 
 // GetLocalResource 提取所有设备信息及相关测点信息，组合成北向需要的格式
-bool CmdbManager::GetLocalResource(string &result, bool isAsync, string token)
-{
-  if (!isAsync)
-  {
+bool CmdbManager::GetLocalResource(string &result, bool isAsync, string token) {
+  if (!isAsync) {
     std::list<S_Device> devices;
-    if (!GetDeviceList(devices))
-    {
+    if (!GetDeviceList(devices)) {
       Errorf("CmdbManager::GetLocalResource GetDeviceList fail");
       return false;
     }
     Infof("GetLocalResource size:%d", devices.size());
-    for (auto &device : devices)
-    {
+    for (auto &device : devices) {
       string tmp;
       GetLocalResourceByDevice(device, tmp);
       result += "\r\n" + tmp;
     }
-  }
-  else
-  {
-    auto fn = [=]()
-    {
+  } else {
+    auto fn = [=]() {
       std::list<S_Device> devices;
-      if (GetDeviceList(devices) != true)
-      {
+      if (GetDeviceList(devices) != true) {
         Errorf("CmdbManager::GetLocalResource GetDeviceList fail");
         return false;
       }
       std::lock_guard<std::mutex> lock(m_mt);
       int msgSize = 0;
-      for (auto &device : devices)
-      {
+      for (auto &device : devices) {
         WriteDeviceAndSpot(device, msgSize, token);
       }
       //发送Resource结束标志
@@ -1654,19 +1448,15 @@ bool CmdbManager::GetLocalResource(string &result, bool isAsync, string token)
   return true;
 }
 
-bool CmdbManager::GetDeviceCount(int &n)
-{
-  try
-  {
+bool CmdbManager::GetDeviceCount(int &n) {
+  try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
-    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT)
-    {
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
       Errorf("GetDeviceList cmdb session connect timeout");
       return false;
     }
     session.setConnectionTimeout(5);
-    if (!session.isConnected())
-    {
+    if (!session.isConnected()) {
       Errorf("GetDeviceList session cannot connect");
       return false;
     }
@@ -1675,9 +1465,7 @@ bool CmdbManager::GetDeviceCount(int &n)
     session << "SELECT count(*) FROM devices WHERE deleted = 0", into(totals),
         now;
     n = totals[0];
-  }
-  catch (const std::exception &e)
-  {
+  } catch (const std::exception &e) {
     Errorf("CmdbManager::GetDeviceList %s", e.what());
     return false;
   }
@@ -1688,8 +1476,7 @@ bool CmdbManager::GetDeviceCount(int &n)
 //获取指定测点状态
 bool CmdbManager::GetSpotStatus(const string &resourceId,
                                 const string &contentBody,
-                                CJsonObject &spotStatusArray)
-{
+                                CJsonObject &spotStatusArray) {
   HTTPClientSession s(m_sXboardIp, m_iXboardPort);
   HTTPRequest request("POST", "/value");
   request.setContentLength((int)contentBody.length());
@@ -1702,14 +1489,12 @@ bool CmdbManager::GetSpotStatus(const string &resourceId,
   string respContent = ostr.str();
   CJsonObject parser(respContent);
   int spotCount = parser[XwebLabel::DATA][XwebLabel::SPOTS].GetArraySize();
-  if (spotCount == 0)
-  {
+  if (spotCount == 0) {
     Errorf("get value fail");
     return false;
   }
 
-  for (int i = 0; i < spotCount; i++)
-  {
+  for (int i = 0; i < spotCount; i++) {
     uint64_t time;
     string value;
     string spot_id;
@@ -1730,31 +1515,27 @@ bool CmdbManager::GetSpotStatus(const string &resourceId,
     string value_type;
     //根据0_101_1，获取到的id 1，查找对应测点spot_id 1_1_2
     std::vector<string> vctSpotId = String::Split(spot_id, "_");
-    if (vctSpotId.size() != 5)
-    {
+    if (vctSpotId.size() != 5) {
       Errorf("spot id size wrong:%d", vctSpotId.size());
       return false;
     }
-    int id = String::DecStringToInt(vctSpotId[2]); //计算spot id的最后一位数字
+    int id = String::DecStringToInt(vctSpotId[2]);  //计算spot id的最后一位数字
     spotStatusArray.Add(obj);
   }
   malloc_trim(0);
   return true;
 }
 
-bool CmdbManager::RefreshXnorth()
-{
+bool CmdbManager::RefreshXnorth() {
   Debugf("start RefreshXnorth");
-  auto toNorth = [&]()
-  {
+  auto toNorth = [&]() {
     std::list<S_Device> devices;
     GetDeviceList(devices);
 
     // POST To xbroker
     string msgToXbroker;
     int device_cnt = devices.size();
-    for (auto &device : devices)
-    {
+    for (auto &device : devices) {
       string tmp;
       GetLocalResourceByDevice(device, tmp);
       msgToXbroker += tmp;
