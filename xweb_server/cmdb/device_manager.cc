@@ -923,6 +923,16 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
       break;
     }
 
+    if (mapReqTransfer["transfer"] == "UdpTransfer") {
+      Infof("new transfer is Udp client, write direct");
+      oldDevice.m_sTransfer = reqDevice.m_sTransfer;
+      break;
+    }
+    if (mapReqTransfer["transfer"] == "UdpServerTransfer") {
+      Errorf("new transfer is Udp Server, write direct");
+      oldDevice.m_sTransfer = reqDevice.m_sTransfer;
+      break;
+    }
     //新请求为tcp，无论现有是tcp或者com，都直接覆盖
     if (mapReqTransfer["transfer"] == "TcpTransfer") {
       Errorf("new transfer is Tcp, write direct");
