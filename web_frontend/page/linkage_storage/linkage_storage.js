@@ -832,10 +832,13 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
             * */
             validStorage: function validStorage() {
                 var _this12 = this;
-
+                var reg = /^[0-9a-zA-Z]+(\_?)[0-9a-zA-Z]+$/;
                 // 策略名称
                 if (this.currentStorage.name == '') {
                     return this.i18n.strategyName;
+                }
+                if (!reg.test(this.currentStorage.name)) {
+                    return this.i18n.strategyNameStr;
                 }
                 // 策略名不可重复
                 var hasSameName = undefined;
