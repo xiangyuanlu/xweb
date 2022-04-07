@@ -160,8 +160,18 @@ require(['jquery', 'i18n!page/link_test_AU/nls/vars','fetch','vue','underscore',
         //     })
         startDebug(resource_id);
     }
-
+    function stopDebug() {
+        vm.isLoading = false;
+        stopFlag = false;
+        $(".p-link-test-start").attr("data-status", "1");
+        $(".p-link-test-start").text(vars.qdts);
+    }
     function startDebug(resource_id){
+        if (vm.counter > 100) {
+            stopDebug();
+            return;
+        }
+
         var _url = DEBUG_URL + resource_id;
         if(debug_id){
             _url += "&debug_id=" + debug_id;
@@ -187,7 +197,7 @@ require(['jquery', 'i18n!page/link_test_AU/nls/vars','fetch','vue','underscore',
                                 top = $(".p-link-test-item:last").offset().top+top ;
                             }
                             $(".p-link-test-consle-board ul").scrollTop(top);
-                        },500);
+                        },300);
                     },3000);
                 }else{
                     vm.isLoading = false;
@@ -266,11 +276,11 @@ require(['jquery', 'i18n!page/link_test_AU/nls/vars','fetch','vue','underscore',
         });
         $(".p-link-test-start").on('click',function () {
             if ($(".p-link-test-start").attr("data-status") == "1") {
-                startLinkTest(resource_id);
                 $(".p-link-test-start").attr("data-status", "0");
                 $(".p-link-test-start").text(vars.tzts);
                 vm.counter = 0;
                 stopFlag = true;
+                startLinkTest(resource_id);
             }
             else {
                 stopFlag = false;
