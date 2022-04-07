@@ -78,7 +78,7 @@ define(['jquery','fetch','alert_dialog', 'underscore', 'util', 'table',  'i18n!p
                 AlertDialog.boardBox({
                     title: i18n.cksz,
                     detail: '<iframe src="set_com.html?index=' + $(this).attr("data-index") + '"></iframe>',
-                    size: [document.body.offsetWidth * 0.4, document.body.offsetHeight * 0.6],
+                    size: [document.body.offsetWidth * 0.4, 520],
                     //params: window.postData
                 });
             });

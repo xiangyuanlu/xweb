@@ -142,9 +142,7 @@ function (Vue, $, simpleDialog , i18n, inputSelectBox, Fetch, validation, valida
                     });
                     return;
                 }
-                setTimeout(function () {
-                    parent.window.location.reload(true);
-                }, 3000);
+                parent.window.location.reload(true);
                 //刷新父页面
             },
             error: function (res) {
