@@ -179,6 +179,7 @@ span.refreshBtn:active {
   position: relative; }
 
 .xv-link-tree .ztree {
+  min-width: 250px;
   overflow: auto;
   height: calc(100% - 30px) !important;
   margin-top: 30px; }
