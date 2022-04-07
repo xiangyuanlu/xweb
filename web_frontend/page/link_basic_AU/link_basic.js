@@ -716,7 +716,7 @@ require(
                         'alertText': i18n.tszf
                     };
                     $.validationEngineLanguage.allRules["onlyNumber"] = {
-                        'regex': /^[1-9]\d*$/,
+                        'regex': /^[0-9]\d*$/,
                         'alertText': i18n.onlyNumber
                     };
                     $("#deviceNumber").validationEngine({
