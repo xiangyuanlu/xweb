@@ -37,6 +37,7 @@ require(['jquery',
             getSystemInfo: function getSystemInfo() {
                 var self = this;
                 ajax.get(GET_INFO).then(function (json) {
+                    self.diskSpaceModel = [];
                     if (json && json.data) {
                         for (var key in json.data) {
                             if (json.data[key]) {
