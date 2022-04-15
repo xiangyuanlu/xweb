@@ -541,7 +541,7 @@ require(['jquery',
             this.getInfo();
         },
         methods: {
-            getInfo: function getInfo() {
+            getInfo: function getInfo(status, isUpdate) {
                 var _self = this;
                 _self.interfaces = [];
                 ajax.get(GET_INFO).then(function (json) {
@@ -549,11 +549,20 @@ require(['jquery',
                         let interfaces = JSON.parse(JSON.stringify(json.data && json.data.interfaces || []));
                         // _self.$set(_self, 'interfaces', interfaces.map(item => Interface(item));
                         _self.interfaces = interfaces.map(item => Interface(item));
-                        _self.status = Number(json.data.status);
+                        // 接口status更新延迟，导致保存成功后，页面打开关闭状态不切换，则前台做状态修改
+                        if (isUpdate) {
+                            _self.status = status;
+                        } else {
+                            _self.status = Number(json.data.status);
+                        } 
                     }
                 }).catch(function (err) {
                     simpleDialog.error(i18n.getDataFail);
                 });
+            },
+            updata() {
+                var status = this.status === 1 ? 0 : 1;
+                this.getInfo(status, true);
             },
             changeIPBondingFn (e) {
                 var _self = this;
