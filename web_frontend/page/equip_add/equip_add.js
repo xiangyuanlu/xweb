@@ -329,6 +329,9 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                             items = '<input maxlength="16" class="p-base-input ' + _validate + '" type="text" data-key="' + params[n].key + '" data-item="items" value="' + params[n]['default'] + '">';
                         } else {
                             items = '<input maxlength="32" class="p-base-input ' + _validate + '" type="text" data-key="' + params[n].key + '" data-item="items" value="' + params[n]['default'] + '">';
+                            if (params[n].key === 'concurrency') {
+                                items += '<i title="' + params[n].tip + '" class="fa fa-question-circle-o fa-2x prompt-tips"></i>';
+                            }
                         }
                     } else if (params[n].value_type == 'map') {
                         if (params[n].value.indexOf("callback=") >= 0) {
