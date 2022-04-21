@@ -42,7 +42,7 @@
                     <input type="checkbox" name="breakPoint" value="" v-model="interfaceInfo.breakPoint"/> <span>{{i18n.open}}</span>
                 </label>
                 <label>{{i18n.continueTime}}:
-                    <select name="continueTime" v-model="interfaceInfo.continueTime">
+                    <select name="continueTime" v-model="interfaceInfo.continueTime" @change="changeContinueTime(interfaceInfo.continueTime)">
                         <option value="0.5">12{{i18n.hour}}</option>
                         <option value="1">1{{i18n.day}}</option>
                         <option value="3">3{{i18n.day}}</option>
@@ -68,7 +68,7 @@
                     <input type="checkbox" name="timingPush" value="" v-model="interfaceInfo.timingPush"/> <span>{{i18n.open}}</span>
                 </label>
                 <label>{{i18n.pushInterval}}:
-                    <select name="pushInterval" v-model="interfaceInfo.pushInterval">
+                    <select name="pushInterval" v-model="interfaceInfo.pushInterval" @change="changePushInterval(interfaceInfo.pushInterval)">
                         <option value="5">5{{i18n.minute}}</option>
                         <option value="10">10{{i18n.minute}}</option>
                         <option value="15">15{{i18n.minute}}</option>

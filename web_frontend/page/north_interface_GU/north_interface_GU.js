@@ -91,6 +91,12 @@ require(['i18n!page/north_interface_GU/nls/vars',
                 //修改原有的北向配置信息会触发保存按钮变蓝可点击
                 this.disabledButton = false;
             },
+            changePushInterval(value) {
+                vm.disabledButton = false;
+            },
+            changeContinueTime(value) {
+                vm.disabledButton = false;
+            }
         },
         ready: function ready() {
             initValidation();
@@ -112,18 +118,6 @@ require(['i18n!page/north_interface_GU/nls/vars',
                 autoPositionUpdate: true,
                 fadeDuration: 0.2
             });
-        }
-    });
-    vm.$watch('interfaceInfo.continueTime', (val,oldVal) => {
-        // 编辑状态 改变断点续传的时间 触发保存按钮变蓝可点击
-        if (vm.interfaceInfo.id && (val != oldVal)) {
-            vm.disabledButton = false;
-        }
-    });
-    vm.$watch('interfaceInfo.pushInterval', (value, legacy) => {
-        // 编辑状态 改变推送间隔的时间 触发保存按钮变蓝可点击
-        if (vm.interfaceInfo.id && (value != legacy)) {
-            vm.disabledButton = false;
         }
     });
     // vm.$watch('interfaceInfo.saveDate', (val,oldVal) => {
@@ -248,6 +242,7 @@ require(['i18n!page/north_interface_GU/nls/vars',
                     // });
                     SimpleDialog.error(vars.saveFail + '  ' + vars.reason + ": "+vars.errorMsg[data.code]+":"+data.error , MAX_TIME);
                     $(".saveShow").attr("disabled", false);
+                    vm.disabledButton = false;
                 }
             }, error: function error(_error2) {
                 vm.disabledButton = false;
@@ -314,6 +309,7 @@ require(['i18n!page/north_interface_GU/nls/vars',
                         more: data.error
                     });
                     $(".saveShow").attr("disabled", false);
+                    vm.disabledButton = false;
                 }
                 parent.vm.loadingInstance.stopLoading();
             }, error: function error(_error3) {
