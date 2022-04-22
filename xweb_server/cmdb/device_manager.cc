@@ -1090,7 +1090,7 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
           device.m_sStatusRule = reqDevice.m_sStatusRule;
         }
         CJsonObject parser(device.m_sAttributes);
-        if (reqDevice.m_iLimitInterval != 0) {
+        if (reqDevice.m_iLimitInterval >= 0) {
           parser.Set(XwebLabel::LIMIT_INTERVAL, reqDevice.m_iLimitInterval);
         }
         if (reqDevice.m_sStatusRule.size() > 0) {

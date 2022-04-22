@@ -135,7 +135,7 @@ bool CmdbManager::UpdateDriversToDb(std::list<S_Driver> &drivers) {
   }
 
   notifyToXboard(HTTP_POST, "/updateTemplate", dataObj.ToString());
-  system("killall xnorth");  //重新加载xnorth从而重新推送Resource
+  // system("killall xnorth");  //重新加载xnorth从而重新推送Resource
   malloc_trim(0);
   return true;
 }
