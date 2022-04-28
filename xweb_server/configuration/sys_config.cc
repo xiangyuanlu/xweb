@@ -404,11 +404,11 @@ void upgradeHandler(const HttpConnPtr &con) {
   //等待超时再重启
   auto rebootHandler = [&]() {
     Infof("start reboot");
+    Time::msleep(5000);  // 等待5000ms，足够回复resp给网页的时间
     Shell::ExecCmdWithoutResult("sh /xbrother/app/upgrade.sh ");
-    Time::msleep(2000);  // 等待2000ms，足够回复resp给网页的时间
   };
   std::thread rebootThread(rebootHandler);
-  rebootThread.join();
+  rebootThread.detach();
 }
 
 void backupExportHandler(const HttpConnPtr &con) {
