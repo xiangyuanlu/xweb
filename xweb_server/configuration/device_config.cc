@@ -90,7 +90,7 @@ void updateDeviceHandler(const HttpConnPtr &con) {
     obj[XwebLabel::DEVICES][i].Get(XwebLabel::RESOURCE_ID, tmp);
     rescIds += tmp + " ";
   }
-  content = String::Replace(content, "COM", "/dev/ttyS");
+  content = String::Replace(content, "com=COM", "com=/dev/ttyS");
   string msg;
   if (!CmdbManager::Instance()->UpdateDevices(content, msg)) {
     respObj.SetFail(-99, msg);
