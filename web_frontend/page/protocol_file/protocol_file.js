@@ -143,7 +143,7 @@ require(['vue2', 'iview', 'iview/locale', 'jquery', 'table', 'ajax_service', 'si
                         }
                         var suffixStart = filePath.lastIndexOf(".");
                         var suffix = filePath.substring(suffixStart, filePath.length).toUpperCase();
-                        if (suffix !== ".JSON" || suffix !== ".LUA") {
+                        if (suffix !== ".JSON" && suffix !== ".LUA") {
                             return 1;
                         }
 
