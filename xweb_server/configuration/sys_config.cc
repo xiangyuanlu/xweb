@@ -363,15 +363,17 @@ void upgradeHandler(const HttpConnPtr &con) {
                                   getClientIp(con), "升级", "失败", "");
     return;
   }
-
+  //扩大剩余空间
+  Shell::ExecCmdWithoutResult("mv -r /xbrother/app/xtemplate/plugins /tmp");
   //判断升级包是否合法
   Shell::ExecCmdWithoutResult("mkdir /xbrother/upgrade/");
   Infof("%s check upgrade file", __FUNCTION__);
   Shell::ExecCmdWithoutResult(
       "tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/upgrade/");
   if (!File::Exist("/xbrother/upgrade/xweb/xweb") ||
-      !File::Exist("/xbrother/upgrade/xboard/bin/xboard") ||
-      !File::Exist("/xbrother/upgrade/syswatch/syswatch")) {
+      !File::Exist("/xbrother/upgrade/xboard.v2/bin/xboard.v2") ||
+      !File::Exist("/xbrother/upgrade/syswatch/syswatch") ||
+      !File::Exist("/xbrother/app/upgrade.sh")) {
     Errorf("%s Update package error");
     CJsonObject respObj;
     respObj.Add("error_code", "-99");
@@ -379,6 +381,7 @@ void upgradeHandler(const HttpConnPtr &con) {
     resp.body = Slice(respObj.ToString());
     Shell::ExecCmdWithoutResult("rm -rf /xbrother/upgrade");
     Shell::ExecCmdWithoutResult("rm /xbrother/app/upgrade.tgz");
+    Shell::ExecCmdWithoutResult("mv -r  /tmp/plugins /xbrother/app/xtemplate/");
     OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级",
                                   getClientIp(con), "升级", "失败", "");
     return;
@@ -388,26 +391,24 @@ void upgradeHandler(const HttpConnPtr &con) {
                                 getClientIp(con), "升级", "成功", "");
 
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/upgrade");
+  Shell::ExecCmdWithoutResult("rm -rf /tmp/plugins ");
   Shell::ExecCmdWithoutResult(
       "cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
   Shell::ExecCmdWithoutResult(
-      "cp /xbrother/app/xboard/config/xtsdb.json /xbrother/app/xtemplate-bk");
-  Shell::ExecCmdWithoutResult(
       "cp /xbrother/data/oplog.db /xbrother/app/xtemplate-bk");
-  Infof("%s strat upgrade", __FUNCTION__);
+  Errorf("%s start upgrade", __FUNCTION__);
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
 
   //等待超时再重启
   auto rebootHandler = [&]() {
     Infof("start reboot");
-    Shell::ExecCmdWithoutResult("sh /xbrother/app/install.sh -u");
-    Time::msleep(2000);  // 等待2000ms，足够回复resp给网页的时间
-    Shell::ExecCmdWithoutResult("reboot");
+    Time::msleep(5000);  // 等待5000ms，足够回复resp给网页的时间
+    Shell::ExecCmdWithoutResult("sh /xbrother/app/upgrade.sh ");
   };
   std::thread rebootThread(rebootHandler);
-  rebootThread.join();
+  rebootThread.detach();
 }
 
 void backupExportHandler(const HttpConnPtr &con) {

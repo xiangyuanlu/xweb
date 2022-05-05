@@ -101,6 +101,7 @@ void protocolImportHandler(const HttpConnPtr &con) {
     if (parser->FileName() == "") {
       continue;
     }
+
     string fpath = "/tmp/" + parser->FileName();
     File::Write(fpath, parser->Content());
 
@@ -109,6 +110,21 @@ void protocolImportHandler(const HttpConnPtr &con) {
                                 globalCfg["dir_protocol"]);
 
     string new_path = globalCfg["dir_protocol"] + "/" + parser->FileName();
+    if (parser->FileName().find(".lua") != std::string::npos) {
+      CJsonObject luaObj;
+
+      luaObj.Set(XwebLabel::PROTOCOL, parser->FileName());
+      luaObj.Set(XwebLabel::DESCRIPTION, parser->FileName() + " protocol");
+      luaObj.Set(XwebLabel::VERSION, "0.0.1");
+      luaObj.Set(XwebLabel::AGENT, "UniverseAgent");
+      CJsonObject arr;
+      arr.Add("TcpTransfer");
+      arr.Add("ComTransfer");
+      luaObj.Set(XwebLabel::TRANSFER, arr);
+
+      new_path = new_path + ".json";
+      luaObj.SaveFile(new_path);
+    }
     CJsonObject srcObj, proObj, newObj;
     srcObj.ParseFile(new_path);
     if (File::Exist(globalCfg["file_protocols"])) {
@@ -162,7 +178,7 @@ void protocolImportHandler(const HttpConnPtr &con) {
     files.push_back(fpath);
   }
 
-  system("killall xboard");
+  // system("killall xboard");
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
 }
