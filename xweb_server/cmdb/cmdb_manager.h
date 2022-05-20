@@ -178,7 +178,7 @@ public:
 
     /*------------------------------------驱动测点相关----------------------------------------*/
     bool UpdateDriverSpotsToJsonFile(const string &deviceType, int &readSpotCount);
-    bool UpdateDriverSpotsToJsonFile(const string &deviceType, shared_ptr<templateManage> x, int &readSpotCount);
+    bool UpdateDriverSpotsToJsonFile(const string &deviceType, shared_ptr<xbrother::templateManage> x, int &readSpotCount);
 
     bool GetDriverSpotsCJsonObject(string &deviceType, string &path);
 

@@ -19,7 +19,7 @@ bool CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType, int &rea
     return UpdateDriverSpotsToJsonFile(deviceType, x, readSpotCount);
 }
 
-bool CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType, shared_ptr<templateManage> x, int &readSpotCount) {
+bool CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType, shared_ptr<xbrother::templateManage> x, int &readSpotCount) {
     string now_time = to_string(time(NULL));
     CJsonObject spotsObj;
     spotsObj.AddEmptySubArray(XwebLabel::DATA);
