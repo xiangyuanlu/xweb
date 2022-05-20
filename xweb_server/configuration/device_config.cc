@@ -610,9 +610,13 @@ void spotCountHandler(const HttpConnPtr &con) {
     con.getResponse().body = Slice(respObj.ToString());
     return;
   }
+  map<string, int> readSpotCnts;
   int spotCnt = 0;
+  CmdbManager::Instance()->GetReadSpotCntByDeviceTypeFromDriverTable(readSpotCnts);
   for (auto &device : devices) {
-    spotCnt += device.m_iReadSpotCnt;
+     if (readSpotCnts.count(device.m_sDeviceType) > 0) {
+         spotCnt += readSpotCnts[device.m_sDeviceType];
+     }
   }
   respObj.AddEmptySubObject(XwebLabel::DATA);
   respObj[XwebLabel::DATA].Set(XwebLabel::COUNT, spotCnt);

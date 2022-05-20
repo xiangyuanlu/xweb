@@ -9,13 +9,17 @@ using namespace xbrother;
 using namespace Poco::Data::Keywords;
 using Poco::Data::Session;
 
-bool CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
+bool CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType, int &readSpotCount) {
     auto x = loadManage::load(deviceType);
     if (!x) {
         Errorf("%s: loadManage load fail: %s", __FUNCTION__, deviceType.c_str());
         return false;
     }
 
+    return UpdateDriverSpotsToJsonFile(deviceType, x, readSpotCount);
+}
+
+bool CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType, shared_ptr<templateManage> x, int &readSpotCount) {
     string now_time = to_string(time(NULL));
     CJsonObject spotsObj;
     spotsObj.AddEmptySubArray(XwebLabel::DATA);
@@ -67,6 +71,7 @@ bool CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType) {
         int id = atoi(pSpot->GetValue(label::Label_ID).c_str());
         mapIdToSpot[id] = spot;
     }
+    readSpotCount = mapIdToSpot.size();
     //写入写测点
     int writeSpotCnt = x->getWriteLineNum();
     for (int i = 0; i < writeSpotCnt; i++) {

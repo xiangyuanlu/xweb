@@ -747,7 +747,7 @@ bool CmdbManager::NewDevices(const string &req_content,
     device.m_iVersion = curTimeCount;
 
     int readSpotCnt = 0;
-    GetReadSpotCntByDeviceTypeFromDriverTable(device_type, readSpotCnt);
+//    GetReadSpotCntByDeviceTypeFromDriverTable(device_type, readSpotCnt);
 
     //添加attribute的设备基本信息
     CJsonObject attrObj;

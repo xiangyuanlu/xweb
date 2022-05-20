@@ -9,6 +9,7 @@
 #include "xshm.h"
 #include "proto/bizmod.v1/resource.pb.h"
 #include "proto/bizmod.v1/xbt_resource.pb.h"
+#include "template/loadManage.h"
 
 using namespace std;
 typedef struct DeviceSpot
@@ -149,7 +150,7 @@ public:
 
     bool GetLocalResource(string &result, bool isAsync, string token = "");
 
-    bool GetReadSpotCntByDeviceTypeFromDriverTable(string &deviceType, int &readSpotCnt);
+    bool GetReadSpotCntByDeviceTypeFromDriverTable(std::map<string, int> &readSpotCnts);
 
     bool RefreshXnorth();
 
@@ -176,7 +177,8 @@ public:
     bool RemoveDriver(string &deviceType);
 
     /*------------------------------------驱动测点相关----------------------------------------*/
-    bool UpdateDriverSpotsToJsonFile(const string &deviceType);
+    bool UpdateDriverSpotsToJsonFile(const string &deviceType, int &readSpotCount);
+    bool UpdateDriverSpotsToJsonFile(const string &deviceType, shared_ptr<templateManage> x, int &readSpotCount);
 
     bool GetDriverSpotsCJsonObject(string &deviceType, string &path);
 

@@ -107,57 +107,60 @@ void driverImportHandler(const HttpConnPtr &con) {
     //解析出驱动文件
     MultiPartParser multiPartParser(boundary);
     multiPartParser.Bind(req.getBody().toString());
+    string fpath = globalCfg.at("dir_driver_upload") + "/";
     for (int i = 0; i < multiPartParser.PartCount(); i++) {
         PartParser *parser = multiPartParser.GetPartParser(i);
         if (parser->FileName() == "") {
             continue;
         }
-        string fpath = globalCfg.at("dir_driver_upload") + "/" + parser->FileName();
+        fpath += parser->FileName();
         File::Write(fpath, parser->Content());
-
-        auto x = loadManage::loadFile(fpath);
-        if (!x) {
-            Errorf("driverImportHandler loadManage load fail: %s", fpath.c_str());
-            return;
-        }
-
-        baseInfo info = x->getBaseInfo();
-        int readSpotCnt = x->getReadLineNum();
-
-        CJsonObject attrObj;
-        string name = info["company"] + "/" + info["type"] + "/" + info["model"];
-        attrObj.Set(XwebLabel::READ_SPOT_CNT, readSpotCnt);
-        attrObj.Set(XwebLabel::NAME, name);
-
-        S_Driver drv;
-        drv.m_sDeviceType = info[XwebLabel::BOARD_TYPE];
-
-        drv.m_sDeviceInfo = name;
-        if (info["group"] != "") {
-            drv.m_sDeviceInfo = info["group"];
-        }
-        drv.m_sFileName = String::Replace(drv.m_sDeviceType, ".", "_") + ".xlsx";;
-        drv.m_iUpTime = int(time(NULL));
-        drv.m_sProtocol = info[XwebLabel::PROTOCOL];
-        drv.m_iStatus = 0;
-
-        drv.m_sAttributes = attrObj.ToString();
-
-        files.push_back(fpath);
-        drivers.push_back(drv);
-        oplog += drv.m_sDeviceType + " ";
+        break;
     }
 
-    //将驱动文件拷贝到dir_drivers下
-    if (!moveToDriversPath(files, drivers, globalCfg.at("dir_drivers"))) {
-        Errorf("driverImportHandler moveToDriversPath fail");
+    auto x = loadManage::loadFile(fpath);
+    if (!x) {
+        Errorf("driverImportHandler loadManage load fail: %s", fpath.c_str());
+        return;
+    }
+
+    int readSpotCnt = 0;
+    if (!cmdb->UpdateDriverSpotsToJsonFile(drivers.front().m_sDeviceType, x, readSpotCnt)) {
+        Errorf("driverImportHandler UpdateDriverSpots fail");
         respObj.SetFail();
         resp.body = Slice(respObj.ToString());
         OpLog::Instance()->WriteOpLog("admin", "工程配置->驱动管理", "新增", getClientIp(con), oplog, "失败");
         return;
     }
-    if (!cmdb->UpdateDriverSpotsToJsonFile(drivers.front().m_sDeviceType)) {
-        Errorf("driverImportHandler UpdateDriverSpots fail");
+
+    baseInfo info = x->getBaseInfo();
+
+    CJsonObject attrObj;
+    string name = info["company"] + "/" + info["type"] + "/" + info["model"];
+    attrObj.Set(XwebLabel::READ_SPOT_CNT, readSpotCnt);
+    attrObj.Set(XwebLabel::NAME, name);
+
+    S_Driver drv;
+    drv.m_sDeviceType = info[XwebLabel::BOARD_TYPE];
+
+    drv.m_sDeviceInfo = name;
+    if (info["group"] != "") {
+        drv.m_sDeviceInfo = info["group"];
+    }
+    drv.m_sFileName = String::Replace(drv.m_sDeviceType, ".", "_") + ".xlsx";
+    drv.m_iUpTime = int(time(NULL));
+    drv.m_sProtocol = info[XwebLabel::PROTOCOL];
+    drv.m_iStatus = 0;
+
+    drv.m_sAttributes = attrObj.ToString();
+
+    files.push_back(fpath);
+    drivers.push_back(drv);
+    oplog += drv.m_sDeviceType + " ";
+
+    //将驱动文件拷贝到dir_drivers下
+    if (!moveToDriversPath(files, drivers, globalCfg.at("dir_drivers"))) {
+        Errorf("driverImportHandler moveToDriversPath fail");
         respObj.SetFail();
         resp.body = Slice(respObj.ToString());
         OpLog::Instance()->WriteOpLog("admin", "工程配置->驱动管理", "新增", getClientIp(con), oplog, "失败");

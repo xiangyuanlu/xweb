@@ -45,13 +45,10 @@ bool CmdbManager::initDrivers() {
     int readSpotCnt = x->getReadLineNum();
 
     CJsonObject attrObj;
-    attrObj.Set(XwebLabel::READ_SPOT_CNT, readSpotCnt);
-
     string name = info["company"] + "/" + info["type"] + "/" + info["model"];
     attrObj.Set(XwebLabel::NAME, name);
 
     S_Driver drv;
-    drv.m_sAttributes = attrObj.ToString();
     drv.m_sDeviceType = deviceType;
 
     drv.m_sDeviceInfo = name;
@@ -65,9 +62,10 @@ bool CmdbManager::initDrivers() {
     drv.m_iStatus = 0;
     drv.m_iDeleted = 0;
 
+    UpdateDriverSpotsToJsonFile(deviceType, readSpotCnt);
+    attrObj.Set(XwebLabel::READ_SPOT_CNT, readSpotCnt);
+    drv.m_sAttributes = attrObj.ToString();
     drivers.push_back(drv);
-
-    UpdateDriverSpotsToJsonFile(deviceType);
   }
 
   return UpdateDriversToDb(drivers);
@@ -199,8 +197,7 @@ bool CmdbManager::GetDrivers(const string &query, S_Page &page,
   return true;
 }
 
-bool CmdbManager::GetReadSpotCntByDeviceTypeFromDriverTable(string &deviceType,
-                                                            int &readSpotCnt) {
+bool CmdbManager::GetReadSpotCntByDeviceTypeFromDriverTable(std::map<string, int> &readSpotCnts) {
   Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
   if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
     return false;
@@ -210,17 +207,19 @@ bool CmdbManager::GetReadSpotCntByDeviceTypeFromDriverTable(string &deviceType,
     return false;
   }
 
+  std::vector<string> deviceTypes;
   std::vector<string> attrs;
-  session << "SELECT attributes FROM drivers WHERE device_type LIKE ?",
-      use(deviceType), into(attrs), now;
-  if (attrs.size() >= 1) {
+  session << "SELECT device_type ,attributes FROM drivers", into(deviceTypes), into(attrs), now;
+  int count = deviceTypes.size();
+  for (int i = 0; i < count; i++) {
+    int readSpotCnt = 0;
     CJsonObject attrObj(attrs[0]);
     if (!attrObj.Get(XwebLabel::READ_SPOT_CNT, readSpotCnt)) {
-      return false;
+      continue;
     }
-  } else {
-    return false;
+    readSpotCnts[deviceTypes[i]] = readSpotCnt;
   }
+
   malloc_trim(0);
   return true;
 }
