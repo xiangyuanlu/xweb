@@ -213,7 +213,7 @@ bool CmdbManager::GetReadSpotCntByDeviceTypeFromDriverTable(std::map<string, int
   int count = deviceTypes.size();
   for (int i = 0; i < count; i++) {
     int readSpotCnt = 0;
-    CJsonObject attrObj(attrs[0]);
+    CJsonObject attrObj(attrs[i]);
     if (!attrObj.Get(XwebLabel::READ_SPOT_CNT, readSpotCnt)) {
       continue;
     }
