@@ -62,7 +62,7 @@ bool CmdbManager::initDrivers() {
     drv.m_iStatus = 0;
     drv.m_iDeleted = 0;
 
-    UpdateDriverSpotsToJsonFile(deviceType, readSpotCnt);
+    UpdateDriverSpotsToJsonFile(deviceType, x, readSpotCnt);
     attrObj.Set(XwebLabel::READ_SPOT_CNT, readSpotCnt);
     drv.m_sAttributes = attrObj.ToString();
     drivers.push_back(drv);

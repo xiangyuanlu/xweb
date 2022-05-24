@@ -291,6 +291,7 @@ void updateDevicesStatusHandler(const HttpConnPtr &con) {
 
 // [GET]/api/v3/project/device/children?resource_id=0_1
 void getDeviceSpotListInfoHandler(const HttpConnPtr &con) {
+  HttpResponse &resp = con.getResponse();
   string resource_id = con.getRequest().getArg(XwebLabel::RESOURCE_ID);
   std::vector<S_DeviceSpot> vctDeviceSpot;
   CJsonObject respObj;
@@ -308,6 +309,56 @@ void getDeviceSpotListInfoHandler(const HttpConnPtr &con) {
   // //直接取设备json文件的地址，解析，发送
   string path = CmdbManager::Instance()->GetCmdbJsonDriverPath(device_type);
 
+  if (access(path.c_str(), F_OK) != 0) {
+      auto x = loadManage::load(device_type);
+      if (!x) {
+          Errorf("getDeviceSpotListInfoHandler cannot find device json file:%s", path.c_str());
+          respObj.SetFail();
+          con.getResponse().body = Slice(respObj.ToString());
+          return;
+      }
+
+      baseInfo info = x->getBaseInfo();
+
+      int readSpotCnt = 0;
+      auto cmdb = CmdbManager::Instance();
+      if (!cmdb->UpdateDriverSpotsToJsonFile(info[XwebLabel::BOARD_TYPE], x, readSpotCnt)) {
+          Errorf("getDeviceSpotListInfoHandler UpdateDriverSpots fail");
+          respObj.SetFail();
+          resp.body = Slice(respObj.ToString());
+          return;
+      }
+
+      CJsonObject attrObj;
+      string name = info["company"] + "/" + info["type"] + "/" + info["model"];
+      attrObj.Set(XwebLabel::READ_SPOT_CNT, readSpotCnt);
+      attrObj.Set(XwebLabel::NAME, name);
+
+      S_Driver drv;
+      drv.m_sDeviceType = info[XwebLabel::BOARD_TYPE];
+
+      drv.m_sDeviceInfo = name;
+      if (info["group"] != "") {
+          drv.m_sDeviceInfo = info["group"];
+      }
+      drv.m_sFileName = String::Replace(drv.m_sDeviceType, ".", "_") + ".xlsx";
+      drv.m_iUpTime = int(time(NULL));
+      drv.m_sProtocol = info[XwebLabel::PROTOCOL];
+      drv.m_iStatus = 0;
+
+      drv.m_sAttributes = attrObj.ToString();
+
+      std::list<S_Driver> drivers;
+      drivers.push_back(drv);
+
+      //将驱动更新到数据库里
+      if (!cmdb->UpdateDriversToDb(drivers)) {
+          Errorf("getDeviceSpotListInfoHandler UpdateDriversToDb fail");
+          respObj.SetFail();
+          resp.body = Slice(respObj.ToString());
+          return;
+      }
+  }
   std::ifstream t(path);  // 输入流
   rapidjson::IStreamWrapper isw(t);
   rapidjson::Document d;
