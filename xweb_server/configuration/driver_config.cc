@@ -123,9 +123,10 @@ void driverImportHandler(const HttpConnPtr &con) {
         Errorf("driverImportHandler loadManage load fail: %s", fpath.c_str());
         return;
     }
+    baseInfo info = x->getBaseInfo();
 
     int readSpotCnt = 0;
-    if (!cmdb->UpdateDriverSpotsToJsonFile(drivers.front().m_sDeviceType, x, readSpotCnt)) {
+    if (!cmdb->UpdateDriverSpotsToJsonFile(info[XwebLabel::BOARD_TYPE], x, readSpotCnt)) {
         Errorf("driverImportHandler UpdateDriverSpots fail");
         respObj.SetFail();
         resp.body = Slice(respObj.ToString());
@@ -133,7 +134,6 @@ void driverImportHandler(const HttpConnPtr &con) {
         return;
     }
 
-    baseInfo info = x->getBaseInfo();
 
     CJsonObject attrObj;
     string name = info["company"] + "/" + info["type"] + "/" + info["model"];
