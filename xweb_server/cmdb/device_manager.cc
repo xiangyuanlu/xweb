@@ -1505,8 +1505,8 @@ bool CmdbManager::GetSpotStatus(const string &resourceId,
   CJsonObject parser(respContent);
   int spotCount = parser[XwebLabel::DATA][XwebLabel::SPOTS].GetArraySize();
   if (spotCount == 0) {
-    Errorf("get value fail");
-    return false;
+    Errorf("get value fail spotCount = 0");
+    // return false;
   }
 
   for (int i = 0; i < spotCount; i++) {
