@@ -10,7 +10,7 @@ define({
         storageTime : "存储时间：",
         month : "月",
         timeTips : "请输入存储时间",
-        tfcards : "TF卡容量 :",
+        tfcards : "TF卡剩余容量 :",
         historyTime : "（历史数据预计占用空间：",
         saveSuccess : "保存成功",
         getFail:"获取数据失败",
