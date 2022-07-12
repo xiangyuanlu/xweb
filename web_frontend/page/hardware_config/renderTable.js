@@ -173,6 +173,11 @@ define(['vue','jquery','fetch','simple_dialog', 'underscore', 'util', 'table',  
                 if(battery.length == 0){
                     $("#battery-table").hide();
                 }
+
+                // 没有可操作性的数据就隐藏保存按钮
+                if(data.length === 0 && data2.length === 0 && battery.length === 0) {
+                    $(".save-btn").hide();
+                }
             }
         });
     }
