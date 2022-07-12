@@ -161,9 +161,15 @@ define(['vue','jquery','fetch','simple_dialog', 'underscore', 'util', 'table',  
             url : url,
             async: false,
             success : function(json) {
-                data = json.data.com ? json.data.com : [];
+                data = (json.data.com || []).some((item) => item.mode === "-1")
+                  ? []
+                  : json.data.com || [];
                 data2 = json.data.io ? json.data.io : [];
                 battery = json.data.bat ? json.data.bat : [];
+        
+                data.length === 0? $("#comEmpty").show():  $("#comEmpty").hide();
+                data2.length === 0? $("#ioEmpty").show():  $("#ioEmpty").hide();
+                
                 if(battery.length == 0){
                     $("#battery-table").hide();
                 }

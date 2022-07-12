@@ -463,4 +463,11 @@ body {
   background: #4ea6ed;
   border-color: #4ea6ed; }
 
+.empty-text {
+    text-align: center;
+    padding: 10px;
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 20px;
+}
+
 /*# sourceMappingURL=hardware_config.css.map */
