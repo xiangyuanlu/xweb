@@ -737,44 +737,73 @@ void setNetworkInfoHandler(const HttpConnPtr &con) {
 
 void getHardwareConfigHandler(const HttpConnPtr &con) {
   CJsonObject respObj;
-
-  auto comIoManager = ComIoManager::GetInstance();
-  if (!comIoManager->ReadComAiModesFromFile()) {
-    Errorf("read com ai modes failed");
-    respObj.SetFail();
-    con.getResponse().body = Slice(respObj.ToString());
-    return;
-  }
-
   CJsonObject dataObj;
-  dataObj.AddEmptySubArray("com");
-  auto genComArray = [&](const string &comName) {
-    CJsonObject tempObj;
-    tempObj.Set("com", comName);
-    tempObj.Set("mode", comIoManager->ReadComMode(comName));
+  if (File::Exist("/dev/i2c-2")) {
+    //彩虹C02凤凰端子
+    dataObj.AddEmptySubArray("com");
 
-    dataObj["com"].Add(tempObj);
-  };
+    CJsonObject tempObj1;
+    tempObj1.Set("com", "COM1");
+    tempObj1.Set("mode", "-1");
+    CJsonObject tempObj2;
+    tempObj2.Set("com", "COM2");
+    tempObj2.Set("mode", "-1");
 
-  genComArray("COM1");
-  genComArray("COM2");
+    dataObj["com"].Add(tempObj1);
+    dataObj["com"].Add(tempObj2);
+    dataObj.AddEmptySubArray("io");
+    if (File::Exist("/dev/gpio/ai01_mode")) {
+      for (int i = 1; i <= 8; i++) {
+        std::string aiPath = "/dev/gpio/ai0" + std::to_string(i) + "_mode";
+        std::string cmd = "cat " + aiPath;
+        std::string res;
+        CJsonObject tempObj;
 
-  dataObj.AddEmptySubArray("io");
-  auto addIoArray = [&](const string &ai) {
-    string temp_mode;
-    CJsonObject tempObj;
+        tempObj.Set("io", "AI" + std::to_string(i));
+        tempObj.Set("mode", Shell::ExecCmdWithResultNoEndl(cmd, res));
 
-    tempObj.Set("io", ai);
-    tempObj.Set("mode", comIoManager->AiMode(ai));
+        dataObj["io"].Add(tempObj);
+      }
+    }
 
-    dataObj["io"].Add(tempObj);
-  };
+  } else {
+    //彩虹C02
+    auto comIoManager = ComIoManager::GetInstance();
+    if (!comIoManager->ReadComAiModesFromFile()) {
+      Errorf("read com ai modes failed");
+      respObj.SetFail();
+      con.getResponse().body = Slice(respObj.ToString());
+      return;
+    }
 
-  addIoArray("AI1");
-  addIoArray("AI2");
-  addIoArray("AI3");
-  addIoArray("AI4");
+    dataObj.AddEmptySubArray("com");
+    auto genComArray = [&](const string &comName) {
+      CJsonObject tempObj;
+      tempObj.Set("com", comName);
+      tempObj.Set("mode", comIoManager->ReadComMode(comName));
 
+      dataObj["com"].Add(tempObj);
+    };
+
+    genComArray("COM1");
+    genComArray("COM2");
+
+    dataObj.AddEmptySubArray("io");
+    auto addIoArray = [&](const string &ai) {
+      string temp_mode;
+      CJsonObject tempObj;
+
+      tempObj.Set("io", ai);
+      tempObj.Set("mode", comIoManager->AiMode(ai));
+
+      dataObj["io"].Add(tempObj);
+    };
+
+    addIoArray("AI1");
+    addIoArray("AI2");
+    addIoArray("AI3");
+    addIoArray("AI4");
+  }
   respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
   con.getResponse().body = Slice(respObj.ToString());
 }
