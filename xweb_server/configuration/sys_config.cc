@@ -1061,6 +1061,8 @@ void systemInformationHandler(const HttpConnPtr &con) {
     hardware = "彩虹C02";
   } else if (System::GetMachineType() == "RBA02") {
     hardware = "彩虹A02";
+  } else if (System::GetMachineType() == "RBC02-rj45") {
+    hardware = "彩虹C02-rj45";
   } else {
     Errorf("wrong hardware info");
   }
