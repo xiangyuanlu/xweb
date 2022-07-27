@@ -35,6 +35,7 @@ require(['i18n!page/north_interface_GU/nls/vars',
                 continueTime: 3,
                 timingPush: 0,
                 pushInterval: 15,
+                isStandard: false,
                 // saveDate: 5
             },
             showInformation: true, // 用于标识是否显示tab中的北向配置信息
@@ -293,6 +294,7 @@ require(['i18n!page/north_interface_GU/nls/vars',
                     vm.interfaceInfo.timingPush = config.timingPush;
                     vm.interfaceInfo.pushInterval = config.pushInterval;
                     vm.interfaceInfo.guid = config.guid;
+                    vm.interfaceInfo.isStandard= data.isStandard;
                     parent.vm.interfaceList.list.push(JSON.parse(JSON.stringify(vm.interfaceInfo)));
                     if(parent.vm.interfaceList.list.length >=5 ){
                         parent.vm.addInterfaceShow = false;
@@ -331,6 +333,7 @@ require(['i18n!page/north_interface_GU/nls/vars',
             vm.interfaceInfo.pushInterval = parseInt(vm.interfaceInfo.pushInterval, 10);
         }
         vm.interfaceInfo.continueTime = Number(vm.interfaceInfo.continueTime);
+        vm.interfaceInfo.isStandard = !!vm.interfaceInfo.isStandard;
         var param  = JSON.parse(JSON.stringify(vm.interfaceInfo));
         vm.info.payload = JSON.stringify(param);
         return  vm.info || {};

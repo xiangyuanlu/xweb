@@ -50,6 +50,7 @@ define({
         "systemSignPrompt": "请输入系统标识，不填则自动生成",
         "errorMsg":["","已经取消","未知错误","无效参数","超时","未找到","已经存在","没有权限","资源枯竭","失败的前提条件","终止","超出范围","未实现","内部","不可用","数据丢失","未经验证"],
         "detailInfo":"详细信息",
+        "standardPortal":"标准协议",
         "reason": "原因"
     },
     'en-us': {
@@ -103,6 +104,7 @@ define({
         "systemSignPrompt": "Please enter the system ID, if not filled, it will be generated automatically",
         "errorMsg":["","Canceled","Unknown","InvalidArgument","DeadlineExceeded","NotFound","AlreadyExists","PermissionDenied","ResourceExhausted","FailedPrecondition","Aborted","OutOfRange","Unimplemented","Internal","Unavailable","DataLoss","Unauthenticated"],
         "detailInfo":"Detail information",
+        "standardPortal":"Standard Portal",
         "reason": "Reason"
     }
 });
