@@ -747,7 +747,7 @@ bool CmdbManager::NewDevices(const string &req_content,
     device.m_iVersion = curTimeCount;
 
     int readSpotCnt = 0;
-//    GetReadSpotCntByDeviceTypeFromDriverTable(device_type, readSpotCnt);
+    //    GetReadSpotCntByDeviceTypeFromDriverTable(device_type, readSpotCnt);
 
     //添加attribute的设备基本信息
     CJsonObject attrObj;
@@ -865,13 +865,13 @@ bool CmdbManager::WriteDeviceAndSpot(const S_Device &device, int &msgsize,
     return false;
   }
   int spot_size = resultObj[XwebLabel::DATA].GetArraySize();
- // string map_ids;
+  string map_ids;
   string id;
   for (int i = 0; i < spot_size; i++) {
     pOneResource = result.add_resources();
-   // resultObj[XwebLabel::DATA][i].Get(XwebLabel::MAP_IDS, map_ids);
-   resultObj[XwebLabel::DATA][i].Get(XwebLabel::ID, id);
-    pOneResource->set_resource_id(device.m_sResourceId + "_" + id);
+    resultObj[XwebLabel::DATA][i].Get(XwebLabel::MAP_IDS, map_ids);
+    // resultObj[XwebLabel::DATA][i].Get(XwebLabel::ID, id);
+    pOneResource->set_resource_id(device.m_sResourceId + "_" + map_ids);
     pOneResource->set_parent_id(device.m_sResourceId);
     pOneResource->set_version((int64)curTime);
     pOneResource->set_deleted(device.m_iDeleted);
@@ -1353,12 +1353,13 @@ bool CmdbManager::GetLocalResourceByDevice(const S_Device &device,
   int spot_size = resultObj[XwebLabel::DATA].GetArraySize();
   string version = to_string(curTime);
   string map_ids;
-  string id;
+  // string id;
   for (int i = 0; i < spot_size; i++) {
     CJsonObject tmpObj;
-    resultObj[XwebLabel::DATA][i].Get(XwebLabel::ID, id);
-
-    tmpObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId + "_" + id);
+    // resultObj[XwebLabel::DATA][i].Get(XwebLabel::ID, id);
+    // tmpObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId + "_" + id);
+    resultObj[XwebLabel::DATA][i].Get(XwebLabel::MAP_IDS, map_ids);
+    tmpObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId + "_" + map_ids);
     tmpObj.Set(XwebLabel::PARENT_ID, device.m_sResourceId);
     tmpObj.Set(XwebLabel::VERSION, version);
     tmpObj.Set(XwebLabel::DELETED, device.m_iDeleted);
@@ -1529,7 +1530,7 @@ bool CmdbManager::GetSpotStatus(const string &resourceId,
     string value_type;
     //根据0_101_1，获取到的id 1，查找对应测点spot_id 1_1_2
     std::vector<string> vctSpotId = String::Split(spot_id, "_");
-    if (vctSpotId.size() != 3) {
+    if (vctSpotId.size() != 5) {
       Errorf("spot id size wrong:%d", vctSpotId.size());
       return false;
     }

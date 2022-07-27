@@ -310,54 +310,56 @@ void getDeviceSpotListInfoHandler(const HttpConnPtr &con) {
   string path = CmdbManager::Instance()->GetCmdbJsonDriverPath(device_type);
 
   if (access(path.c_str(), F_OK) != 0) {
-      auto x = loadManage::load(device_type);
-      if (!x) {
-          Errorf("getDeviceSpotListInfoHandler cannot find device json file:%s", path.c_str());
-          respObj.SetFail();
-          con.getResponse().body = Slice(respObj.ToString());
-          return;
-      }
+    auto x = loadManage::load(device_type);
+    if (!x) {
+      Errorf("getDeviceSpotListInfoHandler cannot find device json file:%s",
+             path.c_str());
+      respObj.SetFail();
+      con.getResponse().body = Slice(respObj.ToString());
+      return;
+    }
 
-      baseInfo info = x->getBaseInfo();
+    baseInfo info = x->getBaseInfo();
 
-      int readSpotCnt = 0;
-      auto cmdb = CmdbManager::Instance();
-      if (!cmdb->UpdateDriverSpotsToJsonFile(info[XwebLabel::BOARD_TYPE], x, readSpotCnt)) {
-          Errorf("getDeviceSpotListInfoHandler UpdateDriverSpots fail");
-          respObj.SetFail();
-          resp.body = Slice(respObj.ToString());
-          return;
-      }
+    int readSpotCnt = 0;
+    auto cmdb = CmdbManager::Instance();
+    if (!cmdb->UpdateDriverSpotsToJsonFile(info[XwebLabel::BOARD_TYPE], x,
+                                           readSpotCnt)) {
+      Errorf("getDeviceSpotListInfoHandler UpdateDriverSpots fail");
+      respObj.SetFail();
+      resp.body = Slice(respObj.ToString());
+      return;
+    }
 
-      CJsonObject attrObj;
-      string name = info["company"] + "/" + info["type"] + "/" + info["model"];
-      attrObj.Set(XwebLabel::READ_SPOT_CNT, readSpotCnt);
-      attrObj.Set(XwebLabel::NAME, name);
+    CJsonObject attrObj;
+    string name = info["company"] + "/" + info["type"] + "/" + info["model"];
+    attrObj.Set(XwebLabel::READ_SPOT_CNT, readSpotCnt);
+    attrObj.Set(XwebLabel::NAME, name);
 
-      S_Driver drv;
-      drv.m_sDeviceType = info[XwebLabel::BOARD_TYPE];
+    S_Driver drv;
+    drv.m_sDeviceType = info[XwebLabel::BOARD_TYPE];
 
-      drv.m_sDeviceInfo = name;
-      if (info["group"] != "") {
-          drv.m_sDeviceInfo = info["group"];
-      }
-      drv.m_sFileName = String::Replace(drv.m_sDeviceType, ".", "_") + ".xlsx";
-      drv.m_iUpTime = int(time(NULL));
-      drv.m_sProtocol = info[XwebLabel::PROTOCOL];
-      drv.m_iStatus = 0;
+    drv.m_sDeviceInfo = name;
+    if (info["group"] != "") {
+      drv.m_sDeviceInfo = info["group"];
+    }
+    drv.m_sFileName = String::Replace(drv.m_sDeviceType, ".", "_") + ".xlsx";
+    drv.m_iUpTime = int(time(NULL));
+    drv.m_sProtocol = info[XwebLabel::PROTOCOL];
+    drv.m_iStatus = 0;
 
-      drv.m_sAttributes = attrObj.ToString();
+    drv.m_sAttributes = attrObj.ToString();
 
-      std::list<S_Driver> drivers;
-      drivers.push_back(drv);
+    std::list<S_Driver> drivers;
+    drivers.push_back(drv);
 
-      //将驱动更新到数据库里
-      if (!cmdb->UpdateDriversToDb(drivers)) {
-          Errorf("getDeviceSpotListInfoHandler UpdateDriversToDb fail");
-          respObj.SetFail();
-          resp.body = Slice(respObj.ToString());
-          return;
-      }
+    //将驱动更新到数据库里
+    if (!cmdb->UpdateDriversToDb(drivers)) {
+      Errorf("getDeviceSpotListInfoHandler UpdateDriversToDb fail");
+      respObj.SetFail();
+      resp.body = Slice(respObj.ToString());
+      return;
+    }
   }
   std::ifstream t(path);  // 输入流
   rapidjson::IStreamWrapper isw(t);
@@ -373,7 +375,7 @@ void getDeviceSpotListInfoHandler(const HttpConnPtr &con) {
       rapidjson::Value resourceId;
       char buffer[128];
       int len = sprintf(buffer, "%s%s%s", resource_id.c_str(), "_",
-                        spot["id"].GetString());
+                        spot["map_ids"].GetString());
       resourceId.SetString(buffer, len, d.GetAllocator());
 
       spot.AddMember("resource_id", resourceId, d.GetAllocator());
@@ -663,11 +665,12 @@ void spotCountHandler(const HttpConnPtr &con) {
   }
   map<string, int> readSpotCnts;
   int spotCnt = 0;
-  CmdbManager::Instance()->GetReadSpotCntByDeviceTypeFromDriverTable(readSpotCnts);
+  CmdbManager::Instance()->GetReadSpotCntByDeviceTypeFromDriverTable(
+      readSpotCnts);
   for (auto &device : devices) {
-     if (readSpotCnts.count(device.m_sDeviceType) > 0) {
-         spotCnt += readSpotCnts[device.m_sDeviceType];
-     }
+    if (readSpotCnts.count(device.m_sDeviceType) > 0) {
+      spotCnt += readSpotCnts[device.m_sDeviceType];
+    }
   }
   respObj.AddEmptySubObject(XwebLabel::DATA);
   respObj[XwebLabel::DATA].Set(XwebLabel::COUNT, spotCnt);
