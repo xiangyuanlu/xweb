@@ -268,9 +268,15 @@ require(['jquery', 'i18n!page/operation_record/nls/vars', 'vue', 'xbDataTables',
                 $("th").each(function (index, domEle) {
                     $(domEle).attr("title", domEle.innerText);
                 });
-                paging = Panigition(vueData.$els.panigition, vueData.totalPage, toPage);
                 loadingTable.stopLoading();
                 $(".datagrid-body").css("opacity", "1");
+                console.log(toPage,vueData.totalPage)
+                try{
+                    paging.update({current: dataSource.data.page.number,pageSum:vueData.totalPage})    
+                } catch(e) {
+                    paging.update({current: 1,pageSum:1})
+                }
+                
             },
             error: function error(json, textStatus) {
                 if (textStatus == "timeout") {
@@ -478,5 +484,3 @@ require(['jquery', 'i18n!page/operation_record/nls/vars', 'vue', 'xbDataTables',
 
     window.detail = detail;
 });
-
-//# sourceMappingURL=operation_record.js.map
