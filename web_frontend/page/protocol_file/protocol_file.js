@@ -79,6 +79,7 @@ require(['vue2', 'iview', 'iview/locale', 'jquery', 'table', 'ajax_service', 'si
                 this.tableInstance = new table(tableDOM, tableConfig);
                 this.pageInstance = new Pagination(pageDOM, this.pageLength, function (i) {
                     _this.currentPageNum = i;
+                    _this.getTableData();
                 });
                 this.getTableData();
                 this.$refs.file.onchange = function (e) {
@@ -89,6 +90,11 @@ require(['vue2', 'iview', 'iview/locale', 'jquery', 'table', 'ajax_service', 'si
                 pageLength: function pageLength() {
                     return Math.ceil(this.total / this.currentPageSize);
                 }
+            },
+            watch:{
+                    currentPageSize:function(){
+                        this.getTableData();
+                    }
             },
             methods: {
                 getTableData: function getTableData() {
