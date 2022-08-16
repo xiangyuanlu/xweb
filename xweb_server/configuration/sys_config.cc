@@ -462,10 +462,14 @@ void backupImportHandler(const HttpConnPtr &con) {
   }
 
   //对上传的文件进行校验
+  Shell::ExecCmdWithoutResult("mkdir -p /tmp/backup");
   Shell::ExecCmdWithoutResult(
-      "tar -zxf /xbrother/app/xtemplate/backup.tgz -C /xbrother/app/xtemplate");
-  if (!Dir::Exist("/xbrother/app/xtemplate/backup.tgz")) {
+      "tar -zxf /xbrother/app/xtemplate/backup.tgz -C /tmp/backup");
+
+  if (!Dir::Exist("/tmp/backup/cmdb/cmdb.db")) {
     Errorf("%s backup file error", __FUNCTION__);
+    Shell::ExecCmdWithoutResult("rm -rf /tmp/backup");
+    Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup.tgz");
     CJsonObject respObj;
     respObj.SetFail(-98, "导入的备份文件有误");
     resp.body = Slice(respObj.ToString());
@@ -473,11 +477,10 @@ void backupImportHandler(const HttpConnPtr &con) {
                                   getClientIp(con), "备份文件错误", "失败", "");
     return;
   }
+  Shell::ExecCmdWithoutResult(
+      "tar -zxf /xbrother/app/xtemplate/backup.tgz -C /xbrother/app/xtemplate");
+  Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup.tgz");
   // xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
-
-  //恢复文件
-  // Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate/xtsdb.json
-  // /xbrother/app/xboard/config/ ");
   Shell::ExecCmdWithoutResult(
       "mv /xbrother/app/xtemplate/oplog.db /xbrother/data/ ");
   CJsonObject respObj;
@@ -1023,11 +1026,11 @@ void versionHandler(const HttpConnPtr &con) {
   string au_version = getenv("AU_VERSION");
   string hardware = "";
   if (System::GetMachineType() == "RBC02") {
-    hardware = "彩虹C02";
+    hardware = "彩虹C02-RJ45";
   } else if (System::GetMachineType() == "RBA02") {
     hardware = "彩虹A02";
   } else if (System::GetMachineType() == "RBC02-PHX") {
-    hardware = "彩虹C02凤凰端子";
+    hardware = "彩虹C02-PHX";
   } else {
     Errorf("wrong hardware info");
   }
@@ -1060,11 +1063,11 @@ void systemInformationHandler(const HttpConnPtr &con) {
 
   string hardware = "";
   if (System::GetMachineType() == "RBC02") {
-    hardware = "彩虹C02";
+    hardware = "彩虹C02-RJ45";
   } else if (System::GetMachineType() == "RBA02") {
     hardware = "彩虹A02";
   } else if (System::GetMachineType() == "RBC02-PHX") {
-    hardware = "彩虹C02凤凰端子";
+    hardware = "彩虹C02-PHX";
   } else {
     Errorf("wrong hardware info");
   }
