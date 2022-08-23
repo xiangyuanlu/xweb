@@ -90,8 +90,6 @@ void protocolImportHandler(const HttpConnPtr &con) {
   string::size_type idx = contentType.find("boundary=");
   string boundary = contentType.substr((int)idx + strlen("boundary="));
 
-  std::vector<string> files;
-
   // 0--解析出协议描述文件
   MultiPartParser multiPartParser(boundary);
   multiPartParser.Bind(req.getBody().toString());
@@ -104,29 +102,23 @@ void protocolImportHandler(const HttpConnPtr &con) {
       continue;
     }
 
-    string fpath = "/tmp/" + parser->FileName();
+    string fpath = "/tmp/protocol.tar";  // /tmp/临时文件目录，系统重启后会清空
     File::Write(fpath, parser->Content());
-
-    //解压
-    Shell::ExecCmdWithoutResult("mv " + fpath + " " +
-                                globalCfg["dir_protocol"]);
-
-    string new_path = globalCfg["dir_protocol"] + "/" + parser->FileName();
-    if (parser->FileName().find(".lua") != std::string::npos) {
-      CJsonObject luaObj;
-
-      luaObj.Set(XwebLabel::PROTOCOL, parser->FileName());
-      luaObj.Set(XwebLabel::DESCRIPTION, parser->FileName() + " protocol");
-      luaObj.Set(XwebLabel::VERSION, "0.0.1");
-      luaObj.Set(XwebLabel::AGENT, "UniverseAgent");
-      CJsonObject arr;
-      arr.Add("TcpTransfer");
-      arr.Add("ComTransfer");
-      luaObj.Set(XwebLabel::TRANSFER, arr);
-
-      new_path = new_path + ".json";
-      luaObj.SaveFile(new_path);
-    }
+    /*
+    tar包文件结构,以modbus协议为例
+    |protocol
+    |--modbus.json 协议基本信息
+    |--modbus.lua 驱动脚本
+    |--modbus.cfgui config_ui即配置项ui信息
+    */
+    Shell::ExecCmdWithoutResult("tar xvf" + fpath);
+    //将/tmp/protocol直接合并到xxx/protocol
+    Shell::ExecCmdWithoutResult("mv /tmp/protocol " +
+                                globalCfg["dir_xtemplate"]);
+    string new_path = globalCfg["dir_protocol"] + "/kl_fdm_h2.json";
+    // srcObj：协议信息
+    // json protocols.json：所有协议的描述
+    // newObj：protocols.json中的子json
     CJsonObject srcObj, proObj, newObj;
     srcObj.ParseFile(new_path);
     if (File::Exist(globalCfg["file_protocols"])) {
@@ -177,7 +169,6 @@ void protocolImportHandler(const HttpConnPtr &con) {
     OpLog::Instance()->WriteOpLog("admin", "工程配置->协议描述文件管理", "新增",
                                   getClientIp(con), "add " + parser->FileName(),
                                   "成功");
-    files.push_back(fpath);
   }
 
   // system("killall xboard");
