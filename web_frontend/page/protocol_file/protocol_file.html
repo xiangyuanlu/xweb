@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Title</title>
     <link rel="stylesheet" href="protocol_file.css">
 </head>
+
 <body>
-<section id="app" v-cloak>
-    <header id="header" class="container-fluid clearfix">
+    <section id="app" v-cloak>
+        <header id="header" class="container-fluid clearfix">
             <span class="title pull-left">
                 {{i18n.protocolFile}}
             </span>
@@ -15,33 +17,33 @@
                 <button class="btn btn-primary" @click="importEvent"> {{i18n.import}} </button>
                 <!--<button class="btn btn-primary" @click="deleteEvent"> {{i18n.delete}} </button>-->
             </span>
-    </header>
-    <main id="main">
-    </main>
-    <footer id="footer" class="container-fluid clearfix">
-        {{i18n.show}}
-        <select id="pageSize" v-model="currentPageSize">
+        </header>
+        <main id="main">
+        </main>
+        <footer id="footer" class="container-fluid clearfix">
+            {{i18n.show}}
+            <select id="pageSize" v-model="currentPageSize">
             <option v-for="n in pageSize" :value="n" >{{ n }}</option>
-        </select>
-        {{i18n.entries}}  {{i18n.total}} {{total}} {{i18n.record}}
-        <div class="pull-right" id="pagination"></div>
-    </footer>
+        </select> {{i18n.entries}} {{i18n.total}} {{total}} {{i18n.record}}
+            <div class="pull-right" id="pagination"></div>
+        </footer>
 
-    <Modal v-model="importModal" :title="i18n.importDriver" :auto="false" @on-ok="importFile">
-        <div class="importModal container-fluid clearfix">
-            <span class="pull-left"> {{i18n.choose}}：</span>
-            <form class="form-inline pull-left" id="uploadForm" method="post" enctype="multipart/form-data">
-                <div class="form-group">
-                    <input type="text" class="form-control input-sm" v-model="fileName" :title="fileName" readonly>
-                    <button class="btn btn-primary btn-sm" @click.prevent="chooseFile('file')"> {{i18n.browser}} </button>
-                    <input type="hidden" name="file_type" value="1">
-                    <input type="file" name="file_name" class="hide" ref="file" accept="application/json">
-                </div>
-            </form>
-        </div>
-    </Modal>
-</section>
-<script src="../../js/plugin/require/require.js"></script>
-<script src="protocol_file.js"></script>
+        <Modal v-model="importModal" :title="i18n.importDriver" :auto="false" @on-ok="importFile">
+            <div class="importModal container-fluid clearfix">
+                <span class="pull-left"> {{i18n.choose}}：</span>
+                <form class="form-inline pull-left" id="uploadForm" method="post" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <input type="text" class="form-control input-sm" v-model="fileName" :title="fileName" readonly>
+                        <button class="btn btn-primary btn-sm" @click.prevent="chooseFile('file')"> {{i18n.browser}} </button>
+                        <input type="hidden" name="file_type" value="1">
+                        <input type="file" name="file_name" class="hide" ref="file" accept="application/x-tar,application/x-gzip">
+                    </div>
+                </form>
+            </div>
+        </Modal>
+    </section>
+    <script src="../../js/plugin/require/require.js"></script>
+    <script src="protocol_file.js"></script>
 </body>
+
 </html>
