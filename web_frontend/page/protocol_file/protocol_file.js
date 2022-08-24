@@ -149,7 +149,7 @@ require(['vue2', 'iview', 'iview/locale', 'jquery', 'table', 'ajax_service', 'si
                         }
                         var suffixStart = filePath.lastIndexOf(".");
                         var suffix = filePath.substring(suffixStart, filePath.length).toUpperCase();
-                        if (suffix === ".TAR" || suffix === ".JSON" || suffix === ".LUA") { //允许的文件类型
+                        if (suffix === ".TAR" || suffix === ".LUA") { //允许的文件类型
                             $("#uploadForm ").ajaxSubmit({
                                 success: function success(json) {
                                     if (json && json.error_code === "00") {

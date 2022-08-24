@@ -36,7 +36,7 @@
                         <input type="text" class="form-control input-sm" v-model="fileName" :title="fileName" readonly>
                         <button class="btn btn-primary btn-sm" @click.prevent="chooseFile('file')"> {{i18n.browser}} </button>
                         <input type="hidden" name="file_type" value="1">
-                        <input type="file" name="file_name" class="hide" ref="file" accept="application/x-tar,application/x-gzip">
+                        <input type="file" name="file_name" class="hide" ref="file" accept="application/x-tar">
                     </div>
                 </form>
             </div>
