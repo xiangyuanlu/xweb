@@ -75,7 +75,7 @@ bool moveToProtocolPath(std::vector<string> &files, const string &protoPath) {
   return true;
 }
 
-//导入协议文件：导入tar包(至少要有lua脚本)或仅仅是lua脚本
+//导入协议文件：导入tar包(至少要有lua脚本或协议描述json文件)或lua脚本或json文件
 void protocolImportHandler(const HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
@@ -139,6 +139,11 @@ void protocolImportHandler(const HttpConnPtr &con) {
     } else if ("lua" == suffix || "LUA" == suffix) {
       //只有lua文件，则协议名为文件名
       protocolName = fileName;
+    } else if ("json" == suffix || "JSON" == suffix) {
+      //只有.json文件
+      protocolName = fileName.substr(0, ppos);
+      Shell::ExecCmdWithoutResult("mv " + fpath + " " +
+                                  globalCfg["dir_protocol"]);
     } else {
       Errorf("wrong protocol suffix");
       respObj.SetFail();
@@ -147,14 +152,10 @@ void protocolImportHandler(const HttpConnPtr &con) {
     }
     // 2检查lua脚本
     const string luaFilePath = "/tmp/" + protocolName;
-    if (!File::Exist(luaFilePath)) {
-      Errorf("uzip .tar file but the lua or .json file miss");
-      respObj.SetFail();
-      resp.body = Slice(respObj.ToString());
-      return;
+    if (File::Exist(luaFilePath)) {
+      Shell::ExecCmdWithoutResult("mv " + luaFilePath + " " +
+                                  globalCfg["dir_protocol"]);
     }
-    Shell::ExecCmdWithoutResult("mv " + luaFilePath + " " +
-                                globalCfg["dir_protocol"]);
     // 3检查描述信息.json文件
     const string descPath =
         globalCfg["dir_protocol"] + "/" + protocolName + ".json";
