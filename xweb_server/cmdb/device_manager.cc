@@ -1510,7 +1510,7 @@ bool CmdbManager::GetSpotStatus(const string &resourceId,
   }
 
   for (int i = 0; i < spotCount; i++) {
-    uint64_t time;
+    uint64 time;
     string value;
     string spot_id;
     int status;
