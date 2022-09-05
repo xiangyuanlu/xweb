@@ -75,7 +75,7 @@ bool moveToProtocolPath(std::vector<string> &files, const string &protoPath) {
   return true;
 }
 
-//导入协议文件：导入tar包(至少要有lua脚本或协议描述json文件)或lua脚本或json文件
+//导入协议文件：导入协议组态输出的tar包或lua脚本或json文件
 void protocolImportHandler(const HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
@@ -110,89 +110,111 @@ void protocolImportHandler(const HttpConnPtr &con) {
     auto ppos = fileName.rfind(".");  //决定文件类型的"."的索引
     const string suffix = fileName.substr(ppos + 1);  //文件名后缀
     //协议名，可以是modbus，也可以是modbus.lua，需要与lua脚本和.json文件名对应
-    string protocolName;
-    // 1将协议文件相关json文件移动到指定目录
+    string protocolName, desc, agent, version;
+    // 1解析协议信息json文件并移动相关文件到指定目录
     if ("tar" == suffix || "TAR" == suffix) {
-      // tar包的解析
+      // 使用协议组态输出的tar包
       /*
-      tar包文件结构,以modbus协议为例
-      modbus(.lua).tar
-      |--modbus(.lua).json 协议基本信息
-      |--modbus(.lua) 驱动脚本
-      |--cfgui.json config_ui即配置项ui信息
+      tar包：协议名_export.tar
+      |-- alp-driver.json 协议详细信息
+      |-- main.gen.lua 驱动脚本
+      |-- main.dsl.json 原始dsl文件(暂不使用)
+      |-- manifest.json 驱动描述信息(暂不使用)
       */
       // 解压.tar
       Shell::ExecCmdWithoutResult("tar -xvf " + fpath + " -C /tmp/");
-      protocolName = fileName.substr(0, ppos);
-      // 将json文件移动到xxx/protocol/下,允许没有.json文件
-      const string descSourcePath = "/tmp/" + protocolName + ".json";
-      if (File::Exist(descSourcePath)) {
-        Shell::ExecCmdWithoutResult("mv " + descSourcePath + " " +
-                                    globalCfg["dir_protocol"]);
+      const string sourceDescPath = "/tmp/alp-driver.json",
+                   sourceLuaPath = "/tmp/main.gen.lua";
+      if (!File::Exist(sourceDescPath) || !File::Exist(sourceLuaPath)) {
+        Errorf("the tar packget is half-baked");
+        respObj.SetFail(-99, "half-baked packget");
+        resp.body = Slice(respObj.ToString());
+        return;
       }
-      // 将cfgui.json写入config_ui.json,允许没有cfgui.json文件
-      const string cfgFilePath = "/tmp/cfgui.json";
-      if (!CmdbManager::Instance()->DealConfigUiJson(
-              cfgFilePath, globalCfg["file_config_ui"], "merge")) {
-        Errorf("DealConfigUiJson fail");
+      CJsonObject alpDriverObj;
+      if (!alpDriverObj.ParseFile(sourceDescPath)) {
+        Errorf("the json file from protocol configuration format error");
+        respObj.SetFail();
+        resp.body = Slice(respObj.ToString());
+        return;
       }
-    } else if ("lua" == suffix || "LUA" == suffix) {
-      //只有lua文件，则协议名为文件名
-      protocolName = fileName;
-    } else if ("json" == suffix || "JSON" == suffix) {
-      //只有.json文件
-      protocolName = fileName.substr(0, ppos);
+      alpDriverObj.Get(XwebLabel::DESCRIPTION, desc);
+      alpDriverObj.Get(XwebLabel::VERSION, version);
+      //新旧协议配置中json的key不同
+      alpDriverObj.Get("name", protocolName);
+      alpDriverObj.Get("tlp_driver_name", agent);
+      CJsonObject transferObj;  //通信配置
+      alpDriverObj.Get("validate_tlp_names", transferObj);
+      //直接添加k-v
+      alpDriverObj.Add(XwebLabel::PROTOCOL, protocolName);
+      alpDriverObj.Add(XwebLabel::AGENT, agent);
+      alpDriverObj.Add(XwebLabel::TRANSFER, transferObj);
+      // 移动到xxx/protocol/下
+      const string targetLuaPath =
+          globalCfg["dir_protocol"] + "/" + protocolName;
+      const string targetDescPath = targetLuaPath + ".json";
+      alpDriverObj.SaveFile(targetDescPath);
+      Shell::ExecCmdWithoutResult("mv " + sourceLuaPath + " " + targetLuaPath);
+      // 不处理协议参数ui配置
+      // const string cfgFilePath = "/tmp/cfgui.json";
+      // if (!CmdbManager::Instance()->DealConfigUiJson(
+      //         cfgFilePath, globalCfg["file_config_ui"], "merge")) {
+      //   Errorf("DealConfigUiJson fail");
+      // }
+    } else {
+      //保留旧的协议配置导入功能
+      if ("lua" == suffix || "LUA" == suffix) {
+        //只有lua文件，则协议名为文件名
+        protocolName = fileName;
+      } else if ("json" == suffix || "JSON" == suffix) {
+        //只有.json文件
+        protocolName = fileName.substr(0, ppos);
+      } else {
+        Errorf("wrong protocol suffix");
+        respObj.SetFail(-99, "wrong protocol suffix");
+        resp.body = Slice(respObj.ToString());
+        return;
+      }
+      //移动到protocol目录
       Shell::ExecCmdWithoutResult("mv " + fpath + " " +
                                   globalCfg["dir_protocol"]);
-    } else {
-      Errorf("wrong protocol suffix");
-      respObj.SetFail();
-      resp.body = Slice(respObj.ToString());
-      return;
+      // 描述信息.json文件
+      const string descPath =
+          globalCfg["dir_protocol"] + "/" + protocolName + ".json";
+      if (!File::Exist(descPath)) {
+        //定义协议描述文件.json，使用默认的配置
+        CJsonObject luaObj;
+        luaObj.Set(XwebLabel::PROTOCOL, protocolName);
+        luaObj.Set(XwebLabel::DESCRIPTION, protocolName + " protocol");
+        luaObj.Set(XwebLabel::VERSION, "0.0.1");
+        luaObj.Set(XwebLabel::AGENT, "UniverseAgent");
+        CJsonObject arr;
+        arr.Add("TcpTransfer");
+        arr.Add("ComTransfer");
+        luaObj.Set(XwebLabel::TRANSFER, arr);
+        luaObj.SaveFile(descPath);
+      }
+      //协议详细描述
+      CJsonObject descObj;
+      if (!descObj.ParseFile(descPath)) {
+        Errorf("json file miss,but it should not happend");
+        respObj.SetFail();
+        resp.body = Slice(respObj.ToString());
+        return;
+      }
+      descObj.Get(XwebLabel::PROTOCOL, protocolName);
+      descObj.Get(XwebLabel::DESCRIPTION, desc);
+      descObj.Get(XwebLabel::VERSION, version);
+      descObj.Get(XwebLabel::AGENT, agent);
+      if (protocolName == "" || desc == "" || version == "" || agent == "") {
+        Errorf("json file format error");
+        respObj.SetFail();
+        resp.body = Slice(respObj.ToString());
+        return;
+      }
     }
-    // 2检查lua脚本
-    const string luaFilePath = "/tmp/" + protocolName;
-    if (File::Exist(luaFilePath)) {
-      Shell::ExecCmdWithoutResult("mv " + luaFilePath + " " +
-                                  globalCfg["dir_protocol"]);
-    }
-    // 3检查描述信息.json文件
-    const string descPath =
-        globalCfg["dir_protocol"] + "/" + protocolName + ".json";
-    if (!File::Exist(descPath)) {
-      //定义协议描述文件.json
-      CJsonObject luaObj;
-      luaObj.Set(XwebLabel::PROTOCOL, protocolName);
-      luaObj.Set(XwebLabel::DESCRIPTION, protocolName + " protocol");
-      luaObj.Set(XwebLabel::VERSION, "0.0.1");
-      luaObj.Set(XwebLabel::AGENT, "UniverseAgent");
-      CJsonObject arr;
-      arr.Add("TcpTransfer");
-      arr.Add("ComTransfer");
-      luaObj.Set(XwebLabel::TRANSFER, arr);
+    // 2将协议基本信息写入protocols.json
 
-      luaObj.SaveFile(descPath);
-    }
-    // 4将协议基本信息写入protocols.json
-    //协议详细描述
-    CJsonObject descObj;
-    if (!descObj.ParseFile(descPath)) {
-      Errorf("json file miss,but it should not happend");
-      respObj.SetFail();
-      resp.body = Slice(respObj.ToString());
-      return;
-    }
-    string desc, agent, version;
-    descObj.Get(XwebLabel::PROTOCOL, protocolName);
-    descObj.Get(XwebLabel::DESCRIPTION, desc);
-    descObj.Get(XwebLabel::VERSION, version);
-    descObj.Get(XwebLabel::AGENT, agent);
-    if (protocolName == "" || desc == "" || version == "" || agent == "") {
-      Errorf("json file format error");
-      respObj.SetFail();
-      resp.body = Slice(respObj.ToString());
-      return;
-    }
     // proObj: protocols.json：所有协议的描述
     // newObj：protocols.json中的子json
     CJsonObject proObj, newObj;
