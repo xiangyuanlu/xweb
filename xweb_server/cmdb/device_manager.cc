@@ -55,18 +55,32 @@ bool CmdbManager::askForDbIdList(int reqDeviceCnt, std::list<int> &ids) {
       return false;
     }
 
-    // 先查找reqDeviceCnt个被删除的ID
-    session << "SELECT id FROM devices WHERE deleted=1 ORDER BY id ASC limit ?",
-        use(reqDeviceCnt), into(ids), now;
-    //查找到的delete个数少于要求的存储空间，需要再向数据库申请新的id
-    std::vector<int> id_;
+    // // 先查找reqDeviceCnt个被删除的ID
+    // session << "SELECT id FROM devices WHERE deleted=1 ORDER BY id ASC limit
+    // ?",
+    //     use(reqDeviceCnt), into(ids), now;
+    // //查找到的delete个数少于要求的存储空间，需要再向数据库申请新的id
+    // std::vector<int> id_;
+    // session << "begin transaction", now;
+    // for (; ids.size() < reqDeviceCnt;) {
+    //   session << "INSERT INTO devices (deleted) VALUES(1); SELECT "
+    //              "LAST_INSERT_ROWID() FROM devices LIMIT 1;",
+    //       into(id_), now;
+    //   if (id_.size() == 1) {
+    //     ids.push_back(id_[0]);
+    //   }
+    // }
+    // session << "commit transaction", now;
+
+    std::vector<int> idTemps;
     session << "begin transaction", now;
     for (; ids.size() < reqDeviceCnt;) {
+      //先添加一个空行来获取一个自增的id，设deleted为1防止误用
       session << "INSERT INTO devices (deleted) VALUES(1); SELECT "
                  "LAST_INSERT_ROWID() FROM devices LIMIT 1;",
-          into(id_), now;
-      if (id_.size() == 1) {
-        ids.push_back(id_[0]);
+          into(idTemps), now;
+      if (idTemps.size() == 1) {
+        ids.push_back(idTemps[0]);
       }
     }
     session << "commit transaction", now;
