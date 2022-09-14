@@ -38,9 +38,7 @@ void protocolListHandler(const HttpConnPtr &con) {
     return;
   }
   int lenArr = obj["protocols"].GetArraySize();
-  int index = (page.number - 1) * page.size;
-  for (int i = index; i < lenArr; i++) {
-    if ((i - index) >= page.size) break;
+  for (int i = 0; i < lenArr; i++) {
     CJsonObject tmpObj;
     obj["protocols"].Get(i, tmpObj);
     dataObj[XwebLabel::PROTOCOLS].Add(tmpObj);
