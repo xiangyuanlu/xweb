@@ -143,8 +143,26 @@ void protocolImportHandler(const HttpConnPtr &con) {
       //新旧协议配置中json的key不同
       alpDriverObj.Get("name", protocolName);
       alpDriverObj.Get("tlp_driver_name", agent);
-      CJsonObject transferObj;  //通信配置
-      alpDriverObj.Get("validate_tlp_names", transferObj);
+      // 映射通信配置(validate_tlp_names中使用的是ke平台配置的写法
+      CJsonObject transferObj;
+      const std::map<std::string, std::string> transfersMap = {
+          {"embedded-serial", "ComTransfer"},
+          {"embedded-tcp", "TcpTransfer"},
+          {"embedded-udp", "UdpTransfer"},
+          {"unspecified", "VirtualTransfer"}};
+      string transfer;
+      auto transferList = alpDriverObj["validate_tlp_names"];
+      for (int i = 0, n = transferList.GetArraySize(); i < n; i++) {
+        transferList.Get(i, transfer);
+        try {
+          transferObj.Add(transfersMap.at(transfer));
+        } catch (const std::exception &e) {
+          Errorf("can not mapping transfer,%s", e.what());
+          respObj.SetFail(-99, "wrong transfer");
+          resp.body = Slice(respObj.ToString());
+          return;
+        }
+      }
       //直接添加k-v
       alpDriverObj.Add(XwebLabel::PROTOCOL, protocolName);
       alpDriverObj.Add(XwebLabel::AGENT, agent);
