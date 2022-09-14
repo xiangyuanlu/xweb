@@ -703,7 +703,8 @@ void getSpotStatusValuesHandler(const HttpConnPtr &con) {
   if (respObj[XwebLabel::DATA].GetArraySize() == 0) {
     //获取到的测点个数为0
     Errorf("get no useful spot status");
-    respObj.SetFail();
+    //respObj.SetFail();
+    respObj.SetSucceed();
   } else {
     respObj.SetSucceed();
   }

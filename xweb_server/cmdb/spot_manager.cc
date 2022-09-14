@@ -44,7 +44,7 @@ bool CmdbManager::UpdateDriverSpotsToJsonFile(const string &deviceType, shared_p
         spot.Set(XwebLabel::NAME, pSpot->GetValue(label::Label_SPointName));
         spot.Set(XwebLabel::UPDATE_AT, now_time);
         string standard_id = pSpot->GetValue(label::Label_StandardID);
-        if (!String::Contain(standard_id, "_")) {
+        if (!String::Contain(standard_id, "_") || 0 == standard_id.find("4_")) {
             continue;
         }
         string isShow = pSpot->GetValue(label::Label_IsShow);

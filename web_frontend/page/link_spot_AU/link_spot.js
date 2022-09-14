@@ -92,6 +92,9 @@ require([
                                 case 31:
                                     _text = i18n.loadFail;
                                     break;
+                                case 999:
+                                    _text = '-';
+                                    break;
                                 default:
                                     _text = i18n.tzcj;
                                     break;
@@ -351,6 +354,9 @@ require([
                 ajaxService.post(GET_SPOT_STATUS_URL, param).then(function (json) {
                     if (json.error_code == "00") {
                         json = json.data ? json.data : [];
+                        _this.dataList.forEach((i,index) => {
+                            _this.dataList[index].status = 999;
+                        })
                         json.forEach(function (j) {
                             var _index = _.findIndex(_this.dataList, {
                                 resource_id: j.resource_id
