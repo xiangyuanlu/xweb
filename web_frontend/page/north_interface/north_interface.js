@@ -28,7 +28,12 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
         name: vars.northServeMQ,
         method: 1,
         url: "../north_interface_GU/north_interface_GU.html"
-    }];
+    },{
+        name: vars.northSNMP,
+        method: 1,
+        url: "../north_interface_SNMP/north_interface_SNMP.html"
+    }
+];
 
     var GET_LIST_URL = "/api/v2/configs/xbroker/xnorth:list"; // 获取北向平台实例出来子系统模块的配置list
     var ITEM_URL = "/api/v2/configs/xbroker/xnorth/"; // 单项配置的url
@@ -44,6 +49,10 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                 current: 0,
                 list: []
             },
+            interfaceListSnmp: {
+                current: 0,
+                list: [{name: '名称一',version: 'v1',port: '161',OIDSet: '默认OID',id: '1',target: '192.168.0.1:8888'},{name: '名称二',version: 'v2',port: '161',OIDSet: '默认OID',id: '2',target: '192.168.0.2:8888'}]
+            },
             showGu: true,
             frameSrc: "",
             loadingInstance: new loading() ,
@@ -57,11 +66,12 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
         methods: {
             //切换tab事件
             toTab: function toTab(index) {
+                console.log(index);
                 this.tabList.current = index;
                 if (this.tabList.list[index].method == 1) {
                     getInterface().then(function (data) {
                         vm.showGu = true;
-                        setFrameSrc(data);
+                        setFrameSrc(data,index);
                     })['catch'](function (error) {
                         getCatch(error);
                     });
@@ -70,6 +80,10 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
             checkInterface: function checkInterface(index) {
                 this.interfaceList.current = index;
                 this.frameSrc = this.tabList.list[this.tabList.current].url + "?id=" + encodeURIComponent(this.interfaceList.list[this.interfaceList.current].id) + "&ip=" + encodeURIComponent(this.interfaceList.list[this.interfaceList.current].target);
+            },
+            checkInterfaceSnmp: function checkInterfaceSnmp(index) {
+                this.interfaceListSnmp.current = index;
+                this.frameSrc = this.tabList.list[this.tabList.current].url + "?id=" + encodeURIComponent(this.interfaceListSnmp.list[this.interfaceListSnmp.current].id) + "&ip=" + encodeURIComponent(this.interfaceListSnmp.list[this.interfaceListSnmp.current].target);
             },
             deleteInterface: function deleteInterface(id, ip) {
                 AlertDialog.confirmBox({
@@ -85,6 +99,7 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
             addNewInterface: function addNewInterface() {
                 this.frameSrc = this.tabList.list[this.tabList.current].url;
                 this.interfaceList.current = 99999999999;
+                this.interfaceListSnmp.current = 99999999999;
                 $(".tab-right").find("iframe").contents()[0].location.reload();
             },
             relink: function relink(data) {
@@ -226,9 +241,9 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
      * 设置frame的目标地址
      * @param data
      */
-    function setFrameSrc(data) {
+    function setFrameSrc(data,index) {
         vm.interfaceList.list =  vm.formatJson(data);
-        vm.interfaceList.current = 0;
+        vm.interfaceList.current = index;
 
         if (data.length > 0) {
             vm.frameSrc = vm.tabList.list[vm.tabList.current].url + "?id=" + data[0].id + "&ip=" + data[0].target;
@@ -283,6 +298,29 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                 }
             });
         });
+    }
+
+    function getInterfaceSnmp() {
+        return new Promise(function(resolve,reject) {
+            $.ajax({
+                url: '',
+                type: "GET",
+                contentType: "*/*;charset=UTF-8",
+                async: true,
+                processData: false,
+                timeout: 10000,
+                success: function success(data) {
+
+                },
+                error: function error(_error,textStatus) {
+                    if (textStatus == "timeout") {
+                        reject(new Error("timeout"));
+                    } else {
+                        reject(new Error("fail"));
+                    }
+                }
+            });
+        })
     }
 
     function _deleteInterface(id) {

@@ -33,12 +33,13 @@ body {
   line-height: 50px;
   font-size: 14px; }
 .tab-left-item {
+  height: 50px;
   float: left;
   position: relative;
   display: inline-block;
   min-width: 120px;
   /*text-align: center;*/
-  margin-left: 20px;
+  padding-left: 20px;
   text-decoration: none;
   cursor: pointer; }
 .tab-left-item::before {
@@ -66,6 +67,7 @@ body {
   transform-origin: center; }
 .tab-left-item-current {
   /*color: #057CDD; */
+  border-bottom: 7px solid #057CDD;
 }
 .tab-left-item-current::before {
   /*color: #6ea6ed;*/

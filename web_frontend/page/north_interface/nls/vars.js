@@ -23,6 +23,7 @@ define({
         "cancel": "取消",
         "confirm": "确定",
         "northServeMQ" : "标准北向",
+        "northSNMP": "SNMP北向",
         "AUToV7" : "V7北向",
         "searchFail" : "查询失败",
         "timeout" : "请求超时！",
