@@ -21,103 +21,201 @@ using namespace Poco::Data::Keywords;
 
 using Poco::Data::Session;
 
-bool CmdbManager::newID(int n, std::list<S_ID> &idPairs) {
-  std::list<int> ids;
-  if (!askForDbIdList(n, ids)) {
-    return false;
-  }
-
-  for (auto &id : ids) {
-    S_ID idPair;
-    idPair.id = id;
-    char buf[32];
-    sprintf(buf, "0_%d", id);
-    idPair.resource_id = buf;
-    idPairs.push_back(idPair);
-  }
-
-  return true;
-}
-
-// askForDbIdList
-// 向数据库申请存储空间reqDeviceCnt，先查找已delete的，重新利用，如果不够再申请
-bool CmdbManager::askForDbIdList(int reqDeviceCnt, std::list<int> &ids) {
-  Infof("askForDbIdList start");
+// 0:成功 大于1：该index冲突 -1：其他错误
+int CmdbManager::askDevicesWithDeviceID(
+    const std::list<std::string> &device_ids, std::list<S_Device> &devices) {
+  //检查device_ids是否与已有数据冲突，若冲突则报位置错误，全部不冲突才申请数据库
+  Infof("askDevicesWithDeviceID start");
   try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
     if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
-      Errorf("askForDbIdList session connect timeout");
+      Errorf("askDevicesWithDeviceID session connect timeout");
+      return -1;
+    }
+    session.setConnectionTimeout(5);
+    if (!session.isConnected()) {
+      Errorf("askDevicesWithDeviceID session is not connect");
+      return -1;
+    }
+    std::vector<std::string> deviceIdTemps;
+    int index = 0;
+    for (auto device_id : device_ids) {
+      index++;
+      session << "SELECT device_id FROM devices WHERE device_id=?;",
+          use(device_id), into(deviceIdTemps), now;
+      if (!deviceIdTemps.empty()) return index;  //有一个冲突就放弃添加数据库
+    }
+    session << "begin transaction", now;
+    for (auto device_id : device_ids) {
+      S_Device device;
+      device.m_sName = "";
+      device.m_sDeviceId = device_id;
+      device.m_sDeviceType = "";
+      device.m_iIsCollect = 0;  // 默认stop
+      device.m_sProtocol = "";
+      device.m_sTransfer = "";
+      device.m_sAttributes = "{}";
+      device.m_iVersion = 0;
+      device.m_iDeleted = DELETED_YES;  //默认YES
+      //先添加一个空行来获取一个自增的id，设deleted为1防止误用
+      session << "INSERT INTO devices (deleted,device_id) VALUES(1,?); "
+                 "SELECT LAST_INSERT_ROWID() FROM devices LIMIT 1;",
+          use(device_id), into(device.m_iId), now;
+      char buf[32];
+      sprintf(buf, "0_%d", device.m_iId);
+      device.m_sResourceId = buf;
+      devices.push_back(device);
+    }
+    session << "commit transaction", now;
+  } catch (const std::exception &e) {
+    Errorf("askDevicesWithDeviceID fail: %s", e.what());
+    return -1;
+  }
+
+  return 0;
+}
+
+// bool CmdbManager::newID(int n, std::list<S_ID> &idPairs) {
+//   std::list<int> ids;
+//   if (!askForDbIdList(n, ids)) {
+//     return false;
+//   }
+
+//   for (auto &id : ids) {
+//     S_ID idPair;
+//     idPair.id = id;
+//     char buf[32];
+//     sprintf(buf, "0_%d", id);
+//     idPair.resource_id = buf;
+//     idPairs.push_back(idPair);
+//   }
+
+//   return true;
+// }
+
+// // askForDbIdList
+// //
+// 向数据库申请存储空间reqDeviceCnt，先查找已delete的，重新利用，如果不够再申请
+// bool CmdbManager::askForDbIdList(int reqDeviceCnt, std::list<int> &ids) {
+//   Infof("askForDbIdList start");
+//   try {
+//     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
+//     if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
+//       Errorf("askForDbIdList session connect timeout");
+//       return false;
+//     }
+//     session.setConnectionTimeout(5);
+//     if (!session.isConnected()) {
+//       Errorf("askForDbIdList session is not connect");
+//       return false;
+//     }
+
+//     // 先查找reqDeviceCnt个被删除的ID
+//     // session << "SELECT id FROM devices WHERE deleted=1 ORDER BY id ASC
+//     limit
+//     // ?",
+//     //     use(reqDeviceCnt), into(ids), now;
+//     // //查找到的delete个数少于要求的存储空间，需要再向数据库申请新的id
+//     // std::vector<int> id_;
+//     // session << "begin transaction", now;
+//     // for (; ids.size() < reqDeviceCnt;) {
+//     //   session << "INSERT INTO devices (deleted) VALUES(1); SELECT "
+//     //              "LAST_INSERT_ROWID() FROM devices LIMIT 1;",
+//     //       into(id_), now;
+//     //   if (id_.size() == 1) {
+//     //     ids.push_back(id_[0]);
+//     //   }
+//     // }
+//     // session << "commit transaction", now;
+//     std::vector<int> idTemps;
+//     session << "begin transaction", now;
+//     for (; ids.size() < reqDeviceCnt;) {
+//       //先添加一个空行来获取一个自增的id，设deleted为1防止误用
+//       session << "INSERT INTO devices (deleted) VALUES(1); SELECT "
+//                  "LAST_INSERT_ROWID() FROM devices LIMIT 1;",
+//           into(idTemps), now;
+//       if (idTemps.size() == 1) {
+//         ids.push_back(idTemps[0]);
+//       }
+//     }
+//     session << "commit transaction", now;
+//   } catch (const std::exception &e) {
+//     Errorf("askForDbIdList fail: %s", e.what());
+//     return false;
+//   }
+
+//   return true;
+// }
+
+// // askForDbDeviceList 向数据库申请空间，并初始化设备
+// bool CmdbManager::askForDbDeviceList(int reqDeviceCnt,
+//                                      std::list<S_Device> &devices) {
+//   std::list<int> ids;
+//   auto err = askForDbIdList(reqDeviceCnt, ids);
+//   if (err != true) {
+//     return err;
+//   }
+
+//   for (auto &id : ids) {
+//     S_Device device;
+//     device.m_iId = id;
+//     char buf[32];
+//     sprintf(buf, "0_%d", id);
+//     device.m_sName = "";
+//     device.m_sResourceId = buf;
+//     device.m_sDeviceType = "";
+//     device.m_iIsCollect = 0;  // 默认stop
+//     device.m_sProtocol = "";
+//     device.m_sTransfer = "";
+//     device.m_sAttributes = "{}";
+//     device.m_iVersion = 0;
+//     device.m_iDeleted = DELETED_YES;  //默认YES
+//     devices.push_back(device);
+//   }
+
+//   malloc_trim(0);
+//   return true;
+// }
+
+bool CmdbManager::GetDefaultDeviceID(int size,
+                                     std::list<std::string> &device_ids) {
+  if (size < 1) return false;
+  //获取最大的id，以此为基础给出递增device_ids
+  try {
+    Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
+      Errorf("GetDefaultDeviceID session connect timeout");
       return false;
     }
     session.setConnectionTimeout(5);
     if (!session.isConnected()) {
-      Errorf("askForDbIdList session is not connect");
+      Errorf("GetDefaultDeviceID session is not connect");
       return false;
     }
-
-    // 先查找reqDeviceCnt个被删除的ID
-    // session << "SELECT id FROM devices WHERE deleted=1 ORDER BY id ASC limit
-    // ?",
-    //     use(reqDeviceCnt), into(ids), now;
-    // //查找到的delete个数少于要求的存储空间，需要再向数据库申请新的id
-    // std::vector<int> id_;
-    // session << "begin transaction", now;
-    // for (; ids.size() < reqDeviceCnt;) {
-    //   session << "INSERT INTO devices (deleted) VALUES(1); SELECT "
-    //              "LAST_INSERT_ROWID() FROM devices LIMIT 1;",
-    //       into(id_), now;
-    //   if (id_.size() == 1) {
-    //     ids.push_back(id_[0]);
-    //   }
-    // }
-    // session << "commit transaction", now;
-    std::vector<int> idTemps;
-    session << "begin transaction", now;
-    for (; ids.size() < reqDeviceCnt;) {
-      //先添加一个空行来获取一个自增的id，设deleted为1防止误用
-      session << "INSERT INTO devices (deleted) VALUES(1); SELECT "
-                 "LAST_INSERT_ROWID() FROM devices LIMIT 1;",
-          into(idTemps), now;
-      if (idTemps.size() == 1) {
-        ids.push_back(idTemps[0]);
-      }
+    std::vector<int> maxID;
+    session << "SELECT MAX(id) FROM devices;", into(maxID), now;
+    int baseID;
+    if (maxID.size() == 0) {
+      baseID = 1;
+    } else {
+      baseID = maxID[0] + 1;
     }
-    session << "commit transaction", now;
+    for (int i = 0; i < size; i++) {
+      char buf[32];
+      sprintf(buf, "0_%d", baseID);
+      device_ids.push_back(buf);
+      baseID++;
+    }
   } catch (const std::exception &e) {
-    Errorf("askForDbIdList fail: %s", e.what());
+    Errorf("GetDefaultDeviceID fail: %s", e.what());
+    //如果失败，用0填充
+    device_ids.resize(size);
+    for (int i = 0; i < size; i++) {
+      device_ids.push_back("0");
+    }
     return false;
   }
 
-  return true;
-}
-
-// askForDbDeviceList 向数据库申请空间，并初始化设备
-bool CmdbManager::askForDbDeviceList(int reqDeviceCnt,
-                                     std::list<S_Device> &devices) {
-  std::list<int> ids;
-  auto err = askForDbIdList(reqDeviceCnt, ids);
-  if (err != true) {
-    return err;
-  }
-
-  for (auto &id : ids) {
-    S_Device device;
-    device.m_iId = id;
-    char buf[32];
-    sprintf(buf, "0_%d", id);
-    device.m_sName = "";
-    device.m_sResourceId = buf;
-    device.m_sDeviceType = "";
-    device.m_iIsCollect = 0;  // 默认stop
-    device.m_sProtocol = "";
-    device.m_sTransfer = "";
-    device.m_sAttributes = "{}";
-    device.m_iVersion = 0;
-    device.m_iDeleted = DELETED_YES;  //默认YES
-    devices.push_back(device);
-  }
-
-  malloc_trim(0);
   return true;
 }
 
@@ -139,14 +237,14 @@ bool CmdbManager::updateDevicesToDB(std::list<S_Device> &vctDevice) {
     for (auto &device : vctDevice) {
       device.m_sTransfer =
           String::Replace(device.m_sTransfer, "COM", "/dev/ttyS");
-      session << "REPLACE INTO devices (id, name, resource_id, device_type, "
-                 "is_collect, protocol, transfer, attributes, version, "
-                 "deleted) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      session << "REPLACE INTO devices (id, name, resource_id, device_id, "
+                 "device_type, is_collect, protocol, transfer, attributes, "
+                 "version, deleted) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
           use(device.m_iId), use(device.m_sName), use(device.m_sResourceId),
-          use(device.m_sDeviceType), use(device.m_iIsCollect),
-          use(device.m_sProtocol), use(device.m_sTransfer),
-          use(device.m_sAttributes), use(device.m_iVersion),
-          use(device.m_iDeleted), now;
+          use(device.m_sDeviceId), use(device.m_sDeviceType),
+          use(device.m_iIsCollect), use(device.m_sProtocol),
+          use(device.m_sTransfer), use(device.m_sAttributes),
+          use(device.m_iVersion), use(device.m_iDeleted), now;
     }
     session << "commit transaction", now;
   } catch (const std::exception &e) {
@@ -179,14 +277,14 @@ bool CmdbManager::deleteDevicesInDB(std::list<S_Device> &devices) {
       if (largeID.empty()) {
         device.m_sTransfer =
             String::Replace(device.m_sTransfer, "COM", "/dev/ttyS");
-        session << "REPLACE INTO devices (id, name, resource_id, device_type, "
-                   "is_collect, protocol, transfer, attributes, version, "
-                   "deleted) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        session << "REPLACE INTO devices (id, name, resource_id, device_id, "
+                   "device_type, is_collect, protocol, transfer, attributes, "
+                   "version, deleted) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             use(device.m_iId), use(device.m_sName), use(device.m_sResourceId),
-            use(device.m_sDeviceType), use(device.m_iIsCollect),
-            use(device.m_sProtocol), use(device.m_sTransfer),
-            use(device.m_sAttributes), use(device.m_iVersion),
-            use(device.m_iDeleted), now;
+            use(device.m_sDeviceId), use(device.m_sDeviceType),
+            use(device.m_iIsCollect), use(device.m_sProtocol),
+            use(device.m_sTransfer), use(device.m_sAttributes),
+            use(device.m_iVersion), use(device.m_iDeleted), now;
       } else {
         session << "DELETE FROM devices WHERE id = ?", use(device.m_iId), now;
       }
@@ -237,6 +335,7 @@ bool CmdbManager::GetDeviceListByDeviceType(const string &deviceType,
   std::vector<int> ids;
   std::vector<string> names;
   std::vector<string> resourceIds;
+  std::vector<string> deviceIds;
   std::vector<string> deviceTypes;
   std::vector<int> isCollects;
   std::vector<string> protocols;
@@ -257,12 +356,12 @@ bool CmdbManager::GetDeviceListByDeviceType(const string &deviceType,
     }
 
     string device_type = deviceType;
-    session << "SELECT id, name, resource_id, device_type, is_collect, "
-               "protocol, transfer, attributes, version, deleted FROM devices "
-               "WHERE device_type=? AND deleted = 0;",
+    session << "SELECT id, name, resource_id, device_id, device_type, "
+               "is_collect, protocol, transfer, attributes, version, deleted "
+               "FROM devices WHERE device_type=? AND deleted = 0;",
         use(device_type), into(ids), into(names), into(resourceIds),
-        into(deviceTypes), into(isCollects), into(protocols), into(transfers),
-        into(attrs), into(vers), into(deleteds), now;
+        into(deviceIds), into(deviceTypes), into(isCollects), into(protocols),
+        into(transfers), into(attrs), into(vers), into(deleteds), now;
     if (ids.size() == 0) {
       Errorf("GetDeviceListByDeviceType find no useful device");
       return false;
@@ -273,6 +372,7 @@ bool CmdbManager::GetDeviceListByDeviceType(const string &deviceType,
       device.m_iId = ids[i];
       device.m_sName = names[i];
       device.m_sResourceId = resourceIds[i];
+      device.m_sDeviceId = deviceIds[i];
       device.m_sDeviceType = deviceTypes[i];
       device.m_iIsCollect = isCollects[i];
       device.m_sProtocol = protocols[i];
@@ -302,6 +402,7 @@ bool CmdbManager::GetDeviceListByTransfer(const string &transfer_str,
   std::vector<int> ids;
   std::vector<string> names;
   std::vector<string> resourceIds;
+  std::vector<string> deviceIds;
   std::vector<string> deviceTypes;
   std::vector<int> isCollects;
   std::vector<string> protocols;
@@ -321,12 +422,12 @@ bool CmdbManager::GetDeviceListByTransfer(const string &transfer_str,
       return false;
     }
 
-    session << "SELECT id, name, resource_id, device_type, is_collect, "
-               "protocol, transfer, attributes, version, deleted FROM devices "
-               "WHERE deleted = 0;",
-        into(ids), into(names), into(resourceIds), into(deviceTypes),
-        into(isCollects), into(protocols), into(transfers), into(attrs),
-        into(vers), into(deleteds), now;
+    session << "SELECT id, name, resource_id,device_id, device_type, "
+               "is_collect, protocol, transfer, attributes, version, deleted "
+               "FROM devices WHERE deleted = 0;",
+        into(ids), into(names), into(resourceIds), into(deviceIds),
+        into(deviceTypes), into(isCollects), into(protocols), into(transfers),
+        into(attrs), into(vers), into(deleteds), now;
     if (ids.size() == 0) {
       Errorf("GetDeviceListByTransfer find no useful device");
       return false;
@@ -348,6 +449,7 @@ bool CmdbManager::GetDeviceListByTransfer(const string &transfer_str,
       device.m_iId = ids[i];
       device.m_sName = names[i];
       device.m_sResourceId = resourceIds[i];
+      device.m_sDeviceId = deviceIds[i];
       device.m_sDeviceType = deviceTypes[i];
       device.m_iIsCollect = isCollects[i];
       device.m_sProtocol = protocols[i];
@@ -380,6 +482,7 @@ bool CmdbManager::GetDeviceByResourceId(const string &resourceId,
   std::vector<int> ids;
   std::vector<string> names;
   std::vector<string> resourceIds;
+  std::vector<string> deviceIds;
   std::vector<string> deviceTypes;
   std::vector<int> isCollects;
   std::vector<string> protocols;
@@ -405,12 +508,12 @@ bool CmdbManager::GetDeviceByResourceId(const string &resourceId,
       return false;
     }
     string rid = resourceId;
-    session << "SELECT id, name, resource_id, device_type, is_collect, "
-               "protocol, transfer, attributes, version, deleted FROM devices "
-               "WHERE resource_id=? AND deleted = 0;",
-        use(rid), into(ids), into(names), into(resourceIds), into(deviceTypes),
-        into(isCollects), into(protocols), into(transfers), into(attrs),
-        into(vers), into(deleteds), now;
+    session << "SELECT id, name, resource_id, device_id, device_type, "
+               "is_collect, protocol, transfer, attributes, version, deleted "
+               "FROM devices WHERE resource_id=? AND deleted = 0;",
+        use(rid), into(ids), into(names), into(resourceIds), into(deviceIds),
+        into(deviceTypes), into(isCollects), into(protocols), into(transfers),
+        into(attrs), into(vers), into(deleteds), now;
     if (ids.size() == 0) {
       Errorf("GetDeviceListByResourceId find no useful device");
       return false;
@@ -419,6 +522,7 @@ bool CmdbManager::GetDeviceByResourceId(const string &resourceId,
     device.m_iId = ids[0];
     device.m_sName = names[0];
     device.m_sResourceId = resourceIds[0];
+    device.m_sDeviceId = deviceIds[0];
     device.m_sDeviceType = deviceTypes[0];
     device.m_iIsCollect = isCollects[0];
     device.m_sProtocol = protocols[0];
@@ -450,6 +554,7 @@ bool CmdbManager::GetDeviceListByResourceId(
   std::vector<int> ids;
   std::vector<string> names;
   std::vector<string> resourceIds;
+  std::vector<string> deviceIds;
   std::vector<string> deviceTypes;
   std::vector<int> isCollects;
   std::vector<string> protocols;
@@ -477,12 +582,12 @@ bool CmdbManager::GetDeviceListByResourceId(
       Errorf("sesson cannot connect");
       return false;
     }
-    session << "SELECT id, name, resource_id, device_type, is_collect, "
-               "protocol, transfer, attributes, version, deleted FROM devices "
-               "WHERE resource_id IN (?) AND deleted = 0;",
+    session << "SELECT id, name, resource_id, device_id, device_type, "
+               "is_collect, protocol, transfer, attributes, version, deleted "
+               "FROM devices WHERE resource_id IN (?) AND deleted = 0;",
         in(reqResourceIds), into(ids), into(names), into(resourceIds),
-        into(deviceTypes), into(isCollects), into(protocols), into(transfers),
-        into(attrs), into(vers), into(deleteds), now;
+        into(deviceIds), into(deviceTypes), into(isCollects), into(protocols),
+        into(transfers), into(attrs), into(vers), into(deleteds), now;
     if (ids.size() == 0) {
       Errorf("GetDeviceListByResourceId find no useful device");
       return false;
@@ -493,6 +598,7 @@ bool CmdbManager::GetDeviceListByResourceId(
       device.m_iId = ids[i];
       device.m_sName = names[i];
       device.m_sResourceId = resourceIds[i];
+      device.m_sDeviceId = deviceIds[i];
       device.m_sDeviceType = deviceTypes[i];
       device.m_iIsCollect = isCollects[i];
       device.m_sProtocol = protocols[i];
@@ -526,6 +632,7 @@ bool CmdbManager::GetDeviceListByPage(S_Page &page,
   std::vector<int> ids;
   std::vector<string> names;
   std::vector<string> resourceIds;
+  std::vector<string> deviceIds;
   std::vector<string> deviceTypes;
   std::vector<int> isCollects;
   std::vector<string> protocols;
@@ -551,12 +658,12 @@ bool CmdbManager::GetDeviceListByPage(S_Page &page,
       offset = 0;
     }
 
-    session << "SELECT id, name, resource_id, device_type, is_collect, "
-               "protocol, transfer, attributes, version, deleted FROM devices "
-               "WHERE deleted = 0 ORDER BY id ASC LIMIT ?, ?;",
+    session << "SELECT id, name, resource_id, device_id, device_type, "
+               "is_collect, protocol, transfer, attributes, version, deleted "
+               "FROM devices WHERE deleted = 0 ORDER BY id ASC LIMIT ?, ?;",
         use(offset), use(page.size), into(ids), into(names), into(resourceIds),
-        into(deviceTypes), into(isCollects), into(protocols), into(transfers),
-        into(attrs), into(vers), into(deleteds), now;
+        into(deviceIds), into(deviceTypes), into(isCollects), into(protocols),
+        into(transfers), into(attrs), into(vers), into(deleteds), now;
     if (ids.size() == 0) {
       Errorf("GetDeviceListByPage find no useful device");
       page.total = 0;
@@ -568,6 +675,7 @@ bool CmdbManager::GetDeviceListByPage(S_Page &page,
       device.m_iId = ids[i];
       device.m_sName = names[i];
       device.m_sResourceId = resourceIds[i];
+      device.m_sDeviceId = deviceIds[i];
       device.m_sDeviceType = deviceTypes[i];
       device.m_iIsCollect = isCollects[i];
       device.m_sProtocol = protocols[i];
@@ -646,6 +754,7 @@ bool CmdbManager::GetDeviceList(std::list<S_Device> &devices) {
     std::vector<int> ids;
     std::vector<string> names;
     std::vector<string> resourceIds;
+    std::vector<string> deviceIds;
     std::vector<string> deviceTypes;
     std::vector<int> isCollects;
     std::vector<string> protocols;
@@ -653,12 +762,12 @@ bool CmdbManager::GetDeviceList(std::list<S_Device> &devices) {
     std::vector<string> attrs;
     std::vector<int> vers;
     std::vector<int> deleteds;
-    session << "SELECT id, name, resource_id, device_type, is_collect, "
-               "protocol, transfer, attributes, version, deleted FROM devices "
-               "WHERE deleted = 0;",
-        into(ids), into(names), into(resourceIds), into(deviceTypes),
-        into(isCollects), into(protocols), into(transfers), into(attrs),
-        into(vers), into(deleteds), now;
+    session << "SELECT id, name, resource_id, device_id, device_type, "
+               "is_collect, protocol, transfer, attributes, version, deleted "
+               "FROM devices WHERE deleted = 0;",
+        into(ids), into(names), into(resourceIds), into(deviceIds),
+        into(deviceTypes), into(isCollects), into(protocols), into(transfers),
+        into(attrs), into(vers), into(deleteds), now;
     if (ids.size() == 0) {
       Errorf("GetDeviceList find no useful device");
       return true;
@@ -667,6 +776,7 @@ bool CmdbManager::GetDeviceList(std::list<S_Device> &devices) {
       S_Device device;
       device.m_iId = ids[i];
       device.m_sResourceId = resourceIds[i];
+      device.m_sDeviceId = deviceIds[i];
       device.m_sDeviceType = deviceTypes[i];
       device.m_iIsCollect = isCollects[i];
       device.m_sProtocol = protocols[i];
@@ -728,7 +838,14 @@ bool CmdbManager::NewDevices(const string &req_content,
                              CJsonObject &device_array, string &err_msg) {
   CJsonObject reqContentParser(req_content);
   int device_cnt = reqContentParser[XwebLabel::DEVICES].GetArraySize();
+  std::list<std::string> device_ids;
   for (int i = 0; i < device_cnt; i++) {
+    //获取resource_code
+    string device_id = "";
+    reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::DEVICE_ID,
+                                                device_id);
+    device_ids.push_back(device_id);
+    //检查通信参数
     string transfer;
     reqContentParser["devices"][i].Get("transfer", transfer);
     if (!String::Contain(transfer, "ComTransfer")) continue;
@@ -754,10 +871,16 @@ bool CmdbManager::NewDevices(const string &req_content,
   //先向数据库申请设备列表空间，用于保存新的设备信息，获取到resource id
   std::list<S_Device> devices;
   int curTimeCount = Time::GetSystemTimeCount();
-  bool err = askForDbDeviceList(device_cnt, devices);
-  if (!err) {
-    Errorf("%s: askForDbDeviceList fail", __FUNCTION__);
-    err_msg = "获取数据库失败";
+  // bool err = askForDbDeviceList(device_cnt, devices);
+  int errIndex = askDevicesWithDeviceID(device_ids, devices);
+  if (errIndex != 0) {
+    if (errIndex == -1) {
+      err_msg = "获取数据库失败";
+    } else {
+      char msg[32];
+      sprintf(msg, "创建的%d号设备编码冲突", errIndex);
+      err_msg = msg;
+    }
     return false;
   }
 
@@ -1372,6 +1495,7 @@ bool CmdbManager::GetLocalResourceByDevice(const S_Device &device,
   CJsonObject deviceObj;
   int curTime = Time::GetSystemTimeCount();
   deviceObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId);
+  deviceObj.Set(XwebLabel::DEVICE_ID, device.m_sDeviceId);
   deviceObj.Set(XwebLabel::PARENT_ID, "project_root");
   deviceObj.Set(XwebLabel::VERSION, to_string(curTime));
   if (deleted == -1) {
@@ -1384,8 +1508,7 @@ bool CmdbManager::GetLocalResourceByDevice(const S_Device &device,
   attrParser.AddEmptySubObject("template_page");
   attrParser["template_page"].Set("templateType", "");
 
-  Infof("GetLocalResourceByDevice, m_sDeviceType:",
-        device.m_sDeviceType.c_str());
+  Infof("GetLocalResourceByDevice, m_sDeviceId:", device.m_sDeviceId.c_str());
   std::vector<string> devType =
       String::SplitByIndex(device.m_sDeviceType, ".", 3);
   if (devType.size() == 2) {

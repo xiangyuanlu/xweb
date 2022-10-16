@@ -11,6 +11,28 @@
 
 using namespace xbrother;
 
+// /api/v3/project/device/device_id
+void defaultDeviceIDHandler(const HttpConnPtr &con) {
+  int idSize = 1;
+  auto args = con.getRequest().args;
+  if (args.find("size") != args.end()) {
+    idSize = std::stoi(args["size"]);
+  }
+  std::list<std::string> device_ids;
+  // device_ids总是会被填充size个string
+  CmdbManager::Instance()->GetDefaultDeviceID(idSize, device_ids);
+  CJsonObject respObj;
+  CJsonObject dataObj;
+  CJsonObject idArrayObj;
+  for (auto device_id : device_ids) {
+    idArrayObj.Add(device_id);
+  }
+  dataObj.Add(XwebLabel::DEVICE_IDS, idArrayObj);
+  respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
+  con.getResponse().body = Slice(respObj.ToString());
+  malloc_trim(0);
+}
+
 // /api/v3/project/device/new
 void newDeviceHandler(const HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
@@ -140,6 +162,7 @@ void getDeviceListHandler(const HttpConnPtr &con) {
   for (auto &device : devices) {
     CJsonObject deviceObj;
     deviceObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId);
+    deviceObj.Set(XwebLabel::DEVICE_ID, device.m_sResourceId);
     deviceObj.Set(XwebLabel::CI_TYPE, "2");
     deviceObj.Set(XwebLabel::IS_COLLECT, device.m_iIsCollect);
     deviceObj.Set(XwebLabel::NAME, device.m_sName);
@@ -183,6 +206,7 @@ void getDeviceInfoHandler(const HttpConnPtr &con) {
   if (devices.size() > 0) {
     S_Device &device = devices.front();
     dataObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId);
+    dataObj.Set(XwebLabel::DEVICE_ID, device.m_sResourceId);
     dataObj.Set(XwebLabel::DEVICE_TYPE, device.m_sDeviceType);
     dataObj.Set(XwebLabel::NAME, device.m_sName);
     dataObj.Set(XwebLabel::PROTOCOL, device.m_sProtocol);
@@ -225,6 +249,7 @@ void getDevicesStatusHandler(const HttpConnPtr &con) {
   for (auto &device : devices) {
     CJsonObject statusObj;
     statusObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId);
+    statusObj.Set(XwebLabel::DEVICE_ID, device.m_sResourceId);
     statusObj.Set(XwebLabel::STATUS, device.m_iIsCollect);
     statusObj.Set(XwebLabel::TIMESTAMP, device.m_nTimeStamp);
     statusObj.Set(XwebLabel::REAL_VALUE, device.m_sRealValue);
@@ -519,6 +544,7 @@ void getDeviceListFromXboardHandler(const HttpConnPtr &con) {
   for (auto device : devices) {
     CJsonObject deviceObj;
     deviceObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId);
+    deviceObj.Set(XwebLabel::DEVICE_ID, device.m_sResourceId);
     deviceObj.Set(XwebLabel::NAME, device.m_sName);
     deviceObj.Set(XwebLabel::BOARD_TYPE, device.m_sDeviceType);
     deviceObj.Set(XwebLabel::IS_COLLECT, device.m_iIsCollect);
@@ -560,6 +586,7 @@ void getDeviceInfoFromXboardHandler(const HttpConnPtr &con) {
   if (devices.size() > 0) {
     S_Device device = devices.front();
     respObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId);
+    respObj.Set(XwebLabel::DEVICE_ID, device.m_sResourceId);
     respObj.Set(XwebLabel::NAME, device.m_sName);
     respObj.Set(XwebLabel::BOARD_TYPE, device.m_sDeviceType);
     respObj.Set(XwebLabel::PROTOCOL, device.m_sProtocol);
@@ -703,7 +730,7 @@ void getSpotStatusValuesHandler(const HttpConnPtr &con) {
   if (respObj[XwebLabel::DATA].GetArraySize() == 0) {
     //获取到的测点个数为0
     Errorf("get no useful spot status");
-    //respObj.SetFail();
+    // respObj.SetFail();
     respObj.SetSucceed();
   } else {
     respObj.SetSucceed();

@@ -68,6 +68,7 @@ bool CmdbManager::initDB() {
     tmp << "CREATE TABLE IF NOT EXISTS devices ("
            "id INTEGER PRIMARY KEY AUTOINCREMENT ,"
            "resource_id varchar(32) NOT NULL DEFAULT '',"
+           "device_id varchar(32) NOT NULL DEFAULT '',"
            "name varchar(128) NOT NULL DEFAULT '',"
            "device_type varchar(48) NOT NULL DEFAULT '',"
            "is_collect smallint(2) NOT NULL DEFAULT 0,"

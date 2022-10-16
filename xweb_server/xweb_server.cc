@@ -301,6 +301,8 @@ int XWebServer::ServerBind(int port) {
 
   /////////////////////////////////////////////////////////////////////////
   // 设备操作
+  server.onGet("/api/v3/project/device/device_id",
+               authDecorate(defaultDeviceIDHandler));  //默认设备编码列表
   server.onPost("/api/v3/project/device/new",
                 authDecorate(newDeviceHandler));  //新增设备列表
   server.onDelete("/api/v3/project/device/delete",
@@ -400,6 +402,10 @@ int XWebServer::ServerBind(int port) {
 
   streamRedirectToXboard("/api/v3/device/private", globalCfg.at("addr_xboard"));
 
+  //*******xboard文件服务
+  streamRedirectToXboard("/api/v3/xboard/export", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/xboard/import", globalCfg.at("addr_xboard"));
+
   onDefault();
   return ret;
 }
@@ -487,8 +493,8 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
 
     return;
   } else if (String::Contain(uri, "list")) {
-    //获取北向列表
-    HTTPRequest request(req.method, uri);
+    //获取北向列表，使用协议名作为参数查询，默认mqtt
+    HTTPRequest request(req.method, req.query_uri);
     request.setContentLength(req.getBody().toString().length());
     s.sendRequest(request) << req.getBody().toString();
 
@@ -518,10 +524,12 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
 
       if (body.size() > 0) {
         if (jsonPost.contains("payload")) {
-          string ptc = "mqtt";
           string srcPayload = jsonPost["payload"];
           nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
-          jsonPayload["protocol"] = ptc;
+          //标准北向默认mqtt，其他协议显示指定
+          if (!jsonPayload.contains("protocol")) {
+            jsonPayload["protocol"] = "mqtt";
+          }
           jsonPost["payload"] = jsonPayload;
         } else {
           Errorf("string:%s", body.c_str());
@@ -565,6 +573,11 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
 
   std::vector<string> vctUri = String::Split(req.uri, "/");
   string uri = "/" + vctUri[vctUri.size() - 1];
+  //下载文件
+  if (uri == "/export") {
+    resp.headers["Content-Type"] = "application/octet-stream;charset=UTF-8";
+    resp.headers["Content-Disposition"] = "attachment";
+  }
   //增加特殊接口处理，/task/command 接口不能只传/最后一个信息
   int vSize = vctUri.size();
   if (req.uri.find("/task/command") != string::npos ||
@@ -655,7 +668,7 @@ void XWebServer::onDefault() {
           string host = "127.0.0.1";
           unsigned int port = 80;
           parseAddr(r.second, host, port);
-
+          //其他类型的请求，xboard自行更改header
           resp.headers["Content-Type"] = "application/json";
           resp.setStatus(200, "OK");
           redirectRequestToXboard(host, port, req, resp);

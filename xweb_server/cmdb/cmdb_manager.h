@@ -30,6 +30,7 @@ typedef struct Device {
   int m_iId;
   string m_sName;
   string m_sResourceId;
+  string m_sDeviceId;  //设备编码，设备唯一，为了对外提供可更改的唯一key
   string m_sDeviceType;
   int m_iIsCollect;  // 0-stop, 1-start
   string m_sProtocol;
@@ -107,6 +108,9 @@ class CmdbManager {
   string GetCmdbJsonDriverPath(const string &device_type);
 
   /*------------------------------------设备相关--------------------------------------------*/
+  //获取一批默认设备编码，在新建设备时使用
+  bool GetDefaultDeviceID(int size, std::list<std::string> &device_ids);
+
   bool NewDevices(const string &req_content, CJsonObject &device_array,
                   string &err_msg);
 
@@ -218,11 +222,15 @@ class CmdbManager {
 
  private:
   /*------------------------------------设备相关--------------------------------------------*/
-  bool newID(int n, std::list<S_ID> &idPairs);
+  //检查device_id并申请数据库空间,错误时返回index
+  int askDevicesWithDeviceID(const std::list<std::string> &device_ids,
+                             std::list<S_Device> &devices);
 
-  bool askForDbIdList(int reqDeviceCnt, std::list<int> &ids);
+  // bool newID(int n, std::list<S_ID> &idPairs);
 
-  bool askForDbDeviceList(int reqDeviceCnt, std::list<S_Device> &devices);
+  // bool askForDbIdList(int reqDeviceCnt, std::list<int> &ids);
+
+  // bool askForDbDeviceList(int reqDeviceCnt, std::list<S_Device> &devices);
 
   bool updateDevicesToDB(std::list<S_Device> &rs);
 
