@@ -30,7 +30,7 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
         url: "../north_interface_GU/north_interface_GU.html"
     },{
         name: vars.northSNMP,
-        method: 1,
+        method: 2,
         url: "../north_interface_SNMP/north_interface_SNMP.html"
     }
 ];
@@ -51,7 +51,7 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
             },
             interfaceListSnmp: {
                 current: 0,
-                list: [{name: '名称一',version: 'v1',port: '161',OIDSet: '默认OID',id: '1',target: '192.168.0.1:8888'},{name: '名称二',version: 'v2',port: '161',OIDSet: '默认OID',id: '2',target: '192.168.0.2:8888'}]
+                list: [{id: '',status: '',protocol: ''}]
             },
             showGu: true,
             frameSrc: "",
@@ -60,7 +60,8 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
             contentTitle:"",
             contentDetail:"",
             showMore: false,
-            addInterfaceShow:true
+            addInterfaceShow:true,
+            snmpToggle: false
         },
         // 加载效果实例
         methods: {
@@ -68,6 +69,7 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
             toTab: function toTab(index) {
                 console.log(index);
                 this.tabList.current = index;
+                this.addInterfaceShow = index === 0;
                 if (this.tabList.list[index].method == 1) {
                     getInterface().then(function (data) {
                         vm.showGu = true;
@@ -75,6 +77,17 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                     })['catch'](function (error) {
                         getCatch(error);
                     });
+                } else {
+                    // tab进入snmp
+                    getInterfaceSnmp().then(function (data) {
+                        ajax.get(ITEM_URL + data.ID + ':check').then(function(json) {
+                            vm.snmpToggle = json.status === 'SERVING';
+                        })
+                        vm.showGu = false;
+                        setFrameSrc(data,index);
+                    })['catch'](function (error) {
+                        getCatch(error);
+                    })
                 }
             },
             checkInterface: function checkInterface(index) {
@@ -83,7 +96,44 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
             },
             checkInterfaceSnmp: function checkInterfaceSnmp(index) {
                 this.interfaceListSnmp.current = index;
-                this.frameSrc = this.tabList.list[this.tabList.current].url + "?id=" + encodeURIComponent(this.interfaceListSnmp.list[this.interfaceListSnmp.current].id) + "&ip=" + encodeURIComponent(this.interfaceListSnmp.list[this.interfaceListSnmp.current].target);
+                this.frameSrc = this.tabList.list[this.tabList.current].url;
+            },
+            enableSnmp: function enableSnmp(snmpToggle) {
+                var enable = !snmpToggle;
+                var payload = JSON.stringify({
+                    guid: vm.interfaceListSnmp.list[0].id,
+                    protocol: vm.interfaceListSnmp.list[0].protocol
+                });
+                var data = {
+                    enable,
+                    payload
+                }
+                $.ajax({
+                    url: '/api/v2/configs/xbroker/xnorth/status',
+                    type: 'post',
+                    contentType: "*/*;charset=UTF-8",
+                    async: true,
+                    processData: false,
+                    timeout: 10000,
+                    data: JSON.stringify(data),
+                    success: function success(json) {
+                        if(json.error_code === '00') {
+                            simpleDialog.success(enable ? vars.enable : vars.closeEnable);
+                        } else {
+                            simpleDialog.error(json.error_msg)
+                        }
+                    },
+                    error: function error(error) {
+                        if(enable){
+                            vm.snmpToggle = false;
+                            simpleDialog.error(vars.enableFail);
+                        } else {
+                            vm.snmpToggle = true;
+                            simpleDialog.error(vars.closeEnableFail);
+                        }
+                        
+                    }
+                })
             },
             deleteInterface: function deleteInterface(id, ip) {
                 AlertDialog.confirmBox({
@@ -245,8 +295,8 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
         vm.interfaceList.list =  vm.formatJson(data);
         vm.interfaceList.current = index;
 
-        if (data.length > 0) {
-            vm.frameSrc = vm.tabList.list[vm.tabList.current].url + "?id=" + data[0].id + "&ip=" + data[0].target;
+        if (data.length > 0 && index === 0) {
+            vm.frameSrc = vm.tabList.list[vm.tabList.current].url + "?id=" + vm.interfaceList.list[0].id + "&ip=" + vm.interfaceList.list[0].target;
         } else {
             vm.frameSrc = vm.tabList.list[vm.tabList.current].url;
         }
@@ -303,14 +353,20 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
     function getInterfaceSnmp() {
         return new Promise(function(resolve,reject) {
             $.ajax({
-                url: '',
+                url: GET_LIST_URL + '?protocol=snmp',
                 type: "GET",
                 contentType: "*/*;charset=UTF-8",
                 async: true,
                 processData: false,
                 timeout: 10000,
                 success: function success(data) {
-
+                    var payload = data.configs[0].payload;
+                    var option = payload.substring(payload.indexOf('"option"'),payload.indexOf('}",')+3);
+                    payload = payload.replace(option,"");
+                    var payloadObj = JSON.parse(payload);
+                    vm.interfaceListSnmp.list[0].id = data.configs[0].ID;
+                    vm.interfaceListSnmp.list[0].protocol = payloadObj.protocol;
+                    resolve(data.configs[0]);
                 },
                 error: function error(_error,textStatus) {
                     if (textStatus == "timeout") {

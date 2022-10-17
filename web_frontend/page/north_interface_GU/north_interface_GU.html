@@ -24,9 +24,10 @@
             </label>
         </p>
         <p>
-            <label class="interface-param-name u-redSpot" for="ip">{{ i18n.systemName }}:</label><label class="interface-param">
-            <input  @keydown="changeInterface()" type="text" id="SystemName"  class="validate[required,maxSize[32],custom[nameNormal]] "  v-model="interfaceInfo.name" :placeholder="i18n.systemNamePrompt">
-        </label>
+            <label class="interface-param-name u-redSpot" for="ip">{{ i18n.systemName }}:</label>
+            <label class="interface-param">
+                <input  @keydown="changeInterface()" type="text" id="SystemName"  class="validate[required,maxSize[32],custom[nameNormal]] "  v-model="interfaceInfo.name" :placeholder="i18n.systemNamePrompt">
+            </label>
         </p>
         <p>
             <label class="interface-param-name" for="ip">{{ i18n.guid }}:</label>

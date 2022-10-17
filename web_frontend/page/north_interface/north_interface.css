@@ -342,4 +342,61 @@ input[type="checkbox"] {
 .p-detail-more{
   word-break: break-word;
 }
+.snmp-toggle-box{
+  display: flex;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  align-items: center;
+}
+.snmp-toggle-content{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.toggle-checkbox>input{
+  display: none;
+}
+.toggle-checkbox>label{
+  display: block;
+  width: 48px;
+  height: 24px;
+  border-radius: 12px;
+  background: #ccc;
+  border: 1px solid #ccc;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.toggle-checkbox>label::before {
+  display: block;
+  content: '';
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  position: absolute;
+  left: 1px;
+  top: 50%;
+  transform: translateY(-50%);
+  transition: all .2s ease-in-out;
+}
+.toggle-checkbox>label::after{
+  display: block;
+  content: '';
+  width: 0;
+  height: 100%;
+  /* background: #4EA6ED; */
+  border-radius: 10px;
+  transition: all .2s ease-in-out;
+}
+.toggle-checkbox>input:checked + label{
+  background: #007AFF;
+}
+.toggle-checkbox>input:checked + label::before{
+  left: 24px;
+}
+.toggle-checkbox>input:checked + label::after{
+  width: 100%;
+}
 /*# sourceMappingURL=north_interface.css.map */

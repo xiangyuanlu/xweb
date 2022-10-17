@@ -6,6 +6,7 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
     var CONFIG_UI_URL = "/device_template/config_ui.json";
     var GET_INFO_URL = "/api/v3/driver/info?device_type="; // 获取驱动模板信息
     var NEW_DEVICE_URL = "/api/v3/project/device/new"; // 新增设备
+    var GET_DEVICE_URL = "/api/v3/project/device/device_id?size="; //获取默认设备编码
     var comlist;
     var numList = [];
     for (var i = 1; i <= 100; i++) {
@@ -205,6 +206,7 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                             for (var i = 0; i < _this6.numberInfo.select; i++) {
                                 _this6.deviceInfo.list[i] = DeviceItem(defaultObj);
                             }
+                            _this6.getResourceId();
                             _this6.initDetailInfo();
                         }
                     } else {
@@ -214,6 +216,23 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                 })['catch'](function (err) {
                     simpleDialog.error(i18n.getDataFailed);
                     parent.loading.stopLoading();
+                });
+            },
+            // 获取默认设备编码
+            getResourceId: function getResourceId() {
+                var _this = this;
+                ajaxService.get(GET_DEVICE_URL + _this.deviceInfo.list.length).then(function(json) {
+                    if (json.error_code === "00") {
+                        if(json && json.data) {
+                            json.data.device_ids.forEach(function(item,index) {
+                                _this.deviceInfo.list[index].device_id = item;
+                            })
+                        }
+                    } else {
+                        simpleDialog.error(json.error_msg);
+                    }
+                })['catch'](function (err) {
+                    simpleDialog.error(i18n.getDataFailed);
                 });
             },
             // 默认初始化第一个
@@ -666,6 +685,16 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                     if (!checkResult) {
                         return;
                     }
+                    // 检查是否批量新建设备的设备编码重复
+                    var checkRepeatId = (function(arr) {
+                        var deviceIds = arr.map(item => item["device_id"]);
+                        var deviceIdSet = new Set(deviceIds);
+                        return deviceIdSet.size === deviceIds.length    //true:没有重复的
+                    })(_this8.deviceInfo.list);
+                    if(!checkRepeatId) {
+                        simpleDialog.error(i18n.deviceIdRepeat);
+                        return
+                    }
                     this.isSaving = true;
                     this.deviceInfo.list.forEach(function(l){
                         l.limit_interval = parseInt(l.limit_interval);
@@ -721,7 +750,7 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                     var param = {
                         devices: devices
                     };
-
+                    debugger
                     ajaxService.post(NEW_DEVICE_URL, param, 20000).then(function (json) {
                         if (json.error_code === "00") {
                             simpleDialog.success(i18n.cjcg);
@@ -792,6 +821,10 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                     'regex': /^[0-9]\d*$/,
                     'alertText': i18n.onlyNumber
                 };
+                $.validationEngineLanguage.allRules["tszf"] = {
+                    'regex': /^[^~`!@$%\^&=+{}\[\]:;'"<>,\?|\\]*$/,
+                    'alertText': i18n.tszf
+                }
                 $("#deviceNumber").validationEngine({
                     'validationEventTrigger': 'keyup blur',
                     'scroll': false,

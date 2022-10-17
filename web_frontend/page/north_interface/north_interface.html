@@ -60,20 +60,17 @@
                 </div>
             </div>
             <div class="tab-contentBox-interface" v-if="tabList.current === 1">
-                <div class="tab-contentBox-interface-param" v-for="item in interfaceListSnmp.list"
+                <div class="tab-contentBox-interface-param"
                      :class="{'tab-contentBox-interface-param-shadow': interfaceListSnmp.current == $index}"
                      @click="checkInterfaceSnmp($index)">
-                    <div class="interface-param-enable">
-                        <span>{{ item.name }}</span>
-                    </div>
-                    <div class="interface-param">
-                        <span>SNMP版本: </span><span :title="item.version">{{ item.version }}</span>
-                    </div>
-                    <div class="interface-param">
-                        <span>SNMP端口: </span><span :title="item.port">{{ item.port }}</span>
-                    </div>
-                    <div class="interface-param">
-                        <span>OID配置规则: </span><span :title="item.OIDSet">{{ item.OIDSet }}</span>
+                    <div class="snmp-toggle-box">
+                        <p class="snmp-toggle-content">
+                            <span>{{i18n.enableSNMP}}：</span>
+                            <div class="toggle-checkbox">
+                                <input type="checkbox" id="snmpToggle" v-model="snmpToggle">
+                                <label for="snmpToggle" @click="enableSnmp(snmpToggle)"></label>
+                            </div>
+                        </p>
                     </div>
                 </div>
             </div>
@@ -86,7 +83,7 @@
         </div>
     </div>
     <div class="tab-right">
-        <iframe :src="frameSrc"></iframe>
+        <iframe :src="frameSrc" v-if="snmpToggle || tabList.current === 0"></iframe>
     </div>
     <div class="p-detail" v-show="showDetailErrorBox">
         <div class="p-detail-box">
