@@ -719,6 +719,10 @@ require(
                         'regex': /^[0-9]\d*$/,
                         'alertText': i18n.onlyNumber
                     };
+                    $.validationEngineLanguage.allRules["tszf"] = {
+                        'regex': /^[^~`!@$%\^&=+{}\[\]:;'"<>,\?|\\]*$/,
+                        'alertText': i18n.tszf
+                    }
                     $("#deviceNumber").validationEngine({
                         'validationEventTrigger': 'keyup blur',
                         'scroll': false,

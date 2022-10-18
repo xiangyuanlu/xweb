@@ -54,7 +54,8 @@ define({
         "onlyNumber": "请输入整数，最小值为0",
         'protocolType': "协议类型",
         "deviceDesc": "设备描述",
-        "boardType": "板卡类型"
+        "boardType": "板卡类型",
+        "deviceId": "设备编码"
     },
     'en-us': {
         'ljmc': 'Device Name',
@@ -106,6 +107,7 @@ define({
         "onlyNumber": "An integer,with a minimum value of 0",
         'protocolType': "Protocol Type",
         "deviceDesc": "Device Description",
-        "boardType": "Board Type"
+        "boardType": "Board Type",
+        "deviceId": "Device Id"
     }
 });

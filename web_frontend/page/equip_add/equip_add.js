@@ -750,7 +750,6 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                     var param = {
                         devices: devices
                     };
-                    debugger
                     ajaxService.post(NEW_DEVICE_URL, param, 20000).then(function (json) {
                         if (json.error_code === "00") {
                             simpleDialog.success(i18n.cjcg);
