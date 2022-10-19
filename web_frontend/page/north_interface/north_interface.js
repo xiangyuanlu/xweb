@@ -33,6 +33,11 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
         method: 2,
         url: "../north_interface_SNMP/north_interface_SNMP.html"
     }
+    // ,{
+    //     name: 'IEC61850北向',
+    //     method: 3,
+    //     url: ""
+    // }
 ];
 
     var GET_LIST_URL = "/api/v2/configs/xbroker/xnorth:list"; // 获取北向平台实例出来子系统模块的配置list
@@ -45,6 +50,8 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                 list: TAB_LIST
             },
             i18n: vars,
+            config_ui: null,    //config_ui.json
+            allInterfaceList: [],   //所有的北向连接
             interfaceList: {
                 current: 0,
                 list: []
@@ -99,41 +106,43 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                 this.frameSrc = this.tabList.list[this.tabList.current].url;
             },
             enableSnmp: function enableSnmp(snmpToggle) {
-                var enable = !snmpToggle;
-                var payload = JSON.stringify({
-                    guid: vm.interfaceListSnmp.list[0].id,
-                    protocol: vm.interfaceListSnmp.list[0].protocol
-                });
-                var data = {
-                    enable,
-                    payload
-                }
-                $.ajax({
-                    url: '/api/v2/configs/xbroker/xnorth/status',
-                    type: 'post',
-                    contentType: "*/*;charset=UTF-8",
-                    async: true,
-                    processData: false,
-                    timeout: 10000,
-                    data: JSON.stringify(data),
-                    success: function success(json) {
-                        if(json.error_code === '00') {
-                            simpleDialog.success(enable ? vars.enable : vars.closeEnable);
-                        } else {
-                            simpleDialog.error(json.error_msg)
-                        }
-                    },
-                    error: function error(error) {
-                        if(enable){
-                            vm.snmpToggle = false;
-                            simpleDialog.error(vars.enableFail);
-                        } else {
-                            vm.snmpToggle = true;
-                            simpleDialog.error(vars.closeEnableFail);
-                        }
-                        
+                if (vm.interfaceListSnmp[0].id) {
+                    var enable = !snmpToggle;
+                    var payload = JSON.stringify({
+                        guid: vm.interfaceListSnmp.list[0].id,
+                        protocol: vm.interfaceListSnmp.list[0].protocol
+                    });
+                    var data = {
+                        enable,
+                        payload
                     }
-                })
+                    $.ajax({
+                        url: '/api/v2/configs/xbroker/xnorth/status',
+                        type: 'post',
+                        contentType: "*/*;charset=UTF-8",
+                        async: true,
+                        processData: false,
+                        timeout: 10000,
+                        data: JSON.stringify(data),
+                        success: function success(json) {
+                            if(json.error_code === '00') {
+                                simpleDialog.success(enable ? vars.enable : vars.closeEnable);
+                            } else {
+                                simpleDialog.error(json.error_msg)
+                            }
+                        },
+                        error: function error(error) {
+                            if(enable){
+                                vm.snmpToggle = false;
+                                simpleDialog.error(vars.enableFail);
+                            } else {
+                                vm.snmpToggle = true;
+                                simpleDialog.error(vars.closeEnableFail);
+                            }
+                            
+                        }
+                    })
+                }
             },
             deleteInterface: function deleteInterface(id, ip) {
                 AlertDialog.confirmBox({

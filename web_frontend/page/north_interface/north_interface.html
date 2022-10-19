@@ -13,11 +13,11 @@
 <div class="north_main" transition="north_main">
     <div class="tab-left">
         <div class="tab-left-list">
-            <div v-for="tab in tabList.list">
-                <div @click="toTab($index)" class="tab-left-item"
+            <!-- <div v-for="tab in tabList.list"> -->
+                <div v-for="tab in tabList.list" @click="toTab($index)" class="tab-left-item"
                      :class="{'tab-left-item-current': tabList.current == $index}"><span>{{ tab.name }}</span>
                 </div>
-            </div>
+            <!-- </div> -->
         </div>
         <div class="tab-contentBox">
             <div class="tab-contentBox-interface" v-if="tabList.current === 0">
@@ -74,6 +74,21 @@
                     </div>
                 </div>
             </div>
+            <!-- <div class="tab-contentBox-interface" v-if="tabList.current === 2">
+                <div class="tab-contentBox-interface-param"
+                     :class="{'tab-contentBox-interface-param-shadow': interfaceListSnmp.current == $index}"
+                     @click="checkInterfaceSnmp($index)">
+                    <div class="snmp-toggle-box">
+                        <p class="snmp-toggle-content">
+                            <span>{{'启用IEC61850'}}：</span>
+                            <div class="toggle-checkbox">
+                                <input type="checkbox" id="IECToggle" v-model="snmpToggle">
+                                <label for="snmpToggle" @click="enableSnmp(snmpToggle)"></label>
+                            </div>
+                        </p>
+                    </div>
+                </div>
+            </div> -->
             <div class="tab-contentBox-add-interface" v-show="addInterfaceShow">
                 <div class="tab-contentBox-add-interface-middle">
                     <i class="tab-contentBox-add-interface-butt fa fa-plus-circle fa-2x" @click="addNewInterface"></i><br>
