@@ -206,7 +206,7 @@ void getDeviceInfoHandler(const HttpConnPtr &con) {
   if (devices.size() > 0) {
     S_Device &device = devices.front();
     dataObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId);
-    dataObj.Set(XwebLabel::DEVICE_ID, device.m_sResourceId);
+    dataObj.Set(XwebLabel::DEVICE_ID, device.m_sDeviceId);
     dataObj.Set(XwebLabel::DEVICE_TYPE, device.m_sDeviceType);
     dataObj.Set(XwebLabel::NAME, device.m_sName);
     dataObj.Set(XwebLabel::PROTOCOL, device.m_sProtocol);

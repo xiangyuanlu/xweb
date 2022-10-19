@@ -573,11 +573,11 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
 
   std::vector<string> vctUri = String::Split(req.uri, "/");
   string uri = "/" + vctUri[vctUri.size() - 1];
-  //下载文件
-  if (uri == "/export") {
-    resp.headers["Content-Type"] = "application/octet-stream;charset=UTF-8";
-    resp.headers["Content-Disposition"] = "attachment";
-  }
+  // //下载文件
+  // if (uri == "/export") {
+  //   resp.headers["Content-Type"] = "application/octet-stream;charset=UTF-8";
+  //   resp.headers["Content-Disposition"] = "attachment";
+  // }
   //增加特殊接口处理，/task/command 接口不能只传/最后一个信息
   int vSize = vctUri.size();
   if (req.uri.find("/task/command") != string::npos ||

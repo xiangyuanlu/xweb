@@ -22,10 +22,49 @@ using namespace Poco::Data::Keywords;
 using Poco::Data::Session;
 
 // 0:成功 大于1：该index冲突 -1：其他错误
+int CmdbManager::uniqueCheckInDB(const std::vector<std::string> &values,
+                                 const std::string &field,
+                                 const std::string &table) {
+  // int CmdbManager::deviceIdCheckInDB(const std::vector<std::string> &values)
+  // {
+  try {
+    Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
+      Errorf("uniqueCheckInDB session connect timeout");
+      return -1;
+    }
+    session.setConnectionTimeout(5);
+    if (!session.isConnected()) {
+      Errorf("uniqueCheckInDB session is not connect");
+      return -1;
+    }
+    std::vector<std::string> temps;
+    for (int i = 0, n = values.size(); i < n; ++i) {
+      auto val = values[i];
+      // auto sql = "SELECT " + field + " FROM " + table + " WHERE " + field +
+      //            "=? AND deleted = 0;";
+      // session << sql, use(val), into(temps), now;
+      //"SELECT device_id FROM devices WHERE device_id=? AND deleted = 0;",
+      session
+          << "SELECT device_id FROM devices WHERE device_id=? AND deleted = 0;",
+          use(val), into(temps), now;
+      if (!temps.empty()) return i + 1;
+    }
+  } catch (const std::exception &e) {
+    Errorf("uniqueCheckInDB fail: %s", e.what());
+    return -1;
+  }
+
+  return 0;
+}
+
+// TODO将上一次deleted=1、含有最大id的记录删除
 int CmdbManager::askDevicesWithDeviceID(
-    const std::list<std::string> &device_ids, std::list<S_Device> &devices) {
-  //检查device_ids是否与已有数据冲突，若冲突则报位置错误，全部不冲突才申请数据库
-  Infof("askDevicesWithDeviceID start");
+    const std::vector<std::string> &device_ids, std::list<S_Device> &devices) {
+  // int res = deviceIdCheckInDB(device_ids);
+  int res = uniqueCheckInDB(device_ids, "device_id");
+  // Errorf("uniqueCheckInDB res: %d", res);
+  if (res != 0) return res;
   try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
     if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
@@ -37,19 +76,11 @@ int CmdbManager::askDevicesWithDeviceID(
       Errorf("askDevicesWithDeviceID session is not connect");
       return -1;
     }
-    std::vector<std::string> deviceIdTemps;
-    int index = 0;
-    for (auto device_id : device_ids) {
-      index++;
-      session << "SELECT device_id FROM devices WHERE device_id=?;",
-          use(device_id), into(deviceIdTemps), now;
-      if (!deviceIdTemps.empty()) return index;  //有一个冲突就放弃添加数据库
-    }
     session << "begin transaction", now;
-    for (auto device_id : device_ids) {
+    for (int i = 0, n = device_ids.size(); i < n; ++i) {
       S_Device device;
       device.m_sName = "";
-      device.m_sDeviceId = device_id;
+      device.m_sDeviceId = device_ids[i];
       device.m_sDeviceType = "";
       device.m_iIsCollect = 0;  // 默认stop
       device.m_sProtocol = "";
@@ -60,7 +91,7 @@ int CmdbManager::askDevicesWithDeviceID(
       //先添加一个空行来获取一个自增的id，设deleted为1防止误用
       session << "INSERT INTO devices (deleted,device_id) VALUES(1,?); "
                  "SELECT LAST_INSERT_ROWID() FROM devices LIMIT 1;",
-          use(device_id), into(device.m_iId), now;
+          use(device.m_sDeviceId), into(device.m_iId), now;
       char buf[32];
       sprintf(buf, "0_%d", device.m_iId);
       device.m_sResourceId = buf;
@@ -255,7 +286,7 @@ bool CmdbManager::updateDevicesToDB(std::list<S_Device> &vctDevice) {
   return true;
 }
 
-//当该ID是最大ID时置deleted为yes,否则真正删除
+//当该ID是最大ID时保留id,否则真正删除
 bool CmdbManager::deleteDevicesInDB(std::list<S_Device> &devices) {
   try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
@@ -838,7 +869,7 @@ bool CmdbManager::NewDevices(const string &req_content,
                              CJsonObject &device_array, string &err_msg) {
   CJsonObject reqContentParser(req_content);
   int device_cnt = reqContentParser[XwebLabel::DEVICES].GetArraySize();
-  std::list<std::string> device_ids;
+  std::vector<std::string> device_ids;
   for (int i = 0; i < device_cnt; i++) {
     //获取resource_code
     string device_id = "";
@@ -904,6 +935,7 @@ bool CmdbManager::NewDevices(const string &req_content,
     {
       CJsonObject retAttrObj;
       retAttrObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId);
+      retAttrObj.Set(XwebLabel::DEVICE_ID, device.m_sDeviceId);
       retAttrObj.Set(XwebLabel::NAME, name);
       retAttrObj.Set(XwebLabel::DEVICE_TYPE, device_type);
       retAttrObj.Set(XwebLabel::TRANSFER, transfer);
@@ -1167,7 +1199,7 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
 }
 
 /* 更新设备信息：
- * step1: 解析出request内容中的resource id和attribute
+ * step1: 解析出request内容中的resource id,device_id和attribute
  * step2: 根据resource id寻找到对应的device
  * step3: 读取出device的attribute，将request中的attribute相关字段更新入device
  * step4: 更新数据库
@@ -1182,6 +1214,7 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
   //解析出每个device的attribute信息
   std::vector<S_Device> vctReqDevice;
   std::vector<string> vctResourceId;
+  std::vector<string> vctDeviceId;
   for (int i = 0; i < array_size; i++) {
     // update之前先检查即将使用的COM口是否已经被透传占用
     string transfer;
@@ -1212,6 +1245,11 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
       Errorf("UpdateDevices device %d not found resource id", i);
       return false;
     }
+    if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::DEVICE_ID,
+                                              device.m_sDeviceId)) {
+      Errorf("UpdateDevices device %d not found device id", i);
+      return false;
+    }
     if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::DEVICE_TYPE,
                                               device.m_sDeviceType)) {
       device.m_sDeviceType = "";
@@ -1238,7 +1276,15 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
     }
     device.m_iDeleted = 0;
     vctResourceId.push_back(device.m_sResourceId);
+    vctDeviceId.push_back(device.m_sDeviceId);
     vctReqDevice.push_back(device);
+  }
+  //校验device_id是否有冲突（ps：device_id一般只出现一次
+  // int res = deviceIdCheckInDB(vctDeviceId);
+  int res = uniqueCheckInDB(vctDeviceId, "device_id");
+  if (res != 0) {
+    err_msg = "设备编码 " + vctDeviceId[res - 1] + " 与其他设备冲突";
+    return false;
   }
 
   //先根据req的resource id列表，寻找到所有的设备列表
@@ -1254,6 +1300,9 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
     for (auto &device : oldDevices) {
       if (reqDevice.m_sResourceId ==
           device.m_sResourceId) {  //找到后，更新以下字段
+        if (reqDevice.m_sDeviceId.size() > 0) {
+          device.m_sDeviceId = reqDevice.m_sDeviceId;
+        }
         if (reqDevice.m_sName.size() > 0) {
           device.m_sName = reqDevice.m_sName;
         }
