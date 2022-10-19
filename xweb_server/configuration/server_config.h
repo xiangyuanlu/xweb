@@ -48,6 +48,8 @@ void passThroughHandler(const HttpConnPtr &con);
 
 /*------------------------------------device
  * configuration------------------------------------*/
+void defaultDeviceIDHandler(
+    const HttpConnPtr &con);  //获取即将新增设备的默认设备编码
 void newDeviceHandler(const HttpConnPtr &con);
 void deleteDeviceHandler(const HttpConnPtr &con);
 void updateDeviceHandler(const HttpConnPtr &con);
