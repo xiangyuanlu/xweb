@@ -130,5 +130,7 @@ void newWebBatchDeviceDisable(const HttpConnPtr &con);
 void newWebDeviceTest(const HttpConnPtr &con, std::string res_id);
 void newWebDeviceWatch(const HttpConnPtr &con, std::string res_id);
 void newWebDeviceProfile(const HttpConnPtr &con, std::string res_id);
-//-------------xweb新前端-------------------------//
+/*------------------------------------north
+ * configuration------------------------------------*/
+void northPageHandler(const HttpConnPtr &con);
 #endif
