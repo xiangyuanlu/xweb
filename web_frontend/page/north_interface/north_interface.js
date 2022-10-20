@@ -36,7 +36,7 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
     // ,{
     //     name: 'IEC61850北向',
     //     method: 3,
-    //     url: ""
+    //     url: "../north_interface_IEC61850/north_interface_IEC61850.html"
     // }
 ];
 
@@ -50,7 +50,7 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                 list: TAB_LIST
             },
             i18n: vars,
-            config_ui: null,    //config_ui.json
+            configInfo: null,    //config_ui.json
             allInterfaceList: [],   //所有的北向连接
             interfaceList: {
                 current: 0,
@@ -68,13 +68,14 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
             contentDetail:"",
             showMore: false,
             addInterfaceShow:true,
-            snmpToggle: false
+            snmpToggle: false,
+            IEC61850Toggle: false
         },
         // 加载效果实例
         methods: {
             //切换tab事件
             toTab: function toTab(index) {
-                console.log(index);
+                // console.log(index);
                 this.tabList.current = index;
                 this.addInterfaceShow = index === 0;
                 if (this.tabList.list[index].method == 1) {
@@ -84,7 +85,7 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                     })['catch'](function (error) {
                         getCatch(error);
                     });
-                } else {
+                } else if(this.tabList.list[index].method == 2){
                     // tab进入snmp
                     getInterfaceSnmp().then(function (data) {
                         ajax.get(ITEM_URL + data.ID + ':check').then(function(json) {
@@ -95,6 +96,8 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                     })['catch'](function (error) {
                         getCatch(error);
                     })
+                } else {
+                    setFrameSrc([],index);
                 }
             },
             checkInterface: function checkInterface(index) {
@@ -106,7 +109,7 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                 this.frameSrc = this.tabList.list[this.tabList.current].url;
             },
             enableSnmp: function enableSnmp(snmpToggle) {
-                if (vm.interfaceListSnmp[0].id) {
+                if (vm.interfaceListSnmp.list[0].id) {
                     var enable = !snmpToggle;
                     var payload = JSON.stringify({
                         guid: vm.interfaceListSnmp.list[0].id,
@@ -116,6 +119,7 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                         enable,
                         payload
                     }
+                    vm.loadingInstance.init();
                     $.ajax({
                         url: '/api/v2/configs/xbroker/xnorth/status',
                         type: 'post',
@@ -130,6 +134,7 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                             } else {
                                 simpleDialog.error(json.error_msg)
                             }
+                            vm.loadingInstance.stopLoading();
                         },
                         error: function error(error) {
                             if(enable){
@@ -139,9 +144,10 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                                 vm.snmpToggle = true;
                                 simpleDialog.error(vars.closeEnableFail);
                             }
-                            
+                            vm.loadingInstance.stopLoading();
                         }
                     })
+                   
                 }
             },
             deleteInterface: function deleteInterface(id, ip) {
@@ -266,10 +272,27 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                 }).catch(function(err){
 
                 });
-            }
+            },
+            // getConfigInfo: function getConfigInfo() {
+            //     //  获取congfig_ui配置
+            //     $.ajax({
+            //         url: '/api/v2/configs/north/north_page',
+            //         type: 'GET',
+            //         async: false,
+            //         timeout: 3000,
+            //         contentType: "*/*;charset=UTF-8",
+            //         success: function success(json) {
+            //             vm.configInfo = json;
+            //         },
+            //         error: function error(error) {
+            //             simpleDialog.error('获取config失败')
+            //         }
+            //     })
+            // }
         },
         ready: function ready() {
             var _this = this;
+            // this.getConfigInfo();
             getInterface().then(function (data) {
                 data = _this.formatJson(data);
                 vm.interfaceList.list = data;

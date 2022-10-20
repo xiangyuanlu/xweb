@@ -98,6 +98,10 @@
     user-select: none;
   }
   
+  .interface-param{
+    vertical-align: top;
+  }
+
   .break-point label, .timing-push label {
     display: inline-block;
     margin-right: 15px;

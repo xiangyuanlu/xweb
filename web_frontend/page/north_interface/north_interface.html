@@ -61,7 +61,7 @@
             </div>
             <div class="tab-contentBox-interface" v-if="tabList.current === 1">
                 <div class="tab-contentBox-interface-param"
-                     :class="{'tab-contentBox-interface-param-shadow': interfaceListSnmp.current == $index}"
+                     :class="{'tab-contentBox-interface-param-shadow': snmpToggle}"
                      @click="checkInterfaceSnmp($index)">
                     <div class="snmp-toggle-box">
                         <p class="snmp-toggle-content">
@@ -76,14 +76,14 @@
             </div>
             <!-- <div class="tab-contentBox-interface" v-if="tabList.current === 2">
                 <div class="tab-contentBox-interface-param"
-                     :class="{'tab-contentBox-interface-param-shadow': interfaceListSnmp.current == $index}"
+                     :class="{'tab-contentBox-interface-param-shadow': IEC61850Toggle}"
                      @click="checkInterfaceSnmp($index)">
                     <div class="snmp-toggle-box">
                         <p class="snmp-toggle-content">
                             <span>{{'启用IEC61850'}}：</span>
                             <div class="toggle-checkbox">
-                                <input type="checkbox" id="IECToggle" v-model="snmpToggle">
-                                <label for="snmpToggle" @click="enableSnmp(snmpToggle)"></label>
+                                <input type="checkbox" id="IECToggle" v-model="IEC61850Toggle">
+                                <label for="IECToggle" @click=""></label>
                             </div>
                         </p>
                     </div>
@@ -98,7 +98,7 @@
         </div>
     </div>
     <div class="tab-right">
-        <iframe :src="frameSrc" v-if="snmpToggle || tabList.current === 0"></iframe>
+        <iframe :src="frameSrc" v-if="(tabList.current === 1 && snmpToggle) || tabList.current === 0 || (tabList.current === 2 && IEC61850Toggle)"></iframe>
     </div>
     <div class="p-detail" v-show="showDetailErrorBox">
         <div class="p-detail-box">

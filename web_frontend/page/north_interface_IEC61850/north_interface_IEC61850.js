@@ -1,6 +1,6 @@
 'use strict';
 
-require(['i18n!page/north_interface_SNMP/nls/vars',
+require(['i18n!page/north_interface_IEC61850/nls/vars',
     'vue',
     'jquery',
     'validationEngineLang',
@@ -28,33 +28,12 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                 i18n: vars,
                 disabledButton: false,
                 interfaceInfo: {
-                    // method: "1",
                     target: "",
                     id: "",
                     name: "",
-                    guid: "",
-                    protocol: "",   // snmpV1、snmpV2或snmpV3
-                    breakPoint: 0,
-                    continueTime: 3,
-                    timingPush: 0,
-                    pushInterval: 15,
-                    snmpVersion: 'v2c', // snmp版本 1: v1, 2: v2c, 3: v3
-                    snmpPort: '161',
-                    readGroupWord: 'public',
-                    writeGroupWord: 'private',
-                    v3Info: {
-                        username: '',
-                        authProtocol: 0, //0:SHA 1:MD5
-                        authPassword: '',
-                        confirmAuthPassword: '',
-                        privateProtocol: 0, //0:AES 1:DES
-                        privatePassword: '',
-                        confirmPrivatePassword: ''
-                    },
-                    radioOID: 1,    //1:默认OID,-1:自定义OID
-                    uploadFile: null,   //上传自定义OID
-                    isStandard: true,
-                    // saveDate: 5
+                    port: '161',
+                    uploadFile: null,   //上传点表文件
+                    uploadModelFile: null //上传模型文件
                 },
                 showInformation: true, // 用于标识是否显示tab中的北向配置信息
                 allStates: {
@@ -70,7 +49,7 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
             },
             watch: {
                 interfaceInfo: function interfaceInfo() {
-                    interfaceInfo.snmpPort = interfaceInfo.snmpPort.replace(/\D/gi,'');
+                    interfaceInfo.port = interfaceInfo.port.replace(/\D/gi,'');
                 }
             },
             computed: {
@@ -82,24 +61,7 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
             },
 
             compiled: function compiled() {
-                getInterfaceInfo(this);
-                var info = env.PRODUCT;
-                var hardware = env.HARDWARE;
-                // if (info == "au") {
-                //     this.historyValueFlag = true;
-                //     this.historyPostType.choice = 1;
-                //     if (/rainbow/g.test(hardware)) {
-                //         this.rainbow = true;
-                //     }
-                // }
-                var self = this;
-                $(document).on('change', 'input[type="checkbox"]', function (ev) {
-                    if (ev.target.id && ev.target.id == "link_tree") {
-                        self.customDisabledButton = false;
-                    } else {
-                        self.disabledButton = false;
-                    }
-                });
+                // getInterfaceInfo(this);
             },
             methods: {
                 inputPort: function inputPort() {
@@ -186,7 +148,6 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                 }
             },
             ready: function ready() {
-                $("select[name=snmpVersion]").css("width","90%");
                 initValidation();
                 id = getQueryString("id");
                 ip = getQueryString("ip");
@@ -226,26 +187,7 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
 
             return reValue;
         }
-        //根据snmp版本返回相应的查询参数
-        function getSnmpVersion(v) {
-            switch(v) {
-                case 'v1':
-                    return 'snmpV1'
-                case 'v2c':
-                    return 'snmpV2'
-                case 'v3':
-                    return 'snmpV3'
-                case 'snmpV1':
-                    return 'v1'
-                case 'snmpV2':
-                    return 'v2c'
-                case 'snmpV3':
-                    return 'v3'
-                default:
-                    return ''
-            }
-        }
-        //根据protocol得到相对应的snmp北向配置
+        //根据protocol得到相对应的北向配置
         function getInterfaceInfo(vm) {
             $.ajax({
                 url: ITEM_URL,

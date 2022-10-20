@@ -2,8 +2,9 @@ define({
     'root': {
         "enable" : "启用",
         "ip" : "北向地址",
-        "port" : "南向端口",
+        "port" : "服务端口",
         "northPort":"端口",
+        "save": "保存",
         "systemName" : "系统名称",
         "breakPoint": "断点续传",
         "timingPush": "定时推送",
@@ -66,7 +67,8 @@ define({
         "defaultOID": "默认OID",
         "customOID": "使用自定义OID",
         "pointTableFileDownLoad": "点表文件下载",
-        "pointTableFileUpload": "点表文件上传",
+        "pointTableFileUpload": "上传点表文件",
+        "modelFileUpload": "上传模型文件",
         "download": "下载",
         "upload": "上传",
         "usernamePrompt": "请输入用户名",
@@ -82,12 +84,14 @@ define({
         "hasEmpty": "字符中间不能有空格",
         "passwordConfirm": "两次输入的密码不一致",
         "timeout": "请求超时",
+        "preview": "预览",
     },
     'en-us': {
         "enable" : "Enable",
         "ip" : "IP Address",
         "port" : "Northbound Port",
         "northPort":"Port",
+        "save": "Save",
         "systemName" : "System Name",
         "breakPoint": "Break Point",
         "timingPush": "Timing push",
@@ -150,7 +154,8 @@ define({
         "defaultOID": "Default OID",
         "customOID": "Use custom OID",
         "pointTableFileDownLoad": "Point Table File DownLoad",
-        "pointTableFileUpload": "Point Table File Upload",
+        "pointTableFileUpload": "Upload Point Table File",
+        "modelFileUpload": "Upload Model File",
         "download": "Download",
         "upload": "Upload",
         "usernamePrompt": "Please enter username",
@@ -165,6 +170,7 @@ define({
         "notCN": "Cannot be Chinese character",
         "hasEmpty": "No space between characters",
         "passwordConfirm": "The passwords entered twice are inconsistent",
-        "timeout": "Timeout"
+        "timeout": "Timeout",
+        "preview": "Preview"
     }
 });
