@@ -151,7 +151,7 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                     xhr.send();
                 },
                 uploadOID: function uploadOID() {
-                    console.log(this.$els.upload_oid);
+                    // console.log(this.$els.upload_oid);
                     this.$els.upload_oid.click();
                     this.$els.upload_oid.value = null;
                 },
@@ -256,14 +256,15 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                 success: function success(data) {
                     if (data && data.error_code === "00") {
                         var payload = "";
-                        var option = "";
+                        // var option = "";
                         vm.info.template_uri = "xbroker/xnorth/xnorth_xbt";
                         vm.interfaceInfo.id = data.configs[0].ID;
                         payload = data.configs[0].payload;
-                        option = payload.substring(payload.indexOf('"option"'),payload.indexOf('}",')+3);
-                        payload = payload.replace(option,"");
+                        // option = payload.substring(payload.indexOf('"option"'),payload.indexOf('}",')+3);
+                        // payload = payload.replace(option,"");
                         var payloadObj = JSON.parse(payload);
-                        var optionObj = JSON.parse(JSON.parse(option.substring(option.indexOf('"{'),option.indexOf('}"')+2)));
+                        // var optionObj = JSON.parse(JSON.parse(option.substring(option.indexOf('"{'),option.indexOf('}"')+2)));
+                        var optionObj = JSON.parse(payloadObj.option);
                         vm.interfaceInfo.name = payloadObj.name;
                         vm.interfaceInfo.snmpVersion = getSnmpVersion(payloadObj.protocol);
                         vm.interfaceInfo.snmpPort = optionObj.port;
