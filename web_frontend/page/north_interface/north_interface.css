@@ -34,12 +34,11 @@ body {
   font-size: 14px; }
 .tab-left-item {
   height: 50px;
-  float: left;
   position: relative;
   display: inline-block;
   min-width: 120px;
-  /*text-align: center;*/
-  padding-left: 20px;
+  text-align: center;
+  /* padding-left: 20px; */
   text-decoration: none;
   cursor: pointer; }
 .tab-left-item::before {
@@ -79,7 +78,8 @@ body {
 .tab-left-list {
   border-bottom: 1px solid #a7b9c7;
   height: 50px;
-  font-weight: bolder; }
+  font-weight: bolder; 
+  white-space: nowrap;}
 
 .systemName {
   display: inline-block;

@@ -231,7 +231,7 @@ int XWebServer::ServerBind(int port) {
 
   // 转发北向接口
   streamRedirect("/api/v2/configs/xbroker/", globalCfg.at("addr_xnorth"));
-
+  server.onGet("/api/v2/configs/north/north_page", decorate(northPageHandler));
   //////////////////////////////
   // 直接使用json文件模拟接口
   server.onPost("/api/v2/cmdb/resources/items", authDecorate(itemsHandler));
