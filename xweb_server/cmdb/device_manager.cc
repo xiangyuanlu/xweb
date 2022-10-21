@@ -989,6 +989,18 @@ bool CmdbManager::NewDevices(const string &req_content,
     dataObj[XwebLabel::RESOURCE_ID].Add(device.m_sResourceId);
   }
   notifyToXboard(HTTP_POST, "/update", dataObj.ToString());
+  //发布资源,格式暂时沿用北向的
+  auto postResourceFunc = [=]() {
+    string resourceToken = "";
+    for (auto &device : devices) {
+      string tmp;
+      GetLocalResourceByDevice(device, tmp);
+      resourceToken += "\r\n" + tmp;
+    }
+    notifyToXboard(HTTP_POST, "/resource", resourceToken);
+  };
+  thread postResourceThread(postResourceFunc);
+  postResourceThread.detach();
 
   // POST To xbroker
   auto fn = [=]() {
@@ -1343,6 +1355,18 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
     dataObj[XwebLabel::RESOURCE_ID].Add(vctReqDevice[i].m_sResourceId);
   }
   notifyToXboard(HTTP_POST, "/update", dataObj.ToString());
+  //发布资源,格式暂时沿用北向的
+  auto postResourceFunc = [=]() {
+    string resourceToken = "";
+    for (auto &device : oldDevices) {
+      string tmp;
+      GetLocalResourceByDevice(device, tmp);
+      resourceToken += "\r\n" + tmp;
+    }
+    notifyToXboard(HTTP_POST, "/resource", resourceToken);
+  };
+  thread postResourceThread(postResourceFunc);
+  postResourceThread.detach();
 
   // POST To xbroker
   auto fn = [=]() {
