@@ -257,7 +257,7 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                 async: true,
                 processData: false,
                 success: function success(data) {
-                    if (data.configs && data.error_code === "00") {
+                    if (data.configs[0] && data.error_code === "00") {
                         var payload = "";
                         // var option = "";
                         vm.info.template_uri = "xbroker/xnorth/xnorth_xbt";
@@ -305,7 +305,7 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                     if (data && data.error_code == "00") {
                         SimpleDialog.success(vars.saveSuccess);
                         vm.disabledButton = true;
-
+                        getInterfaceInfo(vm);
                     } else {
                         parent.vm.renderDetailInfo({
                             main: vars.saveFail + '  ' + vars.reason + ": " + vars.errorMsg[data.code],
@@ -314,7 +314,6 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                         vm.disabledButton = false;
                     }
                     parent.vm.loadingInstance.stopLoading();
-                    getInterfaceInfo();
                 }, error: function error(_error3) {
                     vm.disabledButton = false;
                     parent.vm.loadingInstance.stopLoading();

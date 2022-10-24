@@ -392,13 +392,15 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                 processData: false,
                 timeout: 10000,
                 success: function success(data) {
-                    var payload = data.configs[0].payload;
-                    var option = payload.substring(payload.indexOf('"option"'),payload.indexOf('}",')+3);
-                    payload = payload.replace(option,"");
-                    var payloadObj = JSON.parse(payload);
-                    vm.interfaceListSnmp.list[0].id = data.configs[0].ID;
-                    vm.interfaceListSnmp.list[0].protocol = payloadObj.protocol;
-                    resolve(data.configs[0]);
+                    if (data.configs[0] && data.error_code === "00") {
+                        var payload = data.configs[0].payload;
+                        // var option = payload.substring(payload.indexOf('"option"'),payload.indexOf('}",')+3);
+                        // payload = payload.replace(option,"");
+                        var payloadObj = JSON.parse(payload);
+                        vm.interfaceListSnmp.list[0].id = data.configs[0].ID;
+                        vm.interfaceListSnmp.list[0].protocol = payloadObj.protocol;
+                        resolve(data.configs[0]);
+                    }
                 },
                 error: function error(_error,textStatus) {
                     if (textStatus == "timeout") {
