@@ -119,36 +119,40 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                     this.disabledButton = false;
                 },
                 downloadOID: function downloadOID() {
-                    //下载点表文件
-                    parent.vm.loadingInstance.init();
-                    var url = EXPORT_URL + getSnmpVersion(vm.interfaceInfo.snmpVersion) + '&table=' + (vm.interfaceInfo.radioOID === 1 ? 'default' : 'diy');
-                    var xhr = new XMLHttpRequest();
-                    xhr.open('GET',url, true);
-                    xhr.timeout = 10000;
-                    xhr.ontimeout = function () {
-                        SimpleDialog.error(vars.timeout);
-                    };
-                    xhr.responseType = 'blob';
-                    xhr.onload = function () {
-                        if(this.readyState === 4) {
-                            if(this.status === 200) {
-                                var blob = this.response;
-                                const blobUrl = window.URL.createObjectURL(blob);
-                                var filename = 'metric_map.xlsx'
-                                const a  = document.createElement('a');
-                                a.href = blobUrl;
-                                a.style.display = 'none';
-                                a.setAttribute('download',filename);
-                                document.body.appendChild(a);
-                                a.click();
-                                a.remove();
-                                parent.vm.loadingInstance.stopLoading();
-                            } else {
-                                SimpleDialog.error(vars.downloadFail + this.status)
+                    if (vm.interfaceInfo.id) {
+                        //下载点表文件
+                        parent.vm.loadingInstance.init();
+                        var url = EXPORT_URL + getSnmpVersion(vm.interfaceInfo.snmpVersion) + '&table=' + (vm.interfaceInfo.radioOID === 1 ? 'default' : 'diy');
+                        var xhr = new XMLHttpRequest();
+                        xhr.open('GET',url, true);
+                        xhr.timeout = 10000;
+                        xhr.ontimeout = function () {
+                            SimpleDialog.error(vars.timeout);
+                            parent.vm.loadingInstance.stopLoading();
+                        };
+                        xhr.responseType = 'blob';
+                        xhr.onload = function () {
+                            if(this.readyState === 4) {
+                                if(this.status === 200) {
+                                    var blob = this.response;
+                                    const blobUrl = window.URL.createObjectURL(blob);
+                                    var filename = 'metric_map.xlsx'
+                                    const a  = document.createElement('a');
+                                    a.href = blobUrl;
+                                    a.style.display = 'none';
+                                    a.setAttribute('download',filename);
+                                    document.body.appendChild(a);
+                                    a.click();
+                                    a.remove();
+                                    parent.vm.loadingInstance.stopLoading();
+                                } else {
+                                    SimpleDialog.error(vars.downloadFail + this.status);
+                                    parent.vm.loadingInstance.stopLoading();
+                                }
                             }
                         }
+                        xhr.send();
                     }
-                    xhr.send();
                 },
                 uploadOID: function uploadOID() {
                     // console.log(this.$els.upload_oid);
@@ -156,7 +160,6 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                     this.$els.upload_oid.value = null;
                 },
                 fileChange: function fileChange(e) {
-                    debugger
                     parent.vm.loadingInstance.init();
                     this.interfaceInfo.uploadFile = e.target.files[0];
                     var reader = new FileReader();
@@ -254,7 +257,7 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                 async: true,
                 processData: false,
                 success: function success(data) {
-                    if (data && data.error_code === "00") {
+                    if (data.configs && data.error_code === "00") {
                         var payload = "";
                         // var option = "";
                         vm.info.template_uri = "xbroker/xnorth/xnorth_xbt";
@@ -311,6 +314,7 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                         vm.disabledButton = false;
                     }
                     parent.vm.loadingInstance.stopLoading();
+                    getInterfaceInfo();
                 }, error: function error(_error3) {
                     vm.disabledButton = false;
                     parent.vm.loadingInstance.stopLoading();

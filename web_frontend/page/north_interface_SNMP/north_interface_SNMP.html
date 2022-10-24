@@ -225,7 +225,7 @@
         <p>
           <label class="interface-param-name">{{i18n.pointTableFileDownLoad}}:</label
           ><span class="interface-param">
-            <button @click="downloadOID">
+            <button @click="downloadOID" :style="interfaceInfo.id ? '' : 'cursor: not-allowed' ">
               <img
                 src="../../images/shortcut/download.svg"
                 width="20"
