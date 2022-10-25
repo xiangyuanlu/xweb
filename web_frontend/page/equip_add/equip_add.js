@@ -206,8 +206,10 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                             for (var i = 0; i < _this6.numberInfo.select; i++) {
                                 _this6.deviceInfo.list[i] = DeviceItem(defaultObj);
                             }
-                            _this6.getResourceId();
-                            _this6.initDetailInfo();
+                            // setTimeout(function() {
+                                _this6.getResourceId();
+                            // },0);
+                            // _this6.initDetailInfo();
                         }
                     } else {
                         simpleDialog.error(json.error_msg);
@@ -227,6 +229,7 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                             json.data.device_ids.forEach(function(item,index) {
                                 _this.deviceInfo.list[index].device_id = item;
                             })
+                            _this.initDetailInfo();
                         }
                     } else {
                         simpleDialog.error(json.error_msg);
