@@ -130,11 +130,14 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                         data: JSON.stringify(data),
                         success: function success(json) {
                             if(json.error_code === '00') {
-                                simpleDialog.success(enable ? vars.enable : vars.closeEnable);
+                                setTimeout(function() {
+                                    simpleDialog.success(enable ? vars.enable : vars.closeEnable);
+                                    vm.loadingInstance.stopLoading();
+                                },1000);
                             } else {
-                                simpleDialog.error(json.error_msg)
+                                simpleDialog.error(json.error_msg);
+                                vm.loadingInstance.stopLoading();
                             }
-                            vm.loadingInstance.stopLoading();
                         },
                         error: function error(error) {
                             if(enable){
