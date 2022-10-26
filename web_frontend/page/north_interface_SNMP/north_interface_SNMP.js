@@ -122,7 +122,7 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                     if (vm.interfaceInfo.id) {
                         //下载点表文件
                         parent.vm.loadingInstance.init();
-                        var url = EXPORT_URL + getSnmpVersion(vm.interfaceInfo.snmpVersion) + '&table=' + (vm.interfaceInfo.radioOID === 1 ? 'default' : 'diy');
+                        var url = EXPORT_URL + getSnmpVersion(vm.interfaceInfo.snmpVersion) + '&table=' + (+vm.interfaceInfo.radioOID === 1 ? 'default' : 'diy');
                         var xhr = new XMLHttpRequest();
                         xhr.open('GET',url, true);
                         xhr.timeout = 10000;
