@@ -223,7 +223,10 @@ class CmdbManager {
  private:
   /*------------------------------------设备相关--------------------------------------------*/
   int uniqueCheckInDB(const std::vector<std::string> &values,
-                      const std::string &filed,
+                      const std::string &field,
+                      const std::string &table = "devices");
+  int uniqueCheckInDB(const std::vector<S_Device> &devices,
+                      const std::string &field,
                       const std::string &table = "devices");
   //检查device_id并申请数据库空间,错误时返回index
   int askDevicesWithDeviceID(const std::vector<std::string> &device_ids,

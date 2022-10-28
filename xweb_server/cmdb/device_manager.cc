@@ -41,13 +41,44 @@ int CmdbManager::uniqueCheckInDB(const std::vector<std::string> &values,
     std::vector<std::string> temps;
     for (int i = 0, n = values.size(); i < n; ++i) {
       auto val = values[i];
-      // auto sql = "SELECT " + field + " FROM " + table + " WHERE " + field +
-      //            "=? AND deleted = 0;";
-      // session << sql, use(val), into(temps), now;
-      //"SELECT device_id FROM devices WHERE device_id=? AND deleted = 0;",
-      session
-          << "SELECT device_id FROM devices WHERE device_id=? AND deleted = 0;",
-          use(val), into(temps), now;
+      auto sql =
+          "SELECT " + field + " FROM " + table + " WHERE " + field + "=?;";
+      session << sql, use(val), into(temps), now;
+      // session
+      //     << "SELECT device_id FROM devices WHERE device_id=? AND deleted =
+      //     0;", use(val), into(temps), now;
+      if (!temps.empty()) return i + 1;
+    }
+  } catch (const std::exception &e) {
+    Errorf("uniqueCheckInDB fail: %s", e.what());
+    return -1;
+  }
+
+  return 0;
+}
+
+// 0:成功 大于1：该index冲突 -1：其他错误
+int CmdbManager::uniqueCheckInDB(const std::vector<S_Device> &devices,
+                                 const std::string &field,
+                                 const std::string &table) {
+  try {
+    Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
+      Errorf("uniqueCheckInDB session connect timeout");
+      return -1;
+    }
+    session.setConnectionTimeout(5);
+    if (!session.isConnected()) {
+      Errorf("uniqueCheckInDB session is not connect");
+      return -1;
+    }
+    std::vector<std::string> temps;
+    for (int i = 0, n = devices.size(); i < n; ++i) {
+      auto device_id = devices[i].m_sDeviceId;
+      auto resource_id = devices[i].m_sResourceId;
+      auto sql = "SELECT " + field + " FROM " + table + " WHERE " + field +
+                 "=? AND resource_id IS NOT ?;";
+      session << sql, use(device_id), use(resource_id), into(temps), now;
       if (!temps.empty()) return i + 1;
     }
   } catch (const std::exception &e) {
@@ -105,108 +136,6 @@ int CmdbManager::askDevicesWithDeviceID(
 
   return 0;
 }
-
-// bool CmdbManager::newID(int n, std::list<S_ID> &idPairs) {
-//   std::list<int> ids;
-//   if (!askForDbIdList(n, ids)) {
-//     return false;
-//   }
-
-//   for (auto &id : ids) {
-//     S_ID idPair;
-//     idPair.id = id;
-//     char buf[32];
-//     sprintf(buf, "0_%d", id);
-//     idPair.resource_id = buf;
-//     idPairs.push_back(idPair);
-//   }
-
-//   return true;
-// }
-
-// // askForDbIdList
-// //
-// 向数据库申请存储空间reqDeviceCnt，先查找已delete的，重新利用，如果不够再申请
-// bool CmdbManager::askForDbIdList(int reqDeviceCnt, std::list<int> &ids) {
-//   Infof("askForDbIdList start");
-//   try {
-//     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
-//     if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
-//       Errorf("askForDbIdList session connect timeout");
-//       return false;
-//     }
-//     session.setConnectionTimeout(5);
-//     if (!session.isConnected()) {
-//       Errorf("askForDbIdList session is not connect");
-//       return false;
-//     }
-
-//     // 先查找reqDeviceCnt个被删除的ID
-//     // session << "SELECT id FROM devices WHERE deleted=1 ORDER BY id ASC
-//     limit
-//     // ?",
-//     //     use(reqDeviceCnt), into(ids), now;
-//     // //查找到的delete个数少于要求的存储空间，需要再向数据库申请新的id
-//     // std::vector<int> id_;
-//     // session << "begin transaction", now;
-//     // for (; ids.size() < reqDeviceCnt;) {
-//     //   session << "INSERT INTO devices (deleted) VALUES(1); SELECT "
-//     //              "LAST_INSERT_ROWID() FROM devices LIMIT 1;",
-//     //       into(id_), now;
-//     //   if (id_.size() == 1) {
-//     //     ids.push_back(id_[0]);
-//     //   }
-//     // }
-//     // session << "commit transaction", now;
-//     std::vector<int> idTemps;
-//     session << "begin transaction", now;
-//     for (; ids.size() < reqDeviceCnt;) {
-//       //先添加一个空行来获取一个自增的id，设deleted为1防止误用
-//       session << "INSERT INTO devices (deleted) VALUES(1); SELECT "
-//                  "LAST_INSERT_ROWID() FROM devices LIMIT 1;",
-//           into(idTemps), now;
-//       if (idTemps.size() == 1) {
-//         ids.push_back(idTemps[0]);
-//       }
-//     }
-//     session << "commit transaction", now;
-//   } catch (const std::exception &e) {
-//     Errorf("askForDbIdList fail: %s", e.what());
-//     return false;
-//   }
-
-//   return true;
-// }
-
-// // askForDbDeviceList 向数据库申请空间，并初始化设备
-// bool CmdbManager::askForDbDeviceList(int reqDeviceCnt,
-//                                      std::list<S_Device> &devices) {
-//   std::list<int> ids;
-//   auto err = askForDbIdList(reqDeviceCnt, ids);
-//   if (err != true) {
-//     return err;
-//   }
-
-//   for (auto &id : ids) {
-//     S_Device device;
-//     device.m_iId = id;
-//     char buf[32];
-//     sprintf(buf, "0_%d", id);
-//     device.m_sName = "";
-//     device.m_sResourceId = buf;
-//     device.m_sDeviceType = "";
-//     device.m_iIsCollect = 0;  // 默认stop
-//     device.m_sProtocol = "";
-//     device.m_sTransfer = "";
-//     device.m_sAttributes = "{}";
-//     device.m_iVersion = 0;
-//     device.m_iDeleted = DELETED_YES;  //默认YES
-//     devices.push_back(device);
-//   }
-
-//   malloc_trim(0);
-//   return true;
-// }
 
 bool CmdbManager::GetDefaultDeviceID(int size,
                                      std::list<std::string> &device_ids) {
@@ -286,7 +215,7 @@ bool CmdbManager::updateDevicesToDB(std::list<S_Device> &vctDevice) {
   return true;
 }
 
-//当该ID是最大ID时保留id,否则真正删除
+//当该ID是最大ID时保留id,删除以前被置删除位为1的记录,否则直接删除
 bool CmdbManager::deleteDevicesInDB(std::list<S_Device> &devices) {
   try {
     Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
@@ -306,16 +235,10 @@ bool CmdbManager::deleteDevicesInDB(std::list<S_Device> &devices) {
       session << "SELECT id FROM devices WHERE id > ? limit 1",
           use(device.m_iId), into(largeID), now;
       if (largeID.empty()) {
-        device.m_sTransfer =
-            String::Replace(device.m_sTransfer, "COM", "/dev/ttyS");
-        session << "REPLACE INTO devices (id, name, resource_id, device_id, "
-                   "device_type, is_collect, protocol, transfer, attributes, "
-                   "version, deleted) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            use(device.m_iId), use(device.m_sName), use(device.m_sResourceId),
-            use(device.m_sDeviceId), use(device.m_sDeviceType),
-            use(device.m_iIsCollect), use(device.m_sProtocol),
-            use(device.m_sTransfer), use(device.m_sAttributes),
-            use(device.m_iVersion), use(device.m_iDeleted), now;
+        session << "DELETE FROM devices WHERE deleted=1 AND id <?",
+            use(device.m_iId), now;
+        session << "REPLACE INTO devices (id) VALUES(?)", use(device.m_iId),
+            now;
       } else {
         session << "DELETE FROM devices WHERE id = ?", use(device.m_iId), now;
       }
@@ -908,9 +831,9 @@ bool CmdbManager::NewDevices(const string &req_content,
     if (errIndex == -1) {
       err_msg = "获取数据库失败";
     } else {
-      char msg[32];
-      sprintf(msg, "创建的%d号设备编码冲突", errIndex);
-      err_msg = msg;
+      err_msg = "此次创建的" + std::to_string(errIndex) +
+                "号设备的设备编码: " + device_ids[errIndex - 1] +
+                " 与其他设备冲突";
     }
     return false;
   }
@@ -1291,11 +1214,11 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
     vctDeviceId.push_back(device.m_sDeviceId);
     vctReqDevice.push_back(device);
   }
-  //校验device_id是否有冲突（ps：device_id一般只出现一次
-  // int res = deviceIdCheckInDB(vctDeviceId);
-  int res = uniqueCheckInDB(vctDeviceId, "device_id");
+
+  int res = uniqueCheckInDB(vctReqDevice, "device_id");
   if (res != 0) {
-    err_msg = "设备编码 " + vctDeviceId[res - 1] + " 与其他设备冲突";
+    err_msg = res > 0 ? "设备编码 " + vctDeviceId[res - 1] + " 与其他设备冲突"
+                      : "校验设备编码失败";
     return false;
   }
 
@@ -1346,7 +1269,13 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
     }
   }
   //将新的设备列表更新到数据库中
-  updateDevicesToDB(oldDevices);
+  //依靠设备编码的唯一性在数据库中解决冲突(PS:这里原本对更新结果没有任何判断2022-10-28
+  bool updateFlag = updateDevicesToDB(oldDevices);
+  if (!updateFlag) {
+    err_msg = "更新设备信息失败，请确保设备编码唯一";
+    // err_msg = "更新设备信息失败";
+    return false;
+  }
 
   //通知采集模块
   CJsonObject dataObj;
