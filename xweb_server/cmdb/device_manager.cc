@@ -956,7 +956,7 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
       break;
     }
     //新请求为双网tcp，无论现有是tcp或者com，都直接覆盖
-    if (mapReqTransfer["transfer"] == "doubleTcpTransfer") {
+    if (mapReqTransfer["transfer"] == "DoubleTcpTransfer") {
       Errorf("new transfer is Tcp, write direct");
       oldDevice.m_sTransfer = reqDevice.m_sTransfer;
       break;
