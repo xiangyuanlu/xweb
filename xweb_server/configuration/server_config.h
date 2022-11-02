@@ -75,6 +75,9 @@ void getSpotStatusValuesHandler(
 void spotCtrlHandler(const HttpConnPtr &con);
 void deviceConnectionTestHandler(const HttpConnPtr &con);
 void getLocalResourcesHandler(const HttpConnPtr &con);
+//获取cmdb中所有设备和测点信息
+//本质上和上面这个接口作用相同,结果是未展开的,效率更高
+void getCMDBResourcesHandler(const HttpConnPtr &con);
 void xnorthRefreshHandler(const HttpConnPtr &con);
 void deviceCountHandler(const HttpConnPtr &con);
 void spotCountHandler(const HttpConnPtr &con);

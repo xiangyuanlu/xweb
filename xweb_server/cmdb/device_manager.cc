@@ -1674,43 +1674,45 @@ bool CmdbManager::GetLocalResourceDataByDevice(const S_Device &device,
 }
 
 // GetLocalResource 提取所有设备信息及相关测点信息，组合成北向需要的格式
-// bool CmdbManager::GetLocalResource(string &result, bool isAsync, string
-// token) {
-//   if (!isAsync) {
-//     std::list<S_Device> devices;
-//     if (!GetDeviceList(devices)) {
-//       Errorf("CmdbManager::GetLocalResource GetDeviceList fail");
-//       return false;
-//     }
-//     Infof("GetLocalResource size:%d", devices.size());
-//     for (auto &device : devices) {
-//       string tmp;
-//       GetLocalResourceByDevice(device, tmp);
-//       result += "\r\n" + tmp;
-//     }
-//   } else {
-//     auto fn = [=]() {
-//       std::list<S_Device> devices;
-//       if (GetDeviceList(devices) != true) {
-//         Errorf("CmdbManager::GetLocalResource GetDeviceList fail");
-//         return false;
-//       }
-//       std::lock_guard<std::mutex> lock(m_mt);
-//       int msgSize = 0;
-//       for (auto &device : devices) {
-//         WriteDeviceAndSpot(device, msgSize, token);
-//       }
-//       //发送Resource结束标志
-//       Infof("=====>send EOF, msgSize:%d, token:%s", msgSize, token);
-//       writeXnorthShm("@EOF" + to_string(msgSize), token);
-//     };
-//     thread t1(fn);
-//     t1.detach();
-//     result += "\r\n";
-//   }
-//   return true;
-// }
+//一次性获取全量资源并通过接口返回时占用内存大且耗时,建议使用下面那个函数(22-11-2)
 bool CmdbManager::GetLocalResource(string &result, bool isAsync, string token) {
+  if (!isAsync) {
+    std::list<S_Device> devices;
+    if (!GetDeviceList(devices)) {
+      Errorf("CmdbManager::GetLocalResource GetDeviceList fail");
+      return false;
+    }
+    Infof("GetLocalResource size:%d", devices.size());
+    for (auto &device : devices) {
+      string tmp;
+      GetLocalResourceByDevice(device, tmp);
+      result += "\r\n" + tmp;
+    }
+  } else {
+    auto fn = [=]() {
+      std::list<S_Device> devices;
+      if (GetDeviceList(devices) != true) {
+        Errorf("CmdbManager::GetLocalResource GetDeviceList fail");
+        return false;
+      }
+      std::lock_guard<std::mutex> lock(m_mt);
+      int msgSize = 0;
+      for (auto &device : devices) {
+        WriteDeviceAndSpot(device, msgSize, token);
+      }
+      //发送Resource结束标志
+      Infof("=====>send EOF, msgSize:%d, token:%s", msgSize, token);
+      writeXnorthShm("@EOF" + to_string(msgSize), token);
+    };
+    thread t1(fn);
+    t1.detach();
+    result += "\r\n";
+  }
+  return true;
+}
+
+//获取加载的所有设备和测点资源,测点不展开,result为类二维的json字符串
+bool CmdbManager::GetLocalResource(string &result) {
   std::list<S_Device> devices;
   if (!GetDeviceList(devices)) {
     Errorf("CmdbManager::GetLocalResource GetDeviceList fail");
@@ -1722,12 +1724,14 @@ bool CmdbManager::GetLocalResource(string &result, bool isAsync, string token) {
   /*
   resObj:
   {
-    "2.1.1.1.1.1.1":[
+    [
       {
         "data":[
           {spot1},
           {spot2}
-        ]
+        ],
+        "device_type":"x.x.x.x.x",
+        "spots_count":2
       },
       {
         device1
@@ -1736,12 +1740,14 @@ bool CmdbManager::GetLocalResource(string &result, bool isAsync, string token) {
         device2
       }
     ],
-    "2.1.1.1.1.1.2":[
+    [
       {
         "data":[
           {spot1},
           {spot2}
-        ]
+        ],
+        "device_type":"x.x.x.x.x",
+        "spots_count":2
       },
       {
         device3
@@ -1783,8 +1789,6 @@ bool CmdbManager::GetLocalResource(string &result, bool isAsync, string token) {
     deviceResourceObj.Set(XwebLabel::ATTRIBUTES,
                           CJsonObject(it->m_sAttributes));
     deviceArrayObj.Add(deviceResourceObj);
-    // Infof("GetLocalResourceByDevice, m_sDeviceId:",
-    // it->m_sDeviceId.c_str());
     ++it;
     if (it == devices.end() || deviceType != it->m_sDeviceType) {
       //该类设备已经全部结束,添加到结果中
@@ -1792,7 +1796,6 @@ bool CmdbManager::GetLocalResource(string &result, bool isAsync, string token) {
     }
   }
   result = resObj.ToString();
-  Errorf(result.c_str());
   return true;
 }
 

@@ -150,6 +150,8 @@ class CmdbManager {
 
   bool GetLocalResource(string &result, bool isAsync, string token = "");
 
+  bool GetLocalResource(string &result);
+
   bool GetReadSpotCntByDeviceTypeFromDriverTable(
       std::map<string, int> &readSpotCnts);
 

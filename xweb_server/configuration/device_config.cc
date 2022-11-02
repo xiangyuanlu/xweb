@@ -667,6 +667,15 @@ void getLocalResourcesHandler(const HttpConnPtr &con) {
   con.getResponse().body = Slice(retString);
 }
 
+void getCMDBResourcesHandler(const HttpConnPtr &con) {
+  string retString;
+  if (!CmdbManager::Instance()->GetLocalResource(retString)) {
+    con.getResponse().body = Slice("");
+    return;
+  }
+  con.getResponse().body = Slice(retString);
+}
+
 void deviceCountHandler(const HttpConnPtr &con) {
   CJsonObject respObj;
   int deviceCnt = 0;
