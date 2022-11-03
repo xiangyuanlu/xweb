@@ -204,7 +204,7 @@ class CmdbManager {
   bool DelProtocolsJsonFile(const string &protoFileName,
                             const string &protoName);
 
-  bool RemoveProtoFile(const string &protoFilePath, string &protoName);
+  // bool RemoveProtoFile(const string &protoFilePath, string &protoName);
 
   bool ReadProtoFile(const string &protoFilePath, const string &fileName,
                      std::list<S_Proto> &protocols);

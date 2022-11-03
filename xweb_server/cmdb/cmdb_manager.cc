@@ -268,7 +268,6 @@ void CmdbManager::UpgradeProtocolFiles() {
   // config_ui中的协议参数数组
   auto &protocolArrayObj =
       configUIObj[XwebLabel::GROUPS][0][XwebLabel::DIALOGS];
-  if (!protocolArrayObj.IsArray()) return;
   //需要升级的协议文件
   std::vector<string> fileNames;
   Dir::ScanDir(globalCfg["dir_protocol"], fileNames);
@@ -288,7 +287,15 @@ void CmdbManager::UpgradeProtocolFiles() {
     }
     string protocolName, tempName;
     string targetDir = fileName.substr(0, suffixPos);
-    Shell::ExecCmdWithoutResult("mkdir " + targetDir);
+    //如果有.lua文件,先拷贝再移动防止无法创建文件夹 xxx.lua xxx.lua.json
+    if (targetDir.find(".lua") != string::npos && File::Exist(targetDir)) {
+      Shell::ExecCmdWithoutResult("mv " + targetDir + " " + targetDir + ".bak");
+      Shell::ExecCmdWithoutResult("mkdir " + targetDir);
+      Shell::ExecCmdWithoutResult("mv " + targetDir + ".bak" + " " + targetDir +
+                                  "/main.gen.lua");
+    } else {
+      Shell::ExecCmdWithoutResult("mkdir " + targetDir);
+    }
     if (!protocolFileObj.Get(XwebLabel::PROTOCOL, protocolName)) return;
     CJsonObject newProtocolFileObj;
     //查找config_ui中是否配置了该协议参数
@@ -314,14 +321,6 @@ void CmdbManager::UpgradeProtocolFiles() {
                fileName.c_str());
       }
       newProtocolFileObj.SaveFile(targetDir + "/alp-driver.json");
-      //移动驱动脚本
-      auto luaFile = targetDir + ".lua";
-      if (File::Exist(luaFile)) {
-        Shell::ExecCmdWithoutResult("cp " + luaFile + " " + targetDir +
-                                    "/main.gen.lua");
-        // Shell::ExecCmdWithoutResult("mv " + luaFile + " " + targetDir +
-        //                             "/main.gen.lua");
-      }
       //删除原来的协议文件
       // Shell::ExecCmdWithoutResult("rm " + fileName);
     } catch (const std::exception &e) {
@@ -348,20 +347,28 @@ bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj,
   if (!rebuildProtocolJson(protoFileObj, alpObj)) return false;
   // uischema
   CJsonObject ui_schema;
-  string temp;
   ui_schema.Add("type", "object");
-  configParamsObj.Get("title", temp);
-  ui_schema.Add("title", temp);
+  ui_schema.Add("title", "协议参数");
+  ui_schema.AddEmptySubArray("required");
   ui_schema.AddEmptySubObject("properties");
   auto &paramArrayObj = configParamsObj["params"];
+  string temp;
   for (int i = 0, n = paramArrayObj.GetArraySize(); i < n; ++i) {
     // Errorf("CmdbManager::rebuildProtocolJson parse params");
     auto &paramObj = paramArrayObj[i];
-    paramObj.Get("value_type", temp);
     string key;
     paramObj.Get("key", key);
     ui_schema["properties"].AddEmptySubObject(key);
-    if (temp == "map") {
+    //基础属性
+    paramObj.Get("title", temp);
+    ui_schema["properties"][key].Add("title", temp);
+    //默认值只有string TODO:识别为其他类型
+    ui_schema["properties"][key].Add("type", "string");
+    paramObj.Get("default", temp);
+    ui_schema["properties"][key].Add("default", temp);
+    paramObj.Get("value_type", temp);
+    //值列举或校验
+    if (temp.find("map") != string::npos) {
       string value;
       paramObj.Get("value", value);
       auto kvs = String::Split(value, ",");
@@ -375,18 +382,19 @@ bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj,
         }
       }
     } else {
+      //添加required
+      ui_schema["required"].Add(key);
+      //字段提示和校验
       paramObj.Get("validate", temp);
       ui_schema["properties"][key].Add("pattern", temp);
-      paramObj.Get("default", temp);
-      ui_schema["properties"][key].Add("default", temp);
-      //默认值只有string TODO:识别为其他类型
-      ui_schema["properties"][key].Add("type", "string");
-      paramObj.Get("title", temp);
-      ui_schema["properties"][key].Add("title", temp);
       paramObj.Get("tip", temp);
-      ui_schema["properties"][key].Add("description", temp);
+      if (!temp.empty()) ui_schema["properties"][key].Add("description", temp);
       paramObj.Get("validate_info", temp);
-      ui_schema["properties"][key].Add("pattern_info", temp);
+      if (!temp.empty()) {
+        ui_schema["properties"][key].Add("err:pattern", temp);
+      }
+      ui_schema["properties"][key].AddEmptySubObject("err:options");
+      ui_schema["properties"][key]["err:options"].Add("required", "不能为空");
     }
   }
   alpObj.Set("ui_schema", ui_schema);
@@ -409,6 +417,7 @@ bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj,
   if (protoFileObj.Get(XwebLabel::TRANSFER, transferList)) {
     alpObj.Add("validate_tlp_names", transferList);
   }
+  alpObj.Add();
   return true;
 }
 
@@ -486,17 +495,17 @@ bool CmdbManager::DelProtocolsJsonFile(const string &protoFileName,
 }
 
 //删除protocol文件夹下的真正的协议文件
-bool CmdbManager::RemoveProtoFile(const string &protoFilePath,
-                                  string &protoName) {
-  string path = protoFilePath + "/" + protoName + ".json";
-  if (File::Exist(path)) {
-    Shell::ExecCmdWithoutResult("rm " + path);
-  } else {
-    Errorf("File::Exist error,path:%s", path.c_str());
-    return false;
-  }
-  return true;
-}
+// bool CmdbManager::RemoveProtoFile(const string &protoFilePath,
+//                                   string &protoName) {
+//   string path = protoFilePath + "/" + protoName + ".json";
+//   if (File::Exist(path)) {
+//     Shell::ExecCmdWithoutResult("rm " + path);
+//   } else {
+//     Errorf("File::Exist error,path:%s", path.c_str());
+//     return false;
+//   }
+//   return true;
+// }
 
 //读取protocol文件夹下的真正的协议文件 并保存到 fileName 索引的协议文件
 bool CmdbManager::ReadProtoFile(const string &protoFilePath,
