@@ -195,6 +195,9 @@ class CmdbManager {
                         string &valueType);
 
   //协议描述文件管理
+
+  void UpgradeProtocolFiles();
+
   bool InitProtocolsJsonFile(const string &protoDir,
                              const string &protoFileName);
 
@@ -252,6 +255,10 @@ class CmdbManager {
   void writeXnorthShm(const string &data, string token = "");
 
  private:
+  bool rebuildProtocolJson(CJsonObject &protoFileObj,
+                           CJsonObject &configParamsObj, CJsonObject &result);
+  bool rebuildProtocolJson(CJsonObject &protoFileObj, CJsonObject &result);
+
   bool checkUpgrade();
 
   void sortSpotByMappId(CJsonObject &array, CJsonObject &newArray);
