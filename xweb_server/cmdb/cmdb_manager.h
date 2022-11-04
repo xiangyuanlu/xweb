@@ -143,6 +143,8 @@ class CmdbManager {
 
   bool GetLocalResourceByDevice(const S_Device &device, string &result,
                                 int deleted = -1);
+  bool GetResourceByDeviceList(const std::list<S_Device> &devices,
+                               string &result);
 
   bool GetLocalResourceDataByDevice(const S_Device &device,
                                     bizmod::ResourceBundle &result,

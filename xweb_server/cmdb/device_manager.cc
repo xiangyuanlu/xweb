@@ -981,11 +981,7 @@ bool CmdbManager::NewDevices(const string &req_content,
   //发布资源,格式暂时沿用北向的
   auto postResourceFunc = [=]() {
     string resourceToken = "";
-    for (auto &device : devices) {
-      string tmp;
-      GetLocalResourceByDevice(device, tmp);
-      resourceToken += "\r\n" + tmp;
-    }
+    GetResourceByDeviceList(devices, resourceToken);
     notifyToXboard(HTTP_POST, "/resource", resourceToken);
   };
   thread postResourceThread(postResourceFunc);
@@ -1350,14 +1346,10 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
     dataObj[XwebLabel::RESOURCE_ID].Add(vctReqDevice[i].m_sResourceId);
   }
   notifyToXboard(HTTP_POST, "/update", dataObj.ToString());
-  //发布资源,格式暂时沿用北向的
+  //发布资源
   auto postResourceFunc = [=]() {
     string resourceToken = "";
-    for (auto &device : oldDevices) {
-      string tmp;
-      GetLocalResourceByDevice(device, tmp);
-      resourceToken += "\r\n" + tmp;
-    }
+    GetResourceByDeviceList(oldDevices, resourceToken);
     notifyToXboard(HTTP_POST, "/resource", resourceToken);
   };
   thread postResourceThread(postResourceFunc);
@@ -1617,6 +1609,49 @@ bool CmdbManager::GetLocalResourceByDevice(const S_Device &device,
   return true;
 }
 
+bool CmdbManager::GetResourceByDeviceList(const std::list<S_Device> &devices,
+                                          string &result) {
+  CJsonObject resObj;
+  std::string deviceType;
+  //全量获取时,设备已按设备类型排序,每种设备类型带固定的测点
+  //使用设备类型作为相同类型设备和测点分类
+  CJsonObject deviceArrayObj;
+  auto it = devices.begin();
+  while (it != devices.end()) {
+    //读取测点资源
+    if (deviceType != it->m_sDeviceType) {
+      deviceType = it->m_sDeviceType;
+      std::string jsonFilePath;
+      if (!GetDriverSpotsCJsonObject(deviceType, jsonFilePath)) {
+        Errorf("CmdbManager::GetLocalResource GetJsonFile fail");
+        continue;
+      }
+      deviceArrayObj.Clear();
+      CJsonObject spotResourceObj;
+      if (!spotResourceObj.ParseFile(jsonFilePath)) {
+        Errorf("CmdbManager::GetLocalResource ParseJsonFile fail");
+        continue;
+      }
+      spotResourceObj.Add(XwebLabel::DEVICE_TYPE, deviceType);
+      deviceArrayObj.Add(spotResourceObj);
+    }
+    CJsonObject deviceResourceObj;
+    deviceResourceObj.Set(XwebLabel::RESOURCE_ID, it->m_sResourceId);
+    deviceResourceObj.Set(XwebLabel::DEVICE_ID, it->m_sDeviceId);
+    deviceResourceObj.Set(XwebLabel::PARENT_ID, "project_root");
+    deviceResourceObj.Set(XwebLabel::ATTRIBUTES,
+                          CJsonObject(it->m_sAttributes));
+    deviceArrayObj.Add(deviceResourceObj);
+    ++it;
+    if (it == devices.end() || deviceType != it->m_sDeviceType) {
+      //该类设备已经全部结束,添加到结果中
+      resObj.Add(deviceArrayObj);
+    }
+  }
+  result = resObj.ToString();
+  return true;
+}
+
 // GetLocalResourceDataByDevice
 // 根据提供的设备信息，整理设备和测点的信息，组合成北向需要的格式Protobuf
 bool CmdbManager::GetLocalResourceDataByDevice(const S_Device &device,
@@ -1758,45 +1793,7 @@ bool CmdbManager::GetLocalResource(string &result) {
     ],
   }
   */
-  CJsonObject resObj;
-  std::string deviceType;
-  //设备已按设备类型排序,每种设备类型带固定的测点
-  //使用设备类型作为相同类型设备和测点分类
-  CJsonObject deviceArrayObj;
-  auto it = devices.begin();
-  while (it != devices.end()) {
-    //读取测点资源
-    if (deviceType != it->m_sDeviceType) {
-      deviceType = it->m_sDeviceType;
-      std::string jsonFilePath;
-      if (!GetDriverSpotsCJsonObject(deviceType, jsonFilePath)) {
-        Errorf("CmdbManager::GetLocalResource GetJsonFile fail");
-        continue;
-      }
-      deviceArrayObj.Clear();
-      CJsonObject spotResourceObj;
-      if (!spotResourceObj.ParseFile(jsonFilePath)) {
-        Errorf("CmdbManager::GetLocalResource ParseJsonFile fail");
-        continue;
-      }
-      spotResourceObj.Add(XwebLabel::DEVICE_TYPE, deviceType);
-      deviceArrayObj.Add(spotResourceObj);
-    }
-    CJsonObject deviceResourceObj;
-    deviceResourceObj.Set(XwebLabel::RESOURCE_ID, it->m_sResourceId);
-    deviceResourceObj.Set(XwebLabel::DEVICE_ID, it->m_sDeviceId);
-    deviceResourceObj.Set(XwebLabel::PARENT_ID, "project_root");
-    deviceResourceObj.Set(XwebLabel::ATTRIBUTES,
-                          CJsonObject(it->m_sAttributes));
-    deviceArrayObj.Add(deviceResourceObj);
-    ++it;
-    if (it == devices.end() || deviceType != it->m_sDeviceType) {
-      //该类设备已经全部结束,添加到结果中
-      resObj.Add(deviceArrayObj);
-    }
-  }
-  result = resObj.ToString();
-  return true;
+  return GetResourceByDeviceList(devices, result);
 }
 
 bool CmdbManager::GetDeviceCount(int &n) {
