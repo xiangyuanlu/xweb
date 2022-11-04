@@ -139,7 +139,6 @@ void protocolImportHandler(const HttpConnPtr &con) {
       }
     }
     // 2基本信息校验
-    string protocolName, desc, agent, version;
     CJsonObject alpDriverObj;
     if (!alpDriverObj.ParseFile(fpath)) {
       Errorf("json file format error");
@@ -147,18 +146,27 @@ void protocolImportHandler(const HttpConnPtr &con) {
       resp.body = Slice(respObj.ToString());
       return;
     }
+    string protocolName, desc, agent, version;
+    CJsonObject transferList;
     alpDriverObj.Get(XwebLabel::DESCRIPTION, desc);
     alpDriverObj.Get(XwebLabel::VERSION, version);
     alpDriverObj.Get("name", protocolName);
     alpDriverObj.Get("tlp_driver_name", agent);
-    if (protocolName == "" || desc == "" || version == "" || agent == "") {
-      Errorf("json file format error");
+    alpDriverObj.Get("validate_tlp_names", transferList);
+    if (protocolName == "" || version == "" || agent == "" ||
+        transferList.IsEmpty()) {
+      Errorf("key information not found");
       respObj.SetFail();
       resp.body = Slice(respObj.ToString());
       return;
     }
-    // 3如果是导入的tar包,映射通信配置(validate_tlp_names中使用的是ke平台配置的写法
+    //创建协议目录
+    auto targetDir = globalCfg["dir_protocol"] + "/" + protocolName;
+    if (!File::Exist(targetDir))
+      Shell::ExecCmdWithoutResult("mkdir " + targetDir);
+    // 3如果是导入的tar包
     if (fpath == "/tmp/alp-driver.json") {
+      //映射通信配置(validate_tlp_names中使用的是ke平台配置的写法
       CJsonObject transferObj;
       const std::map<std::string, std::string> transfersMap = {
           {"embedded-serial", "ComTransfer"},
@@ -166,7 +174,6 @@ void protocolImportHandler(const HttpConnPtr &con) {
           {"embedded-udp", "UdpTransfer"},
           {"unspecified", "VirtualTransfer"}};
       string transfer;
-      auto &transferList = alpDriverObj["validate_tlp_names"];
       for (int i = 0, n = transferList.GetArraySize(); i < n; i++) {
         transferList.Get(i, transfer);
         try {
@@ -177,23 +184,15 @@ void protocolImportHandler(const HttpConnPtr &con) {
         }
       }
       alpDriverObj.Replace("validate_tlp_names", transferObj);
+
+      //驱动脚本和dsl文件
+      Shell::ExecCmdWithoutResult("mv /tmp/main.gen.lua /tmp/main.dsl.json " +
+                                  targetDir);
     }
 
     // 4移动到protocol/xxx/下
-    auto targetDir = globalCfg["dir_protocol"] + "/" + protocolName;
-    if (!File::Exist(targetDir))
-      Shell::ExecCmdWithoutResult("mkdir " + targetDir);
     alpDriverObj.SaveFile(targetDir + "/alp-driver.json");
-    //驱动脚本
-    auto tempFile = targetDir + "/main.gen.lua";
-    if (File::Exist(tempFile)) {
-      Shell::ExecCmdWithoutResult("mv " + tempFile + " " + targetDir);
-    }
-    // dsl文件
-    tempFile = targetDir + "/main.dsl.json";
-    if (File::Exist(tempFile)) {
-      Shell::ExecCmdWithoutResult("mv " + tempFile + " " + targetDir);
-    }
+
     // 5将协议基本信息写入protocols.json
     // proObj: protocols.json：所有协议的描述
     // newObj：protocols.json中的子json

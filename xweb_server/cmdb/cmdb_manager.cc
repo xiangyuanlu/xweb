@@ -256,13 +256,11 @@ void CmdbManager::writeXnorthShm(const string &data, string token) {
 }
 
 //将config_ui.json和所有协议文件升级成alp-driver.json
-void CmdbManager::UpgradeProtocolFiles() {
-  unordered_map<string, string> globalCfg;
-  JsonConfig::Inst()->GetModule("global", globalCfg);
-  const auto &configUIFile = globalCfg["file_config_ui"];
+void CmdbManager::UpgradeProtocolFiles(const string &protocolFileDir,
+                                       const string &configUIFilePath) {
   CJsonObject configUIObj;
-  if (!configUIObj.ParseFile(configUIFile)) {
-    Errorf("try to parse %s when upgrade failed", configUIFile.c_str());
+  if (!configUIObj.ParseFile(configUIFilePath)) {
+    Errorf("try to parse %s when upgrade failed", configUIFilePath.c_str());
     return;
   }
   // config_ui中的协议参数数组
@@ -270,7 +268,7 @@ void CmdbManager::UpgradeProtocolFiles() {
       configUIObj[XwebLabel::GROUPS][0][XwebLabel::DIALOGS];
   //需要升级的协议文件
   std::vector<string> fileNames;
-  Dir::ScanDir(globalCfg["dir_protocol"], fileNames);
+  Dir::ScanDir(protocolFileDir, fileNames);
   // std::unordered_map<std::string, std::string> transfersMap = {
   //     {"ComTransfer", "embedded-serial"},
   //     {"TcpTransfer", "embedded-tcp"},
@@ -285,8 +283,9 @@ void CmdbManager::UpgradeProtocolFiles() {
       Errorf("parse protocol file error in: %s", fileName.c_str());
       continue;
     }
-    string protocolName, tempName;
     string targetDir = fileName.substr(0, suffixPos);
+    //已经升级过
+    // if (File::Exist(targetDir + "/alp-driver.json")) continue;
     //如果有.lua文件,先拷贝再移动防止无法创建文件夹 xxx.lua xxx.lua.json
     if (targetDir.find(".lua") != string::npos && File::Exist(targetDir)) {
       Shell::ExecCmdWithoutResult("mv " + targetDir + " " + targetDir + ".bak");
@@ -296,7 +295,8 @@ void CmdbManager::UpgradeProtocolFiles() {
     } else {
       Shell::ExecCmdWithoutResult("mkdir " + targetDir);
     }
-    if (!protocolFileObj.Get(XwebLabel::PROTOCOL, protocolName)) return;
+    string protocolName, tempName;
+    if (!protocolFileObj.Get(XwebLabel::PROTOCOL, protocolName)) continue;
     CJsonObject newProtocolFileObj;
     //查找config_ui中是否配置了该协议参数
     bool matchFlag = false;
@@ -322,7 +322,7 @@ void CmdbManager::UpgradeProtocolFiles() {
       }
       newProtocolFileObj.SaveFile(targetDir + "/alp-driver.json");
       //删除原来的协议文件
-      // Shell::ExecCmdWithoutResult("rm " + fileName);
+      Shell::ExecCmdWithoutResult("rm " + fileName);
     } catch (const std::exception &e) {
       Errorf("CmdbManager::UpgradeProtocolFiles %s", e.what());
       return;
@@ -385,13 +385,15 @@ bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj,
       //添加required
       ui_schema["required"].Add(key);
       //字段提示和校验
-      paramObj.Get("validate", temp);
-      ui_schema["properties"][key].Add("pattern", temp);
       paramObj.Get("tip", temp);
       if (!temp.empty()) ui_schema["properties"][key].Add("description", temp);
-      paramObj.Get("validate_info", temp);
+      paramObj.Get("validate", temp);
       if (!temp.empty()) {
-        ui_schema["properties"][key].Add("err:pattern", temp);
+        ui_schema["properties"][key].Add("pattern", temp);
+        paramObj.Get("validate_info", temp);
+        if (!temp.empty()) {
+          ui_schema["properties"][key].Add("err:pattern", temp);
+        }
       }
       ui_schema["properties"][key].AddEmptySubObject("err:options");
       ui_schema["properties"][key]["err:options"].Add("required", "不能为空");
@@ -405,19 +407,23 @@ bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj,
 bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj,
                                       CJsonObject &alpObj) {
   //基本信息
-  string name, version, tlp_driver_name;
-  protoFileObj.Get(XwebLabel::PROTOCOL, name);
-  protoFileObj.Get(XwebLabel::VERSION, version);
-  protoFileObj.Get(XwebLabel::AGENT, tlp_driver_name);
-  alpObj.Add("name", name);
-  alpObj.Add("version", version);
-  alpObj.Add("tlp_driver_name", tlp_driver_name);
+  string temp;
+  protoFileObj.Get(XwebLabel::PROTOCOL, temp);
+  alpObj.Add("name", temp);
+
+  protoFileObj.Get(XwebLabel::DESCRIPTION, temp);
+  alpObj.Add("description", temp);
+
+  protoFileObj.Get(XwebLabel::VERSION, temp);
+  alpObj.Add("version", temp);
+
+  protoFileObj.Get(XwebLabel::AGENT, temp);
+  alpObj.Add("tlp_driver_name", temp);
   //通信方式
   CJsonObject transferList;
   if (protoFileObj.Get(XwebLabel::TRANSFER, transferList)) {
     alpObj.Add("validate_tlp_names", transferList);
   }
-  alpObj.Add();
   return true;
 }
 
@@ -428,32 +434,45 @@ bool CmdbManager::InitProtocolsJsonFile(const string &protoDir,
     Errorf("protoDir or protoFileName empty.");
     return false;
   }
-  // xweb启动时 检查是否有protocols.json的索引文件 没有就创建
-  CJsonObject obj;
-  std::list<S_Proto> protocols;
-  if (!obj.ParseFile(protoFileName)) {
-    Errorf("protocol file not exist");
-    // 0--遍历目录下所有的json文件
-    std::vector<string> files;
-    Dir::ScanDir(protoDir.c_str(), files);
-    for (auto file : files) {
-      ReadProtoFile(file, protoFileName, protocols);
+  CJsonObject protocolsObj;
+  protocolsObj.AddEmptySubArray(XwebLabel::PROTOCOLS);
+  // 所有协议目录
+  std::vector<string> protoDirs;
+  Dir::ScanDir(protoDir.c_str(), protoDirs);
+  for (int i = 0, n = protoDirs.size(); i < n; ++i) {
+    auto protoFilePath = protoDirs[i] + "/alp-driver.json";
+    // Errorf("protocol file path: %s", protoFilePath);
+    CJsonObject proto;
+    if (!proto.ParseFile(protoFilePath)) {
+      Errorf("protocol file:%s, not exist", protoFilePath.c_str());
+      continue;
     }
-    // 1--将解析出json文件的内容保存到protocols.json索引文件中
-    obj.AddEmptySubArray(XwebLabel::PROTOCOLS);
-    for (auto &proto : protocols) {
-      CJsonObject tmpobj;
-      tmpobj.Set(XwebLabel::NAME, proto.m_sName);
-      tmpobj.Set(XwebLabel::DESC, proto.m_sDesc);
-      tmpobj.Set(XwebLabel::AGENT, proto.m_sAgent);
-      tmpobj.Set(XwebLabel::VERSION, proto.m_sVersion);
-      tmpobj.Set(XwebLabel::UPDATE_AT, proto.m_iUpdatedAt);
-      tmpobj.Set(XwebLabel::BUILTIN, proto.m_iBuiltin);
-      obj[XwebLabel::PROTOCOLS].Add(tmpobj);
+    S_Proto stProto;
+    proto.Get("name", stProto.m_sName);
+    proto.Get("description", stProto.m_sDesc);
+    proto.Get("version", stProto.m_sVersion);
+    proto.Get("tlp_driver_name", stProto.m_sAgent);
+    stProto.m_iUpdatedAt = Time::GetSystemTimeCount();
+    if (stProto.m_sName == "santak" || stProto.m_sName == "lecs" ||
+        stProto.m_sName == "modbusASCII" || stProto.m_sName == "modbusRTU" ||
+        stProto.m_sName == "modbusTCP" || stProto.m_sName == "rainbowC02") {
+      stProto.m_iBuiltin = 1;
+    } else {
+      stProto.m_iBuiltin = 0;
     }
-    if (!obj.SaveFile(protoFileName)) {
-      Errorf("SaveFile error,file:%s", protoFileName.c_str());
-    }
+
+    CJsonObject tmpobj;
+    tmpobj.Set(XwebLabel::NAME, stProto.m_sName);
+    tmpobj.Set(XwebLabel::DESC, stProto.m_sDesc);
+    tmpobj.Set(XwebLabel::AGENT, stProto.m_sAgent);
+    tmpobj.Set(XwebLabel::VERSION, stProto.m_sVersion);
+    tmpobj.Set(XwebLabel::UPDATE_AT, stProto.m_iUpdatedAt);
+    tmpobj.Set(XwebLabel::BUILTIN, stProto.m_iBuiltin);
+    protocolsObj[XwebLabel::PROTOCOLS].Add(tmpobj);
+  }
+  if (!protocolsObj.SaveFile(protoFileName)) {
+    Errorf("SaveFile error,file:%s", protoFileName.c_str());
+    return false;
   }
   malloc_trim(0);
   return true;
@@ -491,51 +510,6 @@ bool CmdbManager::DelProtocolsJsonFile(const string &protoFileName,
     Errorf("SaveFile error");
     return false;
   }
-  return true;
-}
-
-//删除protocol文件夹下的真正的协议文件
-// bool CmdbManager::RemoveProtoFile(const string &protoFilePath,
-//                                   string &protoName) {
-//   string path = protoFilePath + "/" + protoName + ".json";
-//   if (File::Exist(path)) {
-//     Shell::ExecCmdWithoutResult("rm " + path);
-//   } else {
-//     Errorf("File::Exist error,path:%s", path.c_str());
-//     return false;
-//   }
-//   return true;
-// }
-
-//读取protocol文件夹下的真正的协议文件 并保存到 fileName 索引的协议文件
-bool CmdbManager::ReadProtoFile(const string &protoFilePath,
-                                const string &fileName,
-                                std::list<S_Proto> &protocols) {
-  std::size_t foundJson = protoFilePath.find(".json");
-  if (foundJson == string::npos) {
-    Errorf("file:%s,is not json file.", protoFilePath.c_str());
-    return false;
-  }
-  CJsonObject proto;
-  if (!proto.ParseFile(protoFilePath)) {
-    Errorf("protocol file:%s, not exist", protoFilePath.c_str());
-    return false;
-  }
-  S_Proto stProto;
-  proto.Get("protocol", stProto.m_sName);
-  proto.Get("description", stProto.m_sDesc);
-  proto.Get("version", stProto.m_sVersion);
-  proto.Get("agent", stProto.m_sAgent);
-  stProto.m_iUpdatedAt = Time::GetSystemTimeCount();
-  if (stProto.m_sName == "santak" || stProto.m_sName == "lecs" ||
-      stProto.m_sName == "modbusASCII" || stProto.m_sName == "modbusRTU" ||
-      stProto.m_sName == "modbusTCP" || stProto.m_sName == "rainbowC02") {
-    stProto.m_iBuiltin = 1;
-  } else {
-    stProto.m_iBuiltin = 0;
-  }
-  protocols.push_back(stProto);
-
   return true;
 }
 

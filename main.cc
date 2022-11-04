@@ -156,11 +156,12 @@ int main(int argc, char **argv) {
     PassThrough::Inst()->SetConfigPath(path);
     PassThrough::Inst()->Init();
   }
-
+  //尝试升级旧版协议文件
+  CmdbManager::Instance()->UpgradeProtocolFiles(globalCfg["dir_protocol"],
+                                                globalCfg["file_config_ui"]);
   //初始化protocols.json 索引文件
   CmdbManager::Instance()->InitProtocolsJsonFile(globalCfg["dir_protocol"],
                                                  globalCfg["file_protocols"]);
-  CmdbManager::Instance()->UpgradeProtocolFiles();
 
   // Com AI 初始化
   ComIoManager::GetInstance()->Bind(globalCfg["file_com_io"]);

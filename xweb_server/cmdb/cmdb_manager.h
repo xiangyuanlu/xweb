@@ -196,18 +196,14 @@ class CmdbManager {
 
   //协议描述文件管理
 
-  void UpgradeProtocolFiles();
+  void UpgradeProtocolFiles(const string &protocolFileDir,
+                            const string &configUIFilePath);
 
   bool InitProtocolsJsonFile(const string &protoDir,
                              const string &protoFileName);
 
   bool DelProtocolsJsonFile(const string &protoFileName,
                             const string &protoName);
-
-  // bool RemoveProtoFile(const string &protoFilePath, string &protoName);
-
-  bool ReadProtoFile(const string &protoFilePath, const string &fileName,
-                     std::list<S_Proto> &protocols);
 
   //采集插件管理
   bool DelAgentsJsonFile(const string &agentsFileName, const string &agentName,
