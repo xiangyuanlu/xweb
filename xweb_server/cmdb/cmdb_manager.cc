@@ -399,7 +399,8 @@ bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj,
       ui_schema["properties"][key]["err:options"].Add("required", "不能为空");
     }
   }
-  alpObj.Set("ui_schema", ui_schema);
+  alpObj.AddEmptySubObject("ui_schema");
+  alpObj["ui_schema"].Set("schema", ui_schema);
   return true;
 }
 
