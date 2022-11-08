@@ -84,6 +84,7 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                         setFrameSrc(data,index);
                     })['catch'](function (error) {
                         getCatch(error);
+                        setFrameSrc([],index)
                     });
                 } else if(this.tabList.list[index].method == 2){
                     // tab进入snmp
@@ -95,6 +96,7 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                         setFrameSrc(data,index);
                     })['catch'](function (error) {
                         getCatch(error);
+                        setFrameSrc([],index);
                     })
                 } else {
                     setFrameSrc([],index);
@@ -119,7 +121,7 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                         enable,
                         payload
                     }
-                    vm.loadingInstance.init();
+                    // vm.loadingInstance.init();
                     $.ajax({
                         url: '/api/v2/configs/xbroker/xnorth/status',
                         type: 'post',
@@ -132,11 +134,11 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                             if(json.error_code === '00') {
                                 setTimeout(function() {
                                     simpleDialog.success(enable ? vars.enable : vars.closeEnable);
-                                    vm.loadingInstance.stopLoading();
+                                    // vm.loadingInstance.stopLoading();
                                 },1000);
                             } else {
                                 simpleDialog.error(json.error_msg);
-                                vm.loadingInstance.stopLoading();
+                                // vm.loadingInstance.stopLoading();
                             }
                         },
                         error: function error(error) {
@@ -147,9 +149,10 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
                                 vm.snmpToggle = true;
                                 simpleDialog.error(vars.closeEnableFail);
                             }
-                            vm.loadingInstance.stopLoading();
+                            // vm.loadingInstance.stopLoading();
                         }
                     })
+                    getStatus();
                    
                 }
             },
@@ -276,22 +279,22 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
 
                 });
             },
-            // getConfigInfo: function getConfigInfo() {
-            //     //  获取congfig_ui配置
-            //     $.ajax({
-            //         url: '/api/v2/configs/north/north_page',
-            //         type: 'GET',
-            //         async: false,
-            //         timeout: 3000,
-            //         contentType: "*/*;charset=UTF-8",
-            //         success: function success(json) {
-            //             vm.configInfo = json;
-            //         },
-            //         error: function error(error) {
-            //             simpleDialog.error('获取config失败')
-            //         }
-            //     })
-            // }
+            getConfigInfo: function getConfigInfo() {
+                //  获取congfig_ui配置
+                $.ajax({
+                    url: '/api/v2/configs/north/north_page',
+                    type: 'GET',
+                    async: false,
+                    timeout: 3000,
+                    contentType: "*/*;charset=UTF-8",
+                    success: function success(json) {
+                        vm.configInfo = json;
+                    },
+                    error: function error(error) {
+                        simpleDialog.error('获取config失败')
+                    }
+                })
+            }
         },
         ready: function ready() {
             var _this = this;
@@ -452,6 +455,36 @@ require(['vue', 'i18n!page/north_interface/nls/vars', 'jquery', 'simple_dialog',
             }
 
         });
+    }
+    
+    /**
+     * 显示进度条
+     */
+    function getStatus() {
+        const valueObj =  $('.progress-br-value');
+        const brObj = $('.progress-br-bar');
+        clearInterval(getStatus.timer);
+        $('#showProcessDetail').show();
+        const res = {
+            data: {
+                done: 0,
+                total: 100
+            }
+        }
+        getStatus.timer = setInterval(function() {
+            res.data.done+= Math.floor(Math.random()*5 + 5);
+            let greenWidth = Math.min(Math.ceil(Number(res.data.done || 0) * 100 / Number(res.data.total || 1)),100);
+            valueObj.text(parseInt(greenWidth || 0) + '%');
+            brObj.css({ width: parseInt(greenWidth || 0) + '%' });
+            if (greenWidth == 100) {
+                setTimeout(function() {
+                    $('#showProcessDetail').hide();
+                    valueObj.text('0%');
+                    brObj.css({ width: '0%' });
+                },500)
+                clearInterval(getStatus.timer);
+            }
+        },1000);
     }
 
     window.showAlertDialog = function showAlertDialog(option){

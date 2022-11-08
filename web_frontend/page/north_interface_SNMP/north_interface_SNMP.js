@@ -106,13 +106,15 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                     vm.interfaceInfo.snmpPort = vm.interfaceInfo.snmpPort.replace(/\D/gi,'');
                 },
                 confirmSave: function confirmSave() {
-                    if (!$("#interfaceForm").validationEngine("validate")) {
-                        return;
-                    }
                     if (vm.interfaceInfo.snmpVersion === 'v3' || vm.disabledButtonStyle) {
                         return
                     }
-                    saveInterfaceInfo();
+                    if (!$("#interfaceForm").validationEngine("validate")) {
+                        return;
+                    }
+                    // if ($('#interfaceForm').validationEngine('validate')) {
+                        saveInterfaceInfo();
+                    // }
                 },
                 changeInterface: function changeInterface() {
                     //修改原有的北向配置信息会触发保存按钮变蓝可点击
@@ -195,6 +197,8 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                 ip = getQueryString("ip");
                 this.disabledButton = true;
                 $("#interfaceForm").validationEngine('attach', {
+                    // 保存时校验
+                    binded: false,
                     scroll: true,
                     validationEventTriggers: "keyup blur",
                     inlineValidation: false,

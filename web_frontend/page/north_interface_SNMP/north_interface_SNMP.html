@@ -28,7 +28,7 @@
       <form @submit.prevent id="interfaceForm" v-show="showInformation">
         <p>
           <label class="interface-param-name u-redSpot">{{ i18n.systemName }}:</label
-          ><label class="interface-param">
+          ><span class="interface-param">
             <input
               @keydown="changeInterface()"
               type="text"
@@ -37,11 +37,11 @@
               v-model="interfaceInfo.name"
               :placeholder="i18n.systemNamePrompt"
             />
-          </label>
+          </span>
         </p>
         <p>
           <label class="interface-param-name">{{i18n.snmpVersion}}:</label
-          ><label class="interface-param">
+          ><span class="interface-param">
             <select
               @change="changeInterface"
               name="snmpVersion"
@@ -51,11 +51,11 @@
               <option value="v2c">v2c</option>
               <option value="v3" :disabled="true" style="background: #eee;">v3</option>
             </select>
-          </label>
+          </span>
         </p>
         <p>
           <label class="interface-param-name">{{i18n.snmpPort}}:</label
-          ><label class="interface-param">
+          ><span class="interface-param">
             <input
               @keydown="changeInterface()"
               @input="inputPort"
@@ -64,36 +64,36 @@
               v-model="interfaceInfo.snmpPort"
               placeholder="(1~65535)"
             />
-          </label>
+          </span>
         </p>
         <div v-if="interfaceInfo.snmpVersion !== 'v3'">
           <p>
             <label class="interface-param-name">{{i18n.readGroupWord}}:</label
-            ><label class="interface-param">
+            ><span class="interface-param">
               <input
                 @keydown="changeInterface()"
                 type="text"
-                class="validate[custom[notEmpty],custom[notCN],custom[hasEmpty],maxSize[32]]"
+                class="validate[required,custom[notEmpty],custom[notCN],custom[hasEmpty],maxSize[32]]"
                 v-model="interfaceInfo.readGroupWord"
               />
-            </label>
+            </span>
           </p>
           <p>
             <label class="interface-param-name">{{i18n.writeGroupWord}}:</label
-            ><label class="interface-param">
+            ><span class="interface-param">
               <input
                 @keydown="changeInterface()"
                 type="text"
-                class="validate[custom[notEmpty],custom[notCN],custom[hasEmpty],maxSize[32]]"
+                class="validate[required,custom[notEmpty],custom[notCN],custom[hasEmpty],maxSize[32]]"
                 v-model="interfaceInfo.writeGroupWord"
               />
-            </label>
+            </span>
           </p>
         </div>
         <div v-else>
           <p>
             <label class="interface-param-name">{{i18n.username}}:</label
-            ><label class="interface-param">
+            ><span class="interface-param">
               <input
                 @keydown="changeInterface()"
                 type="text"
@@ -102,11 +102,11 @@
                 v-model="interfaceInfo.v3Info.username"
                 :placeholder="i18n.usernamePrompt"
               />
-            </label>
+            </span>
           </p>
           <p>
             <label class="interface-param-name">{{i18n.authProtocol}}:</label
-            ><label class="interface-param">
+            ><span class="interface-param">
               <label class="radio">
                 <input
                   @change="changeInterface"
@@ -123,11 +123,11 @@
                   value="1"
                 /><span>MD5</span>
               </label>
-            </label>
+            </span>
           </p>
           <p>
             <label class="interface-param-name">{{i18n.password}}:</label
-            ><label class="interface-param">
+            ><span class="interface-param">
               <input
                 @keydown="changeInterface()"
                 type="password"
@@ -136,11 +136,11 @@
                 v-model="interfaceInfo.v3Info.authPassword"
                 :placeholder="i18n.passwordPrompt"
               />
-            </label>
+            </span>
           </p>
           <p>
             <label class="interface-param-name">{{i18n.confirmPassword}}:</label
-            ><label class="interface-param">
+            ><span class="interface-param">
               <input
                 @keydown="changeInterface()"
                 type="password"
@@ -149,11 +149,11 @@
                 v-model="interfaceInfo.v3Info.confirmAuthPassword"
                 :placeholder="i18n.confirmPasswordPrompt"
               />
-            </label>
+            </span>
           </p>
           <p>
             <label class="interface-param-name">{{i18n.privateProtocol}}:</label
-              ><label class="interface-param">
+              ><span class="interface-param">
               <label class="radio">
                 <input
                   @change="changeInterface"
@@ -170,11 +170,11 @@
                   value="1"
                 /><span>DES</span>
               </label>
-            </label>
+            </span>
           </p>
           <p>
             <label class="interface-param-name">{{i18n.password}}:</label
-            ><label class="interface-param">
+            ><span class="interface-param">
               <input
                 @keydown="changeInterface()"
                 type="password"
@@ -183,13 +183,13 @@
                 v-model="interfaceInfo.v3Info.privatePassword"
                 :placeholder="i18n.passwordPrompt"
               />
-            </label>
+            </span>
           </p>
           <p>
             <label class="interface-param-name"
               >{{i18n.confirmPassword}}:</label
             >
-            <label class="interface-param">
+            <span class="interface-param">
               <input
                 @keydown="changeInterface()"
                 type="password"
@@ -198,12 +198,12 @@
                 v-model="interfaceInfo.v3Info.confirmPrivatePassword"
                 :placeholder="i18n.confirmPasswordPrompt"
               />
-            </label>
+            </span>
           </p>
         </div>
         <p>
           <label class="interface-param-name">{{i18n.OIDRule}}:</label
-          ><label class="interface-param">
+          ><span class="interface-param">
             <label class="radio">
               <input
                 @change="changeInterface"
@@ -220,16 +220,17 @@
                 value="-1"
               /><span>{{i18n.customOID}}</span>
             </label>
-          </label>
+          </span>
         </p>
         <p>
           <label class="interface-param-name">{{i18n.pointTableFileDownLoad}}:</label
           ><span class="interface-param">
             <button @click="downloadOID" :style="interfaceInfo.id ? '' : 'cursor: not-allowed' ">
               <img
-                src="../../images/shortcut/download.svg"
+                src="../../images/shortcut/download.png"
                 width="20"
                 height="20"
+                referrerpolicy="no-referrer"
               />
               <span>{{i18n.download}}</span>
             </button>
@@ -248,9 +249,10 @@
                 @change="fileChange"
               />
               <img
-                src="../../images/shortcut/upload.svg"
+                src="../../images/shortcut/upload.png"
                 width="20"
                 height="20"
+                referrerpolicy="no-referrer"
               />
               <span>{{i18n.upload}}</span>
             </button>

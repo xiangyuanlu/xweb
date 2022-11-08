@@ -823,10 +823,26 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                     'regex': /^[0-9]\d*$/,
                     'alertText': i18n.onlyNumber
                 };
+                // $.validationEngineLanguage.allRules["tszf"] = {
+                //     'regex': /((?![_\u4e00-\u9fa5\w\d\s\.,()#$*-]).)+/,
+                //     'alertText': i18n.tszf
+                // };
+                // 上面的居然失败，应该是不支持正向否定预查
                 $.validationEngineLanguage.allRules["tszf"] = {
-                    'regex': /^[^~`!@$%\^&=+{}\[\]:;'"<>,\?|\\]*$/,
-                    'alertText': i18n.tszf
-                }
+                    "func": function func(field, rules, i, options) {
+                        var value = field.val();
+                        if (value) {
+                            if (/((?![_\u4e00-\u9fa5\w\d\s\.,()#$*-]).)+/g.test(value)) {
+                                return false;
+                            } else {
+                                return true;
+                            }
+                        } else {
+                            return false;
+                        }
+                    },
+                    "alertText": i18n.tszf
+                };
                 $("#deviceNumber").validationEngine({
                     'validationEventTrigger': 'keyup blur',
                     'scroll': false,
