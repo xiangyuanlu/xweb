@@ -1,5 +1,5 @@
 require(['vue2', 'iview', 'iview/locale', 'jquery', 'table', 'ajax_service', 'simple_dialog', 'js/component/panigition/panigition', 'alert_dialog', 'i18n!page/protocol_file/nls/vars', 'loading', 'util', 'jquery-form'],
-    function (Vue, iview, locale, $, table, ajax, simpleDialog, Pagination, alertDialog, i18n, loading, Util) {
+    function(Vue, iview, locale, $, table, ajax, simpleDialog, Pagination, alertDialog, i18n, loading, Util) {
         Vue.use(iview, { locale: locale['default'] });
 
         var GET_LIST_URL = "/api/v3/protocol/list"; // 获取协议列表
@@ -77,12 +77,12 @@ require(['vue2', 'iview', 'iview/locale', 'jquery', 'table', 'ajax_service', 'si
                 var tableDOM = document.querySelector("#main");
                 var pageDOM = document.querySelector("#pagination");
                 this.tableInstance = new table(tableDOM, tableConfig);
-                this.pageInstance = new Pagination(pageDOM, this.pageLength, function (i) {
+                this.pageInstance = new Pagination(pageDOM, this.pageLength, function(i) {
                     _this.currentPageNum = i;
                     _this.getTableData();
                 });
                 this.getTableData();
-                this.$refs.file.onchange = function (e) {
+                this.$refs.file.onchange = function(e) {
                     _this.fileName = e.target.value;
                 };
             },
@@ -91,21 +91,21 @@ require(['vue2', 'iview', 'iview/locale', 'jquery', 'table', 'ajax_service', 'si
                     return Math.ceil(this.total / this.currentPageSize);
                 }
             },
-            watch:{
-                    currentPageSize:function(){
-                        this.getTableData();
-                    }
+            watch: {
+                currentPageSize: function() {
+                    this.getTableData();
+                }
             },
             methods: {
                 getTableData: function getTableData() {
                     var _this2 = this;
 
                     var offset = (this.currentPageNum - 1) * this.currentPageSize + 1;
-                    ajax.get(GET_LIST_URL + '?number=' + this.currentPageNum + "&size=" + this.currentPageSize).then(function (res) {
+                    ajax.get(GET_LIST_URL + '?number=' + this.currentPageNum + "&size=" + this.currentPageSize).then(function(res) {
                         _this2.total = res.data.page.total;
                         _this2.pageInstance.update({ pageSum: _this2.pageLength, current: _this2.curentPageNum });
                         _this2.tableInstance.update({ order: { startIndex: offset }, dataSource: res.data.protocols || [] });
-                    })['catch'](function (err) {
+                    })['catch'](function(err) {
                         simpleDialog.error(i18n.getDataFailed);
                     });
                 },
@@ -122,14 +122,14 @@ require(['vue2', 'iview', 'iview/locale', 'jquery', 'table', 'ajax_service', 'si
                         confirm: i18n.confirm, //确认按钮文本默认确定
                         cancel: i18n.cancel, //取消按钮文本默认不展示
                         confirmFn: function confirmFn() {
-                            ajax.del(DELETE_URL + data.name).then(function (json) {
+                            ajax.del(DELETE_URL + data.name).then(function(json) {
                                 if (json.error_code == '00') {
                                     simpleDialog.success(i18n.deleteSuccess);
                                     self.getTableData();
                                 } else {
                                     simpleDialog.warning(json.error_msg);
                                 }
-                            })['catch'](function (err) {
+                            })['catch'](function(err) {
                                 smpleDialog.error(i18n.deleteFailed);
                             });
                         }
@@ -149,27 +149,27 @@ require(['vue2', 'iview', 'iview/locale', 'jquery', 'table', 'ajax_service', 'si
                         }
                         var suffixStart = filePath.lastIndexOf(".");
                         var suffix = filePath.substring(suffixStart, filePath.length).toUpperCase();
-                        if (suffix !== ".JSON" && suffix !== ".LUA") {
-                            return 1;
-                        }
-
-                        $("#uploadForm ").ajaxSubmit({
-                            success: function success(json) {
-                                if (json && json.error_code === "00") {
-                                    uploadStatus = 3;
-                                } else {
+                        if (suffix === ".TAR" || suffix === ".JSON") { //允许的文件类型
+                            $("#uploadForm ").ajaxSubmit({
+                                success: function success(json) {
+                                    if (json && json.error_code === "00") {
+                                        uploadStatus = 3;
+                                    } else {
+                                        uploadStatus = 2;
+                                    }
+                                },
+                                error: function error(json) {
                                     uploadStatus = 2;
-                                }
-                            }, error: function error(json) {
-                                uploadStatus = 2;
-                            },
-                            url: UPLOAD_URL,
-                            async: false,
-                            data: $('#uploadForm').formSerialize(),
-                            type: 'POST',
-                            dataType: 'json'
-                        });
-                        return uploadStatus;
+                                },
+                                url: UPLOAD_URL,
+                                async: false,
+                                data: $('#uploadForm').formSerialize(),
+                                type: 'POST',
+                                dataType: 'json'
+                            });
+                            return uploadStatus;
+                        }
+                        return 1;
                     }
 
                     var result = uploadFile();
