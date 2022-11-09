@@ -44,12 +44,13 @@ require([
         }, // 判断依据下拉列表数据,
         formData: {}, // 获取的数据
         schemaArr: [], // schema数据
-        formProps: {    // form的样式初始化配置
+        formProps: {
+          // form的样式初始化配置
           labelPosition: "right",
           labelWidth: "148px",
         },
         transferObj: {}, // 获取到的通信参数,
-        statusRuleObj: {} // 获取到的通信中断逻辑
+        statusRuleObj: {}, // 获取到的通信中断逻辑
       };
     },
     mounted: function mounted() {
@@ -64,16 +65,6 @@ require([
       $(document).on("input", "#linkInfo", function () {
         _this.saveDisabled = false;
       });
-
-      //   $("form#linkInfo").on(
-      //     "change",
-      //     '.__pathRoot_protocol input',
-      //     function () {
-      //       let protocol = this.dataset.val;
-      //       // console.log(protocol);
-      //       window.parent.togglePrivateDevice(protocol === "virtual");
-      //     }
-      //   );
     },
     methods: {
       changeFun: function changeFun(val) {
@@ -88,21 +79,27 @@ require([
             data.formData[key] = vm.driverTemplateInfo[key];
           }
         }
-        if(data.formData.transfer_items) {
-            for (let key in vm.transferObj) {
-                if(data.formData.transfer_items.hasOwnProperty(key)) {
-                    data.formData.transfer_items[key] = vm.transferObj[key];
-                }
+        if (data.formData.transfer_items) {
+          for (let key in vm.transferObj) {
+            if (data.formData.transfer_items.hasOwnProperty(key)) {
+              data.formData.transfer_items[key] = vm.transferObj[key];
             }
+          }
         }
-        if(data.formData.rule_items) {
-            for (let key in vm.statusRuleObj) {
-                if(data.formData.rule_items.hasOwnProperty(key)) {
-                    data.formData.rule_items[key] = vm.statusRuleObj[key];
-                }
+        if (data.formData.rule_items) {
+          for (let key in vm.statusRuleObj) {
+            if (data.formData.rule_items.hasOwnProperty(key)) {
+              data.formData.rule_items[key] = vm.statusRuleObj[key];
             }
+          }
         }
-        // debugger
+        document
+          .querySelectorAll(".el-select-dropdown__item")
+          .forEach((item) => {
+            item.addEventListener("click", function () {
+              vm.saveDisabled = false;
+            });
+          });
       },
       // 解析url获取对应的参数
       getQueryString: function getQueryString(url, key) {
@@ -171,17 +168,32 @@ require([
                 _this6.driverTemplateInfo = json.data;
                 _this6.driverTemplateInfo.limit_interval = _this6.currentInfo.limit_interval.toString();
                 _this6.schemaArr = json.data.schema;
-                const transferSchema = _this6.schemaArr.find(item => item.schema['properties']['transfer_items']);
-                if(transferSchema) {
-                    let temp;
-                    // 交换schemal第一个和想要回显的transfer
-                    const beFirstTransferIndex = transferSchema.schema.properties.transfer_items.anyOf.findIndex(item => item.properties.transfer.const === _this6.transferObj.transfer);
-                    for(let key in transferSchema.schema.properties.transfer_items.anyOf[beFirstTransferIndex].properties) {
-                        transferSchema.schema.properties.transfer_items.anyOf[beFirstTransferIndex].properties[key].default = _this6.transferObj[key];
-                    }
-                    temp = transferSchema.schema.properties.transfer_items.anyOf[0];
-                    transferSchema.schema.properties.transfer_items.anyOf[0] = transferSchema.schema.properties.transfer_items.anyOf[beFirstTransferIndex];
-                    transferSchema.schema.properties.transfer_items.anyOf[beFirstTransferIndex] = temp;
+                const transferSchema = _this6.schemaArr.find(
+                  (item) => item.schema["properties"]["transfer_items"]
+                );
+                if (transferSchema) {
+                  let temp;
+                  // 交换schemal第一个和想要回显的transfer
+                  const beFirstTransferIndex = transferSchema.schema.properties.transfer_items.anyOf.findIndex(
+                    (item) =>
+                      item.properties.transfer.const ===
+                      _this6.transferObj.transfer
+                  );
+                  for (let key in transferSchema.schema.properties
+                    .transfer_items.anyOf[beFirstTransferIndex].properties) {
+                    transferSchema.schema.properties.transfer_items.anyOf[
+                      beFirstTransferIndex
+                    ].properties[key].default = _this6.transferObj[key];
+                  }
+                  temp =
+                    transferSchema.schema.properties.transfer_items.anyOf[0];
+                  transferSchema.schema.properties.transfer_items.anyOf[0] =
+                    transferSchema.schema.properties.transfer_items.anyOf[
+                      beFirstTransferIndex
+                    ];
+                  transferSchema.schema.properties.transfer_items.anyOf[
+                    beFirstTransferIndex
+                  ] = temp;
                 }
                 _this6.schemaArr.forEach(function (item) {
                   item.formData = {};
@@ -210,7 +222,7 @@ require([
         // 渲染数据
         var transferArr = this.currentInfo.transfer.split(";");
         _this.transferObj = formatData(transferArr);
-        var statusRuleArr  =this.currentInfo.status_rule.split(";");
+        var statusRuleArr = this.currentInfo.status_rule.split(";");
         _this.statusRuleObj = formatData(statusRuleArr);
       },
       // 保存
@@ -218,28 +230,34 @@ require([
         // 校验schema的几个分段表单
         var validateArr = [];
         var validateResult;
-        for(let i = 0;i<this.schemaArr.length;i++) {
-            validateArr.push(this.$refs['form'+i][0].$$uiFormRef.validate());
-        };
-        await Promise.all(validateArr).then(function(value) {
+        for (let i = 0; i < this.schemaArr.length; i++) {
+          validateArr.push(this.$refs["form" + i][0].$$uiFormRef.validate());
+        }
+        await Promise.all(validateArr)
+          .then(function (value) {
             validateResult = true;
-        }).catch(function(err) {
+          })
+          .catch(function (err) {
             validateResult = false;
-        })
-        if(!validateResult) {
-            return
+          });
+        if (!validateResult) {
+          return;
         }
         var _this8 = this;
         // obj临时对象包含所有分段表单的属性与值
         const obj = {};
         _this8.schemaArr.forEach(function (item) {
-            Object.assign(obj, item.formData);
+          Object.assign(obj, item.formData);
         });
         console.log(obj);
         _this8.currentInfo.name = obj.name;
         _this8.currentInfo.limit_interval = parseInt(obj.limit_interval);
-        _this8.currentInfo.transfer = _this8.getStringFromObj(obj.transfer_items);
-        _this8.currentInfo.status_rule = _this8.getStringFromObj(obj.rule_items);
+        _this8.currentInfo.transfer = _this8.getStringFromObj(
+          obj.transfer_items
+        );
+        _this8.currentInfo.status_rule = _this8.getStringFromObj(
+          obj.rule_items
+        );
         var devices = [_this8.currentInfo];
 
         var param = {
@@ -342,15 +360,15 @@ require([
           });
       },
       getStringFromObj: function getStringFromObj(obj) {
-        let res = '';
-        if(typeof obj === 'object') {
-            for(let key in obj) {
-                res += key + '=' + obj[key] + ';'
-            }
-            res = res.substring(0,res.length-1);
+        let res = "";
+        if (typeof obj === "object") {
+          for (let key in obj) {
+            res += key + "=" + obj[key] + ";";
+          }
+          res = res.substring(0, res.length - 1);
         }
         return res;
-      }
+      },
     },
   });
 });
