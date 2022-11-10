@@ -169,7 +169,7 @@ require([
                 _this6.driverTemplateInfo.limit_interval = _this6.currentInfo.limit_interval.toString();
                 _this6.schemaArr = json.data.schema;
                 const transferSchema = _this6.schemaArr.find(
-                  (item) => item.schema["properties"]["transfer_items"]
+                  (item) => item?.schema?.properties?.transfer_items
                 );
                 if (transferSchema) {
                   let temp;
@@ -249,7 +249,6 @@ require([
         _this8.schemaArr.forEach(function (item) {
           Object.assign(obj, item.formData);
         });
-        console.log(obj);
         _this8.currentInfo.name = obj.name;
         _this8.currentInfo.limit_interval = parseInt(obj.limit_interval);
         _this8.currentInfo.transfer = _this8.getStringFromObj(
@@ -271,12 +270,12 @@ require([
               _this8.saveDisabled = true;
               _this8.currentInfo.ci_type = 2;
               parent.parent.vm.addLinkTreeNode(_this8.currentInfo);
+
               $(
                 window.parent.parent.document.querySelector(
                   ".c-alertBox__option-remove"
                 )
               ).trigger("click");
-              _this8.getConfigInfo();
             } else {
               simpleDialog.error(json.error_msg);
             }

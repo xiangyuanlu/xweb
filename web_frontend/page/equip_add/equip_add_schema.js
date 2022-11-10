@@ -176,26 +176,6 @@ require([
             JSON.parse(JSON.stringify(data.formData))
           );
         });
-        // for (let key in vm.driverTemplateInfo) {
-        //   if (data.formData.hasOwnProperty(key)) {
-        //     data.formData[key] = vm.driverTemplateInfo[key];
-        //   }
-        // }
-        // if (data.formData.transfer_items) {
-        //   for (let key in vm.transferObj) {
-        //     if (data.formData.transfer_items.hasOwnProperty(key)) {
-        //       data.formData.transfer_items[key] = vm.transferObj[key];
-        //     }
-        //   }
-        // }
-        // if (data.formData.rule_items) {
-        //   for (let key in vm.statusRuleObj) {
-        //     if (data.formData.rule_items.hasOwnProperty(key)) {
-        //       data.formData.rule_items[key] = vm.statusRuleObj[key];
-        //     }
-        //   }
-        // }
-        // debugger
       },
       initEvent: function initEvent() {
         $(".ivu-icon-close").on("click", this.clearChoose);
@@ -270,53 +250,17 @@ require([
                   });
                 });
 
-                // const transferSchema = _this6.schemaArrs.find(
-                //   (item) => item.schema["properties"]["transfer_items"]
-                // );
-                // const ruleSchema = _this6.schemaArrs.find(
-                //     (item) => item.schema["properties"]["rule_items"]
-                //   );
-                // if (transferSchema) {
-                //   let temp;
-                //   // 交换schemal第一个和想要回显的transfer
-                //   const beFirstTransferIndex = transferSchema.schema.properties.transfer_items.anyOf.findIndex(
-                //     (item) =>
-                //       item.properties.transfer.const ===
-                //       _this6.transferObj.transfer
-                //   );
-                //   for (let key in transferSchema.schema.properties
-                //     .transfer_items.anyOf[beFirstTransferIndex].properties) {
-                //     transferSchema.schema.properties.transfer_items.anyOf[
-                //       beFirstTransferIndex
-                //     ].properties[key].default = _this6.transferObj[key];
-                //   }
-                //   temp =
-                //     transferSchema.schema.properties.transfer_items.anyOf[0];
-                //   transferSchema.schema.properties.transfer_items.anyOf[0] =
-                //     transferSchema.schema.properties.transfer_items.anyOf[
-                //       beFirstTransferIndex
-                //     ];
-                //   transferSchema.schema.properties.transfer_items.anyOf[
-                //     beFirstTransferIndex
-                //   ] = temp;
-                // }
                 var defaultObj = {};
                 for (let key in _this6.driverTemplateInfo) {
                   if (key !== "schema") {
                     defaultObj[key] = _this6.driverTemplateInfo[key];
                   }
                 }
-                //   transfer: _this6.getStringFromObj(transferSchema.formData),
-                //   rule: _this6.getStringFromObj(ruleSchema.formData),
                 for (var i = 0; i < _this6.numberInfo.select; i++) {
                   _this6.deviceInfo.list.push({
                     formData: JSON.parse(JSON.stringify(defaultObj)),
                   });
                 }
-                // setTimeout(function() {
-                // _this6.initDetailInfo();
-                // },0);
-                // _this6.initDetailInfo();
               }
             } else {
               simpleDialog.error(json.error_msg);
@@ -327,45 +271,6 @@ require([
             simpleDialog.error(i18n.getDataFailed);
             parent.loading.stopLoading();
           });
-      },
-      // 获取默认设备编码
-      //   getResourceId: function getResourceId() {
-      //     var _this = this;
-      //     ajaxService
-      //       .get(GET_DEVICE_URL + _this.deviceInfo.list.length)
-      //       .then(function (json) {
-      //         if (json.error_code === "00") {
-      //           if (json && json.data) {
-      //             json.data.device_ids.forEach(function (item, index) {
-      //               _this.deviceInfo.list[index].device_id = item;
-      //             });
-      //             _this.initDetailInfo();
-      //           }
-      //         } else {
-      //           simpleDialog.error(json.error_msg);
-      //         }
-      //       })
-      //       ["catch"](function (err) {
-      //         simpleDialog.error(i18n.getDataFailed);
-      //       });
-      //   },
-      // 默认初始化第一个
-      initDetailInfo: function initDetailInfo() {
-        var _this = this;
-        function formatData(arr) {
-          var resultList = {};
-          arr.forEach(function (j) {
-            var _arr = j.split("=");
-            resultList[_arr[0]] = _arr[1];
-          });
-          return resultList;
-        }
-        _this.connectMethod.list = [];
-        // 渲染数据
-        // var transferArr = this.currentInfo.transfer.split(";");
-        // _this.transferObj = formatData(transferArr);
-        // var statusRuleArr = this.currentInfo.status_rule.split(";");
-        // _this.statusRuleObj = formatData(statusRuleArr);
       },
       // 上一步/下一步的点击事件
       changeStepsEvent: function changeStepsEvent() {
