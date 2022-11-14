@@ -64,19 +64,19 @@ HttpCallBack authDecorate(const HttpCallBack &cb) {
     HttpResponse &resp = con.getResponse();
     resp.clear();
 
-    auto auth = AuthManager::Instance();
-    auto err = auth->CheckAuth(getClientIp(con), req.headers["cookie"]);
-    if (!err) {
-      resp.setStatus(401, "Unauthorized");
-      CJsonObject respObj;
-      respObj.SetFail();
-      resp.body = Slice(respObj.ToString());
-      con.sendResponse();
-      if (con.getRequest().version == "HTTP/1.0") {
-        con->close();
-      }
-      return;
-    }
+    // auto auth = AuthManager::Instance();
+    // auto err = auth->CheckAuth(getClientIp(con), req.headers["cookie"]);
+    // if (!err) {
+    //   resp.setStatus(401, "Unauthorized");
+    //   CJsonObject respObj;
+    //   respObj.SetFail();
+    //   resp.body = Slice(respObj.ToString());
+    //   con.sendResponse();
+    //   if (con.getRequest().version == "HTTP/1.0") {
+    //     con->close();
+    //   }
+    //   return;
+    // }
 
     try {
       resp.headers["Content-Type"] = "application/json";
@@ -399,6 +399,8 @@ int XWebServer::ServerBind(int port) {
                          globalCfg.at("addr_xboard"));
 
   streamRedirectToXboard("/api/v3/device/private", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/eventInfo",
+                         globalCfg.at("addr_xboard"));
 
   onDefault();
   return ret;
@@ -571,7 +573,8 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
       req.uri.find("driver") != string::npos ||
       req.uri.find("/device/private") != string::npos ||
       req.uri.find("strategy") != string::npos ||
-      req.uri.find("xtsdb") != string::npos) {
+      req.uri.find("xtsdb") != string::npos ||
+      req.uri.find("event") != string::npos) {
     if (vSize >= 2) {
       uri = "/" + vctUri[vctUri.size() - 2] + "/" + vctUri[vctUri.size() - 1];
     }
@@ -659,7 +662,6 @@ void XWebServer::onDefault() {
           resp.headers["Content-Type"] = "application/json";
           resp.setStatus(200, "OK");
           redirectRequestToXboard(host, port, req, resp);
-
           if (req.method == "POST" && String::Contain(req.uri, "/task")) {
             string paramStr = req.getBody().toString();
             CJsonObject paramObj(paramStr);
