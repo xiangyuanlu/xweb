@@ -180,14 +180,11 @@ require([
               vm.loadingInstance.stopLoading();
             },
           });
-          // 只有开启SNMP的时候需要进度条
-          if (enable) {
-            vm.progressError = false;
-            vm.getStatus(
-              "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
-                vm.interfaceListSnmp.list[0].protocol
-            );
-          }
+          vm.progressError = false;
+          vm.getStatus(
+            "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
+              vm.interfaceListSnmp.list[0].protocol
+          );
         }
       },
       deleteInterface: function deleteInterface(id, ip) {
@@ -343,6 +340,7 @@ require([
       },
       /**
        * 显示进度条
+       * @params progressUrl {String} - 进度的url
        */
       getStatus: function getStatus(progressUrl) {
         const valueObj = $(".progress-br-value");
@@ -354,10 +352,9 @@ require([
         let total = 1;
         let firstRequest = true;
         // 初始化
-        // let powStep = 0;
         valueObj.text("0%");
         brObj.css({ width: "0%" });
-        vm.progressMsg = "";
+        vm.progressMsg = "加载中";
         setTimeout(function () {
           request();
         }, 1000);
@@ -373,8 +370,7 @@ require([
               current = res.current;
               total = res.total;
               clearInterval(vm.timer);
-              //   powStep = 0;
-              if (res.error_code == "00") {
+              if (res.error_code === "00") {
                 vm.progressMsg = res.msg;
                 let greenWidth = Math.ceil(
                   (Number(res.current || 0) * 100) / Number(res.total || 1)
@@ -385,8 +381,8 @@ require([
                   setTimeout(function () {
                     valueObj.text("0%");
                     brObj.css({ width: "0%" });
-                    vm.progressMsg = "";
                     $("#showProcessDetail").hide();
+                    vm.progressMsg = "加载中";
                   }, 1000);
                   return;
                 }
@@ -397,8 +393,8 @@ require([
                 vm.timer = null;
                 valueObj.text("0%");
                 brObj.css({ width: "0%" });
-                vm.progressMsg = "";
                 $("#showProcessDetail").hide();
+                vm.progressMsg = "加载中";
                 return;
               }
             },
@@ -409,8 +405,8 @@ require([
               vm.timer = null;
               valueObj.text("0%");
               brObj.css({ width: "0%" });
-              vm.progressMsg = "";
               $("#showProcessDetail").hide();
+              vm.progressMsg = "加载中";
               return;
             },
           });
@@ -430,9 +426,6 @@ require([
             clearInterval(vm.timer);
           }
         }
-        // getStatus.timer = setInterval(function () {
-
-        // }, 1000);
       },
     },
     ready: function ready() {
