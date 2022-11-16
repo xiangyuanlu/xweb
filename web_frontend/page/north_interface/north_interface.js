@@ -32,23 +32,6 @@ require([
     return x_product;
   }
   var Product = getProductInfo();
-  var TAB_LIST = [
-    {
-      name: vars.northServeMQ,
-      method: 1,
-      url: "../north_interface_GU/north_interface_GU.html",
-    },
-    {
-      name: vars.northSNMP,
-      method: 2,
-      url: "../north_interface_SNMP/north_interface_SNMP.html",
-    },
-    // ,{
-    //     name: 'IEC61850北向',
-    //     method: 3,
-    //     url: "../north_interface_IEC61850/north_interface_IEC61850.html"
-    // }
-  ];
 
   var GET_LIST_URL = "/api/v2/configs/xbroker/xnorth:list"; // 获取北向平台实例出来子系统模块的配置list
   var ITEM_URL = "/api/v2/configs/xbroker/xnorth/"; // 单项配置的url
@@ -57,10 +40,10 @@ require([
     data: {
       tabList: {
         current: 0,
-        list: TAB_LIST,
+        list: [],
       },
       i18n: vars,
-      configInfo: null, //config_ui.json
+      configInfo: {}, //config_ui.json
       allInterfaceList: [], //所有的北向连接
       interfaceList: {
         current: 0,
@@ -105,9 +88,7 @@ require([
           // tab进入snmp
           getInterfaceSnmp()
             .then(function (data) {
-              ajax.get(ITEM_URL + data.ID + ":check").then(function (json) {
-                vm.snmpToggle = json.status === "SERVING";
-              });
+              vm.snmpToggle = data.enable;
               vm.showGu = false;
               setFrameSrc(data, index);
             })
@@ -140,7 +121,7 @@ require([
         if (vm.interfaceListSnmp.list[0].id) {
           var enable = !snmpToggle;
           var payload = JSON.stringify({
-            guid: vm.interfaceListSnmp.list[0].id,
+            id: vm.interfaceListSnmp.list[0].id,
             protocol: vm.interfaceListSnmp.list[0].protocol,
           });
           var data = {
@@ -181,10 +162,12 @@ require([
             },
           });
           vm.progressError = false;
-          vm.getStatus(
-            "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
-              vm.interfaceListSnmp.list[0].protocol
-          );
+          if (enable) {
+            vm.getStatus(
+              "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
+                vm.interfaceListSnmp.list[0].protocol
+            );
+          }
         }
       },
       deleteInterface: function deleteInterface(id, ip) {
@@ -322,20 +305,264 @@ require([
           })
           .catch(function (err) {});
       },
-      getConfigInfo: function getConfigInfo() {
-        //  获取congfig_ui配置
-        $.ajax({
-          url: "/api/v2/configs/north/north_page",
-          type: "GET",
-          async: false,
-          timeout: 3000,
-          contentType: "*/*;charset=UTF-8",
-          success: function success(json) {
-            vm.configInfo = json;
-          },
-          error: function error(error) {
-            simpleDialog.error("获取config失败");
-          },
+      getConfigInfo: function getConfigInfo(vm) {
+        return new Promise(function (resolve, reject) {
+          $.ajax({
+            url: "/api/v2/plugin/north/config",
+            type: "GET",
+            async: false,
+            timeout: 3000,
+            contentType: "*/*;charset=UTF-8",
+            success: function success(json) {
+              resolve(json.norths);
+              // var jsonStr = {
+              //     "norths": [
+              //         {
+              //             "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: 'target',\n validator(value, rootFormData) {\n if (!/^((25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))\\.){3}(25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))(?:[]|\\:([1-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))?$/.test(value)) {\n return '请输入有效ip';\n }\n },\n },\n {\n rule: 'name',\n validator(value, rootFormData) {\n if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[~`!@$%\\^&*=+{}\\[\\]:;'\"<>,\\?|\\/\\\\]+$/.test(value)) {\n return '不能包含特殊字符'\n }\n },\n },\n {\n rule: 'guid',\n validator(value, rootFormData) {\n if (value.length > 64) {\n return '字符长度不能超过64位';\n }\n },\n }\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n '[object RegExp]' &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
+              //             "method": 1,
+              //             "name": "标准北向",
+              //             "schema": {
+              //                 "properties": {
+              //                     "continueTimeObj": {
+              //                         "properties": {
+              //                             "breakPoint": {
+              //                                 "default": false,
+              //                                 "type": "boolean",
+              //                                 "ui:options": {
+              //                                     "label": "开启",
+              //                                     "width": "15%"
+              //                                 },
+              //                                 "ui:widget": "el-checkbox"
+              //                             },
+              //                             "continueTime": {
+              //                                 "default": 3,
+              //                                 "enum": [
+              //                                     0.5,
+              //                                     1,
+              //                                     3,
+              //                                     5,
+              //                                     7
+              //                                 ],
+              //                                 "enumNames": [
+              //                                     "12小时",
+              //                                     "1天",
+              //                                     "3天",
+              //                                     "5天",
+              //                                     "7天"
+              //                                 ],
+              //                                 "title": "续传时间",
+              //                                 "type": "number",
+              //                                 "ui:options": {
+              //                                     "width": "85%"
+              //                                 },
+              //                                 "ui:widget": "SelectWidget"
+              //                             }
+              //                         },
+              //                         "title": "断点续传：",
+              //                         "type": "object",
+              //                         "ui:order": [
+              //                             "breakPoint",
+              //                             "continueTime"
+              //                         ]
+              //                     },
+              //                     "guid": {
+              //                         "title": "系统标识",
+              //                         "type": "string",
+              //                         "default": "",
+              //                         "ui:options": {
+              //                             "placeholder": "请输入系统标识，不填则自动生成"
+              //                         }
+              //                     },
+              //                     "isStandard": {
+              //                         "default": true,
+              //                         "title": "标准协议",
+              //                         "type": "boolean",
+              //                         "ui:options": {
+              //                             "label": "开启"
+              //                         },
+              //                         "ui:widget": "el-checkbox"
+              //                     },
+              //                     "name": {
+              //                         "err:options": {
+              //                             "required": "不能为空"
+              //                         },
+              //                         "title": "系统名称",
+              //                         "type": "string",
+              //                         "default": "",
+              //                         "ui:options": {
+              //                             "placeholder": "请输入系统名称"
+              //                         }
+              //                     },
+              //                     "pushIntervalObj": {
+              //                         "properties": {
+              //                             "pushInterval": {
+              //                                 "default": 15,
+              //                                 "enum": [
+              //                                     5,
+              //                                     10,
+              //                                     15,
+              //                                     20
+              //                                 ],
+              //                                 "enumNames": [
+              //                                     "5分钟",
+              //                                     "10分钟",
+              //                                     "15分钟",
+              //                                     "20分钟"
+              //                                 ],
+              //                                 "title": "推送间隔",
+              //                                 "type": "number",
+              //                                 "ui:options": {
+              //                                     "width": "85%"
+              //                                 },
+              //                                 "ui:widget": "SelectWidget"
+              //                             },
+              //                             "timingPush": {
+              //                                 "default": false,
+              //                                 "type": "boolean",
+              //                                 "ui:options": {
+              //                                     "label": "开启",
+              //                                     "width": "15%"
+              //                                 },
+              //                                 "ui:widget": "el-checkbox"
+              //                             }
+              //                         },
+              //                         "title": "定时推送：",
+              //                         "type": "object",
+              //                         "ui:order": [
+              //                             "timingPush",
+              //                             "pushInterval"
+              //                         ]
+              //                     },
+              //                     "target": {
+              //                         "err:options": {
+              //                             "required": "不能为空"
+              //                         },
+              //                         "title": "北向地址",
+              //                         "type": "string",
+              //                         "default": "",
+              //                         "ui:options": {
+              //                             "placeholder": "请输入上层地址（IP：端口），如：192.168.1.10:9001"
+              //                         }
+              //                     }
+              //                 },
+              //                 "required": [
+              //                     "target",
+              //                     "name"
+              //                 ],
+              //                 "type": "object",
+              //                 "ui:order": [
+              //                     "target",
+              //                     "name",
+              //                     "guid",
+              //                     "continueTimeObj",
+              //                     "pushIntervalObj",
+              //                     "isStandard"
+              //                 ]
+              //             },
+              //             "url": "../north_interface_GU/north_interface_GU.html"
+              //         },
+              //         {
+              //             "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: 'name',\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return '不能为空字符';\n } else if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n }\n },\n },\n {\n rule: 'port',\n validator(value, rootFormData) {\n if (\n Number(value) < 1 ||\n Number(value) > 65535 ||\n /\\D+/.test(value)\n ) {\n return '请输入1~65535之间的有效端口';\n }\n },\n },\n {\n rule: 'readCommunityKey',\n validator(value, rootFormData) {\n if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n } else if (/\\w[\\s]+\\w/g.test(value)) {\n return '字符中间不能有空格';\n }\n },\n },\n {\n rule: 'writeCommunityKey',\n validator(value, rootFormData) {\n if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n } else if (/\\w[\\s]+\\w/g.test(value)) {\n return '字符中间不能有空格';\n }\n },\n },\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n '[object RegExp]' &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
+              //             "method": 2,
+              //             "name": "SNMP北向",
+              //             "schema": {
+              //                 "properties": {
+              //                     "name": {
+              //                         "default": "",
+              //                         "err:options": {
+              //                             "required": "不能为空"
+              //                         },
+              //                         "title": "系统名称",
+              //                         "type": "string",
+              //                         "ui:options": {
+              //                             "placeholder": "请输入系统名称"
+              //                         }
+              //                     },
+              //                     "oidRule": {
+              //                         "default": 1,
+              //                         "enum": [
+              //                             1,
+              //                             -1
+              //                         ],
+              //                         "enumNames": [
+              //                             "默认OID",
+              //                             "自定义OID"
+              //                         ],
+              //                         "title": "OID规则",
+              //                         "type": "number",
+              //                         "ui:widget": "RadioWidget"
+              //                     },
+              //                     "port": {
+              //                         "default": "161",
+              //                         "err:options": {
+              //                             "required": "不能为空"
+              //                         },
+              //                         "title": "SNMP端口",
+              //                         "type": "string",
+              //                         "ui:options": {
+              //                             "placeholder": "（1~65535）"
+              //                         }
+              //                     },
+              //                     "protocol": {
+              //                         "default": "snmpV2",
+              //                         "enum": [
+              //                             "snmpV1",
+              //                             "snmpV2"
+              //                         ],
+              //                         "enumNames": [
+              //                             "v1",
+              //                             "v2c"
+              //                         ],
+              //                         "err:options": {
+              //                             "required": "不能为空"
+              //                         },
+              //                         "title": "SNMP版本",
+              //                         "type": "string"
+              //                     },
+              //                     "readCommunityKey": {
+              //                         "default": "private",
+              //                         "err:options": {
+              //                             "required": "不能为空"
+              //                         },
+              //                         "title": "读团体名",
+              //                         "type": "string"
+              //                     },
+              //                     "writeCommunityKey": {
+              //                         "default": "private",
+              //                         "err:options": {
+              //                             "required": "不能为空"
+              //                         },
+              //                         "title": "写团体名",
+              //                         "type": "string"
+              //                     }
+              //                 },
+              //                 "required": [
+              //                     "name",
+              //                     "protocol",
+              //                     "port",
+              //                     "readCommunityKey",
+              //                     "writeCommunityKey"
+              //                 ],
+              //                 "type": "object",
+              //                 "ui:order": [
+              //                     "name",
+              //                     "protocol",
+              //                     "port",
+              //                     "readCommunityKey",
+              //                     "writeCommunityKey",
+              //                     "oidRule"
+              //                 ]
+              //             },
+              //             "url": "../north_interface_SNMP/north_interface_SNMP.html"
+              //         }
+              //     ]
+              // };
+              // resolve(jsonStr.norths);
+            },
+            error: function error(error) {
+              simpleDialog.error("获取config失败");
+            },
+          });
         });
       },
       /**
@@ -430,37 +657,43 @@ require([
     },
     ready: function ready() {
       var _this = this;
-      // this.getConfigInfo();
-      getInterface()
-        .then(function (data) {
-          data = _this.formatJson(data);
-          vm.interfaceList.list = data;
-          // vm.interfaceList.list.forEach(item => {
-          //     item.breakPoint = item.breakPoint ? vm.i18n.open : vm.i18n.close;
-          //     item.continueTime = item.continueTime == 0.5 ? vm.i18n.halfDay : item.continueTime + vm.i18n.day;
-          // });
-          vm.interfaceList.list.forEach(function (i, index) {
-            vm.updateItemStatus(i.id, index);
+      this.getConfigInfo(this).then(function (data) {
+        vm.tabList.list = data;
+        getInterface()
+          .then(function (data) {
+            data = _this.formatJson(data);
+            vm.interfaceList.list = data;
+            // vm.interfaceList.list.forEach(item => {
+            //     item.breakPoint = item.breakPoint ? vm.i18n.open : vm.i18n.close;
+            //     item.continueTime = item.continueTime == 0.5 ? vm.i18n.halfDay : item.continueTime + vm.i18n.day;
+            // });
+            vm.interfaceList.list.forEach(function (i, index) {
+              vm.updateItemStatus(i.id, index);
+            });
+            if (data.length > 0) {
+              vm.frameSrc =
+                vm.tabList.list[0].url +
+                "?id=" +
+                data[0].id +
+                "&ip=" +
+                data[0].target;
+            } else {
+              vm.frameSrc = vm.tabList.list[0].url;
+            }
+          })
+          ["catch"](function (error) {
+            getCatch(error);
           });
-          if (data.length > 0) {
-            vm.frameSrc =
-              vm.tabList.list[0].url +
-              "?id=" +
-              data[0].id +
-              "&ip=" +
-              data[0].target;
-          } else {
-            vm.frameSrc = vm.tabList.list[0].url;
-          }
-        })
-        ["catch"](function (error) {
-          getCatch(error);
-        });
-      setInterval(function () {
-        vm.interfaceList.list.forEach(function (i, index) {
-          vm.updateItemStatus(i.id, index);
-        });
-      }, 15 * 1000);
+      });
+      function fn() {
+        setTimeout(function () {
+          _this.interfaceList.list.forEach(function (i, index) {
+            _this.updateItemStatus(i.id, index);
+          });
+          fn();
+        }, 10 * 1000);
+      }
+      fn();
     },
   });
 
@@ -550,7 +783,7 @@ require([
             var payloadObj = JSON.parse(payload);
             vm.interfaceListSnmp.list[0].id = data.configs[0].ID;
             vm.interfaceListSnmp.list[0].protocol = payloadObj.protocol;
-            resolve(data.configs[0]);
+            resolve(payloadObj);
           }
         },
         error: function error(_error, textStatus) {
