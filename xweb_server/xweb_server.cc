@@ -416,6 +416,8 @@ int XWebServer::ServerBind(int port) {
 
   //*******xboard文件服务
   streamRedirectToXboard("/api/v3/xboard/export", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/xboard/export:progress",
+                         globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v3/xboard/import", globalCfg.at("addr_xboard"));
 
   onDefault();
@@ -525,6 +527,12 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
     }
     resp.body = jsonResp.dump();
     return;
+
+  } else if (String::Contain(uri, "progress")) {
+    //需要保留查询参数的,由上加入
+    HTTPRequest request(req.method, req.query_uri);
+    request.setContentLength(req.getBody().toString().length());
+    s.sendRequest(request) << req.getBody().toString();
 
   } else {
     //添加北向
