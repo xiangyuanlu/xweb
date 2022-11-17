@@ -377,85 +377,59 @@ void pluginImportHandler(const HttpConnPtr &con) {
       resp.body = Slice(respObj.ToString());
       return;
     }
-    if (descObj[XwebLabel::AGENTS].GetArraySize() <= 0) {
+    std::string platform = "";
+    descObj.Get(XwebLabel::PLATFORM, platform);
+    if (descObj[XwebLabel::AGENTS].GetArraySize() <= 0 || platform != "armv5") {
       Errorf("desc.json file format error");
       respObj.SetFail();
       resp.body = Slice(respObj.ToString());
       return;
     }
 
-    //根据 dealConfig 开始处理config_ui.json文件
-    string dealConfig = "";
-    descObj.Get(XwebLabel::CONFIG_UI, dealConfig);
-    if (dealConfig.size() != 0) {
-      Errorf("DealConfigUiJson start");
-      if (!CmdbManager::Instance()->DealConfigUiJson(
-              "/tmp/config_ui.json", globalCfg["file_config_ui"], dealConfig)) {
-        Errorf("DealConfigUiJson fail");
-      }
-      Errorf("DealConfigUiJson end");
-    }
-    //删除desc.json里的config_ui键值
-    descObj.Delete(XwebLabel::CONFIG_UI);
-    descObj.SaveFile("/tmp/desc.json");
-    descObj.ParseFile("/tmp/desc.json");
     string strPlugins = "|plugins:";
     for (int i = 0; i < descObj[XwebLabel::AGENTS].GetArraySize(); i++) {
-      string src_md5, name, dest_md5, srcName, version, desc, platForm;
-      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PLUGIN, name);
+      string name, desc, plugin, version, updated_at, path, builtin;
+      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::NAME, name);
+      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::DESC, desc);
+      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PLUGIN, plugin);
       strPlugins = strPlugins + name;
       if (i != descObj[XwebLabel::AGENTS].GetArraySize() - 1) {
         strPlugins = strPlugins + ",";
       }
-      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::NAME, srcName);
+
       descObj[XwebLabel::AGENTS][i].Get(XwebLabel::VERSION, version);
-      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::DESC, desc);
-      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PLATFORM, platForm);
-      if (name == "" || srcName == "" || version == "" || desc == "") {
+      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::UPDATED_AT, updated_at);
+
+      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PATH, path);
+      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PATH, builtin);
+      auto len =
+          descObj[XwebLabel::AGENTS][i][XwebLabel::PROTOCOLS].GetArraySize();
+      if (name == "" || plugin == "" || version == "" || desc == "" ||
+          path == "" || builtin == "" || len == 0) {
         Errorf(
-            "desc.json file format error, name:%s, srcName:%s, version:%s, "
-            "desc:%s",
-            name.c_str(), srcName.c_str(), version.c_str(), desc.c_str());
+            "desc.json file format error, name:%s, plugin:%s, version:%s, "
+            "desc:%s,path:%s,updated_at:%s,builtin:%s,protocols.len:%d",
+            name.c_str(), plugin.c_str(), version.c_str(), desc.c_str(),
+            path.c_str(), updated_at.c_str(), builtin.c_str(), len);
         respObj.SetFail();
-        resp.body = Slice(respObj.ToString());
-        return;
-      }
-      if (platForm != "armv5") {
-        Errorf("%s import wrong platform file", __FUNCTION__);
-        respObj.SetFail(-99, "Wrong platform file");
         resp.body = Slice(respObj.ToString());
         return;
       }
     }
 
     if (!File::Exist(globalCfg["file_agents"])) {
-      Shell::ExecCmdWithoutResult("cp /tmp/desc.json " +
-                                  globalCfg["file_agents"]);
+      Errorf("agents.json dosen't exist!");
+      respObj.SetFail();
+      resp.body = Slice(respObj.ToString());
+      return;
     } else {
       CJsonObject agentObj;
       agentObj.ParseFile(globalCfg["file_agents"]);
       for (int i = 0; i < descObj[XwebLabel::AGENTS].GetArraySize(); i++) {
-        int index = -1;
-        string desc_so_name;
-        descObj[XwebLabel::AGENTS][i].Get(XwebLabel::NAME, desc_so_name);
-        for (int j = 0; j < agentObj[XwebLabel::AGENTS].GetArraySize(); j++) {
-          string so_name;
-          agentObj[XwebLabel::AGENTS][j].Get(XwebLabel::NAME, so_name);
-          if (so_name.compare(desc_so_name) == 0) {
-            index = j;
-            CJsonObject tempObj;
-            tempObj = descObj[XwebLabel::AGENTS][i];
-            tempObj.Set(XwebLabel::UPDATE_AT, Time::GetSystemTimeCount());
-            agentObj[XwebLabel::AGENTS].Replace(index, tempObj);
-            break;
-          }
-        }
-        if (index == -1) {
-          agentObj[XwebLabel::AGENTS].Add(descObj[XwebLabel::AGENTS][i]);
-        }
+        agentObj["agents"].Add(descObj[XwebLabel::AGENTS][i]);
       }
       agentObj.SaveFile(globalCfg["file_agents"]);
-      oplog = oplog + strPlugins + "|config_ui:" + dealConfig;
+      oplog = oplog + strPlugins;
       OpLog::Instance()->WriteOpLog("admin", "工程配置->采集组件管理", "新增",
                                     getClientIp(con), oplog, "成功");
     }

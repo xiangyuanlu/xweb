@@ -358,6 +358,8 @@ bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj,
     auto &paramObj = paramArrayObj[i];
     string key;
     paramObj.Get("key", key);
+    if (key == "protocol") continue;
+
     ui_schema["properties"].AddEmptySubObject(key);
     //基础属性
     paramObj.Get("title", temp);
@@ -399,7 +401,8 @@ bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj,
       ui_schema["properties"][key]["err:options"].Add("required", "不能为空");
     }
   }
-  alpObj.Set("ui_schema", ui_schema);
+  alpObj.AddEmptySubObject("ui_schema");
+  alpObj["ui_schema"].Set("schema", ui_schema);
   return true;
 }
 

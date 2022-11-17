@@ -1,0 +1,386 @@
+require([
+  "ajax_service",
+  "jquery",
+  "input_select_box",
+  "simple_dialog",
+  "i18n!page/link_basic_AU/nls/vars",
+  "alert_dialog",
+  "underscore",
+], function (
+  ajaxService,
+  $,
+  inputSelectBox,
+  simpleDialog,
+  i18n,
+  alert_dialog,
+  _
+) {
+  var GET_DEVICE_INFO_URL = "/api/v3/project/device/info?resource_id="; // 获取设备信息
+  var UPDATE_DEVICE_URL = "/api/v3/project/device/update"; // 修改设备信息
+  var GET_INFO_URL = "/api/v3/driver/info?device_type="; // 获取驱动模板信息
+  var TEST_URL = "/api/v3/project/device/test?resource_id="; // 测试连接
+
+  Vue.use(ELEMENT);
+  var vm = new Vue({
+    el: "#app",
+    data: function data() {
+      return {
+        i18n: i18n,
+        resourceId: "", // 当前设备的resource_id
+        currentInfo: {},
+        showProtocol: true, // 是否展示协议参数列表
+        connectMethod: {
+          current: "",
+          list: [],
+        }, // 连接方式
+        driverTemplateInfo: {}, // 模板数据
+        isCollect: false, // 是否是采集状态
+        saveDisabled: true, // 用于标记保存按钮是否禁用
+        testDisabled: true, // 用于标记测试连接按钮是否禁用
+        ruleTitle: "", // 是否展示通信状态逻辑
+        rule: {
+          current: "",
+          list: [],
+        }, // 判断依据下拉列表数据,
+        formData: {}, // 获取的数据
+        schemaArr: [], // schema数据
+        formProps: {
+          // form的样式初始化配置
+          labelPosition: "right",
+          labelWidth: "148px",
+        },
+        protocolObj: {}, // 获取到的协议参数
+        transferObj: {}, // 获取到的通信参数,
+        statusRuleObj: {}, // 获取到的通信中断逻辑
+      };
+    },
+    mounted: function mounted() {
+      this.resourceId = this.getQueryString(
+        decodeURIComponent(window.location.href),
+        "resource_id"
+      );
+      // this.initValidation();
+      this.getDeviceInfo();
+
+      var _this = this;
+      $(document).on("input", "#linkInfo", function () {
+        _this.saveDisabled = false;
+      });
+    },
+    methods: {
+      changeFun: function changeFun(val) {
+        window.parent.togglePrivateDevice(
+          val.newValue.protocol && val.newValue.protocol === "virtual"
+        );
+      },
+      formMountedFun: function formMountedFun(formRef, data) {
+        for(let key in vm.protocolObj) {
+          if(data.formData.hasOwnProperty(key)) {
+            data.formData[key]  =vm.protocolObj[key];
+          }
+        }
+        for (let key in vm.driverTemplateInfo) {
+          if (data.formData.hasOwnProperty(key)) {
+            data.formData[key] = vm.driverTemplateInfo[key];
+          }
+        }
+        if (data.formData.transfer_items) {
+          for (let key in vm.transferObj) {
+            if (data.formData.transfer_items.hasOwnProperty(key)) {
+              data.formData.transfer_items[key] = vm.transferObj[key];
+            }
+          }
+        }
+        if (data.formData.rule_items) {
+          for (let key in vm.statusRuleObj) {
+            if (data.formData.rule_items.hasOwnProperty(key)) {
+              data.formData.rule_items[key] = vm.statusRuleObj[key];
+            }
+          }
+        }
+        document
+          .querySelectorAll(".el-select-dropdown__item")
+          .forEach((item) => {
+            item.addEventListener("click", function () {
+              vm.saveDisabled = false;
+            });
+          });
+      },
+      // 解析url获取对应的参数
+      getQueryString: function getQueryString(url, key) {
+        var reValue = "";
+        var ind = url.indexOf("?");
+        if (ind > 0) {
+          var tmp = url.substr(ind + 1).split("&");
+          //遍历分解后的键值对
+          for (var i = 0; i < tmp.length; i++) {
+            //分解一个键值对
+            var param = tmp[i].split("=");
+            if (param[0] == key && param[1] != "") {
+              //找到匹配的的键,且值不为空
+              reValue = param[1];
+              break;
+            }
+          }
+        }
+        return reValue;
+      },
+      // 获取当前设备的信息
+      getDeviceInfo: function getDeviceInfo() {
+        var _this = this;
+
+        ajaxService
+          .get(GET_DEVICE_INFO_URL + this.resourceId)
+          .then(function (json) {
+            if (json.error_code === "00") {
+              if (json && json.data) {
+                _this.currentInfo = JSON.parse(JSON.stringify(json.data));
+                // var x;
+                // for (x = 0; x <= 30; x++) {
+                //   if (
+                //     _this.currentInfo.transfer.indexOf("/dev/ttyS" + x) > -1
+                //   ) {
+                //     let str = "/dev/ttyS" + x;
+                //     let com = "COM" + x;
+                //     _this.currentInfo.transfer = _this.currentInfo.transfer.replace(
+                //       str,
+                //       com
+                //     );
+                //     break;
+                //   }
+                // }
+
+                _this.getTemplateInfo();
+              }
+            } else {
+              simpleDialog.error(json.error_msg);
+            }
+          })
+          ["catch"](function (err) {
+            simpleDialog.error(i18n.getDataFailed);
+          });
+      },
+      // 获取对应的驱动模板信息
+      getTemplateInfo: function getTemplateInfo() {
+        var _this6 = this;
+
+        ajaxService
+          .get(GET_INFO_URL + this.currentInfo.device_type)
+          .then(function (json) {
+            if (json.error_code === "00") {
+              if (json && json.data) {
+                _this6.initDetailInfo();
+                _this6.driverTemplateInfo = json.data;
+                _this6.driverTemplateInfo.limit_interval = _this6.currentInfo.limit_interval.toString();
+                _this6.schemaArr = json.data.schema;
+                const transferSchema = _this6.schemaArr.find(
+                  (item) => item?.schema?.properties?.transfer_items
+                );
+                if (transferSchema) {
+                  let temp;
+                  // 交换schemal第一个和想要回显的transfer
+                  const beFirstTransferIndex = transferSchema.schema.properties.transfer_items.anyOf.findIndex(
+                    (item) =>
+                      item.properties.transfer.const ===
+                      _this6.transferObj.transfer
+                  );
+                  for (let key in transferSchema.schema.properties
+                    .transfer_items.anyOf[beFirstTransferIndex].properties) {
+                    transferSchema.schema.properties.transfer_items.anyOf[
+                      beFirstTransferIndex
+                    ].properties[key].default = _this6.transferObj[key];
+                  }
+                  temp =
+                    transferSchema.schema.properties.transfer_items.anyOf[0];
+                  transferSchema.schema.properties.transfer_items.anyOf[0] =
+                    transferSchema.schema.properties.transfer_items.anyOf[
+                      beFirstTransferIndex
+                    ];
+                  transferSchema.schema.properties.transfer_items.anyOf[
+                    beFirstTransferIndex
+                  ] = temp;
+                }
+                _this6.schemaArr.forEach(function (item) {
+                  item.formData = {};
+                });
+              }
+            } else {
+              simpleDialog.error(json.error_msg);
+            }
+          })
+          ["catch"](function (err) {
+            simpleDialog.error(i18n.getDataFailed);
+          });
+      },
+      // 默认初始化第一个
+      initDetailInfo: function initDetailInfo() {
+        var _this = this;
+        _this.connectMethod.list = [];
+        // 渲染数据
+        var protocolArr = this.currentInfo.protocol.split(";");
+        _this.protocolObj  =formatData(protocolArr);
+        var transferArr = this.currentInfo.transfer.split(";");
+        _this.transferObj = formatData(transferArr);
+        var statusRuleArr = this.currentInfo.status_rule.split(";");
+        _this.statusRuleObj = formatData(statusRuleArr);
+      },
+      // 保存
+      completeEvent: async function completeEvent() {
+        // 校验schema的几个分段表单
+        var validateArr = [];
+        var validateResult;
+        for (let i = 0; i < this.schemaArr.length; i++) {
+          validateArr.push(this.$refs["form" + i][0].$$uiFormRef.validate());
+        }
+        await Promise.all(validateArr)
+          .then(function (value) {
+            validateResult = true;
+          })
+          .catch(function (err) {
+            validateResult = false;
+          });
+        if (!validateResult) {
+          return;
+        }
+        var _this8 = this;
+        // obj临时对象包含所有分段表单的属性与值
+        const obj = {};
+        _this8.schemaArr.forEach(function (item) {
+          Object.assign(obj, item.formData);
+        });
+        for(let key in _this8.protocolObj) {
+          if(obj.hasOwnProperty(key)) {
+            _this8.protocolObj[key] = obj[key];
+          }
+        }
+        _this8.currentInfo.protocol = _this8.getStringFromObj(_this8.protocolObj);
+        _this8.currentInfo.name = obj.name;
+        _this8.currentInfo.limit_interval = parseInt(obj.limit_interval);
+        _this8.currentInfo.transfer = _this8.getStringFromObj(
+          obj.transfer_items
+        );
+        _this8.currentInfo.status_rule = _this8.getStringFromObj(
+          obj.rule_items
+        );
+        var devices = [_this8.currentInfo];
+
+        var param = {
+          devices: devices,
+        };
+        parent && parent.parent && parent.parent.loading.init();
+        ajaxService
+          .post(UPDATE_DEVICE_URL, param)
+          .then(function (json) {
+            if (json.error_code === "00") {
+              _this8.saveDisabled = true;
+              _this8.currentInfo.ci_type = 2;
+              parent.parent.vm.addLinkTreeNode(_this8.currentInfo);
+
+              $(
+                window.parent.parent.document.querySelector(
+                  ".c-alertBox__option-remove"
+                )
+              ).trigger("click");
+            } else {
+              simpleDialog.error(json.error_msg);
+            }
+            parent && parent.parent && parent.parent.loading.stopLoading();
+          })
+          ["catch"](function (err) {
+            simpleDialog.error(i18n.saveFailed);
+            parent && parent.parent && parent.parent.loading.stopLoading();
+          });
+      },
+      // 测试连接
+      testEvent: function testEvent() {
+        ajaxService
+          .get(TEST_URL + this.resourceId)
+          .then(function (json) {
+            if (json.error_code == "00") {
+              //0:表示成功；1：表示失败
+              var issuccess = 0;
+              var test = "";
+              var widthAlertDialog =
+                document.body.offsetWidth * 0.9 > 600
+                  ? 600
+                  : document.body.offsetWidth * 0.9;
+              var heightAlertDialog =
+                document.body.offsetHeight * 0.4 > 200
+                  ? 200
+                  : document.body.offsetHeight * 0.4;
+              var size = [widthAlertDialog, heightAlertDialog];
+              if (json && json.data) {
+                for (var i = 0; i < json.data.length; i++) {
+                  if (json.data[i].err_code == "0") {
+                    bg = "color:green";
+                  } else {
+                    bg = "color:red";
+                    issuccess = 1;
+                  }
+                  test +=
+                    "<div style='height:20px;text-align: left;padding-left:" +
+                    parseInt(widthAlertDialog / 4) +
+                    "px'" +
+                    "><span>" +
+                    json.data[i].operate +
+                    "</span>\
+                            <span>...........................</span>\
+                            <span style=" +
+                    bg +
+                    ">" +
+                    json.data[i].err_msg +
+                    "</span></div>";
+                }
+                if (issuccess == "1") {
+                  test +=
+                    "<div style='height:20px;text-align: left;padding-left:" +
+                    parseInt(widthAlertDialog / 4) +
+                    "px'" +
+                    "><span style='color:red'>" +
+                    i18n.ljcssb +
+                    "</span></div>";
+                } else {
+                  test +=
+                    "<div style='height:20px;text-align: left;padding-left:" +
+                    parseInt(widthAlertDialog / 4) +
+                    "px'" +
+                    "><span style='color:green'>" +
+                    i18n.ljcscg +
+                    "</span></div>";
+                }
+              }
+              alert_dialog.confirmBox({
+                title: i18n.ljcs,
+                detail: test,
+                confirm: i18n.qr,
+                size: size,
+              });
+            } else {
+              simpleDialog.warning(json.error_msg);
+            }
+          })
+          .catch(function (err) {
+            simpleDialog.error(i18n.ljcssb);
+          });
+      },
+      getStringFromObj: function getStringFromObj(obj) {
+        let res = "";
+        if (typeof obj === "object") {
+          for (let key in obj) {
+            res += key + "=" + obj[key] + ";";
+          }
+          res = res.substring(0, res.length - 1);
+        }
+        return res;
+      },
+    },
+  });
+  function formatData(arr) {
+    var resultList = {};
+    arr.forEach(function (j) {
+      var _arr = j.split("=");
+      resultList[_arr[0]] = _arr[1];
+    });
+    return resultList;
+  }
+});
