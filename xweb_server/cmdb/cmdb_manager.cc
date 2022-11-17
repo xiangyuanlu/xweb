@@ -358,6 +358,8 @@ bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj,
     auto &paramObj = paramArrayObj[i];
     string key;
     paramObj.Get("key", key);
+    if (key == "protocol") continue;
+
     ui_schema["properties"].AddEmptySubObject(key);
     //基础属性
     paramObj.Get("title", temp);
