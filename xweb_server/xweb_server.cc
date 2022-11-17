@@ -231,7 +231,6 @@ int XWebServer::ServerBind(int port) {
 
   // 转发北向接口
   streamRedirect("/api/v2/configs/xbroker/", globalCfg.at("addr_xnorth"));
-  server.onGet("/api/v2/configs/north/north_page", decorate(northPageHandler));
   //////////////////////////////
   // 直接使用json文件模拟接口
   server.onPost("/api/v2/cmdb/resources/items", authDecorate(itemsHandler));
@@ -389,6 +388,12 @@ int XWebServer::ServerBind(int port) {
   server.onPost("/api/v3/protocol/import", authDecorate(protocolImportHandler));
   server.onDelete("/api/v3/protocol/delete",
                   authDecorate(protocolDeleteHandler));
+  //北向配置和插件管理
+  server.onGet("/api/v2/plugin/north/config", decorate(northConfigHandler));
+  server.onGet("/api/v2/plugin/north/import",
+               decorate(northConfigImportHandler));
+  server.onGet("/api/v2/plugin/north/delete",
+               decorate(northConfigDeleteHandler));
   //采集组件管理
   server.onGet("/api/v3/plugin/list", authDecorate(pluginListHandler));
   server.onPost("/api/v3/plugin/import", authDecorate(pluginImportHandler));
@@ -577,14 +582,18 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
       jsonResp["payload"] = temp;
     }
     resp.body = jsonResp.dump();
-
+    resp.setStatus(response.getStatus());
     return;
   }
   HTTPResponse response;
   std::istream &rs = s.receiveResponse(response);
   std::ostringstream ostr;
   StreamCopier::copyStream(rs, ostr);
-  resp.body = ostr.str();
+  const auto &_status = response.getStatus();
+  if (_status != HTTPResponse::HTTPStatus::HTTP_OK)
+    resp.setStatus(_status, ostr.str());
+  else
+    resp.body = ostr.str();
 }
 
 void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
@@ -630,7 +639,11 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
   std::istream &rs = s.receiveResponse(response);
   std::ostringstream ostr;
   StreamCopier::copyStream(rs, ostr);
-  resp.body = ostr.str();
+  const auto &_status = response.getStatus();
+  if (_status != HTTPResponse::HTTPStatus::HTTP_OK)
+    resp.setStatus(_status, ostr.str());
+  else
+    resp.body = ostr.str();
 }
 
 void XWebServer::onDefault() {

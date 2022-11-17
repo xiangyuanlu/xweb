@@ -135,5 +135,7 @@ void newWebDeviceWatch(const HttpConnPtr &con, std::string res_id);
 void newWebDeviceProfile(const HttpConnPtr &con, std::string res_id);
 /*------------------------------------north
  * configuration------------------------------------*/
-void northPageHandler(const HttpConnPtr &con);
+void northConfigHandler(const HttpConnPtr &con);
+void northConfigImportHandler(const HttpConnPtr &con);
+void northConfigDeleteHandler(const HttpConnPtr &con);
 #endif
