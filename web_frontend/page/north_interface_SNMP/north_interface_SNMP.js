@@ -106,13 +106,15 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                     vm.interfaceInfo.snmpPort = vm.interfaceInfo.snmpPort.replace(/\D/gi,'');
                 },
                 confirmSave: function confirmSave() {
-                    if (!$("#interfaceForm").validationEngine("validate")) {
-                        return;
-                    }
                     if (vm.interfaceInfo.snmpVersion === 'v3' || vm.disabledButtonStyle) {
                         return
                     }
-                    saveInterfaceInfo();
+                    if (!$("#interfaceForm").validationEngine("validate")) {
+                        return;
+                    }
+                    // if ($('#interfaceForm').validationEngine('validate')) {
+                        saveInterfaceInfo();
+                    // }
                 },
                 changeInterface: function changeInterface() {
                     //修改原有的北向配置信息会触发保存按钮变蓝可点击
@@ -121,15 +123,16 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                 downloadOID: function downloadOID() {
                     if (vm.interfaceInfo.id) {
                         //下载点表文件
-                        parent.vm.loadingInstance.init();
+                        // parent.vm.loadingInstance.init();
+                        parent.vm.progressError = false;
                         var url = EXPORT_URL + getSnmpVersion(vm.interfaceInfo.snmpVersion) + '&table=' + (+vm.interfaceInfo.radioOID === 1 ? 'default' : 'diy');
                         var xhr = new XMLHttpRequest();
                         xhr.open('GET',url, true);
-                        xhr.timeout = 10000;
-                        xhr.ontimeout = function () {
-                            SimpleDialog.error(vars.timeout);
-                            parent.vm.loadingInstance.stopLoading();
-                        };
+                        // xhr.timeout = 10000;
+                        // xhr.ontimeout = function () {
+                        //     SimpleDialog.error(vars.timeout);
+                        //     parent.vm.loadingInstance.stopLoading();
+                        // };
                         xhr.responseType = 'blob';
                         xhr.onload = function () {
                             if(this.readyState === 4) {
@@ -144,14 +147,18 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                                     document.body.appendChild(a);
                                     a.click();
                                     a.remove();
-                                    parent.vm.loadingInstance.stopLoading();
+                                    // parent.vm.loadingInstance.stopLoading();
                                 } else {
+                                    parent.vm.progressError = true;
                                     SimpleDialog.error(vars.downloadFail + this.status);
-                                    parent.vm.loadingInstance.stopLoading();
+                                    // parent.vm.loadingInstance.stopLoading();
                                 }
                             }
                         }
                         xhr.send();
+                        if (vm.interfaceInfo.radioOID !== -1) {
+                            parent.vm.getStatus("/api/v3/xboard/export:progress?app=xnorth&protocol="+vm.interfaceInfo.protocol);
+                        }
                     }
                 },
                 uploadOID: function uploadOID() {
@@ -195,6 +202,8 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                 ip = getQueryString("ip");
                 this.disabledButton = true;
                 $("#interfaceForm").validationEngine('attach', {
+                    // 保存时校验
+                    binded: false,
                     scroll: true,
                     validationEventTriggers: "keyup blur",
                     inlineValidation: false,
@@ -274,6 +283,7 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
                         vm.interfaceInfo.readGroupWord = optionObj.readCommunityKey;
                         vm.interfaceInfo.writeGroupWord = optionObj.writeCommunityKey;
                         vm.interfaceInfo.radioOID = optionObj.oidRule;
+                        vm.interfaceInfo.protocol = payloadObj.protocol;
                         // TODO:
 
                         vm.disabledButton = true;
@@ -291,6 +301,10 @@ require(['i18n!page/north_interface_SNMP/nls/vars',
 
         //保存SNMP北向连接配置信息
         function saveInterfaceInfo() {
+            debugger
+            if(!vm.interfaceInfo.id) {
+                parent.vm.getStatus("/api/v2/configs/xbroker/xnorth:progress?protocol="+vm.interfaceInfo.protocol);
+            }
             parent.vm.loadingInstance.init();
             var data = getParam();
             vm.disabledButton = true;

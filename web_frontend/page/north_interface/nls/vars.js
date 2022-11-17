@@ -36,7 +36,7 @@ define({
         "cyclePush":"周期推送",
         "intervalTime":"分钟间隔",
         "enableSNMP": "启用SNMP",
-        "closeEnable": "关闭启用",
+        "closeEnable": "已关闭",
         "enableFail": "启用失败",
         "closeEnableFail": "关闭启用失败",
         statusInfo: {0:'通信中断',1:'通信正常'},
