@@ -49,6 +49,7 @@ require([
           labelPosition: "right",
           labelWidth: "148px",
         },
+        protocolObj: {}, // 获取到的协议参数
         transferObj: {}, // 获取到的通信参数,
         statusRuleObj: {}, // 获取到的通信中断逻辑
       };
@@ -73,7 +74,11 @@ require([
         );
       },
       formMountedFun: function formMountedFun(formRef, data) {
-        // debugger
+        for(let key in vm.protocolObj) {
+          if(data.formData.hasOwnProperty(key)) {
+            data.formData[key]  =vm.protocolObj[key];
+          }
+        }
         for (let key in vm.driverTemplateInfo) {
           if (data.formData.hasOwnProperty(key)) {
             data.formData[key] = vm.driverTemplateInfo[key];
@@ -210,16 +215,10 @@ require([
       // 默认初始化第一个
       initDetailInfo: function initDetailInfo() {
         var _this = this;
-        function formatData(arr) {
-          var resultList = {};
-          arr.forEach(function (j) {
-            var _arr = j.split("=");
-            resultList[_arr[0]] = _arr[1];
-          });
-          return resultList;
-        }
         _this.connectMethod.list = [];
         // 渲染数据
+        var protocolArr = this.currentInfo.protocol.split(";");
+        _this.protocolObj  =formatData(protocolArr);
         var transferArr = this.currentInfo.transfer.split(";");
         _this.transferObj = formatData(transferArr);
         var statusRuleArr = this.currentInfo.status_rule.split(";");
@@ -249,6 +248,12 @@ require([
         _this8.schemaArr.forEach(function (item) {
           Object.assign(obj, item.formData);
         });
+        for(let key in _this8.protocolObj) {
+          if(obj.hasOwnProperty(key)) {
+            _this8.protocolObj[key] = obj[key];
+          }
+        }
+        _this8.currentInfo.protocol = _this8.getStringFromObj(_this8.protocolObj);
         _this8.currentInfo.name = obj.name;
         _this8.currentInfo.limit_interval = parseInt(obj.limit_interval);
         _this8.currentInfo.transfer = _this8.getStringFromObj(
@@ -370,4 +375,12 @@ require([
       },
     },
   });
+  function formatData(arr) {
+    var resultList = {};
+    arr.forEach(function (j) {
+      var _arr = j.split("=");
+      resultList[_arr[0]] = _arr[1];
+    });
+    return resultList;
+  }
 });
