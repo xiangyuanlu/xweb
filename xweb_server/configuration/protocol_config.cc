@@ -103,14 +103,15 @@ void protocolImportHandler(const HttpConnPtr &con) {
     if (fileName.empty()) {
       continue;
     }
-    // /tmp/临时文件目录，系统重启后会清空
-    string fpath = "/tmp/" + fileName;
-    File::Write(fpath, parser->Content());
+    // tar包?
+    bool withCfg = false;
     //文件名后缀
     const string suffix = fileName.substr(fileName.rfind(".") + 1);
 
     // 1解压,指定协议文件位置
     if ("tar" == suffix || "TAR" == suffix) {
+      withCfg = true;
+      File::Write("/tmp/driver.tar", parser->Content());
       // 使用协议组态输出的tar包
       /*
       tar包：xxx.tar
@@ -120,10 +121,10 @@ void protocolImportHandler(const HttpConnPtr &con) {
       |-- manifest.json 驱动描述信息(暂不使用)
       */
       // 解压.tar
-      Shell::ExecCmdWithoutResult("tar -xvf " + fpath + " -C /tmp/");
-      Shell::ExecCmdWithoutResult("rm " + fpath);
-      fpath = "/tmp/alp-driver.json";
-      if (!File::Exist(fpath)) {
+      Shell::ExecCmdWithoutResult("tar -xvf /tmp/driver.tar -C /tmp/");
+      Shell::ExecCmdWithoutResult("rm /tmp/driver.tar /tmp/manifest.json");
+
+      if (!File::Exist("/tmp/alp-driver.json")) {
         Errorf("the tar packget is half-baked");
         respObj.SetFail(-99, "half-baked packget");
         resp.body = Slice(respObj.ToString());
@@ -137,10 +138,13 @@ void protocolImportHandler(const HttpConnPtr &con) {
         resp.body = Slice(respObj.ToString());
         return;
       }
+      File::Write("/tmp/alp-driver.json", parser->Content());
     }
     // 2基本信息校验
     CJsonObject alpDriverObj;
-    if (!alpDriverObj.ParseFile(fpath)) {
+    bool parseRes = alpDriverObj.ParseFile("/tmp/alp-driver.json");
+    Shell::ExecCmdWithoutResult("rm /tmp/alp-driver.json");
+    if (!parseRes) {
       Errorf("json file format error");
       respObj.SetFail();
       resp.body = Slice(respObj.ToString());
@@ -165,7 +169,7 @@ void protocolImportHandler(const HttpConnPtr &con) {
     if (!File::Exist(targetDir))
       Shell::ExecCmdWithoutResult("mkdir " + targetDir);
     // 3如果是导入的tar包
-    if (fpath == "/tmp/alp-driver.json") {
+    if (withCfg) {
       //映射通信配置(validate_tlp_names中使用的是ke平台配置的写法
       CJsonObject transferObj;
       const std::map<std::string, std::string> transfersMap = {
