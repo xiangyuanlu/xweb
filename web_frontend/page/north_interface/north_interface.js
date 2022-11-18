@@ -643,7 +643,7 @@ require([
           if (isPending && !firstRequest) {
             vm.timer = setInterval(function () {
               let greenWidth = Math.min(
-                (current + 1) / total,
+                (current + 1) * 100 / total,
                 Math.ceil(+valueObj.text().match(/\d+/)[0] + Math.random() * 4)
               );
               valueObj.text(parseInt(greenWidth || 0) + "%");
