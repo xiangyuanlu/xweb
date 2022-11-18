@@ -319,7 +319,7 @@ require([
           vm.formData.readCommunityKey = optionObj.readCommunityKey;
           vm.formData.writeCommunityKey = optionObj.writeCommunityKey;
           vm.formData.oidRule = optionObj.oidRule;
-          vm.interfaceInfo.protocol = optionObj.protocol;
+          vm.interfaceInfo.protocol = payloadObj.protocol;
           vm.disabledButton = true;
         }
       },
