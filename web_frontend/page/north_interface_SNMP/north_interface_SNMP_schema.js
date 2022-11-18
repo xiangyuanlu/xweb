@@ -339,7 +339,7 @@ require([
     if (!vm.interfaceInfo.id) {
       parent.vm.getStatus(
         "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
-          vm.interfaceInfo.protocol
+          vm.formData.protocol
       );
     }
     parent.vm.loadingInstance.init();
