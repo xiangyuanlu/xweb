@@ -575,14 +575,17 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
     std::istream &rs = s.receiveResponse(response);
     std::ostringstream ostr;
     StreamCopier::copyStream(rs, ostr);
-    nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
-
-    if (jsonResp.contains("payload")) {
-      string temp = jsonResp["payload"].dump();
-      jsonResp["payload"] = temp;
+    const auto &_status = response.getStatus();
+    if (_status != HTTPResponse::HTTPStatus::HTTP_OK)
+      resp.setStatus(_status, ostr.str());
+    else {
+      nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
+      if (jsonResp.contains("payload")) {
+        string temp = jsonResp["payload"].dump();
+        jsonResp["payload"] = temp;
+      }
+      resp.body = jsonResp.dump();
     }
-    resp.body = jsonResp.dump();
-    resp.setStatus(response.getStatus());
     return;
   }
   HTTPResponse response;
