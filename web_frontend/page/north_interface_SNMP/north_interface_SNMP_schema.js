@@ -336,12 +336,12 @@ require([
 
   //保存SNMP北向连接配置信息
   function saveInterfaceInfo() {
-    if (!vm.interfaceInfo.id) {
-      parent.vm.getStatus(
-        "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
-          vm.interfaceInfo.protocol
-      );
-    }
+    // if (!vm.interfaceInfo.id) {
+    //   parent.vm.getStatus(
+    //     "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
+    //       vm.formData.protocol
+    //   );
+    // }
     parent.vm.loadingInstance.init();
     var data = getParam();
     vm.disabledButton = true;

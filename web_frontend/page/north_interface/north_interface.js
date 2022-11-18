@@ -141,6 +141,9 @@ require([
             success: function success(json) {
               if (json.error_code === "00") {
                 setTimeout(function () {
+                  if (snmpToggle) {
+                    simpleDialog.success(vars.closeEnable);
+                  }
                   vm.loadingInstance.stopLoading();
                 }, 1000);
               } else {
