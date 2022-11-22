@@ -51,7 +51,8 @@ require([
         },
         protocolObj: {}, // 获取到的协议参数
         transferObj: {}, // 获取到的通信参数,
-        statusRuleObj: {}, // 获取到的通信中断逻辑
+        statusRuleObj: {}, // 获取到的通信中断逻辑,
+        initProtocol: false //协议类型是否已初始化绑定
       };
     },
     mounted: function mounted() {
@@ -67,16 +68,29 @@ require([
         _this.saveDisabled = false;
       });
     },
+    computed: {
+      watchProtocol: function() {
+        if(this.initProtocol) {
+          return this.schemaArr[0].formData.protocol
+        }
+      }
+    },
+    watch: {
+      watchProtocol: function(newVal,oldVal) {
+        window.parent.togglePrivateDevice(newVal && newVal === "virtual");
+      }
+    },
     methods: {
-      changeFun: function changeFun(val) {
-        window.parent.togglePrivateDevice(
-          val.newValue.protocol && val.newValue.protocol === "virtual"
-        );
-      },
+      // changeFun: function changeFun(val) {
+        // debugger
+        // window.parent.togglePrivateDevice(
+        //   val.newValue.protocol && val.newValue.protocol === "virtual"
+        // );
+      // },
       formMountedFun: function formMountedFun(formRef, data) {
         for(let key in vm.protocolObj) {
           if(data.formData.hasOwnProperty(key)) {
-            data.formData[key]  =vm.protocolObj[key];
+            data.formData[key] = vm.protocolObj[key];
           }
         }
         for (let key in vm.driverTemplateInfo) {
@@ -100,6 +114,9 @@ require([
               data.formData.rule_items[key] = vm.statusRuleObj[key];
             }
           }
+        }
+        if (data.formData.protocol) {
+          this.initProtocol = true;
         }
         document
           .querySelectorAll(".el-select-dropdown__item")
@@ -392,4 +409,5 @@ require([
     });
     return resultList;
   }
+  window.vm = vm;
 });

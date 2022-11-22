@@ -15,7 +15,7 @@
     <div class="createLinkTitle add_link" style="display:none"><label>{{i18n.cjlj}}</label></div>
     <form id="linkInfo">
         <div v-for="(item, index) in schemaArr" :key="index" class="formDiv">
-            <vue-form :ref="'form'+index" @on-form-mounted="formMountedFun" @on-change="changeFun"  v-model="item.formData" :schema="item.schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
+            <vue-form :ref="'form'+index" @on-form-mounted="formMountedFun" v-model="item.formData" :schema="item.schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
         </div>
     </form>
     <!-- <form id="linkInfo">
