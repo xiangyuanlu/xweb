@@ -84,6 +84,9 @@ require([
             data.formData[key] = vm.driverTemplateInfo[key];
           }
         }
+        if (data.formData.hasOwnProperty('name')) {
+          data.formData.name = vm.currentInfo.name;
+        }
         if (data.formData.transfer_items) {
           for (let key in vm.transferObj) {
             if (data.formData.transfer_items.hasOwnProperty(key)) {
@@ -218,7 +221,7 @@ require([
         _this.connectMethod.list = [];
         // 渲染数据
         var protocolArr = this.currentInfo.protocol.split(";");
-        _this.protocolObj  =formatData(protocolArr);
+        _this.protocolObj  = formatData(protocolArr);
         var transferArr = this.currentInfo.transfer.split(";");
         _this.transferObj = formatData(transferArr);
         var statusRuleArr = this.currentInfo.status_rule.split(";");
@@ -252,6 +255,12 @@ require([
           if(obj.hasOwnProperty(key)) {
             _this8.protocolObj[key] = obj[key];
           }
+        }
+        const protocolFormData = _this8.schemaArr.find(function(item) {
+          return item.schema.title === '协议参数'
+        }).formData;
+        for (let key in protocolFormData) {
+          _this8.protocolObj[key] = protocolFormData[key]
         }
         _this8.currentInfo.protocol = _this8.getStringFromObj(_this8.protocolObj);
         _this8.currentInfo.name = obj.name;

@@ -244,7 +244,6 @@ require([
                 _this6.driverTemplateInfo.limit_interval = _this6.driverTemplateInfo.limit_interval.toString();
                 _this6.schemaArrs = json.data.schema;
                 _this6.schemaArrs.forEach(function (item) {
-                  item.formData = {};
                   _this6.deviceInfo.list.forEach((item) => {
                     item.formData = {};
                   });
@@ -293,6 +292,7 @@ require([
       },
       // 完成按钮的点击事件
       completeEvent: async function completeEvent() {
+        var _this8 = this;
         // 校验schema的几个分段表单
         var validateArr = [];
         var validateResult;
@@ -302,6 +302,13 @@ require([
         await Promise.all(validateArr)
           .then(function (value) {
             validateResult = true;
+            _this8.deviceInfo.list.forEach(function(item) {
+              for(let key in item.formData) {
+                if(typeof(item.formData[key]) === 'string' && item.formData[key].trim().length === 0) {
+                  validateResult = false;
+                }
+              }
+            })
           })
           .catch(function (err) {
             validateResult = false;
@@ -310,16 +317,19 @@ require([
           simpleDialog.warning("校验失败");
           return;
         }
-        var _this8 = this;
         if (this.isSaving) {
           return;
         }
         this.isSaving = true;
+        const protocolPropsObj = this.schemaArrs.find(function(item) {
+          return item.schema.title === '协议参数'
+        }).schema.properties;
         this.deviceInfo.list = this.deviceInfo.list.map(function (item) {
-          item.formData.protocol = _this8.getStringFromObj({
-            protocol: item.formData.protocol,
-            addr: item.formData.addr,
-          });
+          const protocolObj = {protocol: item.formData.protocol};
+          Object.keys(protocolPropsObj).forEach(function(key) {
+            protocolObj[key] = item.formData[key];
+          })
+          item.formData.protocol = _this8.getStringFromObj(protocolObj);
           item.formData.limit_interval = parseInt(item.formData.limit_interval);
           item.formData.transfer = _this8.getStringFromObj(
             item.formData.transfer_items
@@ -327,7 +337,10 @@ require([
           item.formData.status_rule = _this8.getStringFromObj(
             item.formData.rule_items
           );
-          delete item.formData.addr;
+          for (let key in protocolObj) {
+            if(key !== 'protocol')
+            delete item.formData[key]
+          }
           delete item.formData.transfer_items;
           delete item.formData.rule_items;
           return item.formData;
@@ -399,11 +412,14 @@ require([
             var _updateCurrentDeviceInfo2 =
               _this9.deviceInfo.list[_this9.deviceInfo.current].formData;
 
-            var protocolParam = _this9.getStringFromObj({
-              protocol: _updateCurrentDeviceInfo2.protocol,
-              addr: _updateCurrentDeviceInfo2.addr,
-            });
-
+            const protocolPropsObj = _this9.schemaArrs.find(function(item) {
+                return item.schema.title === '协议参数'
+            }).schema.properties;
+            const protocolObj = {protocol: _updateCurrentDeviceInfo2.protocol};
+            Object.keys(protocolPropsObj).forEach(function(key) {
+              protocolObj[key] = _updateCurrentDeviceInfo2[key];
+            })
+            var protocolParam = _this9.getStringFromObj(protocolObj);
             var pArr = protocolParam.split(";");
             var protocolIndex = -1,
               protocolNumber = -1;
@@ -416,11 +432,13 @@ require([
 
             _this9.deviceInfo.list.map(function (i, index) {
               if (index > _this9.smartFillIndex) {
+                for(let key in protocolObj) {
+                  i.formData[key] = protocolObj[key];
+                }
                 i.formData.protocol = _updateCurrentDeviceInfo2.protocol;
                 i.formData.transfer_items =
                   _updateCurrentDeviceInfo2.transfer_items;
                 if (protocolIndex > -1) {
-                  i.formData.protocol = _updateCurrentDeviceInfo2.protocol;
                   i.formData.addr = changeAddr(protocolNumber, index);
                 }
                 i.formData.transfer_items =
