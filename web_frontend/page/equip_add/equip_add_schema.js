@@ -302,13 +302,16 @@ require([
         await Promise.all(validateArr)
           .then(function (value) {
             validateResult = true;
-            _this8.deviceInfo.list.forEach(function(item) {
-              for(let key in item.formData) {
-                if(typeof(item.formData[key]) === 'string' && item.formData[key].trim().length === 0) {
+            _this8.deviceInfo.list.forEach(function (item) {
+              for (let key in item.formData) {
+                if (
+                  typeof item.formData[key] === "string" &&
+                  item.formData[key].trim().length === 0
+                ) {
                   validateResult = false;
                 }
               }
-            })
+            });
           })
           .catch(function (err) {
             validateResult = false;
@@ -321,14 +324,16 @@ require([
           return;
         }
         this.isSaving = true;
-        const protocolPropsObj = this.schemaArrs.find(function(item) {
-          return item.schema.title === '协议参数'
-        }).schema.properties;
+        const protocolPropsObj = this.schemaArrs.find(function (item) {
+          return item?.schema?.title === "协议参数";
+        })?.schema?.properties;
         this.deviceInfo.list = this.deviceInfo.list.map(function (item) {
-          const protocolObj = {protocol: item.formData.protocol};
-          Object.keys(protocolPropsObj).forEach(function(key) {
-            protocolObj[key] = item.formData[key];
-          })
+          const protocolObj = { protocol: item.formData.protocol };
+          if (protocolPropsObj) {
+            Object.keys(protocolPropsObj).forEach(function (key) {
+              protocolObj[key] = item.formData[key];
+            });
+          }
           item.formData.protocol = _this8.getStringFromObj(protocolObj);
           item.formData.limit_interval = parseInt(item.formData.limit_interval);
           item.formData.transfer = _this8.getStringFromObj(
@@ -338,8 +343,7 @@ require([
             item.formData.rule_items
           );
           for (let key in protocolObj) {
-            if(key !== 'protocol')
-            delete item.formData[key]
+            if (key !== "protocol") delete item.formData[key];
           }
           delete item.formData.transfer_items;
           delete item.formData.rule_items;
@@ -412,13 +416,15 @@ require([
             var _updateCurrentDeviceInfo2 =
               _this9.deviceInfo.list[_this9.deviceInfo.current].formData;
 
-            const protocolPropsObj = _this9.schemaArrs.find(function(item) {
-                return item.schema.title === '协议参数'
+            const protocolPropsObj = _this9.schemaArrs.find(function (item) {
+              return item.schema.title === "协议参数";
             }).schema.properties;
-            const protocolObj = {protocol: _updateCurrentDeviceInfo2.protocol};
-            Object.keys(protocolPropsObj).forEach(function(key) {
+            const protocolObj = {
+              protocol: _updateCurrentDeviceInfo2.protocol,
+            };
+            Object.keys(protocolPropsObj).forEach(function (key) {
               protocolObj[key] = _updateCurrentDeviceInfo2[key];
-            })
+            });
             var protocolParam = _this9.getStringFromObj(protocolObj);
             var pArr = protocolParam.split(";");
             var protocolIndex = -1,
@@ -432,7 +438,7 @@ require([
 
             _this9.deviceInfo.list.map(function (i, index) {
               if (index > _this9.smartFillIndex) {
-                for(let key in protocolObj) {
+                for (let key in protocolObj) {
                   i.formData[key] = protocolObj[key];
                 }
                 i.formData.protocol = _updateCurrentDeviceInfo2.protocol;
