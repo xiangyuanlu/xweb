@@ -44,7 +44,7 @@ define({
         "onlyNumber": "请输入整数，最小值为0",
         "deviceDesc": "设备描述",
         "boardType": "板卡类型",
-        btxfirst: '请先输入比填项'
+        btxfirst: '请先输入必填项'
     },
     'en-us': {
         createEquip: 'Create equipment',
