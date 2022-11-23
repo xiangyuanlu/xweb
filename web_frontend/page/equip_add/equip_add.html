@@ -51,7 +51,7 @@
         </div>
         <div v-show="!showChoose" class="p-base">
             <div class="p-unique_left">
-                <div v-for="(item, index) in deviceInfo.list" class="p-unique_left_unit" :class="deviceInfo.current == index?'p-unique_left_unit_active':''" @click="changeDevice(index)" :title="item.formData.name+'#' +(index + 1)">{{ item.formData.name }}#{{index + 1}}</div>
+                <div v-for="(item, index) in deviceInfo.list" class="p-unique_left_unit" :class="deviceInfo.current == index?'p-unique_left_unit_active':''" @click="changeDevice(index)" :title="item.formData?.name+'#' +(index + 1)">{{ item.formData?.name }}#{{index + 1}}</div>
             </div>
             <div class="p-unique_right">
                 <form id="linkInfo">

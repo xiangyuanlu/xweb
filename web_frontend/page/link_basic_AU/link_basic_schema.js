@@ -274,10 +274,12 @@ require([
           }
         }
         const protocolFormData = _this8.schemaArr.find(function(item) {
-          return item.schema.title === '协议参数'
-        }).formData;
-        for (let key in protocolFormData) {
-          _this8.protocolObj[key] = protocolFormData[key]
+          return item?.schema?.title === '协议参数'
+        })?.formData;
+        if (protocolFormData) {
+          for (let key in protocolFormData) {
+            _this8.protocolObj[key] = protocolFormData[key]
+          }
         }
         _this8.currentInfo.protocol = _this8.getStringFromObj(_this8.protocolObj);
         _this8.currentInfo.name = obj.name;
