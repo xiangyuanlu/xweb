@@ -379,6 +379,7 @@ require([
                       vm.progressMsg = "加载中";
                     }, 1000);
                     resolve(true);
+                    return
                   }
                   request();
                 } else {
@@ -390,6 +391,7 @@ require([
                   $("#showProcessDetail").hide();
                   vm.progressMsg = "加载中";
                   resolve(false);
+                  return
                 }
               },
               error: function error() {
