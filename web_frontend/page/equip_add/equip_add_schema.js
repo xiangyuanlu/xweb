@@ -327,7 +327,8 @@ require([
         const protocolPropsObj = this.schemaArrs.find(function (item) {
           return item?.schema?.title === "协议参数";
         })?.schema?.properties;
-        this.deviceInfo.list = this.deviceInfo.list.map(function (item) {
+        const deviceInfoListTemp = JSON.parse(JSON.stringify(_this8.deviceInfo));
+        deviceInfoListTemp.list = deviceInfoListTemp.list.map(function (item) {
           const protocolObj = { protocol: item.formData.protocol };
           if (protocolPropsObj) {
             Object.keys(protocolPropsObj).forEach(function (key) {
@@ -350,7 +351,7 @@ require([
           return item.formData;
         });
         // 拼接参数
-        var devices = this.deviceInfo.list;
+        var devices = deviceInfoListTemp.list;
         var param = {
           devices: devices,
         };
