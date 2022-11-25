@@ -673,6 +673,7 @@ void getCMDBResourcesHandler(const HttpConnPtr &con) {
     con.getResponse().body = Slice("");
     return;
   }
+  malloc_trim(0);
   con.getResponse().body = Slice(retString);
 }
 

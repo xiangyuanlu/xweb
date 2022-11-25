@@ -1649,7 +1649,6 @@ bool CmdbManager::GetResourceByDeviceList(const std::list<S_Device> &devices,
     }
   }
   result = resObj.ToString();
-  malloc_trim(0);
   return true;
 }
 

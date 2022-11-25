@@ -481,17 +481,19 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
 
     if (body.size() > 0) {
       if (jsonPost.contains("payload")) {
-        string ptc = "mqtt";
         string srcPayload = jsonPost["payload"];
         nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
-        jsonPayload["protocol"] = ptc;
+        //标准北向默认mqtt，其他协议显示指定
+        if (!jsonPayload.contains("protocol")) {
+          jsonPayload["protocol"] = "mqtt";
+        }
         jsonPost["payload"] = jsonPayload;
 
       } else {
         Errorf("string:%s", body.c_str());
       }
-      jsonPost.erase("error_code");
-      jsonPost.erase("error_msg");
+      // jsonPost.erase("error_code");
+      // jsonPost.erase("error_msg");
     }
     uri = "/api/v2/configs/xbroker/xnorth/update";
     HTTPRequest request("POST", uri);
@@ -540,7 +542,7 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
     s.sendRequest(request) << req.getBody().toString();
 
   } else {
-    //添加北向
+    //添加北向，修改北向状态
     if (req.method == "POST") {
       /* code */
 
@@ -678,17 +680,65 @@ void XWebServer::onDefault() {
             respObj.Get("error_code", errorCode);
             string resultStr = errorCode.compare("00") == 0 ? "成功" : "失败";
             if (req.method == "POST") {
-              descStr = "新增北向";
-              typeStr = "新增";
+              if (String::Contain(req.uri, "status")) {
+                //修改北向状态
+                nlohmann::json jsonPost =
+                    nlohmann::json::parse(req.getBody().toString());
+                string srcPayload = jsonPost["payload"];
+                nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
+                bool enable = jsonPost["enable"];
+                string protocol = jsonPayload["protocol"];
+                if (String::Contain(protocol, "snmp")) {
+                  protocol = "SNMP";
+                }
+                if (enable) {
+                  descStr = "开启" + protocol + "北向";
+                  typeStr = "开启";
+                } else {
+                  descStr = "关闭" + protocol + "北向";
+                  typeStr = "关闭";
+                }
+              } else {
+                //创建北向
+                nlohmann::json jsonPost =
+                    nlohmann::json::parse(req.getBody().toString());
+                string srcPayload = jsonPost["payload"];
+                nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
+                string protocol;
+                if (jsonPayload.contains("protocol")) {
+                  protocol = jsonPayload["protocol"];
+                  if (String::Contain(protocol, "snmp")) {
+                    protocol = "SNMP";
+                  }
+                } else {
+                  protocol = "标准";
+                }
+                descStr = "新增" + protocol + "北向";
+                typeStr = "新增";
+              }
+
             } else if (req.method == "PATCH") {
-              descStr = "修改北向";
+              nlohmann::json jsonPost =
+                  nlohmann::json::parse(req.getBody().toString());
+              string srcPayload = jsonPost["payload"];
+              nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
+              string protocol;
+              if (jsonPayload.contains("protocol")) {
+                protocol = jsonPayload["protocol"];
+                if (String::Contain(protocol, "snmp")) {
+                  protocol = "SNMP";
+                }
+              } else {
+                protocol = "标准";
+              }
+              descStr = "修改" + protocol + "北向";
               typeStr = "修改";
             } else if (req.method == "DELETE") {
               descStr = "删除北向";
               typeStr = "删除";
             }
             if (descStr.length() > 0) {
-              OpLog::Instance()->WriteOpLog("admin", "工程配置->北向配置",
+              OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接",
                                             typeStr, getClientIp(con), descStr,
                                             resultStr, "");
             }
