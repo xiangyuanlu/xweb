@@ -399,7 +399,9 @@ void pluginImportHandler(const HttpConnPtr &con) {
 
       descObj[XwebLabel::AGENTS][i].Get(XwebLabel::VERSION, version);
       descObj[XwebLabel::AGENTS][i].Get(XwebLabel::UPDATED_AT, updated_at);
-
+      auto timestamp = std::time(0);
+      descObj[XwebLabel::AGENTS][i].Set(XwebLabel::UPDATED_AT,
+                                        std::to_string(timestamp));
       descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PATH, path);
       descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PATH, builtin);
       auto len =

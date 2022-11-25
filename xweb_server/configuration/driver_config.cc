@@ -258,11 +258,12 @@ void driverInfoHandler(const HttpConnPtr &con) {
   dataObj["schema"].Add(schemaJson["base_info_schema"]);
 
   //协议参数 从协议文件中提取schema
-  CJsonObject protocolJS;
-  protocolJS.Set("schema", alpJson["ui_schema"]["schema"]);
-  protocolJS["schema"].Set("title", "协议参数");
-  dataObj["schema"].Add(protocolJS);
-
+  if (!alpJson["ui_schema"]["schema"].IsEmpty()) {
+    CJsonObject protocolJS;
+    protocolJS.Set("schema", alpJson["ui_schema"]["schema"]);
+    protocolJS["schema"].Set("title", "协议参数");
+    dataObj["schema"].Add(protocolJS);
+  }
   //通信参数
   transferSchemaJson = schemaJson["transfer_schema"];
   for (int i = 0; i < alpJson["validate_tlp_names"].GetArraySize(); i++) {
