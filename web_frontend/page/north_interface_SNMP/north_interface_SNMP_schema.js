@@ -138,50 +138,53 @@ require([
       },
       downloadOID: function downloadOID() {
         if (vm.interfaceInfo.id) {
-          //下载点表文件
-          // parent.vm.loadingInstance.init();
-          parent.vm.progressError = false;
-          var url =
-            EXPORT_URL +
-            vm.interfaceInfo.protocol +
-            "&table=" +
-            (+vm.interfaceInfo.radioOID === 1 ? "default" : "diy");
-          var xhr = new XMLHttpRequest();
-          xhr.open("GET", url, true);
-          // xhr.timeout = 10000;
-          // xhr.ontimeout = function () {
-          //     SimpleDialog.error(vars.timeout);
-          //     parent.vm.loadingInstance.stopLoading();
-          // };
-          xhr.responseType = "blob";
-          xhr.onload = function () {
-            if (this.readyState === 4) {
-              if (this.status === 200) {
-                var blob = this.response;
-                const blobUrl = window.URL.createObjectURL(blob);
-                var filename = "metric_map.xlsx";
-                const a = document.createElement("a");
-                a.href = blobUrl;
-                a.style.display = "none";
-                a.setAttribute("download", filename);
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                // parent.vm.loadingInstance.stopLoading();
-              } else {
-                parent.vm.progressError = true;
-                SimpleDialog.error(vars.downloadFail + this.status);
-                // parent.vm.loadingInstance.stopLoading();
-              }
+          // 先查进度
+          parent.vm.getStatus(
+            "/api/v3/xboard/export:progress?app=xnorth&protocol=" +
+              vm.interfaceInfo.protocol+
+              "&table=" + (+vm.formData.oidRule === 1 ? "default" : "diy")
+          ).then(function(data) {
+            if(data) {
+              //下载点表文件
+              // parent.vm.loadingInstance.init();
+              parent.vm.progressError = false;
+              var url =
+                EXPORT_URL +
+                vm.interfaceInfo.protocol +
+                "&table=" +
+                (+vm.formData.oidRule === 1 ? "default" : "diy");
+              var xhr = new XMLHttpRequest();
+              xhr.open("GET", url, true);
+              // xhr.timeout = 10000;
+              // xhr.ontimeout = function () {
+              //     SimpleDialog.error(vars.timeout);
+              //     parent.vm.loadingInstance.stopLoading();
+              // };
+              xhr.responseType = "blob";
+              xhr.onload = function () {
+                if (this.readyState === 4) {
+                  if (this.status === 200) {
+                    var blob = this.response;
+                    const blobUrl = window.URL.createObjectURL(blob);
+                    var filename = "metric_map.xlsx";
+                    const a = document.createElement("a");
+                    a.href = blobUrl;
+                    a.style.display = "none";
+                    a.setAttribute("download", filename);
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    // parent.vm.loadingInstance.stopLoading();
+                  } else {
+                    parent.vm.progressError = true;
+                    SimpleDialog.error(vars.downloadFail + this.status);
+                    // parent.vm.loadingInstance.stopLoading();
+                  }
+                }
+              };
+              xhr.send();
             }
-          };
-          xhr.send();
-          if (vm.interfaceInfo.radioOID !== -1) {
-            parent.vm.getStatus(
-              "/api/v3/xboard/export:progress?app=xnorth&protocol=" +
-                vm.interfaceInfo.protocol
-            );
-          }
+          });
         }
       },
       uploadOID: function uploadOID() {

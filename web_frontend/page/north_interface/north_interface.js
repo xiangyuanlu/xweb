@@ -131,44 +131,51 @@ require([
           if (snmpToggle) {
             vm.loadingInstance.init();
           }
-          $.ajax({
-            url: "/api/v2/configs/xbroker/xnorth/status",
-            type: "post",
-            contentType: "*/*;charset=UTF-8",
-            async: true,
-            processData: false,
-            data: JSON.stringify(data),
-            success: function success(json) {
-              if (json.error_code === "00") {
-                setTimeout(function () {
-                  if (snmpToggle) {
-                    simpleDialog.success(vars.closeEnable);
-                  }
-                  vm.loadingInstance.stopLoading();
-                }, 1000);
-              } else {
-                simpleDialog.error(json.error_msg);
-                vm.loadingInstance.stopLoading();
-              }
-            },
-            error: function error(error) {
-              if (enable) {
-                vm.progressError = true;
-                vm.snmpToggle = false;
-                simpleDialog.error(vars.enableFail);
-              } else {
-                vm.snmpToggle = true;
-                simpleDialog.error(vars.closeEnableFail);
-              }
-              vm.loadingInstance.stopLoading();
-            },
-          });
           vm.progressError = false;
           if (enable) {
             vm.getStatus(
               "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
-                vm.interfaceListSnmp.list[0].protocol
-            );
+                vm.interfaceListSnmp.list[0].protocol + "&option=load"
+            ).then(function(data) {
+              if(data) {
+                $.ajax({
+                  url: "/api/v2/configs/xbroker/xnorth/status",
+                  type: "post",
+                  contentType: "*/*;charset=UTF-8",
+                  async: true,
+                  processData: false,
+                  data: JSON.stringify(data),
+                  success: function success(json) {
+                    if (json.error_code === "00") {
+                      setTimeout(function () {
+                        if (snmpToggle) {
+                          simpleDialog.success(vars.closeEnable);
+                        }
+                        vm.loadingInstance.stopLoading();
+                      }, 1000);
+                    } else {
+                      simpleDialog.error(json.error_msg);
+                      vm.loadingInstance.stopLoading();
+                    }
+                  },
+                  error: function error(error) {
+                    if (enable) {
+                      vm.progressError = true;
+                      vm.snmpToggle = false;
+                      simpleDialog.error(vars.enableFail);
+                    } else {
+                      vm.snmpToggle = true;
+                      simpleDialog.error(vars.closeEnableFail);
+                    }
+                    vm.loadingInstance.stopLoading();
+                  },
+                });
+              } else {
+                vm.loadingInstance.stopLoading();
+              }
+            }).catch(function(error) {
+              vm.loadingInstance.stopLoading();
+            })
           }
         }
       },
@@ -329,90 +336,94 @@ require([
        * @params progressUrl {String} - 进度的url
        */
       getStatus: function getStatus(progressUrl) {
-        const valueObj = $(".progress-br-value");
-        const brObj = $(".progress-br-bar");
-        // clearInterval(getStatus.timer);
-        $("#showProcessDetail").show();
-        let isPending = false;
-        let current = 0;
-        let total = 1;
-        let firstRequest = true;
-        // 初始化
-        valueObj.text("0%");
-        brObj.css({ width: "0%" });
-        vm.progressMsg = "加载中";
-        setTimeout(function () {
-          request();
-        }, 1000);
-        function request(id) {
-          isPending = true;
-          $.ajax({
-            url: id ? progressUrl + "&option=" + id : progressUrl,
-            type: "GET",
-            contentType: "*/*;chartset=UTF-8",
-            success: function success(res) {
-              isPending = false;
-              firstRequest = false;
-              current = res.current;
-              total = res.total;
-              clearInterval(vm.timer);
-              if (res.error_code === "00") {
-                vm.progressMsg = res.msg;
-                let greenWidth = Math.ceil(
-                  (Number(res.current || 0) * 100) / Number(res.total || 1)
-                );
-                valueObj.text(parseInt(greenWidth || 0) + "%");
-                brObj.css({ width: parseInt(greenWidth || 0) + "%" });
-                if (res.status === 2 || res.status === 4) {
-                  setTimeout(function () {
-                    valueObj.text("0%");
-                    brObj.css({ width: "0%" });
-                    $("#showProcessDetail").hide();
-                    vm.progressMsg = "加载中";
-                  }, 1000);
-                  return;
+        return new Promise(function(resolve,reject) {
+          const valueObj = $(".progress-br-value");
+          const brObj = $(".progress-br-bar");
+          // clearInterval(getStatus.timer);
+          $("#showProcessDetail").show();
+          let isPending = false;
+          let current = 0;
+          let total = 1;
+          let firstRequest = true;
+          // 初始化
+          valueObj.text("0%");
+          brObj.css({ width: "0%" });
+          vm.progressMsg = "加载中";
+          setTimeout(function () {
+            request();
+          }, 1000);
+          function request() {
+            isPending = true;
+            $.ajax({
+              url: progressUrl,
+              type: "GET",
+              contentType: "*/*;chartset=UTF-8",
+              success: function success(res) {
+                isPending = false;
+                firstRequest = false;
+                current = res.current;
+                total = res.total;
+                clearInterval(vm.timer);
+                if (res.error_code === "00") {
+                  vm.progressMsg = res.msg;
+                  let greenWidth = Math.ceil(
+                    (Number(res.current || 0) * 100) / Number(res.total || 1)
+                  );
+                  valueObj.text(parseInt(greenWidth || 0) + "%");
+                  brObj.css({ width: parseInt(greenWidth || 0) + "%" });
+                  if (res.status === 2 || res.status === 4) {
+                    setTimeout(function () {
+                      valueObj.text("0%");
+                      brObj.css({ width: "0%" });
+                      $("#showProcessDetail").hide();
+                      vm.progressMsg = "加载中";
+                    }, 1000);
+                    resolve(true);
+                    return
+                  }
+                  request();
+                } else {
+                  simpleDialog.error(res.error_msg);
+                  clearInterval(vm.timer);
+                  vm.timer = null;
+                  valueObj.text("0%");
+                  brObj.css({ width: "0%" });
+                  $("#showProcessDetail").hide();
+                  vm.progressMsg = "加载中";
+                  resolve(false);
+                  return
                 }
-                request(res.id);
-              } else {
-                simpleDialog.error(res.error_msg);
+              },
+              error: function error() {
+                isPending = false;
+                simpleDialog.error("请求失败！");
                 clearInterval(vm.timer);
                 vm.timer = null;
                 valueObj.text("0%");
                 brObj.css({ width: "0%" });
                 $("#showProcessDetail").hide();
                 vm.progressMsg = "加载中";
-                return;
-              }
-            },
-            error: function error() {
-              isPending = false;
-              simpleDialog.error("请求失败！");
-              clearInterval(vm.timer);
-              vm.timer = null;
-              valueObj.text("0%");
-              brObj.css({ width: "0%" });
-              $("#showProcessDetail").hide();
-              vm.progressMsg = "加载中";
-              return;
-            },
-          });
-          if (vm.progressError) {
-            return;
+                reject(false);
+              },
+            });
+            if (vm.progressError) {
+              reject(false);
+            }
+            // if (isPending && !firstRequest) {
+            //   vm.timer = setInterval(function () {
+            //     let greenWidth = Math.min(
+            //       (current + 1) * 100 / total,
+            //       Math.ceil(+valueObj.text().match(/\d+/)[0] + Math.random() * 4)
+            //     );
+            //     valueObj.text(parseInt(greenWidth || 0) + "%");
+            //     brObj.css({ width: (greenWidth || 0) + "%" });
+            //   }, 1000);
+            // } else {
+            //   clearInterval(vm.timer);
+            // }
           }
-          if (isPending && !firstRequest) {
-            vm.timer = setInterval(function () {
-              let greenWidth = Math.min(
-                (current + 1) * 100 / total,
-                Math.ceil(+valueObj.text().match(/\d+/)[0] + Math.random() * 4)
-              );
-              valueObj.text(parseInt(greenWidth || 0) + "%");
-              brObj.css({ width: (greenWidth || 0) + "%" });
-            }, 1000);
-          } else {
-            clearInterval(vm.timer);
-          }
-        }
-      },
+        })
+      }
     },
     ready: function ready() {
       var _this = this;
