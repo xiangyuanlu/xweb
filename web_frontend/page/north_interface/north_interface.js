@@ -136,8 +136,8 @@ require([
             vm.getStatus(
               "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
                 vm.interfaceListSnmp.list[0].protocol + "&option=load"
-            ).then(function(data) {
-              if(data) {
+            ).then(function(d) {
+              if(d) {
                 $.ajax({
                   url: "/api/v2/configs/xbroker/xnorth/status",
                   type: "post",
