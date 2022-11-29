@@ -23,7 +23,7 @@ void northConfigHandler(const HttpConnPtr& con) {
              e.what());
     }
   }
-  con.getResponse().body = Slice(respJS.dump(4));
+  con.getResponse().body = Slice(respJS.dump());
 }
 
 //导入北向插件包
