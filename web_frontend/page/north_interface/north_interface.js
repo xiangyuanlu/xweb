@@ -388,13 +388,16 @@ require([
                     brObj.css({ width: parseInt(greenWidth || 0) + "%" });
                   }
                   if (res.status === 2 || res.status === 4) {
+                    if (res.status === 4) {
+                      simpleDialog.error(res.msg);
+                    }
                     setTimeout(function () {
                       valueObj.text("0%");
                       brObj.css({ width: "0%" });
                       $("#showProcessDetail").hide();
                       vm.progressMsg = "加载中";
                     }, 1000);
-                    resolve(true);
+                    resolve(res.status === 2);
                     return
                   }
                   request();
