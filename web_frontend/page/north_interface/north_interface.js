@@ -133,49 +133,63 @@ require([
           }
           vm.progressError = false;
           if (enable) {
-            vm.getStatus(
-              "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
-                vm.interfaceListSnmp.list[0].protocol + "&option=load"
-            ).then(function(d) {
-              if(d) {
-                $.ajax({
-                  url: "/api/v2/configs/xbroker/xnorth/status",
-                  type: "post",
-                  contentType: "*/*;charset=UTF-8",
-                  async: true,
-                  processData: false,
-                  data: JSON.stringify(data),
-                  success: function success(json) {
-                    if (json.error_code === "00") {
-                      setTimeout(function () {
-                        if (snmpToggle) {
-                          simpleDialog.success(vars.closeEnable);
-                        }
-                        vm.loadingInstance.stopLoading();
-                      }, 1000);
-                    } else {
-                      simpleDialog.error(json.error_msg);
+            // 开启要进度条
+            $.ajax({
+              url: "/api/v2/configs/xbroker/xnorth/status",
+              type: "post",
+              contentType: "*/*;charset=UTF-8",
+              async: true,
+              processData: false,
+              data: JSON.stringify(data),
+              success: function success(json) {
+                if (json.error_code === "00") {
+                  vm.getStatus(
+                    "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
+                      vm.interfaceListSnmp.list[0].protocol + "&option=load"
+                  ).then(function(d) {
                       vm.loadingInstance.stopLoading();
-                    }
-                  },
-                  error: function error(error) {
-                    if (enable) {
-                      vm.progressError = true;
-                      vm.snmpToggle = false;
-                      simpleDialog.error(vars.enableFail);
-                    } else {
-                      vm.snmpToggle = true;
-                      simpleDialog.error(vars.closeEnableFail);
+                  }).catch(function(err) {
+                    vm.loadingInstance.stopLoading();
+                  })
+                } else {
+                  simpleDialog.error(json.error_msg);
+                  vm.loadingInstance.stopLoading();
+                }
+              },
+              error: function error(error) {
+                vm.progressError = true;
+                vm.snmpToggle = false;
+                simpleDialog.error(vars.enableFail);
+                vm.loadingInstance.stopLoading();
+              },
+            });
+          } else {
+            $.ajax({
+              url: "/api/v2/configs/xbroker/xnorth/status",
+              type: "post",
+              contentType: "*/*;charset=UTF-8",
+              async: true,
+              processData: false,
+              data: JSON.stringify(data),
+              success: function success(json) {
+                if (json.error_code === "00") {
+                  setTimeout(function () {
+                    if (snmpToggle) {
+                      simpleDialog.success(vars.closeEnable);
                     }
                     vm.loadingInstance.stopLoading();
-                  },
-                });
-              } else {
+                  }, 1000);
+                } else {
+                  simpleDialog.error(json.error_msg);
+                  vm.loadingInstance.stopLoading();
+                }
+              },
+              error: function error(error) {
+                vm.snmpToggle = true;
+                simpleDialog.error(vars.closeEnableFail);
                 vm.loadingInstance.stopLoading();
-              }
-            }).catch(function(error) {
-              vm.loadingInstance.stopLoading();
-            })
+              },
+            });
           }
         }
       },
@@ -365,12 +379,14 @@ require([
                 total = res.total;
                 clearInterval(vm.timer);
                 if (res.error_code === "00") {
-                  vm.progressMsg = res.msg;
-                  let greenWidth = Math.ceil(
-                    (Number(res.current || 0) * 100) / Number(res.total || 1)
-                  );
-                  valueObj.text(parseInt(greenWidth || 0) + "%");
-                  brObj.css({ width: parseInt(greenWidth || 0) + "%" });
+                  if(res.status !== 3) {
+                    vm.progressMsg = res.msg;
+                    let greenWidth = Math.ceil(
+                      (Number(res.current || 0) * 100) / Number(res.total || 1)
+                    );
+                    valueObj.text(parseInt(greenWidth || 0) + "%");
+                    brObj.css({ width: parseInt(greenWidth || 0) + "%" });
+                  }
                   if (res.status === 2 || res.status === 4) {
                     setTimeout(function () {
                       valueObj.text("0%");
