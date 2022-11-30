@@ -1190,6 +1190,7 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
     for (auto &d : groupDevices) {
       d.m_sTransfer = reqDevice.m_sTransfer;
     }
+    //???是不是多存了一次数据库？
     updateDevicesToDB(groupDevices);
   }
   return true;
@@ -1295,38 +1296,40 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
     S_Device reqDevice = vctReqDevice[reqDevIdx];
     string req_attr = vctReqDevice[reqDevIdx].m_sAttributes;
     for (auto &device : oldDevices) {
+      // Attributes字段是设备基本属性的集合
+      CJsonObject attrObj(device.m_sAttributes);
       if (reqDevice.m_sResourceId ==
           device.m_sResourceId) {  //找到后，更新以下字段
         if (reqDevice.m_sDeviceId.size() > 0) {
           device.m_sDeviceId = reqDevice.m_sDeviceId;
         }
-        if (reqDevice.m_sName.size() > 0) {
-          device.m_sName = reqDevice.m_sName;
+        if (reqDevice.m_sDeviceType.size() > 0) {
+          device.m_sDeviceType = reqDevice.m_sDeviceType;
+          attrObj.Set(XwebLabel::DEVICE_TYPE, reqDevice.m_sDeviceType);
         }
         if (reqDevice.m_sTransfer.size() > 0 &&
             reqDevice.m_sTransfer != device.m_sTransfer) {
           UpdateTransfer(reqDevice, device);
+          attrObj.Set(XwebLabel::TRANSFER, reqDevice.m_sTransfer);
         }
-        if (reqDevice.m_sDeviceType.size() > 0) {
-          device.m_sDeviceType = reqDevice.m_sDeviceType;
+        if (reqDevice.m_sName.size() > 0) {
+          device.m_sName = reqDevice.m_sName;
+          attrObj.Set(XwebLabel::NAME, reqDevice.m_sName);
         }
         if (reqDevice.m_sProtocol.size() > 0) {
           device.m_sProtocol = reqDevice.m_sProtocol;
+          attrObj.Set(XwebLabel::PROTOCOL, reqDevice.m_sProtocol);
         }
         if (reqDevice.m_sStatusRule.size() > 0) {
           device.m_sStatusRule = reqDevice.m_sStatusRule;
+          attrObj.Set(XwebLabel::STATUS_RULE, reqDevice.m_sStatusRule);
         }
-        CJsonObject parser(device.m_sAttributes);
+
+        //以下只在Attributes更新
         if (reqDevice.m_iLimitInterval >= 0) {
-          parser.Set(XwebLabel::LIMIT_INTERVAL, reqDevice.m_iLimitInterval);
+          attrObj.Set(XwebLabel::LIMIT_INTERVAL, reqDevice.m_iLimitInterval);
         }
-        if (reqDevice.m_sStatusRule.size() > 0) {
-          parser.Set(XwebLabel::STATUS_RULE, reqDevice.m_sStatusRule);
-        }
-        if (reqDevice.m_sName.size() > 0) {
-          parser.Set(XwebLabel::NAME, reqDevice.m_sName);
-        }
-        device.m_sAttributes = parser.ToString();
+        device.m_sAttributes = attrObj.ToString();
       }
     }
   }
