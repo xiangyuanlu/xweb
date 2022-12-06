@@ -350,7 +350,7 @@ require([
     vm.disabledButton = true;
     $.ajax({
       url: NEW_URL,
-      type: "POST",
+      type: vm.interfaceInfo.id ? "PATCH" : "POST",
       contentType: "*/*;charset=UTF-8",
       data: JSON.stringify(data),
       async: true,
