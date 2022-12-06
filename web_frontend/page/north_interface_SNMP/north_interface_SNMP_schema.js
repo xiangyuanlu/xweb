@@ -210,12 +210,14 @@ require([
                 SimpleDialog.success(vars.uploadSuccess);
               } else {
                 SimpleDialog.error(data.error_msg);
+                vm.disabledButton = true;
               }
               parent.vm.loadingInstance.stopLoading();
             },
             error: function error(error) {
               parent.vm.loadingInstance.stopLoading();
               SimpleDialog.error(vars.uploadFail);
+              vm.disabledButton = true;
             },
           });
         };
