@@ -210,12 +210,14 @@ require([
                 SimpleDialog.success(vars.uploadSuccess);
               } else {
                 SimpleDialog.error(data.error_msg);
+                vm.disabledButton = true;
               }
               parent.vm.loadingInstance.stopLoading();
             },
             error: function error(error) {
               parent.vm.loadingInstance.stopLoading();
               SimpleDialog.error(vars.uploadFail);
+              vm.disabledButton = true;
             },
           });
         };
@@ -350,7 +352,7 @@ require([
     vm.disabledButton = true;
     $.ajax({
       url: NEW_URL,
-      type: "POST",
+      type: vm.interfaceInfo.id ? "PATCH" : "POST",
       contentType: "*/*;charset=UTF-8",
       data: JSON.stringify(data),
       async: true,
