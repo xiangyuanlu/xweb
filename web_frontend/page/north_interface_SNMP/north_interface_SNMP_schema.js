@@ -89,6 +89,7 @@ require([
         labelPosition: "right",
         labelWidth: "160px",
       },
+      uploadFaildFlag: false // 上传自定义点表失败标志
     },
     watch: {
       interfaceInfo: function interfaceInfo() {
@@ -112,6 +113,7 @@ require([
           .forEach((item) => {
             item.addEventListener("click", function () {
               vm.disabledButton = false;
+              vm.uploadFaildFlag = false;
             });
           });
       },
@@ -128,6 +130,9 @@ require([
         if ($('.formItemErrorBox').length > 0) {
           return;
         }
+        if (vm.uploadFaildFlag) {
+          return;
+        }
         // if ($('#interfaceForm').validationEngine('validate')) {
         saveInterfaceInfo();
         // }
@@ -135,6 +140,7 @@ require([
       changeInterface: function changeInterface() {
         //修改原有的北向配置信息会触发保存按钮变蓝可点击
         this.disabledButton = false;
+        this.uploadFaildFlag = false;
       },
       downloadOID: function downloadOID() {
         if (vm.interfaceInfo.id) {
@@ -208,16 +214,17 @@ require([
             success: function success(data) {
               if (data.error_code === "00") {
                 SimpleDialog.success(vars.uploadSuccess);
+                vm.uploadFaildFlag = false;
               } else {
                 SimpleDialog.error(data.error_msg);
-                vm.disabledButton = true;
+                vm.uploadFaildFlag = true;
               }
               parent.vm.loadingInstance.stopLoading();
             },
             error: function error(error) {
               parent.vm.loadingInstance.stopLoading();
               SimpleDialog.error(vars.uploadFail);
-              vm.disabledButton = true;
+              vm.uploadFaildFlag = true;
             },
           });
         };
@@ -248,6 +255,7 @@ require([
     mounted: function mounted() {
       $(document).on("input", "#interfaceForm", function () {
         vm.disabledButton = false;
+        vm.uploadFaildFlag  = false;
       });
     },
   });
