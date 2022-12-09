@@ -1,0 +1,1 @@
+/usr/bin/cc -g  -rdynamic CMakeFiles/MQTTClient_subscribe.dir/MQTTClient_subscribe.o  -o MQTTClient_subscribe  -L/root/cjc/lib -Wl,-rpath,/root/cjc/lib -lpaho-mqtt3c-static -lpthread 

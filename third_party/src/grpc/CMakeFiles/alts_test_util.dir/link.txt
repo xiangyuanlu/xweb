@@ -1,0 +1,2 @@
+/usr/bin/ar qc libalts_test_util.a  CMakeFiles/alts_test_util.dir/test/core/tsi/alts/crypt/gsec_test_util.cc.o CMakeFiles/alts_test_util.dir/test/core/tsi/alts/handshaker/alts_handshaker_service_api_test_lib.cc.o
+/usr/bin/ranlib libalts_test_util.a

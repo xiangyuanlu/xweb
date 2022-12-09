@@ -1,0 +1,4 @@
+Log file created at: 2019/05/07 16:19:45
+Running on machine: CHENJIACHUAN
+Log line format: [IWEF]mmdd hh:mm:ss.uuuuuu threadid file:line] msg
+E0507 16:19:45.676779 43384 xlog.cpp:18] aaaa

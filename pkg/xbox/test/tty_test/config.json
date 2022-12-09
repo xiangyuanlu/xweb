@@ -1,0 +1,10 @@
+{
+    "logger": {
+        "dir": "./",
+        "level": 3,
+        "stderr": false,
+        "size": 1,
+        "count": 2,
+        "ttl": 10
+    }
+}

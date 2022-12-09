@@ -1,0 +1,3 @@
+/home/tower/xbat/common/tcp/test/CMakeFiles/rebuild_cache.dir
+/home/tower/xbat/common/tcp/test/CMakeFiles/edit_cache.dir
+/home/tower/xbat/common/tcp/test/CMakeFiles/tcpDemo.dir

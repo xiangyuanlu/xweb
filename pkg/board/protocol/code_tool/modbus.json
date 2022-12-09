@@ -1,0 +1,240 @@
+{
+	"protocol": "modbusRTU",
+	"description": "modbus rtu",
+	"transfer": ["comtransfer","tcptransfer"],
+	"params": ["addr=addr"],
+	"private": "",
+	"fields": [
+		{
+			"name": "addr",
+			"desc": "地址位",
+			"length": 1,
+			"value_source": 3,
+			"default": "01",
+			"parse_function": "UBInt8",
+			"padding_mode": 0,
+			"padding_value": "",
+			"convert_function": ""
+		},
+		{
+			"name": "func",
+			"desc": "功能码",
+			"length": 1,
+			"value_source": 4,
+			"default": "03",
+			"parse_function": "UBInt8",
+			"padding_mode": 0,
+			"padding_value": "",
+			"convert_function": ""
+		},
+		{
+			"name": "check",
+			"desc": "校验位",
+			"length": 2,
+			"value_source": 5,
+			"default": "0000",
+			"parse_function": "",
+			"padding_mode": 0,
+			"padding_value": "",
+			"convert_function": ""
+		},
+		{
+			"name": "register",
+			"desc": "起始寄存器",
+			"length": 2,
+			"value_source": 4,
+			"default": "0000",
+			"parse_function": "UBInt16",
+			"padding_mode": 0,
+			"padding_value": "",
+			"convert_function": ""
+		},
+		{
+			"name": "count",
+			"desc": "寄存器个数",
+			"length": 2,
+			"value_source": 4,
+			"default": "0000",
+			"parse_function": "UBInt16",
+			"padding_mode": 0,
+			"padding_value": "",
+			"convert_function": ""
+		},
+		{
+			"name": "len",
+			"desc": "长度",
+			"length": 1,
+			"value_source": 4,
+			"default": "0000",
+			"parse_function": "UBInt8",
+			"padding_mode": 0,
+			"padding_value": "",
+			"convert_function": ""
+		},
+		{
+			"name": "data",
+			"desc": "数据",
+			"length": -1,
+			"value_source": 0,
+			"default": "",
+			"parse_function": "",
+			"padding_mode": 0,
+			"padding_value": "",
+			"convert_function": ""
+		},
+		{
+			"name": "value",
+			"desc": "寄存器值",
+			"length": 2,
+			"value_source": 4,
+			"default": "0000",
+			"parse_function": "UBInt16",
+			"padding_mode": 0,
+			"padding_value": "",
+			"convert_function": ""
+		}
+	],
+	"packets": [
+	{
+		"id": 1,
+		"desc": "读发送",
+		"actions": [{
+			"name": "",
+			"params": [""]
+		}],
+		"fields": ["addr", "func", "register", "count", "check"]
+	},
+	{
+		"id": 2,
+		"desc": "读接收",
+		"actions": [{
+			"name": "",
+			"params": [""]
+		}],
+		"fields": ["addr", "func", "len", "data", "check"]
+	},
+	{
+		"id": 3,
+		"desc": "写发送/接收",
+		"actions": [{
+			"name": "",
+			"params": [""]
+		}],
+		"fields": ["addr","func","register","value","check"]
+	},
+	{
+		"id": 4,
+		"desc": "状态量写发送",
+		"actions": [{
+			"name": "",
+			"params": [""]
+		}],
+		"fields": ["addr","func","register","count","len","data","check"]
+	}],
+	"flows": [
+	{
+		"id": "01020304",
+		"flow_control": [
+		{
+			"id": 1,
+			"type": 1,
+			"actions": [{
+				"name": "send",
+				"params": [""]
+			},
+			{
+				"name": "send",
+				"params": [""]
+			}],
+			"packet_id": 1,
+            "params": ""
+		},
+		{
+			"id": 2,
+			"type": 2,
+			"actions":[{
+				"type": 7,
+				"params": [""]
+			},{
+				"type": 6,
+				"params": [""]
+			}], 
+            "packet_id": 2,
+			"params": ""
+		}]
+	},
+	{
+		"id": "0506",
+		"flow_control": [
+			{
+				"id": 1,
+				"type": 1,
+				"actions": [
+					{
+						"name": "send",
+						"params": [""]
+					},
+					{
+						"name": "send",
+						"params": [""]
+					}
+				],
+				"packet_id": 3,
+				"params": ""
+			},
+			{
+				"id": 2,
+				"type": 2,
+				"actions": [
+					{
+						"type": 7,
+						"params": [""]
+					},
+					{
+						"type": 6,
+						"params": [""]
+					}
+				],
+				"packet_id": 3,
+				"params": ""
+			}
+		]
+	},
+	{
+		"id": "0F10",
+		"flow_control": [
+			{
+				"id": 1,
+				"type": 1,
+				"actions": [
+					{
+						"name": "send",
+						"params": [""]
+					},
+					{
+						"name": "send",
+						"params": [""]
+					}
+				],
+				"packet_id": 4,
+				"params": ""
+			},
+			{
+				"id": 2,
+				"type": 2,
+				"actions": [
+					{
+						"type": 7,
+						"params": [""]
+					},
+					{
+						"type": 6,
+						"params": [""]
+					}
+				],
+				"packet_id": 1,
+				"params": ""
+			}
+		]
+	}]
+}

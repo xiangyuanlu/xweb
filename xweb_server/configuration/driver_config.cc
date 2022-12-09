@@ -7,8 +7,8 @@
 #include "template/loadManage.h"
 
 using namespace xbrother;
-
-void driverQueryHandler(const HttpConnPtr &con) {
+using namespace handy;
+void driverQueryHandler(const handy::HttpConnPtr &con) {
     CJsonObject respObj;
     string content = con.getRequest().getBody().toString();
 
@@ -79,7 +79,7 @@ bool moveToDriversPath(std::vector<string> &files, std::list<S_Driver> &drivers,
     return true;
 }
 
-void driverImportHandler(const HttpConnPtr &con) {
+void driverImportHandler(const handy::HttpConnPtr &con) {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
 
@@ -183,7 +183,7 @@ void driverImportHandler(const HttpConnPtr &con) {
     OpLog::Instance()->WriteOpLog("admin", "工程配置->驱动管理", "新增", getClientIp(con), oplog, "成功");
 }
 
-void driverInfoHandler(const HttpConnPtr &con) {
+void driverInfoHandler(const handy::HttpConnPtr &con) {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
     CJsonObject respObj;
@@ -242,7 +242,7 @@ void driverInfoHandler(const HttpConnPtr &con) {
 }
 
 //[DELETE]/api/v2/driver/del?device_type=2.5.14.1.1.1.2&confirm=1
-void driverDeleteHandler(const HttpConnPtr &con) {
+void driverDeleteHandler(const handy::HttpConnPtr &con) {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
     CJsonObject respObj;
@@ -299,7 +299,7 @@ void driverDeleteHandler(const HttpConnPtr &con) {
     resp.body = Slice(respObj.ToString());
 }
 
-void groupHandler(const HttpConnPtr &con) {
+void groupHandler(const handy::HttpConnPtr &con) {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
     CJsonObject respObj;

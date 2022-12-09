@@ -9,11 +9,7 @@
 #include "passthrough/com/com.h"
 
 using namespace std;
-typedef enum Status_SerialToNet {
-  Status_Stopped,
-  Status_Stopping,
-  Status_Started
-};
+enum Status_SerialToNet { Status_Stopped, Status_Stopping, Status_Started };
 class SerialToNet {
  public:
   SerialToNet() {

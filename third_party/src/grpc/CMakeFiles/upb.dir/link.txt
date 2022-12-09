@@ -1,0 +1,2 @@
+/usr/bin/ar qc libupb.a  CMakeFiles/upb.dir/third_party/upb/google/protobuf/descriptor.upb.c.o CMakeFiles/upb.dir/third_party/upb/upb/decode.c.o CMakeFiles/upb.dir/third_party/upb/upb/def.c.o CMakeFiles/upb.dir/third_party/upb/upb/encode.c.o CMakeFiles/upb.dir/third_party/upb/upb/handlers.c.o CMakeFiles/upb.dir/third_party/upb/upb/msg.c.o CMakeFiles/upb.dir/third_party/upb/upb/msgfactory.c.o CMakeFiles/upb.dir/third_party/upb/upb/sink.c.o CMakeFiles/upb.dir/third_party/upb/upb/table.c.o CMakeFiles/upb.dir/third_party/upb/upb/upb.c.o
+/usr/bin/ranlib libupb.a

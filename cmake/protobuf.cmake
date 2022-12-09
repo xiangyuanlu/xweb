@@ -1,0 +1,11 @@
+include(FetchContent)
+
+set(protobuf_BUILD_TESTS OFF)
+set(BUILD_SHARED_LIBS ON)
+
+FetchContent_Declare(
+    protobuf
+    SOURCE_DIR ${CMAKE_CURRENT_LIST_DIR}/../third_party/src/grpc/third_party/protobuf/cmake
+)
+
+FetchContent_MakeAvailable(protobuf)

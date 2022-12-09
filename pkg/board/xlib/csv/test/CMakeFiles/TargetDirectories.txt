@@ -1,0 +1,3 @@
+/home/tower/xbat/common/csv/test/CMakeFiles/edit_cache.dir
+/home/tower/xbat/common/csv/test/CMakeFiles/rebuild_cache.dir
+/home/tower/xbat/common/csv/test/CMakeFiles/csv.dir

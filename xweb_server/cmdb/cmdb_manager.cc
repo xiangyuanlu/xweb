@@ -166,7 +166,8 @@ void CmdbManager::notifyToXboard(HTTP_METHOD method, const string &uri,
     s.sendRequest(request) << data;
 
     HTTPResponse response;
-    std::istream &rs = s.receiveResponse(response);
+    // std::istream &rs =
+    s.receiveResponse(response);
     if (response.getStatus() != 200) {
       Errorf("notifyToXboard delete fail");
     }
@@ -175,70 +176,70 @@ void CmdbManager::notifyToXboard(HTTP_METHOD method, const string &uri,
   t1.detach();
 }
 
-void CmdbManager::notifyToXbroker(HTTP_METHOD method, const string &uri,
-                                  const string &data) {
-  auto fn = [=]() {
-    httpClient client(m_sXbrokerIp, m_iXbrokerPort, 3000);
-    HttpRequest &req = client.GetRequest();
-    if (data.size() == 0) {
-      CJsonObject obj;
-      req.body = obj.ToString();
-    } else {
-      req.body = data;
-    }
-    if (method == HTTP_POST) {
-      client.POST(uri, req);
-      auto &resp = client.POST(uri, req);
-      if (resp.status != 200) {
-        Errorf("notifyToXbroker post fail:%d", resp.status);
-      }
-      return;
-    } else if (method == HTTP_DELETE) {
-      client.DELETE(uri, req);
-      auto &resp = client.DELETE(uri, req);
-      if (resp.status != 200) {
-        Errorf("notifyToXbroker delete fail");
-      }
-      return;
-    }
-  };
-  thread t(fn);
-  t.detach();
-}
+// void CmdbManager::notifyToXbroker(HTTP_METHOD method, const string &uri,
+//                                   const string &data) {
+//   auto fn = [=]() {
+//     httpClient client(m_sXbrokerIp, m_iXbrokerPort, 3000);
+//     HttpRequest &req = client.GetRequest();
+//     if (data.size() == 0) {
+//       CJsonObject obj;
+//       req.body = obj.ToString();
+//     } else {
+//       req.body = data;
+//     }
+//     if (method == HTTP_POST) {
+//       client.POST(uri, req);
+//       auto &resp = client.POST(uri, req);
+//       if (resp.status != 200) {
+//         Errorf("notifyToXbroker post fail:%d", resp.status);
+//       }
+//       return;
+//     } else if (method == HTTP_DELETE) {
+//       client.DELETE(uri, req);
+//       auto &resp = client.DELETE(uri, req);
+//       if (resp.status != 200) {
+//         Errorf("notifyToXbroker delete fail");
+//       }
+//       return;
+//     }
+//   };
+//   thread t(fn);
+//   t.detach();
+// }
 
-void CmdbManager::notifyToXnorth(HTTP_METHOD method, const string &uri,
-                                 const string &data) {
-  auto fn = [=]() {
-    string mtd = "POST";
-    switch (method) {
-      case HTTP_GET:
-        mtd = "GET";
-        break;
-      case HTTP_POST:
-        mtd = "POST";
-        break;
-      case HTTP_PUT:
-        mtd = "PUT";
-        break;
-      case HTTP_DELETE:
-        mtd = "DELETE";
-        break;
-    }
-    HTTPClientSession s(m_sXnorthIp, m_iXnorthPort);
+// void CmdbManager::notifyToXnorth(HTTP_METHOD method, const string &uri,
+//                                  const string &data) {
+//   auto fn = [=]() {
+//     string mtd = "POST";
+//     switch (method) {
+//       case HTTP_GET:
+//         mtd = "GET";
+//         break;
+//       case HTTP_POST:
+//         mtd = "POST";
+//         break;
+//       case HTTP_PUT:
+//         mtd = "PUT";
+//         break;
+//       case HTTP_DELETE:
+//         mtd = "DELETE";
+//         break;
+//     }
+//     HTTPClientSession s(m_sXnorthIp, m_iXnorthPort);
 
-    HTTPRequest request(mtd, uri);
-    request.setContentLength((int)data.length());
-    s.sendRequest(request) << data;
+//     HTTPRequest request(mtd, uri);
+//     request.setContentLength((int)data.length());
+//     s.sendRequest(request) << data;
 
-    HTTPResponse response;
-    std::istream &rs = s.receiveResponse(response);
-    if (response.getStatus() != 200) {
-      Errorf("notifyToXnorth delete fail");
-    }
-  };
-  thread t(fn);
-  t.detach();
-}
+//     HTTPResponse response;
+//     std::istream &rs = s.receiveResponse(response);
+//     if (response.getStatus() != 200) {
+//       Errorf("notifyToXnorth delete fail");
+//     }
+//   };
+//   thread t(fn);
+//   t.detach();
+// }
 
 void CmdbManager::initXnorthShm() {
   m_sShmNameXnorth = "xnorth";

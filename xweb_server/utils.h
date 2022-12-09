@@ -11,6 +11,8 @@
 #include <vector>
 //#include <memory>
 
+#include <handy/handy.h>
+
 #include "common/CJsonObject.h"
 #include "common/algorithm.h"
 #include "common/json_config.h"
@@ -20,9 +22,8 @@
 #include "common/string.h"
 #include "common/system.h"
 #include "common/time.h"
-#include "handy/handy.h"
 
-using namespace handy;
+// using namespace handy;
 // using namespace xbrother;
 using namespace std;
 
@@ -205,10 +206,10 @@ string getXnorthVersion();
 void getUpgradeLogInfo(S_UpgradeLog &upgradeLog);
 
 string getLocalIp();
-string getClientIp(const HttpConnPtr &con);
+string getClientIp(const handy::HttpConnPtr &con);
 
-bool savePostFile(const HttpConnPtr &con);
-void setResponse(const HttpConnPtr &con, HTTPStatus status,
+bool savePostFile(const handy::HttpConnPtr &con);
+void setResponse(const handy::HttpConnPtr &con, HTTPStatus status,
                  const string &errString = "");
 void parseAddr(const string &addr, string &host, unsigned int &port);
 void genUUID(string &guid);
