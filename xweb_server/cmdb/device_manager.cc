@@ -1,5 +1,7 @@
 #include <Poco/StreamCopier.h>
 
+#include <cinatra.hpp>
+
 #include "Poco/Data/SQLChannel.h"
 #include "Poco/Data/SQLite/Connector.h"
 #include "Poco/Data/Statement.h"
@@ -10,7 +12,6 @@
 #include "common/file.h"
 #include "template/label.h"
 #include "template/loadManage.h"
-
 using namespace Poco;
 using Poco::Net::HTTPClientSession;
 using Poco::Net::HTTPRequest;
@@ -1532,21 +1533,32 @@ bool CmdbManager::ControlSpotStatus(const string &resourceId,
 bool CmdbManager::DeviceConnectionTest(const string &resourceId,
                                        string &respString) {
   string uri = "/test?resource_id=" + resourceId;
-
-  httpClient client(m_sXboardIp, m_iXboardPort, 10000);
-  auto req = client.GetRequest();
-  auto resp = client.GET(uri, req);
-  if (resp.status != 200) {
-    Errorf("DeviceConnectionTest resp invalid, status:%d", resp.status);
-    return false;
-  }
-
-  if (resp.body.size() == 0) {
+  auto cli = cinatra::client_factory::instance().new_client();
+  cinatra::response_data resp = cli->get(uri, 10);
+  if (resp.status == 200) {
+    if (resp.resp_body.size() != 0) {
+      respString = resp.resp_body;
+      return true;
+    }
     Errorf("DeviceConnectionTest resp size == 0");
-    return false;
+  } else {
+    Errorf("DeviceConnectionTest resp invalid, status:%d", resp.status);
   }
+  return false;
+  // httpClient client(m_sXboardIp, m_iXboardPort, 10000);
+  // auto req = client.GetRequest();
+  // auto resp = client.GET(uri, req);
+  // if (respStatus != 200) {
+  //   Errorf("DeviceConnectionTest resp invalid, status:%d", respStatus);
+  //   return false;
+  // }
 
-  respString = resp.body;
+  // if (resp.body.size() == 0) {
+  //   Errorf("DeviceConnectionTest resp size == 0");
+  //   return false;
+  // }
+
+  // respString = resp.body;
   return true;
 }
 

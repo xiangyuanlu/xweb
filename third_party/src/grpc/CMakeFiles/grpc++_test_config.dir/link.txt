@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgrpc++_test_config.a  CMakeFiles/grpc++_test_config.dir/test/cpp/util/test_config_cc.cc.o
+/usr/bin/ranlib libgrpc++_test_config.a

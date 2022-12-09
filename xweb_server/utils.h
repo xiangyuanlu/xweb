@@ -11,6 +11,8 @@
 #include <vector>
 //#include <memory>
 
+#include <handy/handy.h>
+
 #include "common/CJsonObject.h"
 #include "common/algorithm.h"
 #include "common/json_config.h"
@@ -20,7 +22,6 @@
 #include "common/string.h"
 #include "common/system.h"
 #include "common/time.h"
-#include "handy/handy.h"
 
 using namespace handy;
 // using namespace xbrother;

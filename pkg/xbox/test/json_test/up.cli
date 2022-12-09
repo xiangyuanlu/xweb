@@ -1,0 +1,5 @@
+connect root xbrother 192.168.2.203
+done
+
+killall test
+put test /xbrother/app/test/

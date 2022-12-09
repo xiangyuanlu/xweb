@@ -1,7 +1,6 @@
 #include "xweb_server.h"
 
 #include <Poco/StreamCopier.h>
-#include <handy/handy.h>
 
 #include <iostream>
 #include <sstream>
@@ -16,10 +15,6 @@
 #include "common/string.h"
 #include "nlohmann/json.hpp"
 #include "oplog/oplog.h"
-#include "rapidjson/document.h"
-#include "rapidjson/istreamwrapper.h"
-#include "rapidjson/prettywriter.h"
-#include "rapidjson/writer.h"
 using namespace std;
 using namespace Poco;
 using namespace std::placeholders;

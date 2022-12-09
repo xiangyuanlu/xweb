@@ -1,0 +1,1 @@
+/usr/bin/c++    -rdynamic CMakeFiles/protoc.dir/src/google/protobuf/compiler/main.cc.o  -o protoc-3.7.0.0 -Wl,-rpath,:::::::::::::: libprotobuf.a libprotoc.a libprotobuf.a -lpthread 
