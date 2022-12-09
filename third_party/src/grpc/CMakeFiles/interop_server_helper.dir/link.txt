@@ -1,0 +1,2 @@
+/usr/bin/ar qc libinterop_server_helper.a  CMakeFiles/interop_server_helper.dir/test/cpp/interop/server_helper.cc.o
+/usr/bin/ranlib libinterop_server_helper.a

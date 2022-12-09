@@ -3,7 +3,8 @@
 
 #include "default_config.h"
 #include "server_config.h"
-void northPageHandler(const HttpConnPtr& con) {
+using namespace handy;
+void northConfigHandler(const HttpConnPtr& con) {
   nlohmann::json respJS;
   std::string file = "/xbrother/app/xweb/config/global/north_page.json";
 

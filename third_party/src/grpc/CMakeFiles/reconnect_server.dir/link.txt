@@ -1,0 +1,2 @@
+/usr/bin/ar qc libreconnect_server.a  CMakeFiles/reconnect_server.dir/test/core/util/reconnect_server.cc.o
+/usr/bin/ranlib libreconnect_server.a

@@ -13,8 +13,8 @@
 #include "oplog/op_log_manage.h"
 #include "passthrough/passthrough.h"
 #include "server_config.h"
-
-void snHandler(const HttpConnPtr &con) {
+using namespace handy;
+void snHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj, contentObj;
   respObj.AddEmptySubObject(XwebLabel::DATA);
   string sn;
@@ -67,7 +67,7 @@ void snHandler(const HttpConnPtr &con) {
   con.getResponse().body = Slice(respObj.ToString());
 }
 
-void licenseUploadHandler(const HttpConnPtr &con) {
+void licenseUploadHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
   CJsonObject respObj;
@@ -115,7 +115,7 @@ void licenseUploadHandler(const HttpConnPtr &con) {
                                 "上传授权文件", "成功", "");
 }
 
-void loginHandler(const HttpConnPtr &con) {
+void loginHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
   CJsonObject respObj;
 
@@ -168,7 +168,7 @@ void loginHandler(const HttpConnPtr &con) {
                                 "系统登录", "成功", "");
 }
 
-void logoutHandler(const HttpConnPtr &con) {
+void logoutHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
   CJsonObject reqContentParser(content);
   CJsonObject respObj;
@@ -191,7 +191,7 @@ void logoutHandler(const HttpConnPtr &con) {
                                 "用户注销成功", "成功", "");
 }
 
-void changePasswordHandler(const HttpConnPtr &con) {
+void changePasswordHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   string content = req.getBody().toString();
   CJsonObject reqContentParser(content);
@@ -219,7 +219,7 @@ void changePasswordHandler(const HttpConnPtr &con) {
                                 "修改密码成功", "成功", "");
 }
 
-void whiteListHandler(const HttpConnPtr &con) {
+void whiteListHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
   CJsonObject respObj;
   CJsonObject reqContentParser(content);
@@ -237,7 +237,7 @@ void whiteListHandler(const HttpConnPtr &con) {
   con.getResponse().body = Slice(respObj.ToString());
 }
 
-void sysVersionInfoHandler(const HttpConnPtr &con) {
+void sysVersionInfoHandler(const handy::HttpConnPtr &con) {
   HttpRequest req = con.getRequest();
   CJsonObject respObj, tempObject;
   respObj.AddEmptySubArray("modules");
@@ -274,7 +274,7 @@ void sysVersionInfoHandler(const HttpConnPtr &con) {
 }
 
 //升级文件上传，分包上传
-void recvUpgradeFileHandler(const HttpConnPtr &con) {
+void recvUpgradeFileHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
 
@@ -344,7 +344,7 @@ void recvUpgradeFileHandler(const HttpConnPtr &con) {
 }
 
 //执行升级过程
-void upgradeHandler(const HttpConnPtr &con) {
+void upgradeHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   HttpResponse &resp = con.getResponse();
 
@@ -411,7 +411,7 @@ void upgradeHandler(const HttpConnPtr &con) {
   rebootThread.detach();
 }
 
-void backupExportHandler(const HttpConnPtr &con) {
+void backupExportHandler(const handy::HttpConnPtr &con) {
   Infof(__FUNCTION__);
   HttpResponse &resp = con.getResponse();
   string strDateTime = Time::GetSystemTime();
@@ -440,7 +440,7 @@ void backupExportHandler(const HttpConnPtr &con) {
                                 getClientIp(con), "备份导出", "成功", "");
 }
 
-void backupImportHandler(const HttpConnPtr &con) {
+void backupImportHandler(const handy::HttpConnPtr &con) {
   Infof(__FUNCTION__);
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
@@ -499,7 +499,7 @@ void backupImportHandler(const HttpConnPtr &con) {
   rebootThread.detach();
 }
 
-void sysRebootHandler(const HttpConnPtr &con) {
+void sysRebootHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
   CJsonObject reqContentParser(content);
   CJsonObject respObj;
@@ -532,7 +532,7 @@ void sysRebootHandler(const HttpConnPtr &con) {
   rebootThread.join();
 }
 
-void getSysTimeHandler(const HttpConnPtr &con) {
+void getSysTimeHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj, dataObj;
   dataObj.Set("current_time", Time::GetSystemTimeWithWeek());
   string timeServer;
@@ -581,7 +581,7 @@ void getSysTimeHandler(const HttpConnPtr &con) {
   con.getResponse().body = Slice(respObj.ToString());
 }
 
-void setSysTimeHandler(const HttpConnPtr &con) {
+void setSysTimeHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
   CJsonObject reqContentParser(content);
   CJsonObject respObj;
@@ -624,7 +624,7 @@ void setSysTimeHandler(const HttpConnPtr &con) {
   con.getResponse().body = Slice(respObj.ToString());
 }
 
-void getNetworkInfoHandler(const HttpConnPtr &con) {
+void getNetworkInfoHandler(const handy::HttpConnPtr &con) {
   NetManager netManager;
   netManager.SearchNetConfig();
   vector<S_NetConfig> vctNetConfig = netManager.GetNetConfigs();
@@ -653,7 +653,7 @@ void getNetworkInfoHandler(const HttpConnPtr &con) {
 }
 
 //一次请求只会修改一个interface
-void setNetworkInfoHandler(const HttpConnPtr &con) {
+void setNetworkInfoHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
   CJsonObject respObj;
   CJsonObject reqContentParser(content);
@@ -738,7 +738,7 @@ void setNetworkInfoHandler(const HttpConnPtr &con) {
   return;
 }
 
-void getHardwareConfigHandler(const HttpConnPtr &con) {
+void getHardwareConfigHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   CJsonObject dataObj;
   if (File::Exist("/dev/i2c-2")) {
@@ -811,7 +811,7 @@ void getHardwareConfigHandler(const HttpConnPtr &con) {
   con.getResponse().body = Slice(respObj.ToString());
 }
 
-void setHardwareConfigHandler(const HttpConnPtr &con) {
+void setHardwareConfigHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
   CJsonObject respObj;
 
@@ -914,7 +914,7 @@ void setHardwareConfigHandler(const HttpConnPtr &con) {
   con.getResponse().body = Slice(respObj.ToString());
 }
 
-void getComlistHandler(const HttpConnPtr &con) {
+void getComlistHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj, dataObj;
   string res;
   Shell::ExecCmdWithResultOriginal("ls /dev/ttyS* | awk -F 'ttyS' '{print $2}'",
@@ -938,7 +938,7 @@ void getComlistHandler(const HttpConnPtr &con) {
   con.getResponse().body = Slice(respObj.ToString());
 }
 
-void comMsgHandler(const HttpConnPtr &con) {
+void comMsgHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
   CJsonObject respObj;
 
@@ -980,7 +980,7 @@ void comMsgHandler(const HttpConnPtr &con) {
                                 "更新串口参数", "成功", content);
 }
 
-void getOperateRecord(const HttpConnPtr &con) {
+void getOperateRecord(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
   Infof("%s request content: %s", __FUNCTION__, content.c_str());
   CJsonObject respObj, dataObj;
@@ -991,7 +991,7 @@ void getOperateRecord(const HttpConnPtr &con) {
   con.getResponse().body = Slice(respObj.ToString());
 }
 
-void itemsHandler(const HttpConnPtr &con) {
+void itemsHandler(const handy::HttpConnPtr &con) {
   CJsonObject attr;
   attr.Set("alarm_bar_rule", "5");
   attr.Set("area", "");
@@ -1021,7 +1021,7 @@ void itemsHandler(const HttpConnPtr &con) {
   con.getResponse().body = Slice(respObj.ToString());
 }
 
-void versionHandler(const HttpConnPtr &con) {
+void versionHandler(const handy::HttpConnPtr &con) {
   CJsonObject data;
   string au_version = getenv("AU_VERSION");
   string hardware = "";
@@ -1057,7 +1057,7 @@ string formatBlockSize(const string &src, const string &sUnit) {
   return rtn;
 }
 
-void systemInformationHandler(const HttpConnPtr &con) {
+void systemInformationHandler(const handy::HttpConnPtr &con) {
   CJsonObject data;
   string sn;
   GetSN(sn);
@@ -1156,7 +1156,7 @@ void systemInformationHandler(const HttpConnPtr &con) {
   con.getResponse().body = Slice(respObj.ToString());
 }
 
-void systemTimeSyncHandler(const HttpConnPtr &con) {
+void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
   CJsonObject respObj;
   CJsonObject reqContentParser(content);
@@ -1260,7 +1260,7 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
   }
 }
 
-void passThroughGetHandler(const HttpConnPtr &con) {
+void passThroughGetHandler(const handy::HttpConnPtr &con) {
   string config = PassThrough::Inst()->GetConfig();
   if (config.size() == 0) {
     Errorf("%s fail", __FUNCTION__);
@@ -1273,7 +1273,7 @@ void passThroughGetHandler(const HttpConnPtr &con) {
   con.getResponse().body = Slice(config);
 }
 
-void passThroughPostHandler(const HttpConnPtr &con) {
+void passThroughPostHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
   Infof("%s, content:%s", __FUNCTION__, content.c_str());
   CJsonObject req_obj(content);
@@ -1319,7 +1319,7 @@ void passThroughPostHandler(const HttpConnPtr &con) {
   con.getResponse().body = Slice(respObj.ToString());
 }
 
-void comlistGetHandler(const HttpConnPtr &con) {
+void comlistGetHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
   Infof("%s, content:%s", __FUNCTION__, content.c_str());
   CJsonObject req_obj(content);

@@ -16,10 +16,7 @@ define({
         getFail:"获取数据失败",
         saveFail : "保存配置失败",
         noTf: "未检测到TF卡",
-        MB:"MB",
-        maxEventSetting: "告警存储配置",
-        maxEvent: "告警记录存储数量：",
-        strip: "条"
+        MB:"MB"
     },
     'en-us': {
         storageConfig : "Storage Config",
@@ -38,9 +35,6 @@ define({
         getFail:"Get Data Failed",
         saveFail : "Save Failed",
         noTf: "TF card not detected",
-        MB:"MB",
-        maxEventSetting: "Alarm storage configuration",
-        maxEvent: "Number of alarm records stored：",
-        strip: "strip"
+        MB:"MB"
     }
 });

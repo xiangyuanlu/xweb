@@ -1,0 +1,195 @@
+Performing C SOURCE FILE Test UV_LINT_W4 failed with the following output:
+Change Dir: /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/make cmTC_f9a13/fast && /usr/bin/make -f CMakeFiles/cmTC_f9a13.dir/build.make CMakeFiles/cmTC_f9a13.dir/build
+make[1]: Entering directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_f9a13.dir/src.c.o
+/usr/bin/arm-linux-gnueabihf-gcc   -DUV_LINT_W4   /W4 -o CMakeFiles/cmTC_f9a13.dir/src.c.o   -c /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp/src.c
+arm-linux-gnueabihf-gcc: error: /W4: No such file or directory
+make[1]: *** [CMakeFiles/cmTC_f9a13.dir/build.make:66: CMakeFiles/cmTC_f9a13.dir/src.c.o] Error 1
+make[1]: Leaving directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+make: *** [Makefile:121: cmTC_f9a13/fast] Error 2
+
+
+Source file was:
+int main(void) { return 0; }
+Performing C SOURCE FILE Test UV_LINT_NO_UNUSED_PARAMETER_MSVC failed with the following output:
+Change Dir: /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/make cmTC_c7a4a/fast && /usr/bin/make -f CMakeFiles/cmTC_c7a4a.dir/build.make CMakeFiles/cmTC_c7a4a.dir/build
+make[1]: Entering directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_c7a4a.dir/src.c.o
+/usr/bin/arm-linux-gnueabihf-gcc   -DUV_LINT_NO_UNUSED_PARAMETER_MSVC   /wd4100 -o CMakeFiles/cmTC_c7a4a.dir/src.c.o   -c /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp/src.c
+arm-linux-gnueabihf-gcc: error: /wd4100: No such file or directory
+make[1]: *** [CMakeFiles/cmTC_c7a4a.dir/build.make:66: CMakeFiles/cmTC_c7a4a.dir/src.c.o] Error 1
+make[1]: Leaving directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+make: *** [Makefile:121: cmTC_c7a4a/fast] Error 2
+
+
+Source file was:
+int main(void) { return 0; }
+Performing C SOURCE FILE Test UV_LINT_NO_CONDITIONAL_CONSTANT_MSVC failed with the following output:
+Change Dir: /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/make cmTC_dd75f/fast && /usr/bin/make -f CMakeFiles/cmTC_dd75f.dir/build.make CMakeFiles/cmTC_dd75f.dir/build
+make[1]: Entering directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_dd75f.dir/src.c.o
+/usr/bin/arm-linux-gnueabihf-gcc   -DUV_LINT_NO_CONDITIONAL_CONSTANT_MSVC   /wd4127 -o CMakeFiles/cmTC_dd75f.dir/src.c.o   -c /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp/src.c
+arm-linux-gnueabihf-gcc: error: /wd4127: No such file or directory
+make[1]: *** [CMakeFiles/cmTC_dd75f.dir/build.make:66: CMakeFiles/cmTC_dd75f.dir/src.c.o] Error 1
+make[1]: Leaving directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+make: *** [Makefile:121: cmTC_dd75f/fast] Error 2
+
+
+Source file was:
+int main(void) { return 0; }
+Performing C SOURCE FILE Test UV_LINT_NO_NONSTANDARD_MSVC failed with the following output:
+Change Dir: /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/make cmTC_4ac28/fast && /usr/bin/make -f CMakeFiles/cmTC_4ac28.dir/build.make CMakeFiles/cmTC_4ac28.dir/build
+make[1]: Entering directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_4ac28.dir/src.c.o
+/usr/bin/arm-linux-gnueabihf-gcc   -DUV_LINT_NO_NONSTANDARD_MSVC   /wd4201 -o CMakeFiles/cmTC_4ac28.dir/src.c.o   -c /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp/src.c
+arm-linux-gnueabihf-gcc: error: /wd4201: No such file or directory
+make[1]: *** [CMakeFiles/cmTC_4ac28.dir/build.make:66: CMakeFiles/cmTC_4ac28.dir/src.c.o] Error 1
+make[1]: Leaving directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+make: *** [Makefile:121: cmTC_4ac28/fast] Error 2
+
+
+Source file was:
+int main(void) { return 0; }
+Performing C SOURCE FILE Test UV_LINT_NO_NONSTANDARD_EMPTY_TU_MSVC failed with the following output:
+Change Dir: /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/make cmTC_57665/fast && /usr/bin/make -f CMakeFiles/cmTC_57665.dir/build.make CMakeFiles/cmTC_57665.dir/build
+make[1]: Entering directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_57665.dir/src.c.o
+/usr/bin/arm-linux-gnueabihf-gcc   -DUV_LINT_NO_NONSTANDARD_EMPTY_TU_MSVC   /wd4206 -o CMakeFiles/cmTC_57665.dir/src.c.o   -c /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp/src.c
+arm-linux-gnueabihf-gcc: error: /wd4206: No such file or directory
+make[1]: *** [CMakeFiles/cmTC_57665.dir/build.make:66: CMakeFiles/cmTC_57665.dir/src.c.o] Error 1
+make[1]: Leaving directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+make: *** [Makefile:121: cmTC_57665/fast] Error 2
+
+
+Source file was:
+int main(void) { return 0; }
+Performing C SOURCE FILE Test UV_LINT_NO_NONSTANDARD_FILE_SCOPE_MSVC failed with the following output:
+Change Dir: /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/make cmTC_e853f/fast && /usr/bin/make -f CMakeFiles/cmTC_e853f.dir/build.make CMakeFiles/cmTC_e853f.dir/build
+make[1]: Entering directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_e853f.dir/src.c.o
+/usr/bin/arm-linux-gnueabihf-gcc   -DUV_LINT_NO_NONSTANDARD_FILE_SCOPE_MSVC   /wd4210 -o CMakeFiles/cmTC_e853f.dir/src.c.o   -c /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp/src.c
+arm-linux-gnueabihf-gcc: error: /wd4210: No such file or directory
+make[1]: *** [CMakeFiles/cmTC_e853f.dir/build.make:66: CMakeFiles/cmTC_e853f.dir/src.c.o] Error 1
+make[1]: Leaving directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+make: *** [Makefile:121: cmTC_e853f/fast] Error 2
+
+
+Source file was:
+int main(void) { return 0; }
+Performing C SOURCE FILE Test UV_LINT_NO_NONSTANDARD_NONSTATIC_DLIMPORT_MSVC failed with the following output:
+Change Dir: /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/make cmTC_9a3b2/fast && /usr/bin/make -f CMakeFiles/cmTC_9a3b2.dir/build.make CMakeFiles/cmTC_9a3b2.dir/build
+make[1]: Entering directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_9a3b2.dir/src.c.o
+/usr/bin/arm-linux-gnueabihf-gcc   -DUV_LINT_NO_NONSTANDARD_NONSTATIC_DLIMPORT_MSVC   /wd4232 -o CMakeFiles/cmTC_9a3b2.dir/src.c.o   -c /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp/src.c
+arm-linux-gnueabihf-gcc: error: /wd4232: No such file or directory
+make[1]: *** [CMakeFiles/cmTC_9a3b2.dir/build.make:66: CMakeFiles/cmTC_9a3b2.dir/src.c.o] Error 1
+make[1]: Leaving directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+make: *** [Makefile:121: cmTC_9a3b2/fast] Error 2
+
+
+Source file was:
+int main(void) { return 0; }
+Performing C SOURCE FILE Test UV_LINT_NO_HIDES_LOCAL failed with the following output:
+Change Dir: /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/make cmTC_739ef/fast && /usr/bin/make -f CMakeFiles/cmTC_739ef.dir/build.make CMakeFiles/cmTC_739ef.dir/build
+make[1]: Entering directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_739ef.dir/src.c.o
+/usr/bin/arm-linux-gnueabihf-gcc   -DUV_LINT_NO_HIDES_LOCAL   /wd4456 -o CMakeFiles/cmTC_739ef.dir/src.c.o   -c /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp/src.c
+arm-linux-gnueabihf-gcc: error: /wd4456: No such file or directory
+make[1]: *** [CMakeFiles/cmTC_739ef.dir/build.make:66: CMakeFiles/cmTC_739ef.dir/src.c.o] Error 1
+make[1]: Leaving directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+make: *** [Makefile:121: cmTC_739ef/fast] Error 2
+
+
+Source file was:
+int main(void) { return 0; }
+Performing C SOURCE FILE Test UV_LINT_NO_HIDES_PARAM failed with the following output:
+Change Dir: /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/make cmTC_e28f2/fast && /usr/bin/make -f CMakeFiles/cmTC_e28f2.dir/build.make CMakeFiles/cmTC_e28f2.dir/build
+make[1]: Entering directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_e28f2.dir/src.c.o
+/usr/bin/arm-linux-gnueabihf-gcc   -DUV_LINT_NO_HIDES_PARAM   /wd4457 -o CMakeFiles/cmTC_e28f2.dir/src.c.o   -c /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp/src.c
+arm-linux-gnueabihf-gcc: error: /wd4457: No such file or directory
+make[1]: *** [CMakeFiles/cmTC_e28f2.dir/build.make:66: CMakeFiles/cmTC_e28f2.dir/src.c.o] Error 1
+make[1]: Leaving directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+make: *** [Makefile:121: cmTC_e28f2/fast] Error 2
+
+
+Source file was:
+int main(void) { return 0; }
+Performing C SOURCE FILE Test UV_LINT_NO_HIDES_GLOBAL failed with the following output:
+Change Dir: /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/make cmTC_92349/fast && /usr/bin/make -f CMakeFiles/cmTC_92349.dir/build.make CMakeFiles/cmTC_92349.dir/build
+make[1]: Entering directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_92349.dir/src.c.o
+/usr/bin/arm-linux-gnueabihf-gcc   -DUV_LINT_NO_HIDES_GLOBAL   /wd4459 -o CMakeFiles/cmTC_92349.dir/src.c.o   -c /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp/src.c
+arm-linux-gnueabihf-gcc: error: /wd4459: No such file or directory
+make[1]: *** [CMakeFiles/cmTC_92349.dir/build.make:66: CMakeFiles/cmTC_92349.dir/src.c.o] Error 1
+make[1]: Leaving directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+make: *** [Makefile:121: cmTC_92349/fast] Error 2
+
+
+Source file was:
+int main(void) { return 0; }
+Performing C SOURCE FILE Test UV_LINT_NO_CONDITIONAL_ASSIGNMENT_MSVC failed with the following output:
+Change Dir: /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/make cmTC_11860/fast && /usr/bin/make -f CMakeFiles/cmTC_11860.dir/build.make CMakeFiles/cmTC_11860.dir/build
+make[1]: Entering directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_11860.dir/src.c.o
+/usr/bin/arm-linux-gnueabihf-gcc   -DUV_LINT_NO_CONDITIONAL_ASSIGNMENT_MSVC   /wd4706 -o CMakeFiles/cmTC_11860.dir/src.c.o   -c /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp/src.c
+arm-linux-gnueabihf-gcc: error: /wd4706: No such file or directory
+make[1]: *** [CMakeFiles/cmTC_11860.dir/build.make:66: CMakeFiles/cmTC_11860.dir/src.c.o] Error 1
+make[1]: Leaving directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+make: *** [Makefile:121: cmTC_11860/fast] Error 2
+
+
+Source file was:
+int main(void) { return 0; }
+Performing C SOURCE FILE Test UV_LINT_NO_UNSAFE_MSVC failed with the following output:
+Change Dir: /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/make cmTC_1bd4c/fast && /usr/bin/make -f CMakeFiles/cmTC_1bd4c.dir/build.make CMakeFiles/cmTC_1bd4c.dir/build
+make[1]: Entering directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_1bd4c.dir/src.c.o
+/usr/bin/arm-linux-gnueabihf-gcc   -DUV_LINT_NO_UNSAFE_MSVC   /wd4996 -o CMakeFiles/cmTC_1bd4c.dir/src.c.o   -c /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp/src.c
+arm-linux-gnueabihf-gcc: error: /wd4996: No such file or directory
+make[1]: *** [CMakeFiles/cmTC_1bd4c.dir/build.make:66: CMakeFiles/cmTC_1bd4c.dir/src.c.o] Error 1
+make[1]: Leaving directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+make: *** [Makefile:121: cmTC_1bd4c/fast] Error 2
+
+
+Source file was:
+int main(void) { return 0; }
+Performing C SOURCE FILE Test UV_LINT_UTF8_MSVC failed with the following output:
+Change Dir: /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/make cmTC_cf507/fast && /usr/bin/make -f CMakeFiles/cmTC_cf507.dir/build.make CMakeFiles/cmTC_cf507.dir/build
+make[1]: Entering directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_cf507.dir/src.c.o
+/usr/bin/arm-linux-gnueabihf-gcc   -DUV_LINT_UTF8_MSVC   /utf-8 -o CMakeFiles/cmTC_cf507.dir/src.c.o   -c /home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp/src.c
+arm-linux-gnueabihf-gcc: error: /utf-8: No such file or directory
+make[1]: *** [CMakeFiles/cmTC_cf507.dir/build.make:66: CMakeFiles/cmTC_cf507.dir/src.c.o] Error 1
+make[1]: Leaving directory '/home/builder/integrator-develop-work/third_party/src/libuv-1.x/CMakeFiles/CMakeTmp'
+make: *** [Makefile:121: cmTC_cf507/fast] Error 2
+
+
+Source file was:
+int main(void) { return 0; }

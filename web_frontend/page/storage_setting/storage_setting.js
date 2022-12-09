@@ -16,9 +16,7 @@ require(['jquery', 'i18n!page/storage_setting/nls/vars', 'vue2', 'simple_dialog'
                 storage_time: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
                 time_select: '1',
                 tf_volume: '',
-                use_volume: '',
-                max_event: '10000',
-                max_event_arr: ['1000','2000','3000','5000','8000','10000']
+                use_volume: ''
             };
         },
         mounted: function mounted() {
@@ -31,8 +29,7 @@ require(['jquery', 'i18n!page/storage_setting/nls/vars', 'vue2', 'simple_dialog'
                 var params = {
                     storage_switch: Number(this.storageWith),
                     period: Number(this.period),
-                    storage_time: Number(this.time_select),
-                    max_event: Number(this.max_event)
+                    storage_time: Number(this.time_select)
                 };
                 ajaxService.post(SETTING_SET, params).then(function (json) {
                     if (json.error_code == "00") {
@@ -56,7 +53,6 @@ require(['jquery', 'i18n!page/storage_setting/nls/vars', 'vue2', 'simple_dialog'
                         _this2.time_select = json.data.storage_time;
                         _this2.tf_volume = json.data.tf_volume === 0 ? json.data.tf_volume : Number(json.data.tf_volume).toFixed(2);
                         _this2.use_volume = json.data.use_volume === 0 ? json.data.use_volume : Number(json.data.use_volume).toFixed(2);
-                        _this2.max_event = json.data.max_event;
                     } else {
                         simpleDialog.warning(json.error_msg);
                     }

@@ -10,9 +10,10 @@
 #include "server_config.h"
 
 using namespace xbrother;
+using namespace handy;
 
 // /api/v3/project/device/new
-void newDeviceHandler(const HttpConnPtr &con) {
+void newDeviceHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
 
   CJsonObject respObj;
@@ -47,7 +48,7 @@ void newDeviceHandler(const HttpConnPtr &con) {
 }
 
 /// api/v3/project/device/delete?resource_id=0_1,0_2
-void deleteDeviceHandler(const HttpConnPtr &con) {
+void deleteDeviceHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
 
   string resource_id_arg = con.getRequest().getArg(XwebLabel::RESOURCE_ID);
@@ -80,7 +81,7 @@ void deleteDeviceHandler(const HttpConnPtr &con) {
 }
 
 //  [onPost]/api/v3/project/device/update
-void updateDeviceHandler(const HttpConnPtr &con) {
+void updateDeviceHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   string content = con.getRequest().getBody().toString();
   CJsonObject obj(content);
@@ -111,7 +112,7 @@ void updateDeviceHandler(const HttpConnPtr &con) {
 }
 
 //  [GET]/api/v3/project/device/list?number=1&size=20
-void getDeviceListHandler(const HttpConnPtr &con) {
+void getDeviceListHandler(const handy::HttpConnPtr &con) {
   string number = con.getRequest().getArg(XwebLabel::NUMBER);
   string size = con.getRequest().getArg(XwebLabel::SIZE);
 
@@ -164,7 +165,7 @@ void getDeviceListHandler(const HttpConnPtr &con) {
 
 //  [GET]/api/v3/project/device/info?resource_id=0_1
 //从数据库里读取单个设备信息
-void getDeviceInfoHandler(const HttpConnPtr &con) {
+void getDeviceInfoHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   string resource_id = con.getRequest().getArg(XwebLabel::RESOURCE_ID);
 
@@ -198,7 +199,7 @@ void getDeviceInfoHandler(const HttpConnPtr &con) {
 }
 
 // [GET]/api/v3/project/device/status?resource_id=0_1
-void getDevicesStatusHandler(const HttpConnPtr &con) {
+void getDevicesStatusHandler(const handy::HttpConnPtr &con) {
   string ids = con.getRequest().getArg(XwebLabel::RESOURCE_ID);
 
   std::vector<string> vctResourceId;
@@ -242,7 +243,7 @@ void getDevicesStatusHandler(const HttpConnPtr &con) {
     "resource_id": ["0_101", "0_102"],
     "is_collect": 1
 } * */
-void updateDevicesStatusHandler(const HttpConnPtr &con) {
+void updateDevicesStatusHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   string content = con.getRequest().getBody().toString();
   CJsonObject parser(content);
@@ -290,7 +291,7 @@ void updateDevicesStatusHandler(const HttpConnPtr &con) {
 }
 
 // [GET]/api/v3/project/device/children?resource_id=0_1
-void getDeviceSpotListInfoHandler(const HttpConnPtr &con) {
+void getDeviceSpotListInfoHandler(const handy::HttpConnPtr &con) {
   HttpResponse &resp = con.getResponse();
   string resource_id = con.getRequest().getArg(XwebLabel::RESOURCE_ID);
   std::vector<S_DeviceSpot> vctDeviceSpot;
@@ -415,7 +416,7 @@ void getDeviceSpotListInfoHandler(const HttpConnPtr &con) {
 //[GET]/api/v3/project/device/children/status?resource_id=0_1
 // getDeviceSpotListStatusHandler 根据设备resource
 // id，获取设备所有测点状态列表，
-void getDeviceSpotListStatusHandler(const HttpConnPtr &con) {
+void getDeviceSpotListStatusHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   string resource_id = con.getRequest().getArg(XwebLabel::RESOURCE_ID);
   if (resource_id.size() == 0) {
@@ -450,7 +451,7 @@ void getDeviceSpotListStatusHandler(const HttpConnPtr &con) {
     ]
 }*/
 // getDeviceSpotStatusHandler 根据测点列表获取测点状态
-void getDeviceSpotStatusHandler(const HttpConnPtr &con) {
+void getDeviceSpotStatusHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   string content = con.getRequest().getBody().toString();
   CJsonObject parser(content);
@@ -505,7 +506,7 @@ void getDeviceSpotStatusHandler(const HttpConnPtr &con) {
 
 //[GET]/api/v3/xboard/device/list
 // getDeviceListFromXboardHandler
-void getDeviceListFromXboardHandler(const HttpConnPtr &con) {
+void getDeviceListFromXboardHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   std::list<S_Device> devices;
 
@@ -543,7 +544,7 @@ void getDeviceListFromXboardHandler(const HttpConnPtr &con) {
 
 //[GET]/api/v3/xboard/device/info?resource_id=0_1
 // getDeviceInfoFromXboardHandler 依据规格，只支持单个查询
-void getDeviceInfoFromXboardHandler(const HttpConnPtr &con) {
+void getDeviceInfoFromXboardHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   string resource_id = con.getRequest().getArg(XwebLabel::RESOURCE_ID);
 
@@ -579,7 +580,7 @@ void getDeviceInfoFromXboardHandler(const HttpConnPtr &con) {
     "resource_id": "0_101_3_1_0",
     "value": "24"
 }*/
-void spotCtrlHandler(const HttpConnPtr &con) {
+void spotCtrlHandler(const handy::HttpConnPtr &con) {
   Infof(__FUNCTION__);
   CJsonObject respObj;
   string content = con.getRequest().getBody().toString();
@@ -602,7 +603,7 @@ void spotCtrlHandler(const HttpConnPtr &con) {
 
 // [GET?]/api/v3/project/device/test?resource_id=0_1
 // deviceTestHandler 测试连接
-void deviceConnectionTestHandler(const HttpConnPtr &con) {
+void deviceConnectionTestHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   string resource_id = con.getRequest().getArg(XwebLabel::RESOURCE_ID);
 
@@ -617,7 +618,7 @@ void deviceConnectionTestHandler(const HttpConnPtr &con) {
 }
 
 // [POST]/xcmdb.Cmdb/ListGetLocalResources
-void getLocalResourcesHandler(const HttpConnPtr &con) {
+void getLocalResourcesHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   string content = con.getRequest().getBody().toString();
   CJsonObject parser(content);
@@ -655,7 +656,7 @@ void deviceCountHandler(const HttpConnPtr &con) {
   con.getResponse().body = Slice(respObj.ToString());
 }
 
-void spotCountHandler(const HttpConnPtr &con) {
+void spotCountHandler(const handy::HttpConnPtr &con) {
   std::list<S_Device> devices;
   CJsonObject respObj;
   if (!CmdbManager::Instance()->GetDeviceList(devices)) {
@@ -679,7 +680,7 @@ void spotCountHandler(const HttpConnPtr &con) {
 }
 
 //获取指定测点状态 guanty
-void getSpotStatusValuesHandler(const HttpConnPtr &con) {
+void getSpotStatusValuesHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   string content = con.getRequest().getBody().toString();
   CJsonObject reqContentParser(content);
@@ -703,7 +704,7 @@ void getSpotStatusValuesHandler(const HttpConnPtr &con) {
   if (respObj[XwebLabel::DATA].GetArraySize() == 0) {
     //获取到的测点个数为0
     Errorf("get no useful spot status");
-    //respObj.SetFail();
+    // respObj.SetFail();
     respObj.SetSucceed();
   } else {
     respObj.SetSucceed();
@@ -712,7 +713,7 @@ void getSpotStatusValuesHandler(const HttpConnPtr &con) {
 }
 
 //[POST] /api/v3/project/xnorth/refresh
-void xnorthRefreshHandler(const HttpConnPtr &con) {
+void xnorthRefreshHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接", "更新",
                                 getClientIp(con), "刷新连接", "成功", "");

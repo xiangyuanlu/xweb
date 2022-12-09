@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgrpc_benchmark.a  CMakeFiles/grpc_benchmark.dir/test/cpp/microbenchmarks/helpers.cc.o
+/usr/bin/ranlib libgrpc_benchmark.a

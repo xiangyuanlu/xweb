@@ -8,8 +8,8 @@
 #include "template/loadManage.h"
 
 using namespace xbrother;
-
-void protocolListHandler(const HttpConnPtr &con) {
+using namespace handy;
+void protocolListHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   S_Page page;
   string number = con.getRequest().getArg(XwebLabel::NUMBER);
@@ -76,7 +76,7 @@ bool moveToProtocolPath(std::vector<string> &files, const string &protoPath) {
 }
 
 //导入协议文件：导入协议组态输出的tar包或lua脚本或json文件
-void protocolImportHandler(const HttpConnPtr &con) {
+void protocolImportHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
 
@@ -247,7 +247,7 @@ void protocolImportHandler(const HttpConnPtr &con) {
 }
 
 //删除协议文件
-void protocolDeleteHandler(const HttpConnPtr &con) {
+void protocolDeleteHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
   CJsonObject respObj;
@@ -285,7 +285,7 @@ void protocolDeleteHandler(const HttpConnPtr &con) {
 }
 
 //获取采集组件列表
-void pluginListHandler(const HttpConnPtr &con) {
+void pluginListHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   S_Page page;
   string number = con.getRequest().getArg(XwebLabel::NUMBER);
@@ -333,7 +333,7 @@ void pluginListHandler(const HttpConnPtr &con) {
 }
 
 //导入采集组件
-void pluginImportHandler(const HttpConnPtr &con) {
+void pluginImportHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
 
@@ -449,7 +449,7 @@ void pluginImportHandler(const HttpConnPtr &con) {
 }
 
 //删除拓展代理
-void pluginDeleteHandler(const HttpConnPtr &con) {
+void pluginDeleteHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
   CJsonObject respObj;

@@ -1,0 +1,1 @@
+/usr/bin/c++    -rdynamic CMakeFiles/protoc.dir/home/cjc/cjc/test/grpc/third_party/protobuf/src/google/protobuf/compiler/main.cc.o  -o protoc-3.7.0.0 -Wl,-rpath,/home/cjc/cjc/test/grpc/third_party/protobuf/cmake:/usr/local/lib: libprotoc.so.3.7.0.0 libprotobuf.so.3.7.0.0 -lpthread /usr/local/lib/libz.so 

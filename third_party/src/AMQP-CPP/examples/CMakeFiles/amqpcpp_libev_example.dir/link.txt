@@ -1,0 +1,1 @@
+/usr/bin/c++    -rdynamic CMakeFiles/amqpcpp_libev_example.dir/libevent.cpp.o  -o amqpcpp_libev_example  -L/root/cjc/lib -Wl,-rpath,/root/cjc/lib ../bin/libamqpcpp.a -levent -lpthread -ldl -lssl 

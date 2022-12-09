@@ -1,0 +1,10 @@
+/home/cjc/cjc/test/grpc/third_party/protobuf/cmake/CMakeFiles/install/strip.dir
+/home/cjc/cjc/test/grpc/third_party/protobuf/cmake/CMakeFiles/install/local.dir
+/home/cjc/cjc/test/grpc/third_party/protobuf/cmake/CMakeFiles/install.dir
+/home/cjc/cjc/test/grpc/third_party/protobuf/cmake/CMakeFiles/list_install_components.dir
+/home/cjc/cjc/test/grpc/third_party/protobuf/cmake/CMakeFiles/rebuild_cache.dir
+/home/cjc/cjc/test/grpc/third_party/protobuf/cmake/CMakeFiles/protoc.dir
+/home/cjc/cjc/test/grpc/third_party/protobuf/cmake/CMakeFiles/libprotoc.dir
+/home/cjc/cjc/test/grpc/third_party/protobuf/cmake/CMakeFiles/libprotobuf.dir
+/home/cjc/cjc/test/grpc/third_party/protobuf/cmake/CMakeFiles/edit_cache.dir
+/home/cjc/cjc/test/grpc/third_party/protobuf/cmake/CMakeFiles/libprotobuf-lite.dir

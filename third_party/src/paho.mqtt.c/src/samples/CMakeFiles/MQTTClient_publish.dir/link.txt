@@ -1,0 +1,1 @@
+/usr/bin/cc -g  -rdynamic CMakeFiles/MQTTClient_publish.dir/MQTTClient_publish.o  -o MQTTClient_publish  -L/root/cjc/lib -Wl,-rpath,/root/cjc/lib -lpaho-mqtt3c-static -lpthread 

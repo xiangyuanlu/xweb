@@ -1,0 +1,9 @@
+set(TARGET_NAME ini)
+add_library(${TARGET_NAME})
+
+target_include_directories(${TARGET_NAME} PUBLIC "inc")
+target_sources(${TARGET_NAME} PRIVATE 
+    "src/empty.cc"
+)
+
+target_link_libraries(${TARGET_NAME} PUBLIC)

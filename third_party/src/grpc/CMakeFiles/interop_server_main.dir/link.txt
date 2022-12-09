@@ -1,0 +1,2 @@
+/usr/bin/ar qc libinterop_server_main.a  CMakeFiles/interop_server_main.dir/test/cpp/interop/interop_server_bootstrap.cc.o
+/usr/bin/ranlib libinterop_server_main.a

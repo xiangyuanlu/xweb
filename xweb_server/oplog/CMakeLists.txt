@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.11)
 project(oplog)
 set(CMAKE_CXX_STANDARD 11)
-include_directories("../../../third_party/include")
+include_directories("../../third_party/include")
 include_directories("../../")
 
 aux_source_directory("." oplogSrc)
