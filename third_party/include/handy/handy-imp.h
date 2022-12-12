@@ -4,10 +4,11 @@
 #include <set>
 #include <utility>
 #include "codec.h"
-#include "logging.h"
 #include "net.h"
 #include "threads.h"
 #include "util.h"
+// #include "logging.h"
+
 
 namespace handy {
 struct Channel;
