@@ -3,7 +3,8 @@
 
 #include "default_config.h"
 #include "server_config.h"
-void northConfigHandler(const HttpConnPtr& con) {
+using namespace handy;
+void northConfigHandler(const handy::HttpConnPtr& con) {
   nlohmann::json respJS;
   std::string file = "/xbrother/app/xweb/config/global/north_page.json";
 
@@ -27,7 +28,7 @@ void northConfigHandler(const HttpConnPtr& con) {
 }
 
 //导入北向插件包
-void northConfigImportHandler(const HttpConnPtr& con) {
+void northConfigImportHandler(const handy::HttpConnPtr& con) {
   /*
       tar包：xxx.tar
       |-- alp-driver.json schema样式和议详细信息等
@@ -43,7 +44,7 @@ void northConfigImportHandler(const HttpConnPtr& con) {
 }
 
 //删除北向插件包
-void northConfigDeleteHandler(const HttpConnPtr& con) {
+void northConfigDeleteHandler(const handy::HttpConnPtr& con) {
   HttpRequest& req = con.getRequest();
   HttpResponse& resp = con.getResponse();
   CJsonObject respObj;

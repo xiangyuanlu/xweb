@@ -1,7 +1,7 @@
 #include <cmdline/cmdline.h>
 #include <glog/logging.h>
 #include <handy/handy.h>
-#include <handy/logging.h>
+// #include <handy/logging.h>
 
 #include <fstream>
 #include <iostream>

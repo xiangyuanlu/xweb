@@ -1,4 +1,6 @@
-#pragma once
+#ifndef HANDY_UTIL_H
+#define HANDY_UTIL_H
+
 #include <stdlib.h>
 #include <string.h>
 #include <functional>
@@ -43,3 +45,6 @@ struct ExitCaller : private noncopyable {
 };
 
 }  // namespace handy
+
+
+#endif
