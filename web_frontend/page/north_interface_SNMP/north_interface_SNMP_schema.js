@@ -316,6 +316,7 @@ require([
           // var option = "";
           vm.info.template_uri = "xbroker/xnorth/xnorth_xbt";
           vm.interfaceInfo.id = data.configs[0].ID;
+          parent.vm.interfaceListSnmp.list[0].id = data.configs[0].ID;
           payload = data.configs[0].payload;
           var payloadObj = JSON.parse(payload);
           var optionObj = JSON.parse(payloadObj.option);
@@ -328,6 +329,7 @@ require([
           // vm.interfaceInfo.protocol = payloadObj.protocol;
           vm.formData.name = payloadObj.name;
           vm.formData.protocol = payloadObj.protocol;
+          parent.vm.interfaceListSnmp.list[0].protocol = payloadObj.protocol;
           vm.formData.port = optionObj.port + "";
           vm.formData.readCommunityKey = optionObj.readCommunityKey;
           vm.formData.writeCommunityKey = optionObj.writeCommunityKey;
