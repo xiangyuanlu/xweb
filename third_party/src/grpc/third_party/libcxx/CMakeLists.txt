@@ -679,9 +679,9 @@ endif()
 # However, since some submission systems strip test/ subdirectories, check for
 # it before adding it.
 
-if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/test")
-  add_subdirectory(test)
-endif()
+# if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/test")
+#   add_subdirectory(test)
+# endif()
 if (LIBCXX_INCLUDE_TESTS)
   add_subdirectory(lib/abi)
 endif()

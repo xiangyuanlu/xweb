@@ -8,7 +8,6 @@ set(CMAKE_CXX_FLAGS -pthread)
 
 include(glog)
 include(handy)
-include(minizip)
 include(openssl)
 include(poco)
 include(protobuf)
@@ -116,13 +115,24 @@ endforeach()
 
 add_executable(${TARGET_NAME} ${execSrc})
 
+# include(minizip)
+set(lib_minizip minizip)
+if(DIRECT_LINK_LIB)
+    message("can not found minizip,link default")
+    #lib_minizip如果源码编译需要链接libiconv
+    set(lib_minizip ${THIRDPARTY_PATH}/libs/libminizip.a)
+    # link_directories(${THIRDPARTY_PATH}/libs)
+else()
+    include(minizip)
+endif()
+
 target_link_libraries(${TARGET_NAME}
 uuid
 ssl
 crypto
 glog
 PocoNet PocoDataSQLite PocoData PocoJSON PocoFoundation
-minizip
+${lib_minizip}
 tinyxml2
 z
 handy_s
