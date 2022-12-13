@@ -6,15 +6,6 @@ set(CMAKE_CXX_STANDARD 17)
 
 set(CMAKE_CXX_FLAGS -pthread)
 
-include(glog)
-include(handy)
-include(openssl)
-include(poco)
-include(protobuf)
-include(tinyxml2)
-include(cinatra)
-include(asio)
-
 set(MODULE_PATH ${PROJECT_SOURCE_DIR})
 set(BOARD_PATH ${MODULE_PATH}/pkg/board)
 set(THIRDPARTY_PATH ${MODULE_PATH}/third_party)
@@ -113,18 +104,27 @@ foreach(src ${allSrc})
     list(APPEND execSrc ${src})
 endforeach()
 
-add_executable(${TARGET_NAME} ${execSrc})
 
-# include(minizip)
-set(lib_minizip minizip)
+include(handy)
+include(cinatra)
+include(asio)
+
+set(libprotobuf protobuf)
+
 if(DIRECT_LINK_LIB)
-    message("can not found minizip,link default")
-    #lib_minizip如果源码编译需要链接libiconv
-    set(lib_minizip ${THIRDPARTY_PATH}/libs/libminizip.a)
-    # link_directories(${THIRDPARTY_PATH}/libs)
+    link_directories(${THIRDPARTY_PATH}/libs)
 else()
     include(minizip)
+    include(openssl)
+    include(poco)
+    include(protobuf)
+    include(tinyxml2)
+    include(glog)
+
+    set(libprotobuf protobuf::libprotobuf)
 endif()
+
+add_executable(${TARGET_NAME} ${execSrc})
 
 target_link_libraries(${TARGET_NAME}
 uuid
@@ -132,13 +132,13 @@ ssl
 crypto
 glog
 PocoNet PocoDataSQLite PocoData PocoJSON PocoFoundation
-${lib_minizip}
+minizip
 tinyxml2
 z
 handy_s
 dl
 pthread
-protobuf::libprotobuf
+${libprotobuf}
 atomic
 cinatra
 asio
