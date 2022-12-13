@@ -11,6 +11,26 @@ set(BOARD_PATH ${MODULE_PATH}/pkg/board)
 set(THIRDPARTY_PATH ${MODULE_PATH}/third_party)
 set(XBOX_PATH ${MODULE_PATH}/pkg/xbox)
 
+# 第三方库
+include(handy)
+include(cinatra)
+include(asio)
+
+set(libprotobuf protobuf::libprotobuf)
+
+if(DIRECT_LINK_LIB)
+    # 在采集器环境中使用静态库
+    link_directories(${THIRDPARTY_PATH}/libs)
+    set(libprotobuf protobuf)
+else()
+    include(minizip)
+    include(openssl)
+    include(poco)
+    include(protobuf)
+    include(tinyxml2)
+    include(glog)
+endif()
+
 include_directories("${BOARD_PATH}/actions")
 include_directories("${THIRDPARTY_PATH}/include")
 include_directories("${THIRDPARTY_PATH}/include/openssl/include")
@@ -20,7 +40,6 @@ include_directories("${THIRDPARTY_PATH}/include/minizip")
 include_directories("${THIRDPARTY_PATH}/include/zlib")
 include_directories("${THIRDPARTY_PATH}/include/tinyxml2")
 include_directories("${THIRDPARTY_PATH}/include/protobuf")
-# include_directories("${BOARD_PATH}/lib/http_client")
 include_directories("${BOARD_PATH}/lib/eeprom")
 include_directories("${BOARD_PATH}/lib")
 include_directories("${BOARD_PATH}/lib/drivers")
@@ -103,26 +122,6 @@ foreach(src ${allSrc})
     endif ()
     list(APPEND execSrc ${src})
 endforeach()
-
-
-include(handy)
-include(cinatra)
-include(asio)
-
-set(libprotobuf protobuf)
-
-if(DIRECT_LINK_LIB)
-    link_directories(${THIRDPARTY_PATH}/libs)
-else()
-    include(minizip)
-    include(openssl)
-    include(poco)
-    include(protobuf)
-    include(tinyxml2)
-    include(glog)
-
-    set(libprotobuf protobuf::libprotobuf)
-endif()
 
 add_executable(${TARGET_NAME} ${execSrc})
 
