@@ -401,6 +401,16 @@ int XWebServer::ServerBind(int port) {
   streamRedirectToXboard("/api/v3/device/private", globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v3/event/eventInfo",
                          globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/UpdateRuleFile",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/GetRuleFile",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/alarmType",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/alarmLevel",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/eventExport",
+                         globalCfg.at("addr_xboard"));
 
   onDefault();
   return ret;
