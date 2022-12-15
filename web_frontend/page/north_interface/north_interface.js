@@ -86,6 +86,7 @@ require([
             });
         } else if (this.tabList.list[index].method == 2) {
           // tab进入snmp
+          this.snmpToggle = false;
           getInterfaceSnmp()
             .then(function (data) {
               vm.snmpToggle = data.enable;
