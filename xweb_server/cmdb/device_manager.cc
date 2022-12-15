@@ -55,32 +55,18 @@ bool CmdbManager::askForDbIdList(int reqDeviceCnt, std::list<int> &ids) {
       return false;
     }
 
-    // // 先查找reqDeviceCnt个被删除的ID
-    // session << "SELECT id FROM devices WHERE deleted=1 ORDER BY id ASC limit
-    // ?",
-    //     use(reqDeviceCnt), into(ids), now;
-    // //查找到的delete个数少于要求的存储空间，需要再向数据库申请新的id
-    // std::vector<int> id_;
-    // session << "begin transaction", now;
-    // for (; ids.size() < reqDeviceCnt;) {
-    //   session << "INSERT INTO devices (deleted) VALUES(1); SELECT "
-    //              "LAST_INSERT_ROWID() FROM devices LIMIT 1;",
-    //       into(id_), now;
-    //   if (id_.size() == 1) {
-    //     ids.push_back(id_[0]);
-    //   }
-    // }
-    // session << "commit transaction", now;
-
-    std::vector<int> idTemps;
+    // 先查找reqDeviceCnt个被删除的ID
+    session << "SELECT id FROM devices WHERE deleted=1 ORDER BY id ASC limit ?",
+        use(reqDeviceCnt), into(ids), now;
+    //查找到的delete个数少于要求的存储空间，需要再向数据库申请新的id
+    std::vector<int> id_;
     session << "begin transaction", now;
     for (; ids.size() < reqDeviceCnt;) {
-      //先添加一个空行来获取一个自增的id，设deleted为1防止误用
       session << "INSERT INTO devices (deleted) VALUES(1); SELECT "
                  "LAST_INSERT_ROWID() FROM devices LIMIT 1;",
-          into(idTemps), now;
-      if (idTemps.size() == 1) {
-        ids.push_back(idTemps[0]);
+          into(id_), now;
+      if (id_.size() == 1) {
+        ids.push_back(id_[0]);
       }
     }
     session << "commit transaction", now;
@@ -879,13 +865,13 @@ bool CmdbManager::WriteDeviceAndSpot(const S_Device &device, int &msgsize,
     return false;
   }
   int spot_size = resultObj[XwebLabel::DATA].GetArraySize();
-  string map_ids;
+  // string map_ids;
   string id;
   for (int i = 0; i < spot_size; i++) {
     pOneResource = result.add_resources();
-    resultObj[XwebLabel::DATA][i].Get(XwebLabel::MAP_IDS, map_ids);
-    // resultObj[XwebLabel::DATA][i].Get(XwebLabel::ID, id);
-    pOneResource->set_resource_id(device.m_sResourceId + "_" + map_ids);
+    // resultObj[XwebLabel::DATA][i].Get(XwebLabel::MAP_IDS, map_ids);
+    resultObj[XwebLabel::DATA][i].Get(XwebLabel::ID, id);
+    pOneResource->set_resource_id(device.m_sResourceId + "_" + id);
     pOneResource->set_parent_id(device.m_sResourceId);
     pOneResource->set_version((int64)curTime);
     pOneResource->set_deleted(device.m_iDeleted);
@@ -951,12 +937,6 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
     }
     //新请求为tcp，无论现有是tcp或者com，都直接覆盖
     if (mapReqTransfer["transfer"] == "TcpTransfer") {
-      Errorf("new transfer is Tcp, write direct");
-      oldDevice.m_sTransfer = reqDevice.m_sTransfer;
-      break;
-    }
-    //新请求为双网tcp，无论现有是tcp或者com，都直接覆盖
-    if (mapReqTransfer["transfer"] == "DoubleTcpTransfer") {
       Errorf("new transfer is Tcp, write direct");
       oldDevice.m_sTransfer = reqDevice.m_sTransfer;
       break;
@@ -1373,13 +1353,12 @@ bool CmdbManager::GetLocalResourceByDevice(const S_Device &device,
   int spot_size = resultObj[XwebLabel::DATA].GetArraySize();
   string version = to_string(curTime);
   string map_ids;
-  // string id;
+  string id;
   for (int i = 0; i < spot_size; i++) {
     CJsonObject tmpObj;
-    // resultObj[XwebLabel::DATA][i].Get(XwebLabel::ID, id);
-    // tmpObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId + "_" + id);
-    resultObj[XwebLabel::DATA][i].Get(XwebLabel::MAP_IDS, map_ids);
-    tmpObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId + "_" + map_ids);
+    resultObj[XwebLabel::DATA][i].Get(XwebLabel::ID, id);
+
+    tmpObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId + "_" + id);
     tmpObj.Set(XwebLabel::PARENT_ID, device.m_sResourceId);
     tmpObj.Set(XwebLabel::VERSION, version);
     tmpObj.Set(XwebLabel::DELETED, device.m_iDeleted);
@@ -1530,7 +1509,7 @@ bool CmdbManager::GetSpotStatus(const string &resourceId,
   }
 
   for (int i = 0; i < spotCount; i++) {
-    uint64 time;
+    uint64_t time;
     string value;
     string spot_id;
     int status;
@@ -1550,7 +1529,7 @@ bool CmdbManager::GetSpotStatus(const string &resourceId,
     string value_type;
     //根据0_101_1，获取到的id 1，查找对应测点spot_id 1_1_2
     std::vector<string> vctSpotId = String::Split(spot_id, "_");
-    if (vctSpotId.size() != 5) {
+    if (vctSpotId.size() != 3) {
       Errorf("spot id size wrong:%d", vctSpotId.size());
       return false;
     }
