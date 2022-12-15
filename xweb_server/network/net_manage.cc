@@ -95,6 +95,13 @@ bool NetManager::SearchInterface(const string &ethString,
   }
   string cmd = "ifconfig -a " + netConfig.m_sInterfaceId +
                " | grep HWaddr | awk -F 'HWaddr ' '{print $2}'";
+
+  //兼容彩虹C02-PRO系统
+  if (File::Exist("/dev/i2c-5")) {
+    cmd = "ifconfig -a " + netConfig.m_sInterfaceId +
+          " | grep ether | awk  '{print $2}'";
+  }
+
   string result;
   if (Shell::ExecCmdWithResultNoEndl(cmd, result)) {
     netConfig.m_sHwaddr = result;
