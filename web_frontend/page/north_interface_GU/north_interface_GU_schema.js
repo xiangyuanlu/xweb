@@ -319,7 +319,7 @@ require([
               "  " +
               vars.reason +
               ": " +
-              vars.errorMsg[data.code] +
+              data.error_msg +
               ":" +
               data.error,
             MAX_TIME
@@ -411,7 +411,7 @@ require([
               "  " +
               vars.reason +
               ": " +
-              vars.errorMsg[data.code],
+              data.error_msg,
             more: data.error,
           });
           $(".saveShow").attr("disabled", false);
