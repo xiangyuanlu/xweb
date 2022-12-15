@@ -379,7 +379,7 @@ require([
               "  " +
               vars.reason +
               ": " +
-              vars.errorMsg[data.code],
+              data.error_msg,
             more: data.error,
           });
           vm.disabledButton = false;
