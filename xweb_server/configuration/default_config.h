@@ -1,11 +1,13 @@
 #pragma once
 #include <string>
 std::string northPageDefault =
-    R"({
+    R"(
+        {
     "norths": [{
-            "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: 'target',\n validator(value, rootFormData) {\n if (!/^((25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))\\.){3}(25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))(?:[]|\\:([1-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))?$/.test(value)) {\n return '请输入有效ip';\n }\n },\n },\n {\n rule: 'name',\n validator(value, rootFormData) {\n if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[~`!@$%\\^&*=+{}\\[\\]:;'\"<>,\\?|\\/\\\\]+$/.test(value)) {\n return '不能包含特殊字符'\n }\n },\n },\n {\n rule: 'guid',\n validator(value, rootFormData) {\n if (value.length > 64) {\n return '字符长度不能超过64位';\n }\n },\n }\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n '[object RegExp]' &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
-            "method": 1,
-            "name": "标准北向",
+            "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: \"target\",\n validator(value, rootFormData) {\n if (!/^((25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))\\.){3}(25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))(?:[]|\\:([1-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))?$/.test(value)) {\n return \"请输入有效ip\";\n }\n },\n },\n {\n rule: \"name\",\n validator(value, rootFormData) {\n if (value.length > 32) {\n return \"字符长度不能超过32位\";\n } else if (/[~`!@$%\\^&*=+{}\\[\\]:;\"\"<>,\\?|\\/\\\\]+$/.test(value)) {\n return \"不能包含特殊字符\"\n }\n },\n },\n {\n rule: \"guid\",\n validator(value, rootFormData) {\n if (value.length > 64) {\n return \"字符长度不能超过64位\";\n }\n },\n }\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n \"[object RegExp]\" &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
+            "title": "标准北向",
+            "name": "mqtt",
+            "leftModel": "list",
             "schema": {
                 "properties": {
                     "continueTimeObj": {
@@ -143,13 +145,13 @@ std::string northPageDefault =
                     "pushIntervalObj",
                     "isStandard"
                 ]
-            },
-            "url": "../north_interface_GU/north_interface_GU.html"
+            }
         },
         {
-            "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: 'name',\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return '不能为空字符';\n } else if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n }\n },\n },\n {\n rule: 'port',\n validator(value, rootFormData) {\n if (\n Number(value) < 1 ||\n Number(value) > 65535 ||\n /\\D+/.test(value)\n ) {\n return '请输入1~65535之间的有效端口';\n }\n },\n },\n {\n rule: 'readCommunityKey',\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return '不能为空字符';\n }else if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n } else if (/\\w[\\s]+\\w/g.test(value)) {\n return '字符中间不能有空格';\n }\n },\n },\n {\n rule: 'writeCommunityKey',\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return '不能为空字符';\n }else if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n } else if (/\\w[\\s]+\\w/g.test(value)) {\n return '字符中间不能有空格';\n }\n },\n },\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n '[object RegExp]' &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
-            "method": 2,
-            "name": "SNMP北向",
+            "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: \"name\",\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return \"不能为空字符\";\n } else if (value.length > 32) {\n return \"字符长度不能超过32位\";\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return \"不能为中文\";\n }\n },\n },\n {\n rule: \"port\",\n validator(value, rootFormData) {\n if (\n Number(value) < 1 ||\n Number(value) > 65535 ||\n /\\D+/.test(value)\n ) {\n return \"请输入1~65535之间的有效端口\";\n }\n },\n },\n {\n rule: \"readCommunityKey\",\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return \"不能为空字符\";\n }else if (value.length > 32) {\n return \"字符长度不能超过32位\";\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return \"不能为中文\";\n } else if (/\\w[\\s]+\\w/g.test(value)) {\n return \"字符中间不能有空格\";\n }\n },\n },\n {\n rule: \"writeCommunityKey\",\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return \"不能为空字符\";\n }else if (value.length > 32) {\n return \"字符长度不能超过32位\";\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return \"不能为中文\";\n } else if (/\\w[\\s]+\\w/g.test(value)) {\n return \"字符中间不能有空格\";\n }\n },\n },\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n \"[object RegExp]\" &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
+            "title": "SNMP北向",
+            "name": "snmp",
+            "leftModel": "toggle",
             "schema": {
                 "properties": {
                     "name": {
@@ -218,6 +220,27 @@ std::string northPageDefault =
                         },
                         "title": "写团体名",
                         "type": "string"
+                    },
+                    "downloadButton": {
+                        "title": "点表文件下载",
+                        "type": "string",
+                        "ui:widget": "schemaButton",
+                        "ui:props": {
+                            "type": "download",
+                            "text": "下载",
+                            "url": "/api/v3/xboard/export"
+                        }
+                    },
+                    "uploadButton": {
+                        "title": "点表文件上传",
+                        "type": "string",
+                        "ui:hidden": "{{rootFormData.oidRule === 1}}",
+                        "ui:widget": "schemaButton",
+                        "ui:props": {
+                            "type": "upload",
+                            "text": "上传",
+                            "url": "/api/v3/xboard/import"
+                        }
                     }
                 },
                 "required": [
@@ -234,10 +257,12 @@ std::string northPageDefault =
                     "port",
                     "readCommunityKey",
                     "writeCommunityKey",
-                    "oidRule"
+                    "oidRule",
+                    "downloadButton",
+                    "uploadButton"
                 ]
-            },
-            "url": "../north_interface_SNMP/north_interface_SNMP.html"
+            }
         }
     ]
-})";
+}
+    )";

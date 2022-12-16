@@ -6,7 +6,7 @@
 using namespace handy;
 void northConfigHandler(const handy::HttpConnPtr& con) {
   nlohmann::json respJS;
-  std::string file = "/xbrother/app/xweb/config/global/north_page.json";
+  std::string file = "/xbrother/app/xtemplate/north_config.json";
 
   if (File::Exist(file)) {
     std::ifstream ism(file);
