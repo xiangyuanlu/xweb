@@ -1,14 +1,13 @@
 "use strict";
 
 require([
-  "vue",
   "i18n!page/north_interface/nls/vars",
   "jquery",
   "simple_dialog",
   "alert_dialog",
   "ajax_service",
   "loading",
-], function (Vue, vars, $, simpleDialog, AlertDialog, ajax, loading) {
+], function (vars, $, simpleDialog, AlertDialog, ajax, loading) {
   function getProductInfo() {
     var x_product = "";
     $.ajax({
@@ -32,11 +31,159 @@ require([
     return x_product;
   }
   var Product = getProductInfo();
-
+  var NEW_URL = "/api/v2/configs/xbroker/xnorth"; //新建或者修改北向的url
+  var EXPORT_URL = "/api/v3/xboard/export?app=xnorth&protocol="; // 导出点表
+  var UPLOAD_URL = "/api/v3/xboard/import?app=xnorth&protocol="; // 上传点表
+  Vue.use(ELEMENT);
   var GET_LIST_URL = "/api/v2/configs/xbroker/xnorth:list"; // 获取北向平台实例出来子系统模块的配置list
   var ITEM_URL = "/api/v2/configs/xbroker/xnorth/"; // 单项配置的url
+  let schemaButton = {
+    data() {
+      return {
+        type: "button",
+      };
+    },
+    props: ["props"],
+    template: `
+        <div class="interface-param" style="padding-left: 0">
+          <button @click="clickHandler" :style="isDisabled">
+          <input
+            v-if="isUpload"
+            type="file"
+            name="uploadFile"
+            hidden
+            accept=".xls,.xlsx"
+            ref="upload_file"
+            @change="fileChange"
+          />
+          <img
+              :src="iconPath"
+              width="20"
+              height="20"
+              referrerpolicy="no-referrer"
+          />
+          <span>{{props.text}}</span>
+          </button>
+        </div>
+        `,
+    computed: {
+      iconPath: function iconPath() {
+        const basePath = "../../images/shortcut/";
+        return (
+          basePath +
+          (this.props.type === "download" ? "download.png" : "upload.png")
+        );
+      },
+      isUpload: function isUpload() {
+        return this.props.type === "upload";
+      },
+      isDisabled: function isDisabled() {
+        // 只有是下载的按钮且未创建北向的时候才被禁用
+        return (vm.interfaceList.list[0]?.id && !this.isUpload) || this.isUpload
+          ? ""
+          : "cursor: not-allowed";
+      },
+    },
+    methods: {
+      clickHandler: function clickHandler() {
+        if (this.props.type === "download") {
+          this.downloadFile();
+        } else {
+          this.uploadFile();
+        }
+      },
+      downloadFile: function downloadFile() {
+        if (vm.interfaceList.list[0].id) {
+          let _this = this;
+          vm.getStatus(
+            "/api/v3/xboard/export:progress?app=xnorth&protocol=" +
+              vm.interfaceList.list[0].protocol +
+              "&table=" +
+              (+vm.currentFormData.oidRule === 1 ? "default" : "diy")
+          ).then(function (data) {
+            if (data) {
+              //下载点表文件
+              vm.progressError = false;
+              var url =
+                _this.props.url +
+                "?app=xnorth&protocol=" +
+                vm.interfaceList.list[0].protocol +
+                "&table=" +
+                (+vm.currentFormData.oidRule === 1 ? "default" : "diy");
+              var xhr = new XMLHttpRequest();
+              xhr.open("GET", url, true);
+              xhr.responseType = "blob";
+              xhr.onload = function () {
+                if (this.readyState === 4) {
+                  if (this.status === 200) {
+                    const blob = this.response;
+                    const blobUrl = window.URL.createObjectURL(blob);
+                    const filename = "metric_map.xlsx";
+                    const a = document.createElement("a");
+                    a.href = blobUrl;
+                    a.style.display = "none";
+                    a.setAttribute("download", filename);
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    window.URL.revokeObjectURL(blobUrl);
+                  } else {
+                    vm.progressError = true;
+                    simpleDialog.error("下载失败" + this.status);
+                  }
+                }
+              };
+              xhr.send();
+            }
+          });
+        }
+      },
+      uploadFile: function uploadFile() {
+        this.$refs.upload_file.click();
+        this.$refs.upload_file.value = null;
+      },
+      fileChange: function fileChange(e) {
+        let _this = this;
+        vm.loadingInstance.init();
+        var reader = new FileReader();
+        reader.readAsArrayBuffer(e.target.files[0]);
+        reader.onloadend = function (e) {
+          $.ajax({
+            url:
+              _this.props.url +
+              "?app=xnorth&protocol=" +
+              vm.interfaceList.list[0].protocol,
+            type: "post",
+            contentType: "application/octet-stream",
+            data: e.target.result,
+            async: true,
+            processData: false,
+            success: function success(data) {
+              if (data.error_code === "00") {
+                simpleDialog.success("上传成功");
+                vm.uploadFaildFlag = false;
+              } else {
+                simpleDialog.error(data.error_msg);
+                vm.uploadFaildFlag = true;
+              }
+              vm.loadingInstance.stopLoading();
+            },
+            error: function error(error) {
+              vm.loadingInstance.stopLoading();
+              simpleDialog.error("上传失败");
+              vm.uploadFaildFlag = true;
+            },
+          });
+        };
+      },
+    },
+  };
+
   var vm = new Vue({
     el: ".north_main",
+    components: {
+      schemaButton,
+    },
     data: {
       tabList: {
         current: 0,
@@ -49,9 +196,9 @@ require([
         current: 0,
         list: [],
       },
-      interfaceListSnmp: {
+      interfaceListToggle: {
         current: 0,
-        list: [{ id: "", status: "", protocol: "" }],
+        list: [{ id: "", protocol: "" }],
       },
       showGu: true,
       frameSrc: "",
@@ -64,33 +211,84 @@ require([
       snmpToggle: false,
       IEC61850Toggle: false,
       progressMsg: "",
-      timer: null,
       progressError: false, // 使用进度条的操作请求错误标记
+      formProps: {
+        labelPosition: "right",
+        labelWidth: "160px",
+      }, // 表单的初始化样式属性
+      currentFormData: {}, // 当前的表单绑定数据
+      currentCustomRule: null, // 当前的表单绑定校验规则
+      disabledButton: false,
+      interfaceInfo: {
+        // 标准北向的配置信息
+        target: "",
+        id: "",
+        name: "",
+        guid: "",
+        breakPoint: 0,
+        continueTime: 3,
+        timingPush: 0,
+        pushInterval: 15,
+        isStandard: true,
+      },
+      info: {
+        ID: "",
+        payload: "",
+        name: "-",
+        template_uri: "xbroker/xnorth/xnorth_xbt",
+      },
+      fileName: "",
+      isUpload: false,
+      uploadFaildFlag: false, // 上传自定义点表失败标志
     },
     // 加载效果实例
     methods: {
       //切换tab事件
       toTab: function toTab(index) {
         // console.log(index);
+        let _this = this;
+        this.currentFormData = {};
+        this.currentCustomRule = null;
+        this.disabledButton = true;
         this.tabList.current = index;
         this.addInterfaceShow = index === 0;
-        if (this.tabList.list[index].method == 1) {
+        this.snmpToggle = false;
+        this.interfaceList.list = [];
+        this.info = {
+          ID: "",
+          payload: "",
+          name: "-",
+          template_uri: "xbroker/xnorth/xnorth_xbt",
+        };
+        if (this.tabList.list[this.tabList.current].leftModel === "list") {
           getInterface()
             .then(function (data) {
-              vm.showGu = true;
-              setFrameSrc(data, index);
+              data = _this.formatJson(data);
+              vm.interfaceList.list = data;
+              vm.interfaceList.list.forEach(function (i, index) {
+                vm.updateItemStatus(i.id, index);
+              });
+              if (
+                _this.interfaceList.list[0]?.id
+              ) {
+                getInterfaceInfo(_this.interfaceList.list[0]?.id, _this);
+                _this.disabledButton = true;
+              }
             })
             ["catch"](function (error) {
               getCatch(error);
               setFrameSrc([], index);
             });
-        } else if (this.tabList.list[index].method == 2) {
+        } else if (
+          this.tabList.list[this.tabList.current].leftModel === "toggle"
+        ) {
+          this.interfaceList.list.push({});
           // tab进入snmp
           getInterfaceSnmp()
             .then(function (data) {
               vm.snmpToggle = data.enable;
               vm.showGu = false;
-              setFrameSrc(data, index);
+              // setFrameSrc(data, index);
             })
             ["catch"](function (error) {
               getCatch(error);
@@ -101,28 +299,30 @@ require([
         }
       },
       checkInterface: function checkInterface(index) {
+        this.info = {
+          ID: "",
+          payload: "",
+          name: "-",
+          template_uri: "xbroker/xnorth/xnorth_xbt",
+        };
         this.interfaceList.current = index;
-        this.frameSrc =
-          this.tabList.list[this.tabList.current].url +
-          "?id=" +
-          encodeURIComponent(
-            this.interfaceList.list[this.interfaceList.current].id
-          ) +
-          "&ip=" +
-          encodeURIComponent(
-            this.interfaceList.list[this.interfaceList.current].target
-          );
+        if (
+          this.interfaceList.list[index]?.id &&
+          this.tabList.list[this.tabList.current].leftModel === "list"
+        ) {
+          getInterfaceInfo(this.interfaceList.list[index]?.id, this);
+          this.disabledButton = true;
+        }
       },
       checkInterfaceSnmp: function checkInterfaceSnmp(index) {
-        this.interfaceListSnmp.current = index;
-        this.frameSrc = this.tabList.list[this.tabList.current].url;
+        this.interfaceListToggle.current = index;
       },
       enableSnmp: function enableSnmp(snmpToggle) {
-        if (vm.interfaceListSnmp.list[0].id) {
+        if (vm.interfaceList.list[0].id) {
           var enable = !snmpToggle;
           var payload = JSON.stringify({
-            id: vm.interfaceListSnmp.list[0].id,
-            protocol: vm.interfaceListSnmp.list[0].protocol,
+            id: vm.interfaceList.list[0].id,
+            protocol: vm.interfaceList.list[0].protocol,
           });
           var data = {
             enable,
@@ -131,42 +331,68 @@ require([
           if (snmpToggle) {
             vm.loadingInstance.init();
           }
-          $.ajax({
-            url: "/api/v2/configs/xbroker/xnorth/status",
-            type: "post",
-            contentType: "*/*;charset=UTF-8",
-            async: true,
-            processData: false,
-            data: JSON.stringify(data),
-            success: function success(json) {
-              if (json.error_code === "00") {
-                setTimeout(function () {
-                  simpleDialog.success(enable ? vars.enable : vars.closeEnable);
+          vm.progressError = false;
+          if (enable) {
+            // 开启snmp先业务再进度条
+            $.ajax({
+              url: "/api/v2/configs/xbroker/xnorth/status",
+              type: "post",
+              contentType: "*/*;charset=UTF-8",
+              async: true,
+              processData: false,
+              data: JSON.stringify(data),
+              success: function success(json) {
+                if (json.error_code === "00") {
+                  vm.getStatus(
+                    "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
+                      vm.interfaceList.list[0].protocol +
+                      "&option=load"
+                  )
+                    .then(function (d) {
+                      vm.loadingInstance.stopLoading();
+                    })
+                    .catch(function (err) {
+                      vm.loadingInstance.stopLoading();
+                    });
+                } else {
+                  simpleDialog.error(json.error_msg);
                   vm.loadingInstance.stopLoading();
-                }, 1000);
-              } else {
-                simpleDialog.error(json.error_msg);
-                vm.loadingInstance.stopLoading();
-              }
-            },
-            error: function error(error) {
-              if (enable) {
+                }
+              },
+              error: function error(error) {
                 vm.progressError = true;
                 vm.snmpToggle = false;
                 simpleDialog.error(vars.enableFail);
-              } else {
+                vm.loadingInstance.stopLoading();
+              },
+            });
+          } else {
+            $.ajax({
+              url: "/api/v2/configs/xbroker/xnorth/status",
+              type: "post",
+              contentType: "*/*;charset=UTF-8",
+              async: true,
+              processData: false,
+              data: JSON.stringify(data),
+              success: function success(json) {
+                if (json.error_code === "00") {
+                  setTimeout(function () {
+                    if (snmpToggle) {
+                      simpleDialog.success(vars.closeEnable);
+                    }
+                    vm.loadingInstance.stopLoading();
+                  }, 1000);
+                } else {
+                  simpleDialog.error(json.error_msg);
+                  vm.loadingInstance.stopLoading();
+                }
+              },
+              error: function error(error) {
                 vm.snmpToggle = true;
                 simpleDialog.error(vars.closeEnableFail);
-              }
-              vm.loadingInstance.stopLoading();
-            },
-          });
-          vm.progressError = false;
-          if (enable) {
-            vm.getStatus(
-              "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
-                vm.interfaceListSnmp.list[0].protocol
-            );
+                vm.loadingInstance.stopLoading();
+              },
+            });
           }
         }
       },
@@ -182,10 +408,22 @@ require([
         });
       },
       addNewInterface: function addNewInterface() {
-        this.frameSrc = this.tabList.list[this.tabList.current].url;
+        this.currentFormData = {};
+        this.currentCustomRule = null;
+        this.currentCustomRule = new Function(
+          `return ${vm.tabList.list[vm.tabList.current].customRule}`
+        )();
+        this.disabledButton = true;
+        this.setGuidDisabled(false);
         this.interfaceList.current = 99999999999;
-        this.interfaceListSnmp.current = 99999999999;
-        $(".tab-right").find("iframe").contents()[0].location.reload();
+        this.interfaceInfo.id = '';
+        vm.info = {
+          ID: "",
+          payload: "",
+          name: "-",
+          template_uri: "xbroker/xnorth/xnorth_xbt",
+        };
+        // this.interfaceListToggle.current = 99999999999;
       },
       relink: function relink(data) {
         AlertDialog.confirmBox({
@@ -216,10 +454,6 @@ require([
         // var type = this.showGu ? '2' : '3';
         getInterface().then(function (data) {
           vm.interfaceList.list = vm.formatJson(data);
-          // vm.interfaceList.list.forEach(item => {
-          //     item.breakPoint = item.breakPoint;
-          //     item.continueTime = item.continueTime == 0.5 ? vm.i18n.halfDay : item.continueTime + vm.i18n.day;
-          // });
           vm.interfaceList.list.forEach(function (i, index) {
             vm.updateItemStatus(i.id, index);
           });
@@ -299,11 +533,15 @@ require([
                   JSON.stringify(_this.interfaceList.list[index])
                 );
                 item.status = json.status.toLowerCase();
-                _this.interfaceList.list.$set(index, item);
+                _this.$set(_this.interfaceList.list, index, item);
+                // _this.interfaceList.list.$set(index, item);
               }
             }
           })
           .catch(function (err) {});
+      },
+      setGuidDisabled: function setGuidDisabled(disable) {
+        $('.fieldItem.__pathRoot_guid .el-input input').attr('readonly', disable);
       },
       getConfigInfo: function getConfigInfo(vm) {
         return new Promise(function (resolve, reject) {
@@ -316,246 +554,290 @@ require([
             success: function success(json) {
               resolve(json.norths);
               // var jsonStr = {
-              //     "norths": [
-              //         {
-              //             "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: 'target',\n validator(value, rootFormData) {\n if (!/^((25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))\\.){3}(25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))(?:[]|\\:([1-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))?$/.test(value)) {\n return '请输入有效ip';\n }\n },\n },\n {\n rule: 'name',\n validator(value, rootFormData) {\n if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[~`!@$%\\^&*=+{}\\[\\]:;'\"<>,\\?|\\/\\\\]+$/.test(value)) {\n return '不能包含特殊字符'\n }\n },\n },\n {\n rule: 'guid',\n validator(value, rootFormData) {\n if (value.length > 64) {\n return '字符长度不能超过64位';\n }\n },\n }\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n '[object RegExp]' &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
-              //             "method": 1,
-              //             "name": "标准北向",
-              //             "schema": {
-              //                 "properties": {
-              //                     "continueTimeObj": {
-              //                         "properties": {
-              //                             "breakPoint": {
-              //                                 "default": false,
-              //                                 "type": "boolean",
-              //                                 "ui:options": {
-              //                                     "label": "开启",
-              //                                     "width": "15%"
-              //                                 },
-              //                                 "ui:widget": "el-checkbox"
-              //                             },
-              //                             "continueTime": {
-              //                                 "default": 3,
-              //                                 "enum": [
-              //                                     0.5,
-              //                                     1,
-              //                                     3,
-              //                                     5,
-              //                                     7
-              //                                 ],
-              //                                 "enumNames": [
-              //                                     "12小时",
-              //                                     "1天",
-              //                                     "3天",
-              //                                     "5天",
-              //                                     "7天"
-              //                                 ],
-              //                                 "title": "续传时间",
-              //                                 "type": "number",
-              //                                 "ui:options": {
-              //                                     "width": "85%"
-              //                                 },
-              //                                 "ui:widget": "SelectWidget"
-              //                             }
-              //                         },
-              //                         "title": "断点续传：",
-              //                         "type": "object",
-              //                         "ui:order": [
-              //                             "breakPoint",
-              //                             "continueTime"
-              //                         ]
-              //                     },
-              //                     "guid": {
-              //                         "title": "系统标识",
-              //                         "type": "string",
-              //                         "default": "",
-              //                         "ui:options": {
-              //                             "placeholder": "请输入系统标识，不填则自动生成"
-              //                         }
-              //                     },
-              //                     "isStandard": {
-              //                         "default": true,
-              //                         "title": "标准协议",
-              //                         "type": "boolean",
-              //                         "ui:options": {
-              //                             "label": "开启"
-              //                         },
-              //                         "ui:widget": "el-checkbox"
-              //                     },
-              //                     "name": {
-              //                         "err:options": {
-              //                             "required": "不能为空"
-              //                         },
-              //                         "title": "系统名称",
-              //                         "type": "string",
-              //                         "default": "",
-              //                         "ui:options": {
-              //                             "placeholder": "请输入系统名称"
-              //                         }
-              //                     },
-              //                     "pushIntervalObj": {
-              //                         "properties": {
-              //                             "pushInterval": {
-              //                                 "default": 15,
-              //                                 "enum": [
-              //                                     5,
-              //                                     10,
-              //                                     15,
-              //                                     20
-              //                                 ],
-              //                                 "enumNames": [
-              //                                     "5分钟",
-              //                                     "10分钟",
-              //                                     "15分钟",
-              //                                     "20分钟"
-              //                                 ],
-              //                                 "title": "推送间隔",
-              //                                 "type": "number",
-              //                                 "ui:options": {
-              //                                     "width": "85%"
-              //                                 },
-              //                                 "ui:widget": "SelectWidget"
-              //                             },
-              //                             "timingPush": {
-              //                                 "default": false,
-              //                                 "type": "boolean",
-              //                                 "ui:options": {
-              //                                     "label": "开启",
-              //                                     "width": "15%"
-              //                                 },
-              //                                 "ui:widget": "el-checkbox"
-              //                             }
-              //                         },
-              //                         "title": "定时推送：",
-              //                         "type": "object",
-              //                         "ui:order": [
-              //                             "timingPush",
-              //                             "pushInterval"
-              //                         ]
-              //                     },
-              //                     "target": {
-              //                         "err:options": {
-              //                             "required": "不能为空"
-              //                         },
-              //                         "title": "北向地址",
-              //                         "type": "string",
-              //                         "default": "",
-              //                         "ui:options": {
-              //                             "placeholder": "请输入上层地址（IP：端口），如：192.168.1.10:9001"
-              //                         }
-              //                     }
+              //   norths: [
+              //     {
+              //       customRule:
+              //         "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: 'target',\n validator(value, rootFormData) {\n if (!/^((25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))\\.){3}(25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))(?:[]|\\:([1-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))?$/.test(value)) {\n return '请输入有效ip';\n }\n },\n },\n {\n rule: 'name',\n validator(value, rootFormData) {\n if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[~`!@$%\\^&*=+{}\\[\\]:;'\"<>,\\?|\\/\\\\]+$/.test(value)) {\n return '不能包含特殊字符'\n }\n },\n },\n {\n rule: 'guid',\n validator(value, rootFormData) {\n if (value.length > 64) {\n return '字符长度不能超过64位';\n }\n },\n }\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n '[object RegExp]' &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
+              //       title: "标准北向",
+              //       name: "mqtt",
+              //       leftModel: "list",
+              //       schema: {
+              //         properties: {
+              //           continueTimeObj: {
+              //             properties: {
+              //               breakPoint: {
+              //                 default: false,
+              //                 type: "boolean",
+              //                 "ui:options": {
+              //                   label: "开启",
+              //                   width: "15%",
               //                 },
-              //                 "required": [
-              //                     "target",
-              //                     "name"
-              //                 ],
-              //                 "type": "object",
-              //                 "ui:order": [
-              //                     "target",
-              //                     "name",
-              //                     "guid",
-              //                     "continueTimeObj",
-              //                     "pushIntervalObj",
-              //                     "isStandard"
-              //                 ]
+              //                 "ui:widget": "el-checkbox",
+              //               },
+              //               continueTime: {
+              //                 default: 3,
+              //                 enum: [0.5, 1, 3, 5, 7],
+              //                 enumNames: ["12小时", "1天", "3天", "5天", "7天"],
+              //                 title: "续传时间",
+              //                 type: "number",
+              //                 "ui:options": {
+              //                   width: "85%",
+              //                 },
+              //                 "ui:widget": "SelectWidget",
+              //               },
               //             },
-              //             "url": "../north_interface_GU/north_interface_GU.html"
+              //             title: "断点续传：",
+              //             type: "object",
+              //             "ui:order": ["breakPoint", "continueTime"],
+              //           },
+              //           guid: {
+              //             title: "系统标识",
+              //             type: "string",
+              //             default: "",
+              //             "ui:options": {
+              //               placeholder: "请输入系统标识，不填则自动生成",
+              //             },
+              //           },
+              //           isStandard: {
+              //             default: true,
+              //             title: "标准协议",
+              //             type: "boolean",
+              //             "ui:options": {
+              //               label: "开启",
+              //             },
+              //             "ui:widget": "el-checkbox",
+              //           },
+              //           name: {
+              //             "err:options": {
+              //               required: "不能为空",
+              //             },
+              //             title: "系统名称",
+              //             type: "string",
+              //             default: "",
+              //             "ui:options": {
+              //               placeholder: "请输入系统名称",
+              //             },
+              //           },
+              //           pushIntervalObj: {
+              //             properties: {
+              //               pushInterval: {
+              //                 default: 15,
+              //                 enum: [5, 10, 15, 20],
+              //                 enumNames: [
+              //                   "5分钟",
+              //                   "10分钟",
+              //                   "15分钟",
+              //                   "20分钟",
+              //                 ],
+              //                 title: "推送间隔",
+              //                 type: "number",
+              //                 "ui:options": {
+              //                   width: "85%",
+              //                 },
+              //                 "ui:widget": "SelectWidget",
+              //               },
+              //               timingPush: {
+              //                 default: false,
+              //                 type: "boolean",
+              //                 "ui:options": {
+              //                   label: "开启",
+              //                   width: "15%",
+              //                 },
+              //                 "ui:widget": "el-checkbox",
+              //               },
+              //             },
+              //             title: "定时推送：",
+              //             type: "object",
+              //             "ui:order": ["timingPush", "pushInterval"],
+              //           },
+              //           target: {
+              //             "err:options": {
+              //               required: "不能为空",
+              //             },
+              //             title: "北向地址",
+              //             type: "string",
+              //             default: "",
+              //             "ui:options": {
+              //               placeholder:
+              //                 "请输入上层地址（IP：端口），如：192.168.1.10:9001",
+              //             },
+              //           },
               //         },
-              //         {
-              //             "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: 'name',\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return '不能为空字符';\n } else if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n }\n },\n },\n {\n rule: 'port',\n validator(value, rootFormData) {\n if (\n Number(value) < 1 ||\n Number(value) > 65535 ||\n /\\D+/.test(value)\n ) {\n return '请输入1~65535之间的有效端口';\n }\n },\n },\n {\n rule: 'readCommunityKey',\n validator(value, rootFormData) {\n if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n } else if (/\\w[\\s]+\\w/g.test(value)) {\n return '字符中间不能有空格';\n }\n },\n },\n {\n rule: 'writeCommunityKey',\n validator(value, rootFormData) {\n if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n } else if (/\\w[\\s]+\\w/g.test(value)) {\n return '字符中间不能有空格';\n }\n },\n },\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n '[object RegExp]' &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
-              //             "method": 2,
-              //             "name": "SNMP北向",
-              //             "schema": {
-              //                 "properties": {
-              //                     "name": {
-              //                         "default": "",
-              //                         "err:options": {
-              //                             "required": "不能为空"
-              //                         },
-              //                         "title": "系统名称",
-              //                         "type": "string",
-              //                         "ui:options": {
-              //                             "placeholder": "请输入系统名称"
-              //                         }
-              //                     },
-              //                     "oidRule": {
-              //                         "default": 1,
-              //                         "enum": [
-              //                             1,
-              //                             -1
-              //                         ],
-              //                         "enumNames": [
-              //                             "默认OID",
-              //                             "自定义OID"
-              //                         ],
-              //                         "title": "OID规则",
-              //                         "type": "number",
-              //                         "ui:widget": "RadioWidget"
-              //                     },
-              //                     "port": {
-              //                         "default": "161",
-              //                         "err:options": {
-              //                             "required": "不能为空"
-              //                         },
-              //                         "title": "SNMP端口",
-              //                         "type": "string",
-              //                         "ui:options": {
-              //                             "placeholder": "（1~65535）"
-              //                         }
-              //                     },
-              //                     "protocol": {
-              //                         "default": "snmpV2",
-              //                         "enum": [
-              //                             "snmpV1",
-              //                             "snmpV2"
-              //                         ],
-              //                         "enumNames": [
-              //                             "v1",
-              //                             "v2c"
-              //                         ],
-              //                         "err:options": {
-              //                             "required": "不能为空"
-              //                         },
-              //                         "title": "SNMP版本",
-              //                         "type": "string"
-              //                     },
-              //                     "readCommunityKey": {
-              //                         "default": "private",
-              //                         "err:options": {
-              //                             "required": "不能为空"
-              //                         },
-              //                         "title": "读团体名",
-              //                         "type": "string"
-              //                     },
-              //                     "writeCommunityKey": {
-              //                         "default": "private",
-              //                         "err:options": {
-              //                             "required": "不能为空"
-              //                         },
-              //                         "title": "写团体名",
-              //                         "type": "string"
-              //                     }
-              //                 },
-              //                 "required": [
-              //                     "name",
-              //                     "protocol",
-              //                     "port",
-              //                     "readCommunityKey",
-              //                     "writeCommunityKey"
-              //                 ],
-              //                 "type": "object",
-              //                 "ui:order": [
-              //                     "name",
-              //                     "protocol",
-              //                     "port",
-              //                     "readCommunityKey",
-              //                     "writeCommunityKey",
-              //                     "oidRule"
-              //                 ]
+              //         required: ["target", "name"],
+              //         type: "object",
+              //         "ui:order": [
+              //           "target",
+              //           "name",
+              //           "guid",
+              //           "continueTimeObj",
+              //           "pushIntervalObj",
+              //           "isStandard",
+              //         ],
+              //       },
+              //     },
+              //     {
+              //       customRule:
+              //         "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: 'name',\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return '不能为空字符';\n } else if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n }\n },\n },\n {\n rule: 'port',\n validator(value, rootFormData) {\n if (\n Number(value) < 1 ||\n Number(value) > 65535 ||\n /\\D+/.test(value)\n ) {\n return '请输入1~65535之间的有效端口';\n }\n },\n },\n {\n rule: 'readCommunityKey',\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return '不能为空字符';\n }else if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n } else if (/\\w[\\s]+\\w/g.test(value)) {\n return '字符中间不能有空格';\n }\n },\n },\n {\n rule: 'writeCommunityKey',\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return '不能为空字符';\n }else if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n } else if (/\\w[\\s]+\\w/g.test(value)) {\n return '字符中间不能有空格';\n }\n },\n },\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n '[object RegExp]' &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
+              //       title: "SNMP北向",
+              //       name: "snmp",
+              //       leftModel: "toggle",
+              //       schema: {
+              //         properties: {
+              //           name: {
+              //             default: "",
+              //             "err:options": {
+              //               required: "不能为空",
               //             },
-              //             "url": "../north_interface_SNMP/north_interface_SNMP.html"
-              //         }
-              //     ]
+              //             title: "系统名称",
+              //             type: "string",
+              //             "ui:options": {
+              //               placeholder: "请输入系统名称",
+              //             },
+              //           },
+              //           oidRule: {
+              //             default: 1,
+              //             enum: [1, -1],
+              //             enumNames: ["默认OID", "自定义OID"],
+              //             title: "OID规则",
+              //             type: "number",
+              //             "ui:widget": "RadioWidget",
+              //           },
+              //           port: {
+              //             default: "161",
+              //             "err:options": {
+              //               required: "不能为空",
+              //             },
+              //             title: "SNMP端口",
+              //             type: "string",
+              //             "ui:options": {
+              //               placeholder: "（1~65535）",
+              //             },
+              //           },
+              //           protocol: {
+              //             default: "snmpV2",
+              //             enum: ["snmpV1", "snmpV2"],
+              //             enumNames: ["v1", "v2c"],
+              //             "err:options": {
+              //               required: "不能为空",
+              //             },
+              //             title: "SNMP版本",
+              //             type: "string",
+              //           },
+              //           readCommunityKey: {
+              //             default: "public",
+              //             "err:options": {
+              //               required: "不能为空",
+              //             },
+              //             title: "读团体名",
+              //             type: "string",
+              //           },
+              //           writeCommunityKey: {
+              //             default: "private",
+              //             "err:options": {
+              //               required: "不能为空",
+              //             },
+              //             title: "写团体名",
+              //             type: "string",
+              //           },
+              //           downloadButton: {
+              //             title: "点表文件下载",
+              //             type: "string",
+              //             "ui:widget": schemaButton,
+              //             "ui:props": {
+              //               type: "download",
+              //               text: "下载",
+              //               url: "/api/v3/xboard/export",
+              //             },
+              //           },
+              //           uploadButton: {
+              //             title: "点表文件上传",
+              //             type: "string",
+              //             "ui:hidden": "{{rootFormData.oidRule === 1}}",
+              //             "ui:widget": schemaButton,
+              //             "ui:props": {
+              //               type: "upload",
+              //               text: "上传",
+              //               url: "/api/v3/xboard/import",
+              //             },
+              //           },
+              //         },
+              //         required: [
+              //           "name",
+              //           "protocol",
+              //           "port",
+              //           "readCommunityKey",
+              //           "writeCommunityKey",
+              //         ],
+              //         type: "object",
+              //         "ui:order": [
+              //           "name",
+              //           "protocol",
+              //           "port",
+              //           "readCommunityKey",
+              //           "writeCommunityKey",
+              //           "oidRule",
+              //           "downloadButton",
+              //           "uploadButton",
+              //         ],
+              //       },
+              //     },
+              //     {
+              //       customRule:
+              //         "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: 'name',\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return '不能为空字符';\n } else if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n }\n },\n },\n {\n rule: 'port',\n validator(value, rootFormData) {\n if (\n Number(value) < 1 ||\n Number(value) > 65535 ||\n /\\D+/.test(value)\n ) {\n return '请输入1~65535之间的有效端口';\n }\n },\n },\n {\n rule: 'readCommunityKey',\n validator(value, rootFormData) {\n if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n } else if (/\\w[\\s]+\\w/g.test(value)) {\n return '字符中间不能有空格';\n }\n },\n },\n {\n rule: 'writeCommunityKey',\n validator(value, rootFormData) {\n if (value.length > 32) {\n return '字符长度不能超过32位';\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return '不能为中文';\n } else if (/\\w[\\s]+\\w/g.test(value)) {\n return '字符中间不能有空格';\n }\n },\n },\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n '[object RegExp]' &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
+              //       title: "IEC61850北向",
+              //       name: "IEC61850",
+              //       leftModel: "toggle",
+              //       schema: {
+              //         properties: {
+              //           name: {
+              //             default: "",
+              //             "err:options": {
+              //               required: "不能为空",
+              //             },
+              //             title: "系统名称",
+              //             type: "string",
+              //             "ui:options": {
+              //               placeholder: "请输入系统名称",
+              //             },
+              //           },
+              //           port: {
+              //             default: "161",
+              //             "err:options": {
+              //               required: "不能为空",
+              //             },
+              //             title: "服务端口",
+              //             type: "string",
+              //             "ui:options": {
+              //               placeholder: "（1~65535）",
+              //             },
+              //           },
+              //           uploadButton: {
+              //             title: "模型文件上传",
+              //             type: "string",
+              //             "ui:widget": schemaButton,
+              //             "ui:props": {
+              //               type: "upload",
+              //               text: "上传",
+              //               url: "/api/v3/xboard/import",
+              //             },
+              //           },
+              //           uploadButton2: {
+              //             title: "点表文件上传",
+              //             type: "string",
+              //             "ui:widget": schemaButton,
+              //             "ui:props": {
+              //               type: "upload",
+              //               text: "上传",
+              //               url: "/api/v3/xboard/import",
+              //             },
+              //           },
+              //         },
+              //         required: ["name", "port"],
+              //         type: "object",
+              //         "ui:order": ["name", "port","uploadButton","uploadButton2"],
+              //       },
+              //     }
+              //   ],
               // };
               // resolve(jsonStr.norths);
             },
@@ -570,115 +852,244 @@ require([
        * @params progressUrl {String} - 进度的url
        */
       getStatus: function getStatus(progressUrl) {
-        const valueObj = $(".progress-br-value");
-        const brObj = $(".progress-br-bar");
-        // clearInterval(getStatus.timer);
-        $("#showProcessDetail").show();
-        let isPending = false;
-        let current = 0;
-        let total = 1;
-        let firstRequest = true;
-        // 初始化
-        valueObj.text("0%");
-        brObj.css({ width: "0%" });
-        vm.progressMsg = "加载中";
-        setTimeout(function () {
-          request();
-        }, 1000);
-        function request(id) {
-          isPending = true;
-          $.ajax({
-            url: id ? progressUrl + "&option=" + id : progressUrl,
-            type: "GET",
-            contentType: "*/*;chartset=UTF-8",
-            success: function success(res) {
-              isPending = false;
-              firstRequest = false;
-              current = res.current;
-              total = res.total;
-              clearInterval(vm.timer);
-              if (res.error_code === "00") {
-                vm.progressMsg = res.msg;
-                let greenWidth = Math.ceil(
-                  (Number(res.current || 0) * 100) / Number(res.total || 1)
-                );
-                valueObj.text(parseInt(greenWidth || 0) + "%");
-                brObj.css({ width: parseInt(greenWidth || 0) + "%" });
-                if (res.status === 2 || res.status === 4) {
-                  setTimeout(function () {
+        return new Promise(function (resolve, reject) {
+          const valueObj = $(".progress-br-value");
+          const brObj = $(".progress-br-bar");
+          $("#showProcessDetail").show();
+          // 初始化
+          valueObj.text("0%");
+          brObj.css({ width: "0%" });
+          vm.progressMsg = "加载中";
+          setTimeout(function () {
+            request();
+          }, 1000);
+          function request() {
+            $.ajax({
+              url: progressUrl,
+              type: "GET",
+              contentType: "*/*;chartset=UTF-8",
+              success: function success(res) {
+                if (res.error_code === "00") {
+                  if (res.status !== 3) {
+                    vm.progressMsg = res.msg;
+                    let greenWidth = Math.ceil(
+                      (Number(res.current || 0) * 100) / Number(res.total || 1)
+                    );
+                    valueObj.text(parseInt(greenWidth || 0) + "%");
+                    brObj.css({ width: parseInt(greenWidth || 0) + "%" });
+                  }
+                  if (res.status === 2 || res.status === 4) {
+                    if (res.status === 4) {
+                      simpleDialog.error(res.msg);
+                    }
                     valueObj.text("0%");
                     brObj.css({ width: "0%" });
                     $("#showProcessDetail").hide();
                     vm.progressMsg = "加载中";
-                  }, 1000);
+                    resolve(res.status === 2);
+                    return;
+                  }
+                  request();
+                } else {
+                  simpleDialog.error(res.error_msg);
+                  valueObj.text("0%");
+                  brObj.css({ width: "0%" });
+                  $("#showProcessDetail").hide();
+                  vm.progressMsg = "加载中";
+                  resolve(false);
                   return;
                 }
-                request(res.id);
-              } else {
-                simpleDialog.error(res.error_msg);
-                clearInterval(vm.timer);
-                vm.timer = null;
+              },
+              error: function error() {
+                simpleDialog.error("请求失败！");
                 valueObj.text("0%");
                 brObj.css({ width: "0%" });
                 $("#showProcessDetail").hide();
                 vm.progressMsg = "加载中";
+                reject(false);
                 return;
-              }
-            },
-            error: function error() {
-              isPending = false;
-              simpleDialog.error("请求失败！");
-              clearInterval(vm.timer);
-              vm.timer = null;
-              valueObj.text("0%");
-              brObj.css({ width: "0%" });
-              $("#showProcessDetail").hide();
-              vm.progressMsg = "加载中";
+              },
+            });
+            if (vm.progressError) {
               return;
-            },
+            }
+          }
+        });
+      },
+      formMountedFun: function formMountedFun(formRef, data) {
+        // id = getQueryString("id");
+        // ip = getQueryString("ip");
+
+        document
+          .querySelectorAll(".el-select-dropdown__item")
+          .forEach((item) => {
+            item.addEventListener("click", function () {
+              vm.disabledButton = false;
+              vm.uploadFaildFlag = false;
+            });
           });
-          if (vm.progressError) {
-            return;
-          }
-          if (isPending && !firstRequest) {
-            vm.timer = setInterval(function () {
-              let greenWidth = Math.min(
-                (current + 1) / total,
-                Math.ceil(+valueObj.text().match(/\d+/)[0] + Math.random() * 4)
-              );
-              valueObj.text(parseInt(greenWidth || 0) + "%");
-              brObj.css({ width: (greenWidth || 0) + "%" });
-            }, 1000);
-          } else {
-            clearInterval(vm.timer);
-          }
+      },
+      downloadOID: function downloadOID() {
+        if (vm.interfaceList.list[0].id) {
+          vm.getStatus(
+            "/api/v3/xboard/export:progress?app=xnorth&protocol=" +
+              vm.interfaceList.list[0].protocol +
+              "&table=" +
+              (+vm.currentFormData.oidRule === 1 ? "default" : "diy")
+          ).then(function (data) {
+            if (data) {
+              //下载点表文件
+              // parent.vm.loadingInstance.init();
+              vm.progressError = false;
+              var url =
+                EXPORT_URL +
+                vm.interfaceList.list[0].protocol +
+                "&table=" +
+                (+vm.currentFormData.oidRule === 1 ? "default" : "diy");
+              var xhr = new XMLHttpRequest();
+              xhr.open("GET", url, true);
+              // xhr.timeout = 10000;
+              // xhr.ontimeout = function () {
+              //     simpleDialog.error(vars.timeout);
+              //     parent.vm.loadingInstance.stopLoading();
+              // };
+              xhr.responseType = "blob";
+              xhr.onload = function () {
+                if (this.readyState === 4) {
+                  if (this.status === 200) {
+                    var blob = this.response;
+                    const blobUrl = window.URL.createObjectURL(blob);
+                    var filename = "metric_map.xlsx";
+                    const a = document.createElement("a");
+                    a.href = blobUrl;
+                    a.style.display = "none";
+                    a.setAttribute("download", filename);
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    // parent.vm.loadingInstance.stopLoading();
+                  } else {
+                    vm.progressError = true;
+                    simpleDialog.error("下载失败" + this.status);
+                    // parent.vm.loadingInstance.stopLoading();
+                  }
+                }
+              };
+              xhr.send();
+            }
+          });
         }
       },
+      uploadOID: function uploadOID() {
+        // console.log(this.$els.upload_oid);
+        this.$refs.upload_oid.click();
+        this.$refs.upload_oid.value = null;
+      },
+      fileChange: function fileChange(e) {
+        vm.loadingInstance.init();
+        this.interfaceInfo.uploadFile = e.target.files[0];
+        var reader = new FileReader();
+        reader.readAsArrayBuffer(e.target.files[0]);
+        reader.onloadend = function (e) {
+          $.ajax({
+            url: UPLOAD_URL + vm.interfaceList.list[0].protocol,
+            type: "post",
+            contentType: "application/octet-stream",
+            data: e.target.result,
+            async: true,
+            processData: false,
+            success: function success(data) {
+              if (data.error_code === "00") {
+                simpleDialog.success("上传成功");
+                vm.uploadFaildFlag = false;
+              } else {
+                simpleDialog.error(data.error_msg);
+                vm.uploadFaildFlag = true;
+              }
+              vm.loadingInstance.stopLoading();
+            },
+            error: function error(error) {
+              vm.loadingInstance.stopLoading();
+              simpleDialog.error("上传失败");
+              vm.uploadFaildFlag = true;
+            },
+          });
+        };
+      },
+      confirmSave: function confirmSave() {
+        if (vm.disabledButtonStyle) {
+          return;
+        }
+        if ($(".formItemErrorBox").length > 0) {
+          return;
+        }
+        if (vm.uploadFaildFlag) {
+          return;
+        }
+        if (vm.info.ID) {
+          saveInterfaceInfo(vm.info.ID);
+        } else {
+          saveInterfaceInfo();
+        }
+      },
+      handleCommand: function handleCommand(index) {
+        this.toTab(index);
+      },
+      uploadNorth: function uploadNorth() {
+        this.isUpload = true;
+      },
+      changeFile: function chnageFile(event) {
+        if (event.currentTarget.files.length > 0) {
+          this.fileName = $("#uploadFile").val();
+        } else {
+          this.fileName = "";
+          $("#uploadFile").val("");
+        }
+      },
+      upgradeConfirm: function upgradeConfirm() {
+        debugger;
+      },
+      closeUploadDialog: function closeUploadDialog() {
+        $("#uploadFile").val("");
+        this.fileName = "";
+        this.isUpload = false;
+      },
     },
-    ready: function ready() {
+    computed: {
+      watchTabListCurrent: function () {
+        return this.tabList.current;
+      },
+      disabledButtonStyle: function () {
+        return !(this.currentFormData?.name && !this.disabledButton);
+      },
+    },
+    watch: {
+      watchTabListCurrent: function (newVal, oldVal) {
+        this.currentCustomRule = new Function(
+          `return ${vm.tabList.list[vm.tabList.current].customRule}`
+        )();
+      },
+    },
+    created: function created() {
       var _this = this;
       this.getConfigInfo(this).then(function (data) {
         vm.tabList.list = data;
+        _this.currentCustomRule = new Function(
+          `return ${_this.tabList.list[_this.tabList.current].customRule}`
+        )();
         getInterface()
           .then(function (data) {
             data = _this.formatJson(data);
             vm.interfaceList.list = data;
-            // vm.interfaceList.list.forEach(item => {
-            //     item.breakPoint = item.breakPoint ? vm.i18n.open : vm.i18n.close;
-            //     item.continueTime = item.continueTime == 0.5 ? vm.i18n.halfDay : item.continueTime + vm.i18n.day;
-            // });
             vm.interfaceList.list.forEach(function (i, index) {
               vm.updateItemStatus(i.id, index);
             });
-            if (data.length > 0) {
-              vm.frameSrc =
-                vm.tabList.list[0].url +
-                "?id=" +
-                data[0].id +
-                "&ip=" +
-                data[0].target;
-            } else {
-              vm.frameSrc = vm.tabList.list[0].url;
+            if (
+              _this.interfaceList.list[0]?.id &&
+              _this.tabList.list[_this.tabList.current].leftModel === "list"
+            ) {
+              getInterfaceInfo(_this.interfaceList.list[0]?.id, _this);
+              _this.disabledButton = true;
             }
           })
           ["catch"](function (error) {
@@ -687,13 +1098,21 @@ require([
       });
       function fn() {
         setTimeout(function () {
-          _this.interfaceList.list.forEach(function (i, index) {
-            _this.updateItemStatus(i.id, index);
-          });
+          if (_this.interfaceList.list[0]?.id) {
+            _this.interfaceList.list.forEach(function (i, index) {
+              _this.updateItemStatus(i.id, index);
+            });
+          }
           fn();
         }, 10 * 1000);
       }
       fn();
+    },
+    mounted: function mounted() {
+      $(document).on("input", "input", function () {
+        vm.disabledButton = false;
+        vm.uploadFaildFlag = false;
+      });
     },
   });
 
@@ -704,17 +1123,6 @@ require([
   function setFrameSrc(data, index) {
     vm.interfaceList.list = vm.formatJson(data);
     vm.interfaceList.current = index;
-
-    if (data.length > 0 && index === 0) {
-      vm.frameSrc =
-        vm.tabList.list[vm.tabList.current].url +
-        "?id=" +
-        vm.interfaceList.list[0].id +
-        "&ip=" +
-        vm.interfaceList.list[0].target;
-    } else {
-      vm.frameSrc = vm.tabList.list[vm.tabList.current].url;
-    }
   }
 
   /**
@@ -769,7 +1177,10 @@ require([
   function getInterfaceSnmp() {
     return new Promise(function (resolve, reject) {
       $.ajax({
-        url: GET_LIST_URL + "?protocol=snmp",
+        url:
+          GET_LIST_URL +
+          "?protocol=" +
+          vm.tabList.list[vm.tabList.current].name,
         type: "GET",
         contentType: "*/*;charset=UTF-8",
         async: true,
@@ -781,8 +1192,16 @@ require([
             // var option = payload.substring(payload.indexOf('"option"'),payload.indexOf('}",')+3);
             // payload = payload.replace(option,"");
             var payloadObj = JSON.parse(payload);
-            vm.interfaceListSnmp.list[0].id = data.configs[0].ID;
-            vm.interfaceListSnmp.list[0].protocol = payloadObj.protocol;
+            var optionObj = JSON.parse(payloadObj.option);
+            vm.interfaceList.list[0].id = data.configs[0].ID;
+            vm.interfaceList.list[0].protocol = payloadObj.protocol;
+
+            vm.currentFormData.name = payloadObj.name;
+            vm.currentFormData.protocol = payloadObj.protocol;
+            vm.currentFormData.port = optionObj.port + "";
+            vm.currentFormData.readCommunityKey = optionObj.readCommunityKey;
+            vm.currentFormData.writeCommunityKey = optionObj.writeCommunityKey;
+            vm.currentFormData.oidRule = optionObj.oidRule;
             resolve(payloadObj);
           }
         },
@@ -795,6 +1214,272 @@ require([
         },
       });
     });
+  }
+
+  function getInterfaceInfo(id, vm) {
+    $.ajax({
+      url: ITEM_URL + id,
+      type: "GET",
+      contentType: "*/*;charset=UTF-8",
+      async: true,
+      processData: false,
+      success: function success(data) {
+        if (data) {
+          const { error_code , error_msg,...realData} = data;
+          vm.info = realData;
+          vm.info.template_uri = "xbroker/xnorth/xnorth_xbt";
+
+          vm.interfaceInfo = JSON.parse(data.payload);
+          vm.interfaceInfo.id = data.ID;
+          data = JSON.parse(data.payload);
+
+          vm.interfaceInfo.target = data.target;
+          vm.interfaceInfo.name = data.name;
+          vm.interfaceInfo.breakPoint = data.breakPoint;
+          vm.interfaceInfo.continueTime = data.continueTime;
+          vm.interfaceInfo.timingPush = data.timingPush;
+          vm.interfaceInfo.pushInterval = data.pushInterval || 15;
+          vm.interfaceInfo.isStandard = data.isStandard;
+
+          vm.currentFormData.target = data.target;
+          vm.currentFormData.name = data.name;
+          vm.currentFormData.continueTimeObj.breakPoint = Boolean(
+            data.breakPoint
+          );
+          vm.currentFormData.continueTimeObj.continueTime = data.continueTime;
+          vm.currentFormData.pushIntervalObj.timingPush = Boolean(
+            data.timingPush
+          );
+          vm.currentFormData.pushIntervalObj.pushInterval =
+            data.pushInterval || 15;
+          vm.currentFormData.isStandard = data.isStandard;
+          vm.currentFormData.guid = data.guid;
+          // vm.interfaceInfo.saveDate= data.saveDate;
+          // TODO:
+
+          vm.disabledButton = true;
+          vm.setGuidDisabled(true);
+        }
+      },
+      error: function error(_error) {
+        simpleDialog.showBox({
+          boxType: "error",
+          time: 2000,
+          text: vars.getFail,
+        });
+      },
+    });
+  }
+
+  //保存北向连接配置信息
+  function saveInterfaceInfo(listId) {
+    vm.loadingInstance.init();
+    vm.disabledButton = true;
+    if (vm.tabList.list[vm.tabList.current].name === "mqtt") {
+      //遍历已经存在的北向连接信息，如果ip地址和系统名称均相同的连接已经存在，则不能新建
+      var interfaceLists = vm.interfaceList.list;
+      for (var i = 0; i < interfaceLists.length; i++) {
+        // 不输入端口号时，后端会默认一个端口号，所以只输入 ip 也要检测是否已存在
+        if (
+          i != vm.interfaceList.current && 
+          (interfaceLists[i].target == vm.currentFormData.target &&
+            vm.currentFormData.target.indexOf(":") > -1) ||
+          (vm.currentFormData.target.indexOf(":") === -1 &&
+            interfaceLists[i].target.indexOf(vm.currentFormData.target) > -1)
+        ) {
+          vm.loadingInstance.stopLoading();
+          simpleDialog.showBox({
+            boxType: "error",
+            time: 2000,
+            text: vars.saveConfigFail,
+          });
+          return;
+        }
+      }
+      var data = getMqttParam();
+      $.ajax({
+        url: listId
+          ? ITEM_URL + listId
+          : ITEM_URL.slice(0, ITEM_URL.length - 1),
+        type: listId ? "PATCH" : "POST",
+        contentType: "*/*;charset=UTF-8",
+        data: JSON.stringify(data),
+        async: true,
+        processData: false,
+        success: function success(data) {
+          if (data && data.error_code == "00") {
+            if (listId) {
+              simpleDialog.showBox({
+                boxType: "ok",
+                time: 3000,
+                text: vars.saveSuccess,
+              });
+            } else {
+              simpleDialog.success(vars.addSuccess);
+            }
+            // getInterfaceInfo(data.ID, vm);
+
+            vm.interfaceInfo.id = data.ID;
+            let config = JSON.parse(data.payload);
+            vm.interfaceInfo.target = config.target;
+            vm.interfaceInfo.name = config.name;
+            vm.interfaceInfo.breakPoint = config.breakPoint;
+            vm.interfaceInfo.continueTime = config.continueTime;
+            vm.interfaceInfo.timingPush = config.timingPush;
+            vm.interfaceInfo.pushInterval = config.pushInterval;
+            vm.interfaceInfo.guid = config.guid;
+            vm.interfaceInfo.isStandard = config.isStandard;
+
+            vm.currentFormData.target = config.target;
+            vm.currentFormData.name = config.name;
+            vm.currentFormData.continueTimeObj.breakPoint = Boolean(
+              config.breakPoint
+            );
+            vm.currentFormData.continueTimeObj.continueTime =
+              config.continueTime;
+            vm.currentFormData.pushIntervalObj.timingPush = Boolean(
+              config.timingPush
+            );
+            vm.currentFormData.pushIntervalObj.pushInterval =
+              config.pushInterval;
+            vm.currentFormData.guid = config.guid;
+            vm.currentFormData.isStandard = config.isStandard;
+            if (listId) {
+              vm.interfaceList.list.splice(
+                vm.interfaceList.current,
+                1,
+                JSON.parse(JSON.stringify(vm.interfaceInfo))
+              );
+            } else {
+              vm.interfaceList.list.push(
+                JSON.parse(JSON.stringify(vm.interfaceInfo))
+              );
+            }
+            if (vm.interfaceList.list.length >= 5) {
+              vm.addInterfaceShow = false;
+            } else {
+              vm.addInterfaceShow = true;
+            }
+            vm.interfaceList.current = vm.interfaceList.list.length - 1;
+            vm.disabledButton = true;
+            vm.setGuidDisabled(true);
+          } else {
+            vm.renderDetailInfo({
+              main:
+                vars.addFail +
+                "  " +
+                vars.reason +
+                ": " +
+                data.error_msg,
+              more: data.error,
+            });
+            vm.setGuidDisabled(false);
+            vm.disabledButton = false;
+          }
+          vm.loadingInstance.stopLoading();
+        },
+        error: function error(_error3) {
+          vm.disabledButton = false;
+          vm.loadingInstance.stopLoading();
+          simpleDialog.showBox({
+            boxType: "error",
+            time: 2000,
+            text: listId ? vars.saveFail : vars.addFail ,
+          });
+        },
+      });
+    } else {
+      var data = getParam();
+      $.ajax({
+        url: NEW_URL,
+        type: vm.interfaceList.list[0].id ? "PATCH" : "POST",
+        contentType: "*/*;charset=UTF-8",
+        data: JSON.stringify(data),
+        async: true,
+        processData: false,
+        success: function success(data) {
+          if (data && data.error_code == "00") {
+            simpleDialog.success("保存成功");
+            vm.disabledButton = true;
+            //   getInterfaceInfo(vm);
+          } else {
+            simpleDialog.showBox({
+              boxType: "error",
+              time: 2000,
+              text: "保存失败：" + data.error_msg,
+            });
+            vm.disabledButton = false;
+          }
+          vm.loadingInstance.stopLoading();
+        },
+        error: function error(_error3) {
+          vm.disabledButton = false;
+          vm.loadingInstance.stopLoading();
+          simpleDialog.showBox({
+            boxType: "error",
+            time: 2000,
+            text: "保存失败",
+          });
+        },
+      });
+    }
+  }
+  // 获取参数
+  function getMqttParam() {
+    const obj = transferObj(vm.currentFormData);
+    obj.breakPoint = obj.breakPoint ? 1 : 0;
+    obj.timingPush = obj.timingPush ? 1 : 0;
+    if (obj.pushInterval) {
+      obj.pushInterval = parseInt(obj.pushInterval, 10);
+    }
+    obj.continueTime = Number(obj.continueTime);
+    obj.isStandard = !!obj.isStandard;
+    var param = JSON.parse(JSON.stringify(obj));
+    param.id = vm.interfaceInfo.id;
+    vm.info.payload = JSON.stringify(param);
+    return vm.info || {};
+  }
+  function getParam() {
+    if (vm.currentFormData.readCommunityKey) {
+      vm.currentFormData.readCommunityKey = vm.currentFormData.readCommunityKey.trim();
+    }
+    if (vm.currentFormData.writeCommunityKey) {
+      vm.currentFormData.writeCommunityKey = vm.currentFormData.writeCommunityKey.trim();
+    }
+    var param = JSON.parse(JSON.stringify(vm.currentFormData));
+    var snmpObj = {
+      target: "", // 无关参数，后端设计
+      id: vm.interfaceList.list[0].id,
+      protocol: param.protocol || vm.tabList.list[vm.tabList.current].name,
+      enable: true,
+      name: param.name,
+      guid: "", // 无关参数
+      breakPoint: 0, // 无关参数
+      continueTime: 3, // 无关参数
+      timingPush: 0, // 无关参数
+      pushInterval: 15, // 无关参数
+      option: JSON.stringify({
+        port: Number(param.port) || 161,
+        oidRule: Number(param.oidRule) || -1,
+        readCommunityKey: param.readCommunityKey || "public",
+        writeCommunityKey: param.writeCommunityKey || "private",
+      }),
+    };
+    debugger;
+    vm.info.payload = JSON.stringify(snmpObj);
+    return vm.info || {};
+  }
+  // 扁平化一层嵌套的对象
+  function transferObj(obj) {
+    const result = {};
+    Object.keys(obj).forEach((key) => {
+      if (typeof obj[key] === "object") {
+        Object.assign(result, JSON.parse(JSON.stringify(obj[key])));
+      } else {
+        result[key] = obj[key];
+      }
+    });
+    return result;
   }
 
   function _deleteInterface(id) {
@@ -815,14 +1500,12 @@ require([
           vm.interfaceList.list.splice(vm.interfaceList.current, 1);
           if (vm.interfaceList.list.length > 0) {
             vm.interfaceList.current = 0;
-            vm.frameSrc =
-              vm.tabList.list[vm.tabList.current].url +
-              "?id=" +
-              vm.interfaceList.list[vm.interfaceList.current].id +
-              "&ip=" +
-              vm.interfaceList.list[vm.interfaceList.current].target;
+            getInterfaceInfo(
+              vm.interfaceList.list[vm.interfaceList.current].id,
+              vm
+            );
           } else {
-            vm.frameSrc = vm.tabList.list[vm.tabList.current].url;
+            vm.toTab(0);
           }
           if (vm.interfaceList.list.length >= 5) {
             vm.addInterfaceShow = false;

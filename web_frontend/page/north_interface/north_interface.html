@@ -6,136 +6,182 @@
     <link rel="stylesheet" href="../../css/common/common.css">
     <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
     <link href="north_interface.css" rel="stylesheet" type="text/css"/>
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
     <script src="../../path.config.js"></script>
     <title>north_interface</title>
 </head>
 <body>
-<div class="north_main" transition="north_main">
-    <div class="tab-left">
-        <div class="tab-left-list">
-            <!-- <div v-for="tab in tabList.list"> -->
-                <div v-for="tab in tabList.list" @click="toTab($index)" class="tab-left-item"
-                     :class="{'tab-left-item-current': tabList.current == $index}"><span>{{ tab.name }}</span>
+    <transition appear appear-class="north_main" appear-active-class="north_main-enter">
+        <div class="north_main" v-cloak>
+            <div class="tab-left">
+                <div class="tab-left-list">
+                        <div v-for="(tab, $index) in tabList.list" @click="toTab($index)" class="tab-left-item"
+                             :class="{'tab-left-item-current': tabList.current == $index}" v-if="$index<3"><span>{{ tab.title }}</span>
+                        </div>
+                        <el-dropdown v-if="tabList.list.length>3" class="tab-left-item" :class="{'tab-left-item-current': tabList.current > 2}" @command="handleCommand">
+                            <span class="el-dropdown-link">{{  tabList.current > 2 ? tabList.list[tabList.current].name : '更多'}}<i class="el-icon-arrow-down el-icon--right"></i></span>
+                            <el-dropdown-menu slot="dropdown">
+                                <el-dropdown-item v-for="(tab, $index) in tabList.list" :command="$index" v-if="$index>2">{{ tab.name }}</el-dropdown-item>
+                            </el-dropdown-menu>
+                        </el-dropdown>
+                        <div class="tab-left-item" @click="uploadNorth">
+                            <i class="fa fa-plus-square-o fa-3x"></i>
+                        </div>
                 </div>
-            <!-- </div> -->
-        </div>
-        <div class="tab-contentBox">
-            <div class="tab-contentBox-interface" v-if="tabList.current === 0">
-                <div class="tab-contentBox-interface-param" v-for="item in interfaceList.list"
-                     :class="{'tab-contentBox-interface-param-shadow': interfaceList.current == $index}"
-                     @click="checkInterface($index)">
-                    <div class="interface-param-enable">
-                        <i class="delete-btn fa fa-trash"  @click="deleteInterface(item.id, item.target)"> </i>
-                        <span class="refresh-btn fa fa-refresh" @click="relink(item)"></span>
-                        <span :class="'status-'+ item.status">{{i18n.statusMsg[item.status]}}</span>
-                    </div>
-                    <div class="interface-param strongFont">
-                        <span>{{ i18n.ip }}: </span><span>{{ item.target }}</span>
-                    </div>
-                    <div class="interface-param">
-                        <span>{{ i18n.systemName }}: </span><span class="systemName" :title="item.name">{{ item.name }}</span>
-                    </div>
-                    <div class="interface-param">
-                        <span class="break-point">
-                            <span>{{ i18n.breakPoint }}: </span>
-                            <span class="systemName" :title="item.breakPoint">{{item.breakPoint? i18n.open : i18n.close}}</span>
-                        </span>
-                        <span class="break-point-time" v-show="item.breakPoint">
-                            <span style="margin-left: 10px;">{{ i18n.continueTime }}: </span>
-                            <span class="systemName" :title="item.continueTime">
-                            {{ item.continueTime == "0.5" ? i18n.halfDay : item.continueTime+i18n.day }}
-                        </span>
-                    </div>
-                    <div class="interface-param">
-                        <span class="timing-push">
-                            <span>{{ i18n.timingPush }}: </span>
-                            <span class="systemName">{{item.timingPush? i18n.open : i18n.close}}</span>
-                        </span>
-                        <span class="break-point-time" v-show="item.timingPush">
-                            <span style="margin-left: 10px;">{{ i18n.pushInterval }}: </span>
-                            <span class="systemName" :title="item.pushInterval">
-                            {{ item.pushInterval + i18n.minute }}
-                        </span>
-                    </div>
-                </div>
-            </div>
-            <div class="tab-contentBox-interface" v-if="tabList.current === 1">
-                <div class="tab-contentBox-interface-param"
-                     :class="{'tab-contentBox-interface-param-shadow': snmpToggle}"
-                     @click="checkInterfaceSnmp($index)">
-                    <div class="snmp-toggle-box">
-                        <p class="snmp-toggle-content">
-                            <span>{{i18n.enableSNMP}}：</span>
-                            <div class="toggle-checkbox">
-                                <input type="checkbox" id="snmpToggle" v-model="snmpToggle">
-                                <label for="snmpToggle" @click="enableSnmp(snmpToggle)"></label>
+                <div class="tab-contentBox">
+                    <div class="tab-contentBox-interface" v-if="tabList.list[tabList.current]?.leftModel === 'list'">
+                        <div class="tab-contentBox-interface-param" v-for="(item, $index) in interfaceList.list"
+                             :class="{'tab-contentBox-interface-param-shadow': interfaceList.current == $index}"
+                             @click="checkInterface($index)">
+                            <div class="interface-param-enable">
+                                <i class="delete-btn fa fa-trash"  @click="deleteInterface(item.id, item.target)"> </i>
+                                <span class="refresh-btn fa fa-refresh" @click="relink(item)"></span>
+                                <span :class="'status-'+ item.status">{{i18n.statusMsg[item.status]}}</span>
                             </div>
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <!-- <div class="tab-contentBox-interface" v-if="tabList.current === 2">
-                <div class="tab-contentBox-interface-param"
-                     :class="{'tab-contentBox-interface-param-shadow': IEC61850Toggle}"
-                     @click="checkInterfaceSnmp($index)">
-                    <div class="snmp-toggle-box">
-                        <p class="snmp-toggle-content">
-                            <span>{{'启用IEC61850'}}：</span>
-                            <div class="toggle-checkbox">
-                                <input type="checkbox" id="IECToggle" v-model="IEC61850Toggle">
-                                <label for="IECToggle" @click=""></label>
+                            <div class="interface-param strongFont">
+                                <span>{{ i18n.ip }}: </span><span>{{ item.target }}</span>
                             </div>
-                        </p>
+                            <div class="interface-param">
+                                <span>{{ i18n.systemName }}: </span><span class="systemName" :title="item.name">{{ item.name }}</span>
+                            </div>
+                            <div class="interface-param">
+                                <span class="break-point">
+                                    <span>{{ i18n.breakPoint }}: </span>
+                                    <span class="systemName" :title="item.breakPoint">{{item.breakPoint? i18n.open : i18n.close}}</span>
+                                </span>
+                                <span class="break-point-time" v-show="item.breakPoint">
+                                    <span style="margin-left: 10px;">{{ i18n.continueTime }}: </span>
+                                    <span class="systemName" :title="item.continueTime">
+                                    {{ item.continueTime == "0.5" ? i18n.halfDay : item.continueTime+i18n.day }}
+                                </span>
+                            </div>
+                            <div class="interface-param">
+                                <span class="timing-push">
+                                    <span>{{ i18n.timingPush }}: </span>
+                                    <span class="systemName">{{item.timingPush? i18n.open : i18n.close}}</span>
+                                </span>
+                                <span class="break-point-time" v-show="item.timingPush">
+                                    <span style="margin-left: 10px;">{{ i18n.pushInterval }}: </span>
+                                    <span class="systemName" :title="item.pushInterval">
+                                    {{ item.pushInterval + i18n.minute }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-contentBox-interface" v-else-if="tabList.list[tabList.current]?.leftModel === 'toggle'">
+                        <div class="tab-contentBox-interface-param"
+                             :class="{'tab-contentBox-interface-param-shadow': snmpToggle}"
+                             >
+                            <div class="snmp-toggle-box">
+                                <p class="snmp-toggle-content">
+                                    <span>{{'启用' + tabList.list[tabList.current].name }}：</span>
+                                    <div class="toggle-checkbox">
+                                        <input type="checkbox" id="snmpToggle" v-model="snmpToggle">
+                                        <label for="snmpToggle" @click="enableSnmp(snmpToggle)"></label>
+                                    </div>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-contentBox-add-interface" v-show="addInterfaceShow">
+                        <div class="tab-contentBox-add-interface-middle">
+                            <i class="tab-contentBox-add-interface-butt fa fa-plus-circle fa-2x" @click="addNewInterface"></i><br>
+                            <span>{{ i18n.addNew }}<br>{{ i18n.interface }}</span>
+                        </div>
                     </div>
                 </div>
-            </div> -->
-            <div class="tab-contentBox-add-interface" v-show="addInterfaceShow">
-                <div class="tab-contentBox-add-interface-middle">
-                    <i class="tab-contentBox-add-interface-butt fa fa-plus-circle fa-2x" @click="addNewInterface"></i><br>
-                    <span>{{ i18n.addNew }}<br>{{ i18n.interface }}</span>
+            </div>
+            <div class="tab-right" v-if="tabList.list[tabList.current]?.leftModel === 'list' || (tabList.list[tabList.current]?.leftModel === 'toggle' && snmpToggle)">
+                <!-- <iframe :src="frameSrc"></iframe> -->
+                <div class="tab-right-Main_title" :style="tabList.list[tabList.current]?.leftModel === 'list'?'':{textAlign: 'right'}">
+                    <span class="tab-right-title tab-right-title-active">
+                        <p v-if="tabList.list[tabList.current]?.title === '标准北向'">连接参数</p>
+                        <button v-else :class="[disabledButtonStyle ? 'disabledSign':'']" @click="confirmSave()">保存</button>
+                    </span>
+                </div>
+                <!-- <div class="SNMP-Main_title" v-else-if="tabList.list[tabList.current]?.name === 'SNMP北向'">
+                    <span class="tab-title tab-title-active"
+                      ><button
+                        :class="[disabledButtonStyle ? 'disabledSign':'']"
+                        @click="confirmSave()"
+                      >
+                        保存
+                      </button></span
+                    >
+                  </div> -->
+                <vue-form :key="watchTabListCurrent" ref="vueForm" v-model="currentFormData"  @on-form-mounted="formMountedFun" :schema="tabList.list[tabList.current]?.schema" :form-props="formProps" :form-footer="{show: false}" :custom-rule="currentCustomRule"></vue-form>
+                <button class="save" :disabled="disabledButtonStyle" @click="confirmSave()" :class="[disabledButtonStyle ? 'disabledSign':'']" v-if="tabList.list[tabList.current]?.title === '标准北向'">{{ i18n.confirm }}</button>
+            </div>
+            <div class="p-detail" v-show="showDetailErrorBox">
+                <div class="p-detail-box">
+                    <div class="p-detail-title">
+                        <i class="fa fa-close fa-2x p-detail-close" @click="closeMoreBox"></i>
+                    </div>
+                    <div class="p-detail-content">
+                        <div class="p-detail-main">{{contentTitle}}</div>
+                        <p class="p-detail-tab" @click="showDetailError"> <i class="fa p-detail-tips" :class="showMore?'fa-caret-up':'fa-caret-down'"></i>详细信息</p>
+                        <div class="p-detail-more" v-show="showMore">
+                            {{contentDetail}}
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
-    <div class="tab-right">
-        <iframe :src="frameSrc" v-if="(tabList.current === 1 && snmpToggle) || tabList.current === 0 || (tabList.current === 2 && IEC61850Toggle)"></iframe>
-    </div>
-    <div class="p-detail" v-show="showDetailErrorBox">
-        <div class="p-detail-box">
-            <div class="p-detail-title">
-                <i class="fa fa-close fa-2x p-detail-close" @click="closeMoreBox"></i>
-            </div>
-            <div class="p-detail-content">
-                <div class="p-detail-main">{{contentTitle}}</div>
-                <p class="p-detail-tab" @click="showDetailError"> <i class="fa p-detail-tips" :class="showMore?'fa-caret-up':'fa-caret-down'"></i>详细信息</p>
-                <div class="p-detail-more" v-show="showMore">
-                    {{contentDetail}}
+            <!-- 上传弹窗 -->
+            <div class="dialog-background" v-if="isUpload">
+                <div class="dialog-box" style="width: 585px;height: 215px">
+                    <div class="dialog-header">
+                        <span>上传插件包</span>
+                        <b @click="closeUploadDialog"></b>
+                    </div>
+                    <div class="dialog-content">
+                        <div class="dialog-upload">
+                                <span>
+                                    <span class="dialog-required">*</span>插件包：
+                                </span>
+                            <input type="text" class="dialog-upload-name" readonly v-model="fileName" :title="fileName">
+                            <button onclick="$('#uploadFile').click()">浏览</button>
+                            <form id="form1" method="post" enctype="multipart/form-data">
+                                <input type="file" id="uploadFile" name="upload_file" accept=".patch,.tgz"
+                                    @change="changeFile($event)"/>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="dialog-footer">
+                        <button class="btn-primary"  @click="upgradeConfirm">
+                            {{i18n.confirm}}
+                        </button>
+                        <button class="btn-cancel" @click="closeUploadDialog">
+                            {{i18n.cancel}}
+                        </button>
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
-    <!--进度条-->
-    <div id="showProcessDetail" style="display: none;">
-        <div class="progress-br-boxs" >
-            <div class="detail-box">
-            <div class="detail-msg">{{progressMsg}}<span class="msg-dots">
-                <li>.</li>
-                <li>.</li>
-                <li>.</li>
-            </span></div>
-            
             <!--进度条-->
-            <div class="detail-bar" style="margin-top: 90px">
-                <div class="progress-br">
-                    <div class="progress-br-bar progress-animation" style="width: 0%">
-                        <div class="progress-br-value">0%</div>
+            <div id="showProcessDetail" style="display: none;">
+                <div class="progress-br-boxs" >
+                    <div class="detail-box">
+                    <div class="detail-msg">{{progressMsg}}<span class="msg-dots">
+                        <li>.</li>
+                        <li>.</li>
+                        <li>.</li>
+                    </span></div>
+                    
+                    <!--进度条-->
+                    <div class="detail-bar" style="margin-top: 90px">
+                        <div class="progress-br">
+                            <div class="progress-br-bar progress-animation" style="width: 0%">
+                                <div class="progress-br-value">0%</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+            <div class="progress-br-background"></div>
         </div>
-    </div>
-    <div class="progress-br-background"></div>
-</div>
+    </transition>
+<script src="../../js/plugin/vue2/vue.min.js"></script>
+<script src="../../js/plugin/elementUi/elementUi.js"></script>
+<script src="../../js/plugin/vueJsonSchemaForm/vueJsonSchemaForm.umd.min.js"></script>
 <script src="../../js/plugin/require/require.js"></script>
 <script src="north_interface.js"></script>
 </body>
