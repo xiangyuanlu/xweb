@@ -552,6 +552,13 @@ require([
             timeout: 3000,
             contentType: "*/*;charset=UTF-8",
             success: function success(json) {
+              json.norths.forEach(item =>  {
+                for (let key in item.schema.properties) {
+                  if (item.schema.properties[key]["ui:widget"] === 'schemaButton') {
+                    item.schema.properties[key]["ui:widget"] = schemaButton;
+                  }
+                }
+              })
               resolve(json.norths);
               // var jsonStr = {
               //   norths: [
@@ -742,7 +749,7 @@ require([
               //           downloadButton: {
               //             title: "点表文件下载",
               //             type: "string",
-              //             "ui:widget": schemaButton,
+              //             "ui:widget": "schemaButton",
               //             "ui:props": {
               //               type: "download",
               //               text: "下载",
@@ -753,7 +760,7 @@ require([
               //             title: "点表文件上传",
               //             type: "string",
               //             "ui:hidden": "{{rootFormData.oidRule === 1}}",
-              //             "ui:widget": schemaButton,
+              //             "ui:widget": "schemaButton",
               //             "ui:props": {
               //               type: "upload",
               //               text: "上传",
@@ -814,7 +821,7 @@ require([
               //           uploadButton: {
               //             title: "模型文件上传",
               //             type: "string",
-              //             "ui:widget": schemaButton,
+              //             "ui:widget": "schemaButton",
               //             "ui:props": {
               //               type: "upload",
               //               text: "上传",
@@ -824,7 +831,7 @@ require([
               //           uploadButton2: {
               //             title: "点表文件上传",
               //             type: "string",
-              //             "ui:widget": schemaButton,
+              //             "ui:widget": "schemaButton",
               //             "ui:props": {
               //               type: "upload",
               //               text: "上传",
