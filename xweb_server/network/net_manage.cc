@@ -175,7 +175,18 @@ bool NetManager::SetNetConfig(NetConfig &netConfig, int status) {
     Shell::ExecCmdWithResultNoEndl(
         "ifconfig -a eth0 | grep HWaddr | awk -F 'HWaddr ' '{print $2}'",
         macStr);
-    newContent += "hwaddress bond0 " + macStr + "\n";
+    if (File::Exist("/dev/i2c-5")) {
+      newContent += "pre-up ifconfig bond0 hw ether " + macStr + "\n";
+      newContent += "bond-slaves eth0 eth1\n";
+      newContent += "bond-mode active-backup\n";
+      newContent += "bond-miimon 100\n";
+      newContent +=
+          "post-up /sbin/ethtool -s eth1 speed 100 duplex full autoneg off\n";
+
+    } else {
+      newContent += "hwaddress bond0 " + macStr + "\n";
+    }
+
   } else {
     SearchNetConfig();
 
@@ -224,6 +235,10 @@ bool NetManager::SetNetConfig(NetConfig &netConfig, int status) {
     addNetString("eth0");
     newContent += "auto eth1\niface eth1 inet static\n";
     addNetString("eth1");
+    if (File::Exist("/dev/i2c-5")) {
+      newContent +=
+          "post-up /sbin/ethtool -s eth1 speed 100 duplex full autoneg off\n";
+    }
   }
 
   if (newContent.size() == 0) {

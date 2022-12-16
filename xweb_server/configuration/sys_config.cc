@@ -626,6 +626,7 @@ void setSysTimeHandler(const HttpConnPtr &con) {
 
 void getNetworkInfoHandler(const HttpConnPtr &con) {
   NetManager netManager;
+  // search /etc/network/interfaces
   netManager.SearchNetConfig();
   vector<S_NetConfig> vctNetConfig = netManager.GetNetConfigs();
   CJsonObject respObj, dataObj;
