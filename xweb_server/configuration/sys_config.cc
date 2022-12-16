@@ -1031,6 +1031,8 @@ void versionHandler(const HttpConnPtr &con) {
     hardware = "彩虹A02";
   } else if (System::GetMachineType() == "RBC02-PHX") {
     hardware = "彩虹C02-PHX";
+  } else if (System::GetMachineType() == "RBC02-PRO") {
+    hardware = "彩虹C02-PRO";
   } else {
     Errorf("wrong hardware info");
   }
@@ -1068,9 +1070,12 @@ void systemInformationHandler(const HttpConnPtr &con) {
     hardware = "彩虹A02";
   } else if (System::GetMachineType() == "RBC02-PHX") {
     hardware = "彩虹C02-PHX";
+  } else if (System::GetMachineType() == "RBC02-PRO") {
+    hardware = "彩虹C02-PRO";
   } else {
     Errorf("wrong hardware info");
   }
+
   string au_version = getenv("AU_VERSION");
   string product = getenv("PRODUCT");
 
@@ -1100,7 +1105,7 @@ void systemInformationHandler(const HttpConnPtr &con) {
         data["blocks"].Add(tmpobj);
       }
 
-      if (tempV[5].find("/media/mmcblk0p1") != string::npos) {
+      if (tempV[5].find("/media/mmcblk") != string::npos) {
         CJsonObject tmpobj;
         tmpobj.Set("name", "mnt");
         tmpobj.Set("description", "TF卡");
