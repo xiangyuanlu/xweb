@@ -1,0 +1,8 @@
+/home/cjc2/MiniExcel/CMakeFiles/install.dir
+/home/cjc2/MiniExcel/CMakeFiles/list_install_components.dir
+/home/cjc2/MiniExcel/CMakeFiles/edit_cache.dir
+/home/cjc2/MiniExcel/CMakeFiles/rebuild_cache.dir
+/home/cjc2/MiniExcel/CMakeFiles/MiniExcelTest.dir
+/home/cjc2/MiniExcel/CMakeFiles/install/strip.dir
+/home/cjc2/MiniExcel/CMakeFiles/install/local.dir
+/home/cjc2/MiniExcel/CMakeFiles/miniexcel.dir

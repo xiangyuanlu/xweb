@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgrpc++_core_stats.a  CMakeFiles/grpc++_core_stats.dir/gens/src/proto/grpc/core/stats.pb.cc.o CMakeFiles/grpc++_core_stats.dir/gens/src/proto/grpc/core/stats.grpc.pb.cc.o CMakeFiles/grpc++_core_stats.dir/src/cpp/util/core_stats.cc.o
+/usr/bin/ranlib libgrpc++_core_stats.a

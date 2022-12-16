@@ -1,0 +1,1 @@
+/usr/bin/cc  -std=c99  -rdynamic CMakeFiles/avl_test.dir/test/core/avl/avl_test.cc.o  -o avl_test -ldl -lrt -lm -lpthread libgpr.a libgrpc_test_util.a libgrpc.a libgpr.a third_party/boringssl/ssl/libssl.a third_party/boringssl/crypto/libcrypto.a third_party/zlib/libz.a third_party/cares/cares/lib/libcares.a -lnsl libaddress_sorting.a -ldl -lrt -lm -lpthread 

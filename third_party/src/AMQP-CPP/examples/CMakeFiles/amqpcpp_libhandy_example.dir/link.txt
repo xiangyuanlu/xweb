@@ -1,0 +1,1 @@
+/usr/bin/c++    -rdynamic CMakeFiles/amqpcpp_libhandy_example.dir/libHandly.cpp.o  -o amqpcpp_libhandy_example  -L/root/cjc/lib -Wl,-rpath,/root/cjc/lib ../bin/libamqpcpp.a -lhandy -lpthread -ldl 

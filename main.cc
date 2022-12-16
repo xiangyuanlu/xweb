@@ -1,7 +1,7 @@
 #include <cmdline/cmdline.h>
 #include <glog/logging.h>
 #include <handy/handy.h>
-#include <handy/logging.h>
+// #include <handy/logging.h>
 
 #include <fstream>
 #include <iostream>
@@ -111,7 +111,7 @@ int main(int argc, char **argv) {
 
   p.parse_check(argc, argv);
   if (p.exist("version")) {
-    cout << VERSION << endl;
+    cout << xweb::version << endl;
     return 0;
   }
 

@@ -5,7 +5,7 @@
 #include <uuid/uuid.h>
 
 #include "utils.h"
-
+using namespace handy;
 string getXwebVersion() {
     return "1.0.0";
 }

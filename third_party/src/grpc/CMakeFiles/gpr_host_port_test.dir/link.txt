@@ -1,0 +1,1 @@
+/usr/bin/cc  -std=c99  -rdynamic CMakeFiles/gpr_host_port_test.dir/test/core/gpr/host_port_test.cc.o  -o gpr_host_port_test -ldl -lrt -lm -lpthread libgpr.a libgrpc_test_util_unsecure.a libgrpc_unsecure.a libgpr.a third_party/zlib/libz.a third_party/cares/cares/lib/libcares.a -lnsl libaddress_sorting.a -ldl -lrt -lm -lpthread 

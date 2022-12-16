@@ -1,0 +1,43 @@
+file(REMOVE_RECURSE
+  "gens/src/proto/grpc/testing/empty.grpc.pb.cc"
+  "gens/src/proto/grpc/testing/empty.grpc.pb.h"
+  "gens/src/proto/grpc/testing/empty_mock.grpc.pb.h"
+  "gens/src/proto/grpc/testing/empty.pb.cc"
+  "gens/src/proto/grpc/testing/empty.pb.h"
+  "gens/src/proto/grpc/testing/messages.grpc.pb.cc"
+  "gens/src/proto/grpc/testing/messages.grpc.pb.h"
+  "gens/src/proto/grpc/testing/messages_mock.grpc.pb.h"
+  "gens/src/proto/grpc/testing/messages.pb.cc"
+  "gens/src/proto/grpc/testing/messages.pb.h"
+  "gens/src/proto/grpc/testing/metrics.grpc.pb.cc"
+  "gens/src/proto/grpc/testing/metrics.grpc.pb.h"
+  "gens/src/proto/grpc/testing/metrics_mock.grpc.pb.h"
+  "gens/src/proto/grpc/testing/metrics.pb.cc"
+  "gens/src/proto/grpc/testing/metrics.pb.h"
+  "gens/src/proto/grpc/testing/test.grpc.pb.cc"
+  "gens/src/proto/grpc/testing/test.grpc.pb.h"
+  "gens/src/proto/grpc/testing/test_mock.grpc.pb.h"
+  "gens/src/proto/grpc/testing/test.pb.cc"
+  "gens/src/proto/grpc/testing/test.pb.h"
+  "CMakeFiles/stress_test.dir/gens/src/proto/grpc/testing/empty.pb.cc.o"
+  "CMakeFiles/stress_test.dir/gens/src/proto/grpc/testing/empty.grpc.pb.cc.o"
+  "CMakeFiles/stress_test.dir/gens/src/proto/grpc/testing/messages.pb.cc.o"
+  "CMakeFiles/stress_test.dir/gens/src/proto/grpc/testing/messages.grpc.pb.cc.o"
+  "CMakeFiles/stress_test.dir/gens/src/proto/grpc/testing/metrics.pb.cc.o"
+  "CMakeFiles/stress_test.dir/gens/src/proto/grpc/testing/metrics.grpc.pb.cc.o"
+  "CMakeFiles/stress_test.dir/gens/src/proto/grpc/testing/test.pb.cc.o"
+  "CMakeFiles/stress_test.dir/gens/src/proto/grpc/testing/test.grpc.pb.cc.o"
+  "CMakeFiles/stress_test.dir/test/cpp/interop/interop_client.cc.o"
+  "CMakeFiles/stress_test.dir/test/cpp/interop/stress_interop_client.cc.o"
+  "CMakeFiles/stress_test.dir/test/cpp/interop/stress_test.cc.o"
+  "CMakeFiles/stress_test.dir/test/cpp/util/metrics_server.cc.o"
+  "CMakeFiles/stress_test.dir/third_party/googletest/googletest/src/gtest-all.cc.o"
+  "CMakeFiles/stress_test.dir/third_party/googletest/googlemock/src/gmock-all.cc.o"
+  "stress_test.pdb"
+  "stress_test"
+)
+
+# Per-language clean rules from dependency scanning.
+foreach(lang CXX)
+  include(CMakeFiles/stress_test.dir/cmake_clean_${lang}.cmake OPTIONAL)
+endforeach()

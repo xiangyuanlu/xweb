@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6"/>
+	<Project>
+		<Option title="Project"/>
+		<Option makefile_is_custom="1"/>
+		<Option compiler="gcc"/>
+		<Option virtualFolders="CMake Files\;"/>
+		<Build>
+			<Target title="all">
+				<Option working_dir="/tmp/tmp.KNYN5A28ju/cmake-build-debug"/>
+				<Option type="4"/>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 all"/>
+					<CompileFile command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="rebuild_cache">
+				<Option working_dir="/tmp/tmp.KNYN5A28ju/cmake-build-debug"/>
+				<Option type="4"/>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 rebuild_cache"/>
+					<CompileFile command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="edit_cache">
+				<Option working_dir="/tmp/tmp.KNYN5A28ju/cmake-build-debug"/>
+				<Option type="4"/>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 edit_cache"/>
+					<CompileFile command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="tsdb">
+				<Option output="/tmp/tmp.KNYN5A28ju/cmake-build-debug/libtsdb.a" prefix_auto="0" extension_auto="0"/>
+				<Option working_dir="/tmp/tmp.KNYN5A28ju/cmake-build-debug"/>
+				<Option object_output="./"/>
+				<Option type="2"/>
+				<Option compiler="gcc"/>
+				<Compiler>
+					<Add directory="/tmp/tmp.KNYN5A28ju/inc"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/inc/tsdb"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/src/config"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/src/file_opt"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/src/point_id"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/src/storage"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/src/storage/comp_data"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/src/storage/normal_data"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/../lib"/>
+					<Add directory="/usr/include/c++/7"/>
+					<Add directory="/usr/include/x86_64-linux-gnu/c++/7"/>
+					<Add directory="/usr/include/c++/7/backward"/>
+					<Add directory="/usr/lib/gcc/x86_64-linux-gnu/7/include"/>
+					<Add directory="/usr/local/include"/>
+					<Add directory="/usr/lib/gcc/x86_64-linux-gnu/7/include-fixed"/>
+					<Add directory="/usr/include/x86_64-linux-gnu"/>
+					<Add directory="/usr/include"/>
+				</Compiler>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 tsdb"/>
+					<CompileFile command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="tsdb/fast">
+				<Option output="/tmp/tmp.KNYN5A28ju/cmake-build-debug/libtsdb.a" prefix_auto="0" extension_auto="0"/>
+				<Option working_dir="/tmp/tmp.KNYN5A28ju/cmake-build-debug"/>
+				<Option object_output="./"/>
+				<Option type="2"/>
+				<Option compiler="gcc"/>
+				<Compiler>
+					<Add directory="/tmp/tmp.KNYN5A28ju/inc"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/inc/tsdb"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/src/config"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/src/file_opt"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/src/point_id"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/src/storage"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/src/storage/comp_data"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/src/storage/normal_data"/>
+					<Add directory="/tmp/tmp.KNYN5A28ju/../lib"/>
+					<Add directory="/usr/include/c++/7"/>
+					<Add directory="/usr/include/x86_64-linux-gnu/c++/7"/>
+					<Add directory="/usr/include/c++/7/backward"/>
+					<Add directory="/usr/lib/gcc/x86_64-linux-gnu/7/include"/>
+					<Add directory="/usr/local/include"/>
+					<Add directory="/usr/lib/gcc/x86_64-linux-gnu/7/include-fixed"/>
+					<Add directory="/usr/include/x86_64-linux-gnu"/>
+					<Add directory="/usr/include"/>
+				</Compiler>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 tsdb/fast"/>
+					<CompileFile command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j8 -f &quot;/tmp/tmp.KNYN5A28ju/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+		</Build>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/config/config_param.cc">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/config/config_param.h">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/file_opt/mem_map_file.cpp">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/file_opt/mem_map_file.h">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/file_opt/os_file.cpp">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/file_opt/os_file.h">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/point_id/spot_manager.cc">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/point_id/spot_manager.h">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/storage/comp_data/comp_data_part.cc">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/storage/comp_data/comp_data_part.h">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/storage/comp_data/comp_part_builder.cc">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/storage/comp_data/comp_part_builder.h">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/storage/comp_data/uncomp_data_page.cc">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/storage/comp_data/uncomp_data_page.h">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/storage/normal_data/normal_data_page.cc">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/storage/normal_data/normal_data_page.h">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/storage/normal_data/normal_data_part.cc">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/storage/normal_data/normal_data_part.h">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/storage/normal_data/normal_part_idx.cc">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/storage/normal_data/normal_part_idx.h">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/src/xtsdb_api.cc">
+			<Option target="tsdb"/>
+		</Unit>
+		<Unit filename="/tmp/tmp.KNYN5A28ju/CMakeLists.txt">
+			<Option virtualFolder="CMake Files\"/>
+		</Unit>
+	</Project>
+</CodeBlocks_project_file>

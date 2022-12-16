@@ -1,0 +1,6 @@
+aux_source_directory("./" pub)
+aux_source_directory("../lib/util" utils)
+aux_source_directory("../lib/log" logs)
+aux_source_directory("../lib/http_client" httpc)
+add_executable("pub_test" ${pub} ${utils} ${logs} ${httpc})
+target_link_libraries("pub_test" PocoJSON PocoNet PocoFoundation glog gtest handy paho-mqtt3c-static amqpcpp  grpc++ grpc gpr grpc++_reflection z cares address_sorting protobuf dl)

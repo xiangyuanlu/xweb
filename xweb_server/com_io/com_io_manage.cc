@@ -161,7 +161,7 @@ int TtySManager::Send(string &outputStr) {
   if (buf.size() != 0) {
     char *s = new char[sendLength + buf.size()];
     memcpy((unsigned char *)s, pMsgSend, sendLength);
-    for (int i = 0; i < buf.size(); i++) {
+    for (int i = 0, n = buf.size(); i < n; i++) {
       *(s + sendLength + i) = buf[i];
     }
     sendLength += buf.size();
