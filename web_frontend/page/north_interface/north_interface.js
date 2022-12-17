@@ -1054,7 +1054,6 @@ require([
         }
       },
       upgradeConfirm: function upgradeConfirm() {
-        debugger;
       },
       closeUploadDialog: function closeUploadDialog() {
         $("#uploadFile").val("");
@@ -1105,7 +1104,7 @@ require([
       });
       function fn() {
         setTimeout(function () {
-          if (_this.interfaceList.list[0]?.id) {
+          if (_this.interfaceList.list[0]?.id && _this.tabList.list[_this.tabList.current].leftModel === "list") {
             _this.interfaceList.list.forEach(function (i, index) {
               _this.updateItemStatus(i.id, index);
             });
@@ -1325,7 +1324,8 @@ require([
               simpleDialog.success(vars.addSuccess);
             }
             // getInterfaceInfo(data.ID, vm);
-
+            const { error_code , error_msg,...realData} = data;
+            vm.info = realData;
             vm.interfaceInfo.id = data.ID;
             let config = JSON.parse(data.payload);
             vm.interfaceInfo.target = config.target;
@@ -1406,7 +1406,20 @@ require([
         processData: false,
         success: function success(data) {
           if (data && data.error_code == "00") {
+            var payload = data.payload;
+            var payloadObj = JSON.parse(payload);
+            var optionObj = JSON.parse(payloadObj.option);
+            vm.interfaceList.list[0].id = data.ID;
+            vm.interfaceList.list[0].protocol = payloadObj.protocol;
+
+            vm.currentFormData.name = payloadObj.name;
+            vm.currentFormData.protocol = payloadObj.protocol;
+            vm.currentFormData.port = optionObj.port + "";
+            vm.currentFormData.readCommunityKey = optionObj.readCommunityKey;
+            vm.currentFormData.writeCommunityKey = optionObj.writeCommunityKey;
+            vm.currentFormData.oidRule = optionObj.oidRule;
             simpleDialog.success("保存成功");
+            $('.interface-param button').attr('style', '');
             vm.disabledButton = true;
             //   getInterfaceInfo(vm);
           } else {
@@ -1472,7 +1485,6 @@ require([
         writeCommunityKey: param.writeCommunityKey || "private",
       }),
     };
-    debugger;
     vm.info.payload = JSON.stringify(snmpObj);
     return vm.info || {};
   }
