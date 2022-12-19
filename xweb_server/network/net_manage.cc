@@ -34,9 +34,10 @@ void NetManager::SearchNetConfig() {
     return;
   }
   string result;
-  string cmd = "cat /etc/network/interfaces";
+  string cmd = "cat /etc/network/interfaces |grep -v '-'|grep -v 'slaves'";
   Shell::ExecCmdWithResultOriginal(cmd, result);
   //将interface根据\n\n进行切割
+  Errorf("%s", result.c_str());
   vector<string> vctResult = String::Split(result, "auto ");
   for (auto &result : vctResult) {
     S_NetConfig netConfig;
@@ -176,10 +177,13 @@ bool NetManager::SetNetConfig(NetConfig &netConfig, int status) {
         "ifconfig -a eth0 | grep HWaddr | awk -F 'HWaddr ' '{print $2}'",
         macStr);
     if (File::Exist("/dev/i2c-5")) {
-      newContent += "pre-up ifconfig bond0 hw ether " + macStr + "\n";
+      Shell::ExecCmdWithResultNoEndl(
+          "ifconfig -a eth0 | grep ether | awk '{print $2}'", macStr);
       newContent += "bond-slaves eth0 eth1\n";
       newContent += "bond-mode active-backup\n";
       newContent += "bond-miimon 100\n";
+      newContent += "pre-up ifconfig bond0 hw ether " + macStr + "\n";
+
       newContent +=
           "post-up /sbin/ethtool -s eth1 speed 100 duplex full autoneg off\n";
 
