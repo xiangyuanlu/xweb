@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-std::string northPageDefault =
+std::string northConfigDefault =
     R"(
         {
     "norths": [{

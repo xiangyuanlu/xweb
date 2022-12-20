@@ -22,6 +22,14 @@ string getXnorthVersion() {
     return "1.0.0";
 }
 
+bool SupportVersion(const string &targetVersion){
+    string currVersion = getenv("AU_VERSION");
+    return currVersion.compare(targetVersion) >= 0;
+    // int currVersionSize = currVersion.size();
+    // for(int i = 0,n=targetVersion.size();i<n;++i){
+    // }
+}
+
 void getUpgradeLogInfo(S_UpgradeLog &upgradeLog) {
     upgradeLog.time = Time::GetSystemTime();
     upgradeLog.from_version = "1.0.0";

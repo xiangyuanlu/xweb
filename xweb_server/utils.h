@@ -203,6 +203,10 @@ string getXwebVersion();
 string getXconfigVersion();
 string getXboardVersion();
 string getXnorthVersion();
+
+//只检查targetVersion是否比当前AU02版本低22-12-19
+bool SupportVersion(const string &targetVersion);
+
 void getUpgradeLogInfo(S_UpgradeLog &upgradeLog);
 
 string getLocalIp();
