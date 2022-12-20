@@ -353,9 +353,12 @@ require(['i18n!page/north_interface_GU/nls/vars',
                         } else {
                             return true;
                         }
+                    } else if (ip.split(':').length > 3) {
+                        return true;
                     } else {
                         return false;
                     }
+
                 },
                 "alertText": vars.invalidateIp
             };

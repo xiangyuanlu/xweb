@@ -1065,14 +1065,15 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
   data.Set(XwebLabel::SN, sn);
 
   string hardware = "";
-  if (System::GetMachineType() == "RBC02") {
+  auto type = System::GetMachineType();
+  if (type == "RBC02") {
     hardware = "彩虹C02-RJ45";
-  } else if (System::GetMachineType() == "RBA02") {
-    hardware = "彩虹A02";
-  } else if (System::GetMachineType() == "RBC02-PHX") {
-    hardware = "彩虹C02-PHX";
-  } else if (System::GetMachineType() == "RBC02-PRO") {
+  } else if (type == "RBC02-PRO") {
     hardware = "彩虹C02-PRO";
+  } else if (type == "RBA02") {
+    hardware = "彩虹A02";
+  } else if (type == "RBC02-PHX") {
+    hardware = "彩虹C02-PHX";
   } else {
     Errorf("wrong hardware info");
   }
