@@ -653,7 +653,8 @@ void XWebServer::onDefault() {
     HttpResponse &resp = con.getResponse();
     resp.clear();
     auto auth = AuthManager::Instance();
-    auto err = auth->CheckAuth(getClientIp(con), req.headers["cookie"]);
+    //该校验没有使用到，谁需要用了再加上22-12-20
+    // auto err = auth->CheckAuth(getClientIp(con), req.headers["cookie"]);
     try {
       //处理重定向，不修改uri
       for (auto r : m_mapStreamRedirect) {
@@ -693,6 +694,14 @@ void XWebServer::onDefault() {
                   descStr = "关闭" + protocol + "北向";
                   typeStr = "关闭";
                 }
+              } else if (String::Contain(req.uri, "refresh")) {
+                //原来没有这个日志，标准北向的刷新会显示新增北向日志22-12-20
+                nlohmann::json reqBody =
+                    nlohmann::json::parse(req.getBody().toString());
+                //标准北向才会使用guid
+                string northGuid = reqBody["id"];
+                descStr = "刷新北向" + northGuid;
+                typeStr = "刷新";
               } else {
                 //创建北向
                 nlohmann::json jsonPost =
