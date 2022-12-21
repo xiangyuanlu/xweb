@@ -385,10 +385,10 @@ int XWebServer::ServerBind(int port) {
                   authDecorate(protocolDeleteHandler));
   //北向配置和插件管理
   server.onGet("/api/v2/plugin/north/config", decorate(northConfigHandler));
-  server.onPost("/api/v2/plugin/north/import",
-                decorate(northConfigImportHandler));
-  server.onDelete("/api/v2/plugin/north/delete",
-                  decorate(northConfigDeleteHandler));
+  // server.onPost("/api/v2/plugin/north/import",
+  //               decorate(northConfigImportHandler));
+  // server.onDelete("/api/v2/plugin/north/delete",
+  //                 decorate(northConfigDeleteHandler));
   //采集组件管理
   server.onGet("/api/v3/plugin/list", authDecorate(pluginListHandler));
   server.onPost("/api/v3/plugin/import", authDecorate(pluginImportHandler));
