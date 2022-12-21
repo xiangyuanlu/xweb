@@ -1,31 +1,20 @@
 #include <fstream>
-#include <nlohmann/json.hpp>
 
 #include "default_config.h"
 #include "oplog/oplog.h"
 #include "server_config.h"
 using namespace handy;
 void northConfigHandler(const handy::HttpConnPtr& con) {
-  nlohmann::json respJS;
-  std::string file = "/xbrother/app/xtemplate/north_config.json";
-
-  if (File::Exist(file)) {
-    std::ifstream ism(file);
-    try {
-      ism >> respJS;
-    } catch (const std::exception& e) {
-      Errorf("Parse file %s failed,error : %s", file.c_str(), e.what());
-    }
-  } else {
-    //默认json
-    try {
-      respJS = nlohmann::json::parse(northConfigDefault);
-    } catch (const std::exception& e) {
-      Errorf("Parse default json str northConfigDefault failed,error : %s",
-             e.what());
+  CJsonObject respObj;
+  unordered_map<string, string> globalCfg;
+  JsonConfig::Inst()->GetModule("global", globalCfg);
+  if (!respObj.ParseFile(globalCfg["file_north_config"])) {
+    if (!respObj.Parse(northConfigDefault)) {
+      Errorf("north config parse any exist json failed!");
+      respObj.SetFail(-99, "找不到北向配置");
     }
   }
-  con.getResponse().body = Slice(respJS.dump());
+  con.getResponse().body = Slice(respObj.ToString());
 }
 
 //导入北向插件包
@@ -108,7 +97,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       schemaObj.Add("title", title);
 
       CJsonObject northCfgObj;
-      if (!alpObj.ParseFile(globalCfg["file_north_config"])) {
+      if (!northCfgObj.ParseFile(globalCfg["file_north_config"])) {
         if (!northCfgObj.Parse(northConfigDefault)) {
           Errorf("north config parse any exist json failed!");
         }
@@ -138,8 +127,9 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
     }
     // 4-- 假如是修改北向配置，通知xboard重启
     if (restartXboard) system("killall -9 xboard.v2");
+    respObj.SetSucceed();
   } while (0);
-
+  Shell::ExecCmdWithoutResult("rm -r /tmp/north_tmp*");
   resp.body = Slice(respObj.ToString());
 }
 
@@ -147,8 +137,46 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
 void northConfigDeleteHandler(const handy::HttpConnPtr& con) {
   HttpRequest& req = con.getRequest();
   HttpResponse& resp = con.getResponse();
-
   CJsonObject respObj;
-  respObj.SetSucceed();
+  do {
+    bool restartXboard = false;
+    const string& targetName = req.args["name"];
+    unordered_map<string, string> globalCfg;
+    JsonConfig::Inst()->GetModule("global", globalCfg);
+    string targetDir = globalCfg["dir_norths"] + "/" + targetName;
+    string mainfestPath = targetDir + "/mainfest.json";
+    CJsonObject mainfestObj;
+    if (!mainfestObj.ParseFile(mainfestPath)) {
+      Errorf("%s not found, skip delete target north: %s", mainfestPath,
+             targetName);
+      respObj.SetFail(-99, "找不到配置，可能已删除");
+      break;
+    }
+    //删除schema
+    CJsonObject northCfgObj;
+    if (!northCfgObj.ParseFile(globalCfg["file_north_config"])) {
+      Errorf("%s parse failed, skip delete target north: %s",
+             globalCfg["file_north_config"], targetName);
+      respObj.SetFail(-99, "找不到配置，可能已删除");
+      break;
+    }
+    for (int i = 0, n = northCfgObj["norths"].GetArraySize(); i < n; i++) {
+      string oldName;
+      northCfgObj["norths"][i].Get("name", oldName);
+      if (oldName == targetName) {
+        northCfgObj["norths"].Delete(i);
+        northCfgObj.SaveFile(globalCfg["file_north_config"]);
+        restartXboard = true;
+        break;
+      }
+    }
+    string libName;
+    mainfestObj.Get("shared_library", libName);
+    Shell::ExecCmdWithoutResult("rm " + globalCfg["dir_libs"] + "/" + libName);
+    Shell::ExecCmdWithoutResult("rm -r " + targetDir);
+    if (restartXboard) system("killall -9 xboard.v2");
+    respObj.SetSucceed();
+  } while (0);
+
   resp.body = Slice(respObj.ToString());
 }

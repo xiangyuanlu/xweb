@@ -24,10 +24,8 @@ string getXnorthVersion() {
 
 bool SupportVersion(const string &targetVersion){
     string currVersion = getenv("AU_VERSION");
+    //string currVersion = "V300R004C00B308_CP002B008";
     return currVersion.compare(targetVersion) >= 0;
-    // int currVersionSize = currVersion.size();
-    // for(int i = 0,n=targetVersion.size();i<n;++i){
-    // }
 }
 
 void getUpgradeLogInfo(S_UpgradeLog &upgradeLog) {
