@@ -655,6 +655,28 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                 }
                 return result;
             },
+            checkRequireBaseInfo: function(arr) {
+                const result = arr.some(function(item) {
+                    if(item.length === 0 || /^[\s]+$/.test(item)) {
+                        simpleDialog.warning(i18n.btxbnwk);
+                        return true
+                    } else {
+                        return false
+                    }
+                });
+                return !result;
+            },
+            checkDeviceId: function(id) {
+                if (/((?![_\u4e00-\u9fa5\w\d\s\.,()#$*-]).)+/g.test(id)) {
+                    simpleDialog.warning('设备编码不能含有特殊字符');
+                    return true
+                }else if(id.length > 64) {
+                    simpleDialog.warning('设备编码字符长度不能超过64位');
+                    return true
+                } else {
+                    return false
+                }
+            },
             // 完成按钮的点击事件
             completeEvent: function completeEvent() {
                 var _this8 = this;
@@ -683,9 +705,15 @@ require(['i18n!page/equip_add/nls/vars', 'vue2', 'iview', 'iview/locale', 'jquer
                     this.updateCurrentDeviceInfo();
                     // 校验每一个必填项是否都已经输入完成
                     var checkResult = this.deviceInfo.list.every(function (j) {
-                        return _this8.checkRequire(j.protocol.split(";"), protocolDialogs) && _this8.checkRequire(j.transfer.split(";"), transferDialogs);
+                        return _this8.checkRequireBaseInfo([j.name, j.device_id, j.limit_interval]) && _this8.checkRequire(j.protocol.split(";"), protocolDialogs) && _this8.checkRequire(j.transfer.split(";"), transferDialogs);
                     });
                     if (!checkResult) {
+                        return;
+                    }
+                    var checkIdTSZF = this.deviceInfo.list.some(item => {
+                       return _this8.checkDeviceId(item.device_id);
+                    });
+                    if (checkIdTSZF) {
                         return;
                     }
                     // 检查是否批量新建设备的设备编码重复
