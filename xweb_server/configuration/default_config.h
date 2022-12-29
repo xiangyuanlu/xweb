@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 //默认的北向插件配置，只有标准北向
-std::string northConfigDefault =
+const std::string northConfigDefault =
     R"(
 {
     "norths": [{

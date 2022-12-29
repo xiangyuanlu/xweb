@@ -158,18 +158,7 @@ HttpCallBack htmlFileHandler(const string &fpath) {
   };
 }
 
-XWebServer::XWebServer(MultiBase *base) : server(base) {
-  RedirectChoice["Create"] = &newWebBatchCreateDevice;
-  RedirectChoice["Update"] = &newWebBatchUpdateDevice;
-  RedirectChoice["Delete"] = &newWebBatchDeleteDevice;
-  RedirectChoice["Enable"] = &newWebBatchDeviceEnable;
-  RedirectChoice["Disable"] = &newWebBatchDeviceDisable;
-  RedirectChoiceWithId["enable"] = &newWebDeviceEnable;
-  RedirectChoiceWithId["disable"] = &newWebDeviceDisable;
-  RedirectChoiceWithId["test"] = &newWebDeviceTest;
-  RedirectChoiceWithId["watch"] = &newWebDeviceWatch;
-  RedirectChoiceWithId["profile"] = &newWebDeviceProfile;
-}
+XWebServer::XWebServer(MultiBase *base) : server(base) {}
 
 XWebServer::~XWebServer() {}
 
@@ -874,11 +863,6 @@ void XWebServer::onDefault() {
         }
       }
 
-      if (String::StartWith(req.uri, "/xtwin/v3/hub/v1")) {
-        auto res = parseNewWeb(con);
-        if (res == 0) return;
-      }
-
       if (m_mapRedirect.find(req.uri) != m_mapRedirect.end()) {
         resp.setStatus(302);
         resp.headers["Location"] = m_mapRedirect[req.uri];
@@ -931,52 +915,4 @@ void XWebServer::onDefault() {
       }
     }
   });
-}
-
-int XWebServer::parseNewWeb(const HttpConnPtr &con) {
-  HttpRequest &req = con.getRequest();
-  HttpResponse &resp = con.getResponse();
-  std::string uri = req.uri;
-  try {
-    if (String::StartWith(uri, "/xtwin/v3/hub/v1/collectors/")) {
-      if (req.method == "PUT") {
-        newWebUpdateDevice(con);
-        return 0;
-      } else if (req.method == "DELETE") {
-        newWebDeleteDevice(con);
-        return 0;
-      }
-      uri = String::Strip(uri, "/xtwin/v3/hub/v1/collectors/");
-      if (String::Contain(uri, ":")) {
-        auto vec = String::Split(uri, ":");
-        RedirectChoiceWithId[vec[1]](con, vec[0]);
-      } else if (String::Contain(uri, "/")) {
-        auto vec = String::Split(uri, "/");
-        RedirectChoiceWithId[vec[1]](con, vec[0]);
-      } else {
-        newWebGetDevice(con, uri);
-      }
-
-    } else if (String::StartWith(uri, "/xtwin/v3/hub/v1/collectors:batch")) {
-      uri = String::Strip(uri, "/xtwin/v3/hub/v1/collectors:batch");
-      RedirectChoice[uri](con);
-    } else if (String::StartWith(uri, "/xtwin/v3/hub/v1/collectors:")) {
-      newWebGetDeviceList(con);
-    } else {
-      return -1;
-    }
-    con.sendResponse();
-    if (con.getRequest().version == "HTTP/1.0") {
-      con->close();
-    }
-
-  } catch (const std::exception &e) {
-    Errorf("%s", e.what());
-    resp.setStatus(500, "Internal server error");
-    con.sendResponse();
-    if (con.getRequest().version == "HTTP/1.0") {
-      con->close();
-    }
-  }
-  return 0;
 }

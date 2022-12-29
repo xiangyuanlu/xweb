@@ -1,7 +1,7 @@
 #include "com_io_manage.h"
 
 #include "actions/check_func.h"
-#include "passthrough/com/com.h"
+#include "common/com.h"
 
 using namespace xbrother::action;
 

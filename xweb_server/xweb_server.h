@@ -23,9 +23,7 @@ class XWebServer {
   void redirect(const string &src, const string &dst);
   void streamRedirect(const string &src, const string &dst);
   void streamRedirectToXboard(const string &src, const string &dst);
-  void NewstreamRedirectToXboard(const string &src, const string &dst);
   void onDefault();
-  int parseNewWeb(const HttpConnPtr &con);
 
  private:
   HttpServer server;
@@ -38,9 +36,6 @@ class XWebServer {
   // 流重定向
   map<string, string> m_mapStreamRedirect;
   map<string, string> m_mapStreamRedirectToXboard;
-  unordered_map<std::string, void (*)(const HttpConnPtr &)> RedirectChoice;
-  unordered_map<std::string, void (*)(const HttpConnPtr &, std::string)>
-      RedirectChoiceWithId;
 };
 
 #endif

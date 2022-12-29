@@ -1309,7 +1309,6 @@ void passThroughPostHandler(const handy::HttpConnPtr &con) {
     return;
   }
 
-  ret = PassThrough::Inst()->SetCom(new_config, err_msg);
   if (!ret) {
     Errorf("%s fail", __FUNCTION__);
     respObj.SetFail(-99, err_msg);
