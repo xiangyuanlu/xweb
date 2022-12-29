@@ -197,6 +197,8 @@ class XwebLabel {
   constexpr static const char *USED = "used";
   constexpr static const char *AVAILABLE = "available";
   constexpr static const char *PLATFORM = "platform";
+  constexpr static const char *UPDATED_AT = "updated_at";
+  constexpr static const char *PATH = "path";
 };
 
 string getXwebVersion();

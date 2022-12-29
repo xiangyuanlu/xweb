@@ -62,13 +62,17 @@ void getDevicesStatusHandler(const handy::HttpConnPtr &con);  //获取设备当�
 void updateDevicesStatusHandler(const handy::HttpConnPtr &con);  //更新设备状态
 
 void getDeviceListFromXboardHandler(const handy::HttpConnPtr &con);
-void getDeviceInfoFromXboardHandler(const handy::HttpConnPtr &con);  //获取设备信息
+void getDeviceInfoFromXboardHandler(
+    const handy::HttpConnPtr &con);  //获取设备信息
 
 void deviceDebugHandler(const handy::HttpConnPtr &con);
 ///////spot
-void getDeviceSpotListInfoHandler(const handy::HttpConnPtr &con);  //获取设备测点信息
-void getDeviceSpotListStatusHandler(const handy::HttpConnPtr &con);  //获取设备测点状态
-void getDeviceSpotStatusHandler(const handy::HttpConnPtr &con);  //获取指定测点状态
+void getDeviceSpotListInfoHandler(
+    const handy::HttpConnPtr &con);  //获取设备测点信息
+void getDeviceSpotListStatusHandler(
+    const handy::HttpConnPtr &con);  //获取设备测点状态
+void getDeviceSpotStatusHandler(
+    const handy::HttpConnPtr &con);  //获取指定测点状态
 void getSpotStatusValuesHandler(
     const handy::HttpConnPtr &con);  //获取指定测点状态 guanty
 
@@ -92,12 +96,12 @@ void groupHandler(const handy::HttpConnPtr &con);
 void driverDeleteHandler(const handy::HttpConnPtr &con);
 
 //协议文件描述管理
-void protocolListHandler(const handy::HttpConnPtr &con);    //获取协议列表
+void protocolListHandler(const handy::HttpConnPtr &con);  //获取协议列表
 void protocolImportHandler(const handy::HttpConnPtr &con);  //导入协议描述文件
 void protocolDeleteHandler(const handy::HttpConnPtr &con);  //删除协议描述文件
 
 //采集组件管理
-void pluginListHandler(const handy::HttpConnPtr &con);    //获取采集组件列表
+void pluginListHandler(const handy::HttpConnPtr &con);  //获取采集组件列表
 void pluginImportHandler(const handy::HttpConnPtr &con);  //导入采集组件
 void pluginDeleteHandler(const handy::HttpConnPtr &con);  //删除拓展代理
 
@@ -114,28 +118,7 @@ void passThroughGetHandler(const handy::HttpConnPtr &con);
 void passThroughPostHandler(const handy::HttpConnPtr &con);
 
 void comlistGetHandler(const handy::HttpConnPtr &con);
-//-------------xweb新前端-------------------------//
-std::string mapStrToJsonStr(const std::string &mapStr);
-std::string jsonStrToMapStr(const std::string &mapStr);
-
-void newWebGetDeviceList(const handy::HttpConnPtr &con);
-void newWebUpdateDevice(const handy::HttpConnPtr &con);
-void newWebDeleteDevice(const handy::HttpConnPtr &con);
-void newWebGetDevice(const handy::HttpConnPtr &con, std::string res_id);
-void newWebDeviceEnable(const handy::HttpConnPtr &con, std::string res_id);
-void newWebDeviceDisable(const handy::HttpConnPtr &con, std::string res_id);
-
-void newWebBatchCreateDevice(const handy::HttpConnPtr &con);
-void newWebBatchUpdateDevice(const handy::HttpConnPtr &con);
-void newWebBatchDeleteDevice(const handy::HttpConnPtr &con);
-void newWebBatchDeviceEnable(const handy::HttpConnPtr &con);
-void newWebBatchDeviceDisable(const handy::HttpConnPtr &con);
-void newWebDeviceTest(const handy::HttpConnPtr &con, std::string res_id);
-void newWebDeviceWatch(const handy::HttpConnPtr &con, std::string res_id);
-void newWebDeviceProfile(const handy::HttpConnPtr &con, std::string res_id);
 /*------------------------------------north
  * configuration------------------------------------*/
 void northConfigHandler(const handy::HttpConnPtr &con);
-void northConfigImportHandler(const handy::HttpConnPtr &con);
-void northConfigDeleteHandler(const handy::HttpConnPtr &con);
 #endif

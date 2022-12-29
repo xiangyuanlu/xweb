@@ -6,7 +6,9 @@
 #include "common/system.h"
 #include "common/tty.h"
 #include "oplog/op_log_manage.h"
-#include "passthrough/com/com.h"
+
+using namespace handy;
+
 PassThrough *PassThrough::m_inst = nullptr;
 mutex PassThrough::m_mutex;
 /*typedef enum {
@@ -252,27 +254,18 @@ string PassThrough::GetConfig() {
   for (auto iter = m_configs.begin(); iter != m_configs.end(); iter++) {
     string com = iter->first;
     CJsonObject obj;
-    int baud = 0;
-    int stopBit = 0;
-    int dataBit = 0;
-    std::string flowCtl = "";
-    std::string parity = "";
-    ComInfo cif;
-    auto res = cif.GetPortInfo("/dev/" + m_configs[com]->com, baud, stopBit,
-                               dataBit, parity, flowCtl);
-    Errorf("res:%d", res);
     obj.Set("com", m_configs[com]->com);
     obj.Set("port", m_configs[com]->port);
     obj.Set("count", m_configs[com]->count);
-    obj.Set("baudrate", baud);
-    obj.Set("databits", dataBit);
-    if (stopBit == 1) {
-      obj.Set("stopbits", stopBit);
+    obj.Set("baudrate", m_configs[com]->baudrate);
+    obj.Set("databits", m_configs[com]->databits);
+    if (m_configs[com]->stopbits == 3) {
+      obj.Set("stopbits", 1.5);
     } else {
       obj.Set("stopbits", m_configs[com]->stopbits);
     }
-    obj.Set("parity", parity);
-    obj.Set("flow_control", flowCtl);
+    obj.Set("parity", m_configs[com]->parity);
+    obj.Set("flow_control", m_configs[com]->flow_control);
     obj.Set("timeout", m_configs[com]->timeout);
     obj.Set("enabled", m_configs[com]->enabled);
 
@@ -323,9 +316,6 @@ void PassThrough::Init() {
           c->count);
 
       Infof("%s create %s SerialToNet", __FUNCTION__, com.c_str());
-      std::string err = "";
-      auto res = SetCom(*(iter->second), err);
-      if (res < 0) Errorf("%s open failed: %s", __FUNCTION__, err.c_str());
     }
     if (c->enabled == 1) {  // true
       string msg;
@@ -381,19 +371,4 @@ bool PassThrough::updateSerialToNetStatus(const string &com, string &err_msg) {
     Errorf("%s %s stop finish", __FUNCTION__, com.c_str());
   }
   return true;
-}
-
-int PassThrough::SetCom(const ThroughConfig &config, string &err_msg) {
-  std::string comName = "/dev/" + config.com;
-  std::string addr = "1";
-  auto port = new Com(comName, config.baudrate, map_parity[config.parity], addr,
-                      config.databits, config.stopbits,
-                      map_flowcontrol[config.flow_control], config.timeout);
-  auto res = port->Connect();
-  if (res < 0) {
-    Errorf("%s port %s open failed", __FUNCTION__, comName.c_str());
-    err_msg = "port " + comName + " pen failed";
-    return res;
-  }
-  return port->Close();
 }

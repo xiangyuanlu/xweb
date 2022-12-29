@@ -110,10 +110,10 @@ int main(int argc, char **argv) {
   p.add("version", 'v', "show version");
 
   p.parse_check(argc, argv);
-  // if (p.exist("version")) {
-  //     cout << VERSION << endl;
-  //     return 0;
-  // }
+  if (p.exist("version")) {
+    cout << xweb::version << endl;
+    return 0;
+  }
 
   unordered_map<string, string> params;
   JsonConfig *cfg = JsonConfig::Inst();
@@ -156,7 +156,9 @@ int main(int argc, char **argv) {
     PassThrough::Inst()->SetConfigPath(path);
     PassThrough::Inst()->Init();
   }
-
+  //尝试升级旧版协议文件
+  CmdbManager::Instance()->UpgradeProtocolFiles(globalCfg["dir_protocol"],
+                                                globalCfg["file_config_ui"]);
   //初始化protocols.json 索引文件
   CmdbManager::Instance()->InitProtocolsJsonFile(globalCfg["dir_protocol"],
                                                  globalCfg["file_protocols"]);

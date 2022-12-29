@@ -626,6 +626,7 @@ void setSysTimeHandler(const handy::HttpConnPtr &con) {
 
 void getNetworkInfoHandler(const handy::HttpConnPtr &con) {
   NetManager netManager;
+  // search /etc/network/interfaces
   netManager.SearchNetConfig();
   vector<S_NetConfig> vctNetConfig = netManager.GetNetConfigs();
   CJsonObject respObj, dataObj;
@@ -1031,6 +1032,8 @@ void versionHandler(const handy::HttpConnPtr &con) {
     hardware = "彩虹A02";
   } else if (System::GetMachineType() == "RBC02-PHX") {
     hardware = "彩虹C02-PHX";
+  } else if (System::GetMachineType() == "RBC02-PRO") {
+    hardware = "彩虹C02-PRO";
   } else {
     Errorf("wrong hardware info");
   }
@@ -1062,15 +1065,19 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
   data.Set(XwebLabel::SN, sn);
 
   string hardware = "";
-  if (System::GetMachineType() == "RBC02") {
+  auto type = System::GetMachineType();
+  if (type == "RBC02") {
     hardware = "彩虹C02-RJ45";
-  } else if (System::GetMachineType() == "RBA02") {
+  } else if (type == "RBC02-PRO") {
+    hardware = "彩虹C02-PRO";
+  } else if (type == "RBA02") {
     hardware = "彩虹A02";
-  } else if (System::GetMachineType() == "RBC02-PHX") {
+  } else if (type == "RBC02-PHX") {
     hardware = "彩虹C02-PHX";
   } else {
     Errorf("wrong hardware info");
   }
+
   string au_version = getenv("AU_VERSION");
   string product = getenv("PRODUCT");
 
@@ -1100,7 +1107,7 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
         data["blocks"].Add(tmpobj);
       }
 
-      if (tempV[5].find("/media/mmcblk0p1") != string::npos) {
+      if (tempV[5].find("/media/mmcblk") != string::npos) {
         CJsonObject tmpobj;
         tmpobj.Set("name", "mnt");
         tmpobj.Set("description", "TF卡");

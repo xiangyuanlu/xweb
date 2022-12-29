@@ -34,9 +34,10 @@ void NetManager::SearchNetConfig() {
     return;
   }
   string result;
-  string cmd = "cat /etc/network/interfaces";
+  string cmd = "cat /etc/network/interfaces |grep -v '-'|grep -v 'slaves'";
   Shell::ExecCmdWithResultOriginal(cmd, result);
   //将interface根据\n\n进行切割
+  Errorf("%s", result.c_str());
   vector<string> vctResult = String::Split(result, "auto ");
   for (auto &result : vctResult) {
     S_NetConfig netConfig;
@@ -95,6 +96,13 @@ bool NetManager::SearchInterface(const string &ethString,
   }
   string cmd = "ifconfig -a " + netConfig.m_sInterfaceId +
                " | grep HWaddr | awk -F 'HWaddr ' '{print $2}'";
+
+  //兼容彩虹C02-PRO系统
+  if (File::Exist("/dev/i2c-5")) {
+    cmd = "ifconfig -a " + netConfig.m_sInterfaceId +
+          " | grep ether | awk  '{print $2}'";
+  }
+
   string result;
   if (Shell::ExecCmdWithResultNoEndl(cmd, result)) {
     netConfig.m_sHwaddr = result;
@@ -168,7 +176,21 @@ bool NetManager::SetNetConfig(NetConfig &netConfig, int status) {
     Shell::ExecCmdWithResultNoEndl(
         "ifconfig -a eth0 | grep HWaddr | awk -F 'HWaddr ' '{print $2}'",
         macStr);
-    newContent += "hwaddress bond0 " + macStr + "\n";
+    if (File::Exist("/dev/i2c-5")) {
+      Shell::ExecCmdWithResultNoEndl(
+          "ifconfig -a eth0 | grep ether | awk '{print $2}'", macStr);
+      newContent += "bond-slaves eth0 eth1\n";
+      newContent += "bond-mode active-backup\n";
+      newContent += "bond-miimon 100\n";
+      newContent += "pre-up ifconfig bond0 hw ether " + macStr + "\n";
+
+      newContent +=
+          "post-up /sbin/ethtool -s eth1 speed 100 duplex full autoneg off\n";
+
+    } else {
+      newContent += "hwaddress bond0 " + macStr + "\n";
+    }
+
   } else {
     SearchNetConfig();
 
@@ -217,6 +239,10 @@ bool NetManager::SetNetConfig(NetConfig &netConfig, int status) {
     addNetString("eth0");
     newContent += "auto eth1\niface eth1 inet static\n";
     addNetString("eth1");
+    if (File::Exist("/dev/i2c-5")) {
+      newContent +=
+          "post-up /sbin/ethtool -s eth1 speed 100 duplex full autoneg off\n";
+    }
   }
 
   if (newContent.size() == 0) {

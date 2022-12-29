@@ -1,5 +1,4 @@
 #pragma once
-
 #include <handy/handy.h>
 
 #include <map>
@@ -9,7 +8,7 @@
 
 #include "common/CJsonObject.h"
 #include "common/log.h"
-#include "passthrough/serial_to_net.h"
+#include "common/serial_to_net.h"
 
 using namespace std;
 
@@ -52,11 +51,10 @@ class PassThrough {
 
   //更改透传配置
   bool UpdateConfig(const ThroughConfig &config, string &err_msg,
-                    const HttpConnPtr &con);
+                    const handy::HttpConnPtr &con);
 
   //从全集16个串口中选取硬件平台对应的个数，如A02只需要6个，C02需要10个
   string GetConfig();
-  int SetCom(const ThroughConfig &config, string &err_msg);
 
  private:
   static PassThrough *m_inst;
