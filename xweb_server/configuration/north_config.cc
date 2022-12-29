@@ -124,10 +124,11 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接", "新增配置",
                                     getClientIp(con), "新增" + northName,
                                     "成功");
+      respObj.SetSucceed();
     }
     // 4-- 假如是修改北向配置，通知xboard重启
     if (restartXboard) system("killall -9 xboard.v2");
-    respObj.SetSucceed();
+
   } while (0);
   Shell::ExecCmdWithoutResult("rm -r /tmp/north_tmp*");
   resp.body = Slice(respObj.ToString());

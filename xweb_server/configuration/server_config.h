@@ -121,4 +121,7 @@ void comlistGetHandler(const handy::HttpConnPtr &con);
 /*------------------------------------north
  * configuration------------------------------------*/
 void northConfigHandler(const handy::HttpConnPtr &con);
+void northConfigImportHandler(const handy::HttpConnPtr &con);
+void northConfigDeleteHandler(const handy::HttpConnPtr &con);
+
 #endif
