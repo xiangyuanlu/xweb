@@ -1,0 +1,3446 @@
+The system is: Linux - 3.10.0-327.el7.x86_64 - x86_64
+Compiling the C compiler identification source file "CMakeCCompilerId.c" succeeded.
+Compiler: /usr/bin/cc 
+Build flags: 
+Id flags:  
+
+The output was:
+0
+
+
+Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "a.out"
+
+The C compiler identification is GNU, found in "/home/cjc/cjc/test/grpc/CMakeFiles/3.14.2/CompilerIdC/a.out"
+
+Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+Compiler: /usr/bin/c++ 
+Build flags: 
+Id flags:  
+
+The output was:
+0
+
+
+Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "a.out"
+
+The CXX compiler identification is GNU, found in "/home/cjc/cjc/test/grpc/CMakeFiles/3.14.2/CompilerIdCXX/a.out"
+
+Determining if the C compiler works passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_aea2b/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_aea2b.dir/build.make CMakeFiles/cmTC_aea2b.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_aea2b.dir/testCCompiler.c.o
+/usr/bin/cc    -o CMakeFiles/cmTC_aea2b.dir/testCCompiler.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/testCCompiler.c
+Linking C executable cmTC_aea2b
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_aea2b.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_aea2b.dir/testCCompiler.c.o  -o cmTC_aea2b 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Detecting C compiler ABI info compiled with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_c7fa3/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_c7fa3.dir/build.make CMakeFiles/cmTC_c7fa3.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o
+/usr/bin/cc   -v -o CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o   -c /usr/local/share/cmake-3.14/Modules/CMakeCCompilerABI.c
+Using built-in specs.
+COLLECT_GCC=/usr/bin/cc
+Target: x86_64-redhat-linux
+Configured with: ../configure --prefix=/usr --mandir=/usr/share/man --infodir=/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-bootstrap --enable-shared --enable-threads=posix --enable-checking=release --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-linker-hash-style=gnu --enable-languages=c,c++,objc,obj-c++,java,fortran,ada,go,lto --enable-plugin --enable-initfini-array --disable-libgcj --with-isl=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/isl-install --with-cloog=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/cloog-install --enable-gnu-indirect-function --with-tune=generic --with-arch_32=x86-64 --build=x86_64-redhat-linux
+Thread model: posix
+gcc version 4.8.5 20150623 (Red Hat 4.8.5-4) (GCC) 
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=generic' '-march=x86-64'
+ /usr/libexec/gcc/x86_64-redhat-linux/4.8.5/cc1 -quiet -v /usr/local/share/cmake-3.14/Modules/CMakeCCompilerABI.c -quiet -dumpbase CMakeCCompilerABI.c -mtune=generic -march=x86-64 -auxbase-strip CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o -version -o /tmp/ccp2rMlF.s
+GNU C (GCC) version 4.8.5 20150623 (Red Hat 4.8.5-4) (x86_64-redhat-linux)
+	compiled by GNU C version 4.8.5 20150623 (Red Hat 4.8.5-4), GMP version 5.1.1, MPFR version 3.1.1, MPC version 1.0.1
+warning: GMP header version 5.1.1 differs from library version 6.0.0.
+GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+ignoring nonexistent directory "/usr/lib/gcc/x86_64-redhat-linux/4.8.5/include-fixed"
+ignoring nonexistent directory "/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../x86_64-redhat-linux/include"
+#include "..." search starts here:
+#include <...> search starts here:
+ /usr/lib/gcc/x86_64-redhat-linux/4.8.5/include
+ /usr/local/include
+ /usr/include
+End of search list.
+GNU C (GCC) version 4.8.5 20150623 (Red Hat 4.8.5-4) (x86_64-redhat-linux)
+	compiled by GNU C version 4.8.5 20150623 (Red Hat 4.8.5-4), GMP version 5.1.1, MPFR version 3.1.1, MPC version 1.0.1
+warning: GMP header version 5.1.1 differs from library version 6.0.0.
+GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+Compiler executable checksum: 9056de5093e628ed35cebee7490512f3
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=generic' '-march=x86-64'
+ as -v --64 -o CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o /tmp/ccp2rMlF.s
+GNU assembler version 2.23.52.0.1 (x86_64-redhat-linux) using BFD version version 2.23.52.0.1-55.el7 20130226
+COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/
+LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../:/lib/:/usr/lib/
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=generic' '-march=x86-64'
+Linking C executable cmTC_c7fa3
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_c7fa3.dir/link.txt --verbose=1
+/usr/bin/cc     -v -rdynamic CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o  -o cmTC_c7fa3 
+Using built-in specs.
+COLLECT_GCC=/usr/bin/cc
+COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/lto-wrapper
+Target: x86_64-redhat-linux
+Configured with: ../configure --prefix=/usr --mandir=/usr/share/man --infodir=/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-bootstrap --enable-shared --enable-threads=posix --enable-checking=release --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-linker-hash-style=gnu --enable-languages=c,c++,objc,obj-c++,java,fortran,ada,go,lto --enable-plugin --enable-initfini-array --disable-libgcj --with-isl=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/isl-install --with-cloog=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/cloog-install --enable-gnu-indirect-function --with-tune=generic --with-arch_32=x86-64 --build=x86_64-redhat-linux
+Thread model: posix
+gcc version 4.8.5 20150623 (Red Hat 4.8.5-4) (GCC) 
+COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/
+LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../:/lib/:/usr/lib/
+COLLECT_GCC_OPTIONS='-v' '-rdynamic' '-o' 'cmTC_c7fa3' '-mtune=generic' '-march=x86-64'
+ /usr/libexec/gcc/x86_64-redhat-linux/4.8.5/collect2 --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -export-dynamic -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_c7fa3 /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/4.8.5/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/4.8.5 -L/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../.. CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o -lgcc --as-needed -lgcc_s --no-as-needed -lc -lgcc --as-needed -lgcc_s --no-as-needed /usr/lib/gcc/x86_64-redhat-linux/4.8.5/crtend.o /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crtn.o
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Parsed C implicit include dir info from above output: rv=done
+  found start of include info
+  found start of implicit include info
+    add: [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/include]
+    add: [/usr/local/include]
+    add: [/usr/include]
+  end of search list found
+  collapse include dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/include] ==> [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/include]
+  collapse include dir [/usr/local/include] ==> [/usr/local/include]
+  collapse include dir [/usr/include] ==> [/usr/include]
+  implicit include dirs: [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/include;/usr/local/include;/usr/include]
+
+
+Parsed C implicit link information from above output:
+  link line regex: [^( *|.*[/\])(ld|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\]+-)?ld|collect2)[^/\]*( |$)]
+  ignore line: [Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp]
+  ignore line: []
+  ignore line: [Run Build Command(s):/usr/bin/gmake cmTC_c7fa3/fast ]
+  ignore line: [/usr/bin/gmake -f CMakeFiles/cmTC_c7fa3.dir/build.make CMakeFiles/cmTC_c7fa3.dir/build]
+  ignore line: [gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp']
+  ignore line: [Building C object CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o]
+  ignore line: [/usr/bin/cc   -v -o CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o   -c /usr/local/share/cmake-3.14/Modules/CMakeCCompilerABI.c]
+  ignore line: [Using built-in specs.]
+  ignore line: [COLLECT_GCC=/usr/bin/cc]
+  ignore line: [Target: x86_64-redhat-linux]
+  ignore line: [Configured with: ../configure --prefix=/usr --mandir=/usr/share/man --infodir=/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-bootstrap --enable-shared --enable-threads=posix --enable-checking=release --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-linker-hash-style=gnu --enable-languages=c,c++,objc,obj-c++,java,fortran,ada,go,lto --enable-plugin --enable-initfini-array --disable-libgcj --with-isl=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/isl-install --with-cloog=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/cloog-install --enable-gnu-indirect-function --with-tune=generic --with-arch_32=x86-64 --build=x86_64-redhat-linux]
+  ignore line: [Thread model: posix]
+  ignore line: [gcc version 4.8.5 20150623 (Red Hat 4.8.5-4) (GCC) ]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=generic' '-march=x86-64']
+  ignore line: [ /usr/libexec/gcc/x86_64-redhat-linux/4.8.5/cc1 -quiet -v /usr/local/share/cmake-3.14/Modules/CMakeCCompilerABI.c -quiet -dumpbase CMakeCCompilerABI.c -mtune=generic -march=x86-64 -auxbase-strip CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o -version -o /tmp/ccp2rMlF.s]
+  ignore line: [GNU C (GCC) version 4.8.5 20150623 (Red Hat 4.8.5-4) (x86_64-redhat-linux)]
+  ignore line: [	compiled by GNU C version 4.8.5 20150623 (Red Hat 4.8.5-4), GMP version 5.1.1, MPFR version 3.1.1, MPC version 1.0.1]
+  ignore line: [warning: GMP header version 5.1.1 differs from library version 6.0.0.]
+  ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+  ignore line: [ignoring nonexistent directory "/usr/lib/gcc/x86_64-redhat-linux/4.8.5/include-fixed"]
+  ignore line: [ignoring nonexistent directory "/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../x86_64-redhat-linux/include"]
+  ignore line: [#include "..." search starts here:]
+  ignore line: [#include <...> search starts here:]
+  ignore line: [ /usr/lib/gcc/x86_64-redhat-linux/4.8.5/include]
+  ignore line: [ /usr/local/include]
+  ignore line: [ /usr/include]
+  ignore line: [End of search list.]
+  ignore line: [GNU C (GCC) version 4.8.5 20150623 (Red Hat 4.8.5-4) (x86_64-redhat-linux)]
+  ignore line: [	compiled by GNU C version 4.8.5 20150623 (Red Hat 4.8.5-4), GMP version 5.1.1, MPFR version 3.1.1, MPC version 1.0.1]
+  ignore line: [warning: GMP header version 5.1.1 differs from library version 6.0.0.]
+  ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+  ignore line: [Compiler executable checksum: 9056de5093e628ed35cebee7490512f3]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=generic' '-march=x86-64']
+  ignore line: [ as -v --64 -o CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o /tmp/ccp2rMlF.s]
+  ignore line: [GNU assembler version 2.23.52.0.1 (x86_64-redhat-linux) using BFD version version 2.23.52.0.1-55.el7 20130226]
+  ignore line: [COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/]
+  ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../:/lib/:/usr/lib/]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o' '-c' '-mtune=generic' '-march=x86-64']
+  ignore line: [Linking C executable cmTC_c7fa3]
+  ignore line: [/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_c7fa3.dir/link.txt --verbose=1]
+  ignore line: [/usr/bin/cc     -v -rdynamic CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o  -o cmTC_c7fa3 ]
+  ignore line: [Using built-in specs.]
+  ignore line: [COLLECT_GCC=/usr/bin/cc]
+  ignore line: [COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/lto-wrapper]
+  ignore line: [Target: x86_64-redhat-linux]
+  ignore line: [Configured with: ../configure --prefix=/usr --mandir=/usr/share/man --infodir=/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-bootstrap --enable-shared --enable-threads=posix --enable-checking=release --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-linker-hash-style=gnu --enable-languages=c,c++,objc,obj-c++,java,fortran,ada,go,lto --enable-plugin --enable-initfini-array --disable-libgcj --with-isl=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/isl-install --with-cloog=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/cloog-install --enable-gnu-indirect-function --with-tune=generic --with-arch_32=x86-64 --build=x86_64-redhat-linux]
+  ignore line: [Thread model: posix]
+  ignore line: [gcc version 4.8.5 20150623 (Red Hat 4.8.5-4) (GCC) ]
+  ignore line: [COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/]
+  ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../:/lib/:/usr/lib/]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-rdynamic' '-o' 'cmTC_c7fa3' '-mtune=generic' '-march=x86-64']
+  link line: [ /usr/libexec/gcc/x86_64-redhat-linux/4.8.5/collect2 --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -export-dynamic -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_c7fa3 /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/4.8.5/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/4.8.5 -L/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../.. CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o -lgcc --as-needed -lgcc_s --no-as-needed -lc -lgcc --as-needed -lgcc_s --no-as-needed /usr/lib/gcc/x86_64-redhat-linux/4.8.5/crtend.o /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crtn.o]
+    arg [/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/collect2] ==> ignore
+    arg [--build-id] ==> ignore
+    arg [--no-add-needed] ==> ignore
+    arg [--eh-frame-hdr] ==> ignore
+    arg [--hash-style=gnu] ==> ignore
+    arg [-m] ==> ignore
+    arg [elf_x86_64] ==> ignore
+    arg [-export-dynamic] ==> ignore
+    arg [-dynamic-linker] ==> ignore
+    arg [/lib64/ld-linux-x86-64.so.2] ==> ignore
+    arg [-o] ==> ignore
+    arg [cmTC_c7fa3] ==> ignore
+    arg [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crt1.o] ==> ignore
+    arg [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crti.o] ==> ignore
+    arg [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/crtbegin.o] ==> ignore
+    arg [-L/usr/lib/gcc/x86_64-redhat-linux/4.8.5] ==> dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5]
+    arg [-L/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64] ==> dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64]
+    arg [-L/lib/../lib64] ==> dir [/lib/../lib64]
+    arg [-L/usr/lib/../lib64] ==> dir [/usr/lib/../lib64]
+    arg [-L/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../..] ==> dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../..]
+    arg [CMakeFiles/cmTC_c7fa3.dir/CMakeCCompilerABI.c.o] ==> ignore
+    arg [-lgcc] ==> lib [gcc]
+    arg [--as-needed] ==> ignore
+    arg [-lgcc_s] ==> lib [gcc_s]
+    arg [--no-as-needed] ==> ignore
+    arg [-lc] ==> lib [c]
+    arg [-lgcc] ==> lib [gcc]
+    arg [--as-needed] ==> ignore
+    arg [-lgcc_s] ==> lib [gcc_s]
+    arg [--no-as-needed] ==> ignore
+    arg [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/crtend.o] ==> ignore
+    arg [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crtn.o] ==> ignore
+  collapse library dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5] ==> [/usr/lib/gcc/x86_64-redhat-linux/4.8.5]
+  collapse library dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64] ==> [/usr/lib64]
+  collapse library dir [/lib/../lib64] ==> [/lib64]
+  collapse library dir [/usr/lib/../lib64] ==> [/usr/lib64]
+  collapse library dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../..] ==> [/usr/lib]
+  implicit libs: [gcc;gcc_s;c;gcc;gcc_s]
+  implicit dirs: [/usr/lib/gcc/x86_64-redhat-linux/4.8.5;/usr/lib64;/lib64;/usr/lib]
+  implicit fwks: []
+
+
+
+
+Detecting C [-std=c11] compiler features compiled with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_c07a0/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_c07a0.dir/build.make CMakeFiles/cmTC_c07a0.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_c07a0.dir/feature_tests.c.o
+/usr/bin/cc   -std=c11 -o CMakeFiles/cmTC_c07a0.dir/feature_tests.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/feature_tests.c
+Linking C executable cmTC_c07a0
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_c07a0.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_c07a0.dir/feature_tests.c.o  -o cmTC_c07a0 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+    Feature record: C_FEATURE:1c_function_prototypes
+    Feature record: C_FEATURE:1c_restrict
+    Feature record: C_FEATURE:1c_static_assert
+    Feature record: C_FEATURE:1c_variadic_macros
+
+
+Detecting C [-std=c99] compiler features compiled with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_92bd6/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_92bd6.dir/build.make CMakeFiles/cmTC_92bd6.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_92bd6.dir/feature_tests.c.o
+/usr/bin/cc   -std=c99 -o CMakeFiles/cmTC_92bd6.dir/feature_tests.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/feature_tests.c
+Linking C executable cmTC_92bd6
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_92bd6.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_92bd6.dir/feature_tests.c.o  -o cmTC_92bd6 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+    Feature record: C_FEATURE:1c_function_prototypes
+    Feature record: C_FEATURE:1c_restrict
+    Feature record: C_FEATURE:0c_static_assert
+    Feature record: C_FEATURE:1c_variadic_macros
+
+
+Detecting C [-std=c90] compiler features compiled with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_cda58/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_cda58.dir/build.make CMakeFiles/cmTC_cda58.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_cda58.dir/feature_tests.c.o
+/usr/bin/cc   -std=c90 -o CMakeFiles/cmTC_cda58.dir/feature_tests.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/feature_tests.c
+Linking C executable cmTC_cda58
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_cda58.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_cda58.dir/feature_tests.c.o  -o cmTC_cda58 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+    Feature record: C_FEATURE:1c_function_prototypes
+    Feature record: C_FEATURE:0c_restrict
+    Feature record: C_FEATURE:0c_static_assert
+    Feature record: C_FEATURE:0c_variadic_macros
+Determining if the CXX compiler works passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_1c10b/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_1c10b.dir/build.make CMakeFiles/cmTC_1c10b.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_1c10b.dir/testCXXCompiler.cxx.o
+/usr/bin/c++     -o CMakeFiles/cmTC_1c10b.dir/testCXXCompiler.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/testCXXCompiler.cxx
+Linking CXX executable cmTC_1c10b
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_1c10b.dir/link.txt --verbose=1
+/usr/bin/c++       -rdynamic CMakeFiles/cmTC_1c10b.dir/testCXXCompiler.cxx.o  -o cmTC_1c10b 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Detecting CXX compiler ABI info compiled with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_896e4/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_896e4.dir/build.make CMakeFiles/cmTC_896e4.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o
+/usr/bin/c++    -v -o CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o -c /usr/local/share/cmake-3.14/Modules/CMakeCXXCompilerABI.cpp
+Using built-in specs.
+COLLECT_GCC=/usr/bin/c++
+Target: x86_64-redhat-linux
+Configured with: ../configure --prefix=/usr --mandir=/usr/share/man --infodir=/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-bootstrap --enable-shared --enable-threads=posix --enable-checking=release --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-linker-hash-style=gnu --enable-languages=c,c++,objc,obj-c++,java,fortran,ada,go,lto --enable-plugin --enable-initfini-array --disable-libgcj --with-isl=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/isl-install --with-cloog=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/cloog-install --enable-gnu-indirect-function --with-tune=generic --with-arch_32=x86-64 --build=x86_64-redhat-linux
+Thread model: posix
+gcc version 4.8.5 20150623 (Red Hat 4.8.5-4) (GCC) 
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64'
+ /usr/libexec/gcc/x86_64-redhat-linux/4.8.5/cc1plus -quiet -v -D_GNU_SOURCE /usr/local/share/cmake-3.14/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpbase CMakeCXXCompilerABI.cpp -mtune=generic -march=x86-64 -auxbase-strip CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o -version -o /tmp/cc5I8ja6.s
+GNU C++ (GCC) version 4.8.5 20150623 (Red Hat 4.8.5-4) (x86_64-redhat-linux)
+	compiled by GNU C version 4.8.5 20150623 (Red Hat 4.8.5-4), GMP version 5.1.1, MPFR version 3.1.1, MPC version 1.0.1
+warning: GMP header version 5.1.1 differs from library version 6.0.0.
+GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+ignoring nonexistent directory "/usr/lib/gcc/x86_64-redhat-linux/4.8.5/include-fixed"
+ignoring nonexistent directory "/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../x86_64-redhat-linux/include"
+#include "..." search starts here:
+#include <...> search starts here:
+ /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../include/c++/4.8.5
+ /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../include/c++/4.8.5/x86_64-redhat-linux
+ /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../include/c++/4.8.5/backward
+ /usr/lib/gcc/x86_64-redhat-linux/4.8.5/include
+ /usr/local/include
+ /usr/include
+End of search list.
+GNU C++ (GCC) version 4.8.5 20150623 (Red Hat 4.8.5-4) (x86_64-redhat-linux)
+	compiled by GNU C version 4.8.5 20150623 (Red Hat 4.8.5-4), GMP version 5.1.1, MPFR version 3.1.1, MPC version 1.0.1
+warning: GMP header version 5.1.1 differs from library version 6.0.0.
+GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+Compiler executable checksum: a4a44e2bd63156b6bd9a024b7ddc7737
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64'
+ as -v --64 -o CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o /tmp/cc5I8ja6.s
+GNU assembler version 2.23.52.0.1 (x86_64-redhat-linux) using BFD version version 2.23.52.0.1-55.el7 20130226
+COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/
+LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../:/lib/:/usr/lib/
+COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64'
+Linking CXX executable cmTC_896e4
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_896e4.dir/link.txt --verbose=1
+/usr/bin/c++      -v -rdynamic CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o  -o cmTC_896e4 
+Using built-in specs.
+COLLECT_GCC=/usr/bin/c++
+COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/lto-wrapper
+Target: x86_64-redhat-linux
+Configured with: ../configure --prefix=/usr --mandir=/usr/share/man --infodir=/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-bootstrap --enable-shared --enable-threads=posix --enable-checking=release --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-linker-hash-style=gnu --enable-languages=c,c++,objc,obj-c++,java,fortran,ada,go,lto --enable-plugin --enable-initfini-array --disable-libgcj --with-isl=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/isl-install --with-cloog=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/cloog-install --enable-gnu-indirect-function --with-tune=generic --with-arch_32=x86-64 --build=x86_64-redhat-linux
+Thread model: posix
+gcc version 4.8.5 20150623 (Red Hat 4.8.5-4) (GCC) 
+COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/
+LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../:/lib/:/usr/lib/
+COLLECT_GCC_OPTIONS='-v' '-rdynamic' '-o' 'cmTC_896e4' '-shared-libgcc' '-mtune=generic' '-march=x86-64'
+ /usr/libexec/gcc/x86_64-redhat-linux/4.8.5/collect2 --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -export-dynamic -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_896e4 /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/4.8.5/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/4.8.5 -L/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../.. CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/4.8.5/crtend.o /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crtn.o
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Parsed CXX implicit include dir info from above output: rv=done
+  found start of include info
+  found start of implicit include info
+    add: [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../include/c++/4.8.5]
+    add: [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../include/c++/4.8.5/x86_64-redhat-linux]
+    add: [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../include/c++/4.8.5/backward]
+    add: [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/include]
+    add: [/usr/local/include]
+    add: [/usr/include]
+  end of search list found
+  collapse include dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../include/c++/4.8.5] ==> [/usr/include/c++/4.8.5]
+  collapse include dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../include/c++/4.8.5/x86_64-redhat-linux] ==> [/usr/include/c++/4.8.5/x86_64-redhat-linux]
+  collapse include dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../include/c++/4.8.5/backward] ==> [/usr/include/c++/4.8.5/backward]
+  collapse include dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/include] ==> [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/include]
+  collapse include dir [/usr/local/include] ==> [/usr/local/include]
+  collapse include dir [/usr/include] ==> [/usr/include]
+  implicit include dirs: [/usr/include/c++/4.8.5;/usr/include/c++/4.8.5/x86_64-redhat-linux;/usr/include/c++/4.8.5/backward;/usr/lib/gcc/x86_64-redhat-linux/4.8.5/include;/usr/local/include;/usr/include]
+
+
+Parsed CXX implicit link information from above output:
+  link line regex: [^( *|.*[/\])(ld|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\]+-)?ld|collect2)[^/\]*( |$)]
+  ignore line: [Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp]
+  ignore line: []
+  ignore line: [Run Build Command(s):/usr/bin/gmake cmTC_896e4/fast ]
+  ignore line: [/usr/bin/gmake -f CMakeFiles/cmTC_896e4.dir/build.make CMakeFiles/cmTC_896e4.dir/build]
+  ignore line: [gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp']
+  ignore line: [Building CXX object CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o]
+  ignore line: [/usr/bin/c++    -v -o CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o -c /usr/local/share/cmake-3.14/Modules/CMakeCXXCompilerABI.cpp]
+  ignore line: [Using built-in specs.]
+  ignore line: [COLLECT_GCC=/usr/bin/c++]
+  ignore line: [Target: x86_64-redhat-linux]
+  ignore line: [Configured with: ../configure --prefix=/usr --mandir=/usr/share/man --infodir=/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-bootstrap --enable-shared --enable-threads=posix --enable-checking=release --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-linker-hash-style=gnu --enable-languages=c,c++,objc,obj-c++,java,fortran,ada,go,lto --enable-plugin --enable-initfini-array --disable-libgcj --with-isl=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/isl-install --with-cloog=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/cloog-install --enable-gnu-indirect-function --with-tune=generic --with-arch_32=x86-64 --build=x86_64-redhat-linux]
+  ignore line: [Thread model: posix]
+  ignore line: [gcc version 4.8.5 20150623 (Red Hat 4.8.5-4) (GCC) ]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64']
+  ignore line: [ /usr/libexec/gcc/x86_64-redhat-linux/4.8.5/cc1plus -quiet -v -D_GNU_SOURCE /usr/local/share/cmake-3.14/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpbase CMakeCXXCompilerABI.cpp -mtune=generic -march=x86-64 -auxbase-strip CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o -version -o /tmp/cc5I8ja6.s]
+  ignore line: [GNU C++ (GCC) version 4.8.5 20150623 (Red Hat 4.8.5-4) (x86_64-redhat-linux)]
+  ignore line: [	compiled by GNU C version 4.8.5 20150623 (Red Hat 4.8.5-4), GMP version 5.1.1, MPFR version 3.1.1, MPC version 1.0.1]
+  ignore line: [warning: GMP header version 5.1.1 differs from library version 6.0.0.]
+  ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+  ignore line: [ignoring nonexistent directory "/usr/lib/gcc/x86_64-redhat-linux/4.8.5/include-fixed"]
+  ignore line: [ignoring nonexistent directory "/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../x86_64-redhat-linux/include"]
+  ignore line: [#include "..." search starts here:]
+  ignore line: [#include <...> search starts here:]
+  ignore line: [ /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../include/c++/4.8.5]
+  ignore line: [ /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../include/c++/4.8.5/x86_64-redhat-linux]
+  ignore line: [ /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../include/c++/4.8.5/backward]
+  ignore line: [ /usr/lib/gcc/x86_64-redhat-linux/4.8.5/include]
+  ignore line: [ /usr/local/include]
+  ignore line: [ /usr/include]
+  ignore line: [End of search list.]
+  ignore line: [GNU C++ (GCC) version 4.8.5 20150623 (Red Hat 4.8.5-4) (x86_64-redhat-linux)]
+  ignore line: [	compiled by GNU C version 4.8.5 20150623 (Red Hat 4.8.5-4), GMP version 5.1.1, MPFR version 3.1.1, MPC version 1.0.1]
+  ignore line: [warning: GMP header version 5.1.1 differs from library version 6.0.0.]
+  ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+  ignore line: [Compiler executable checksum: a4a44e2bd63156b6bd9a024b7ddc7737]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64']
+  ignore line: [ as -v --64 -o CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o /tmp/cc5I8ja6.s]
+  ignore line: [GNU assembler version 2.23.52.0.1 (x86_64-redhat-linux) using BFD version version 2.23.52.0.1-55.el7 20130226]
+  ignore line: [COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/]
+  ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../:/lib/:/usr/lib/]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64']
+  ignore line: [Linking CXX executable cmTC_896e4]
+  ignore line: [/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_896e4.dir/link.txt --verbose=1]
+  ignore line: [/usr/bin/c++      -v -rdynamic CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o  -o cmTC_896e4 ]
+  ignore line: [Using built-in specs.]
+  ignore line: [COLLECT_GCC=/usr/bin/c++]
+  ignore line: [COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/lto-wrapper]
+  ignore line: [Target: x86_64-redhat-linux]
+  ignore line: [Configured with: ../configure --prefix=/usr --mandir=/usr/share/man --infodir=/usr/share/info --with-bugurl=http://bugzilla.redhat.com/bugzilla --enable-bootstrap --enable-shared --enable-threads=posix --enable-checking=release --with-system-zlib --enable-__cxa_atexit --disable-libunwind-exceptions --enable-gnu-unique-object --enable-linker-build-id --with-linker-hash-style=gnu --enable-languages=c,c++,objc,obj-c++,java,fortran,ada,go,lto --enable-plugin --enable-initfini-array --disable-libgcj --with-isl=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/isl-install --with-cloog=/builddir/build/BUILD/gcc-4.8.5-20150702/obj-x86_64-redhat-linux/cloog-install --enable-gnu-indirect-function --with-tune=generic --with-arch_32=x86-64 --build=x86_64-redhat-linux]
+  ignore line: [Thread model: posix]
+  ignore line: [gcc version 4.8.5 20150623 (Red Hat 4.8.5-4) (GCC) ]
+  ignore line: [COMPILER_PATH=/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/:/usr/libexec/gcc/x86_64-redhat-linux/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/]
+  ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/4.8.5/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/:/lib/../lib64/:/usr/lib/../lib64/:/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../:/lib/:/usr/lib/]
+  ignore line: [COLLECT_GCC_OPTIONS='-v' '-rdynamic' '-o' 'cmTC_896e4' '-shared-libgcc' '-mtune=generic' '-march=x86-64']
+  link line: [ /usr/libexec/gcc/x86_64-redhat-linux/4.8.5/collect2 --build-id --no-add-needed --eh-frame-hdr --hash-style=gnu -m elf_x86_64 -export-dynamic -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o cmTC_896e4 /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crti.o /usr/lib/gcc/x86_64-redhat-linux/4.8.5/crtbegin.o -L/usr/lib/gcc/x86_64-redhat-linux/4.8.5 -L/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../.. CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-redhat-linux/4.8.5/crtend.o /usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crtn.o]
+    arg [/usr/libexec/gcc/x86_64-redhat-linux/4.8.5/collect2] ==> ignore
+    arg [--build-id] ==> ignore
+    arg [--no-add-needed] ==> ignore
+    arg [--eh-frame-hdr] ==> ignore
+    arg [--hash-style=gnu] ==> ignore
+    arg [-m] ==> ignore
+    arg [elf_x86_64] ==> ignore
+    arg [-export-dynamic] ==> ignore
+    arg [-dynamic-linker] ==> ignore
+    arg [/lib64/ld-linux-x86-64.so.2] ==> ignore
+    arg [-o] ==> ignore
+    arg [cmTC_896e4] ==> ignore
+    arg [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crt1.o] ==> ignore
+    arg [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crti.o] ==> ignore
+    arg [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/crtbegin.o] ==> ignore
+    arg [-L/usr/lib/gcc/x86_64-redhat-linux/4.8.5] ==> dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5]
+    arg [-L/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64] ==> dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64]
+    arg [-L/lib/../lib64] ==> dir [/lib/../lib64]
+    arg [-L/usr/lib/../lib64] ==> dir [/usr/lib/../lib64]
+    arg [-L/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../..] ==> dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../..]
+    arg [CMakeFiles/cmTC_896e4.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
+    arg [-lstdc++] ==> lib [stdc++]
+    arg [-lm] ==> lib [m]
+    arg [-lgcc_s] ==> lib [gcc_s]
+    arg [-lgcc] ==> lib [gcc]
+    arg [-lc] ==> lib [c]
+    arg [-lgcc_s] ==> lib [gcc_s]
+    arg [-lgcc] ==> lib [gcc]
+    arg [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/crtend.o] ==> ignore
+    arg [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64/crtn.o] ==> ignore
+  collapse library dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5] ==> [/usr/lib/gcc/x86_64-redhat-linux/4.8.5]
+  collapse library dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../../../lib64] ==> [/usr/lib64]
+  collapse library dir [/lib/../lib64] ==> [/lib64]
+  collapse library dir [/usr/lib/../lib64] ==> [/usr/lib64]
+  collapse library dir [/usr/lib/gcc/x86_64-redhat-linux/4.8.5/../../..] ==> [/usr/lib]
+  implicit libs: [stdc++;m;gcc_s;gcc;c;gcc_s;gcc]
+  implicit dirs: [/usr/lib/gcc/x86_64-redhat-linux/4.8.5;/usr/lib64;/lib64;/usr/lib]
+  implicit fwks: []
+
+
+
+
+Detecting CXX [-std=c++1y] compiler features compiled with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_89779/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_89779.dir/build.make CMakeFiles/cmTC_89779.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_89779.dir/feature_tests.cxx.o
+/usr/bin/c++    -std=c++1y -o CMakeFiles/cmTC_89779.dir/feature_tests.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/feature_tests.cxx
+Linking CXX executable cmTC_89779
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_89779.dir/link.txt --verbose=1
+/usr/bin/c++       -rdynamic CMakeFiles/cmTC_89779.dir/feature_tests.cxx.o  -o cmTC_89779 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+    Feature record: CXX_FEATURE:0cxx_aggregate_default_initializers
+    Feature record: CXX_FEATURE:1cxx_alias_templates
+    Feature record: CXX_FEATURE:1cxx_alignas
+    Feature record: CXX_FEATURE:1cxx_alignof
+    Feature record: CXX_FEATURE:1cxx_attributes
+    Feature record: CXX_FEATURE:0cxx_attribute_deprecated
+    Feature record: CXX_FEATURE:1cxx_auto_type
+    Feature record: CXX_FEATURE:0cxx_binary_literals
+    Feature record: CXX_FEATURE:1cxx_constexpr
+    Feature record: CXX_FEATURE:0cxx_contextual_conversions
+    Feature record: CXX_FEATURE:1cxx_decltype
+    Feature record: CXX_FEATURE:0cxx_decltype_auto
+    Feature record: CXX_FEATURE:1cxx_decltype_incomplete_return_types
+    Feature record: CXX_FEATURE:1cxx_default_function_template_args
+    Feature record: CXX_FEATURE:1cxx_defaulted_functions
+    Feature record: CXX_FEATURE:1cxx_defaulted_move_initializers
+    Feature record: CXX_FEATURE:1cxx_delegating_constructors
+    Feature record: CXX_FEATURE:1cxx_deleted_functions
+    Feature record: CXX_FEATURE:0cxx_digit_separators
+    Feature record: CXX_FEATURE:1cxx_enum_forward_declarations
+    Feature record: CXX_FEATURE:1cxx_explicit_conversions
+    Feature record: CXX_FEATURE:1cxx_extended_friend_declarations
+    Feature record: CXX_FEATURE:1cxx_extern_templates
+    Feature record: CXX_FEATURE:1cxx_final
+    Feature record: CXX_FEATURE:1cxx_func_identifier
+    Feature record: CXX_FEATURE:1cxx_generalized_initializers
+    Feature record: CXX_FEATURE:0cxx_generic_lambdas
+    Feature record: CXX_FEATURE:1cxx_inheriting_constructors
+    Feature record: CXX_FEATURE:1cxx_inline_namespaces
+    Feature record: CXX_FEATURE:1cxx_lambdas
+    Feature record: CXX_FEATURE:0cxx_lambda_init_captures
+    Feature record: CXX_FEATURE:1cxx_local_type_template_args
+    Feature record: CXX_FEATURE:1cxx_long_long_type
+    Feature record: CXX_FEATURE:1cxx_noexcept
+    Feature record: CXX_FEATURE:1cxx_nonstatic_member_init
+    Feature record: CXX_FEATURE:1cxx_nullptr
+    Feature record: CXX_FEATURE:1cxx_override
+    Feature record: CXX_FEATURE:1cxx_range_for
+    Feature record: CXX_FEATURE:1cxx_raw_string_literals
+    Feature record: CXX_FEATURE:1cxx_reference_qualified_functions
+    Feature record: CXX_FEATURE:0cxx_relaxed_constexpr
+    Feature record: CXX_FEATURE:0cxx_return_type_deduction
+    Feature record: CXX_FEATURE:1cxx_right_angle_brackets
+    Feature record: CXX_FEATURE:1cxx_rvalue_references
+    Feature record: CXX_FEATURE:1cxx_sizeof_member
+    Feature record: CXX_FEATURE:1cxx_static_assert
+    Feature record: CXX_FEATURE:1cxx_strong_enums
+    Feature record: CXX_FEATURE:1cxx_template_template_parameters
+    Feature record: CXX_FEATURE:1cxx_thread_local
+    Feature record: CXX_FEATURE:1cxx_trailing_return_types
+    Feature record: CXX_FEATURE:1cxx_unicode_literals
+    Feature record: CXX_FEATURE:1cxx_uniform_initialization
+    Feature record: CXX_FEATURE:1cxx_unrestricted_unions
+    Feature record: CXX_FEATURE:1cxx_user_literals
+    Feature record: CXX_FEATURE:0cxx_variable_templates
+    Feature record: CXX_FEATURE:1cxx_variadic_macros
+    Feature record: CXX_FEATURE:1cxx_variadic_templates
+
+
+Detecting CXX [-std=c++11] compiler features compiled with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_c6166/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_c6166.dir/build.make CMakeFiles/cmTC_c6166.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_c6166.dir/feature_tests.cxx.o
+/usr/bin/c++    -std=c++11 -o CMakeFiles/cmTC_c6166.dir/feature_tests.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/feature_tests.cxx
+Linking CXX executable cmTC_c6166
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_c6166.dir/link.txt --verbose=1
+/usr/bin/c++       -rdynamic CMakeFiles/cmTC_c6166.dir/feature_tests.cxx.o  -o cmTC_c6166 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+    Feature record: CXX_FEATURE:0cxx_aggregate_default_initializers
+    Feature record: CXX_FEATURE:1cxx_alias_templates
+    Feature record: CXX_FEATURE:1cxx_alignas
+    Feature record: CXX_FEATURE:1cxx_alignof
+    Feature record: CXX_FEATURE:1cxx_attributes
+    Feature record: CXX_FEATURE:0cxx_attribute_deprecated
+    Feature record: CXX_FEATURE:1cxx_auto_type
+    Feature record: CXX_FEATURE:0cxx_binary_literals
+    Feature record: CXX_FEATURE:1cxx_constexpr
+    Feature record: CXX_FEATURE:0cxx_contextual_conversions
+    Feature record: CXX_FEATURE:1cxx_decltype
+    Feature record: CXX_FEATURE:0cxx_decltype_auto
+    Feature record: CXX_FEATURE:1cxx_decltype_incomplete_return_types
+    Feature record: CXX_FEATURE:1cxx_default_function_template_args
+    Feature record: CXX_FEATURE:1cxx_defaulted_functions
+    Feature record: CXX_FEATURE:1cxx_defaulted_move_initializers
+    Feature record: CXX_FEATURE:1cxx_delegating_constructors
+    Feature record: CXX_FEATURE:1cxx_deleted_functions
+    Feature record: CXX_FEATURE:0cxx_digit_separators
+    Feature record: CXX_FEATURE:1cxx_enum_forward_declarations
+    Feature record: CXX_FEATURE:1cxx_explicit_conversions
+    Feature record: CXX_FEATURE:1cxx_extended_friend_declarations
+    Feature record: CXX_FEATURE:1cxx_extern_templates
+    Feature record: CXX_FEATURE:1cxx_final
+    Feature record: CXX_FEATURE:1cxx_func_identifier
+    Feature record: CXX_FEATURE:1cxx_generalized_initializers
+    Feature record: CXX_FEATURE:0cxx_generic_lambdas
+    Feature record: CXX_FEATURE:1cxx_inheriting_constructors
+    Feature record: CXX_FEATURE:1cxx_inline_namespaces
+    Feature record: CXX_FEATURE:1cxx_lambdas
+    Feature record: CXX_FEATURE:0cxx_lambda_init_captures
+    Feature record: CXX_FEATURE:1cxx_local_type_template_args
+    Feature record: CXX_FEATURE:1cxx_long_long_type
+    Feature record: CXX_FEATURE:1cxx_noexcept
+    Feature record: CXX_FEATURE:1cxx_nonstatic_member_init
+    Feature record: CXX_FEATURE:1cxx_nullptr
+    Feature record: CXX_FEATURE:1cxx_override
+    Feature record: CXX_FEATURE:1cxx_range_for
+    Feature record: CXX_FEATURE:1cxx_raw_string_literals
+    Feature record: CXX_FEATURE:1cxx_reference_qualified_functions
+    Feature record: CXX_FEATURE:0cxx_relaxed_constexpr
+    Feature record: CXX_FEATURE:0cxx_return_type_deduction
+    Feature record: CXX_FEATURE:1cxx_right_angle_brackets
+    Feature record: CXX_FEATURE:1cxx_rvalue_references
+    Feature record: CXX_FEATURE:1cxx_sizeof_member
+    Feature record: CXX_FEATURE:1cxx_static_assert
+    Feature record: CXX_FEATURE:1cxx_strong_enums
+    Feature record: CXX_FEATURE:1cxx_template_template_parameters
+    Feature record: CXX_FEATURE:1cxx_thread_local
+    Feature record: CXX_FEATURE:1cxx_trailing_return_types
+    Feature record: CXX_FEATURE:1cxx_unicode_literals
+    Feature record: CXX_FEATURE:1cxx_uniform_initialization
+    Feature record: CXX_FEATURE:1cxx_unrestricted_unions
+    Feature record: CXX_FEATURE:1cxx_user_literals
+    Feature record: CXX_FEATURE:0cxx_variable_templates
+    Feature record: CXX_FEATURE:1cxx_variadic_macros
+    Feature record: CXX_FEATURE:1cxx_variadic_templates
+
+
+Detecting CXX [-std=c++98] compiler features compiled with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_021da/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_021da.dir/build.make CMakeFiles/cmTC_021da.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_021da.dir/feature_tests.cxx.o
+/usr/bin/c++    -std=c++98 -o CMakeFiles/cmTC_021da.dir/feature_tests.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/feature_tests.cxx
+Linking CXX executable cmTC_021da
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_021da.dir/link.txt --verbose=1
+/usr/bin/c++       -rdynamic CMakeFiles/cmTC_021da.dir/feature_tests.cxx.o  -o cmTC_021da 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+    Feature record: CXX_FEATURE:0cxx_aggregate_default_initializers
+    Feature record: CXX_FEATURE:0cxx_alias_templates
+    Feature record: CXX_FEATURE:0cxx_alignas
+    Feature record: CXX_FEATURE:0cxx_alignof
+    Feature record: CXX_FEATURE:0cxx_attributes
+    Feature record: CXX_FEATURE:0cxx_attribute_deprecated
+    Feature record: CXX_FEATURE:0cxx_auto_type
+    Feature record: CXX_FEATURE:0cxx_binary_literals
+    Feature record: CXX_FEATURE:0cxx_constexpr
+    Feature record: CXX_FEATURE:0cxx_contextual_conversions
+    Feature record: CXX_FEATURE:0cxx_decltype
+    Feature record: CXX_FEATURE:0cxx_decltype_auto
+    Feature record: CXX_FEATURE:0cxx_decltype_incomplete_return_types
+    Feature record: CXX_FEATURE:0cxx_default_function_template_args
+    Feature record: CXX_FEATURE:0cxx_defaulted_functions
+    Feature record: CXX_FEATURE:0cxx_defaulted_move_initializers
+    Feature record: CXX_FEATURE:0cxx_delegating_constructors
+    Feature record: CXX_FEATURE:0cxx_deleted_functions
+    Feature record: CXX_FEATURE:0cxx_digit_separators
+    Feature record: CXX_FEATURE:0cxx_enum_forward_declarations
+    Feature record: CXX_FEATURE:0cxx_explicit_conversions
+    Feature record: CXX_FEATURE:0cxx_extended_friend_declarations
+    Feature record: CXX_FEATURE:0cxx_extern_templates
+    Feature record: CXX_FEATURE:0cxx_final
+    Feature record: CXX_FEATURE:0cxx_func_identifier
+    Feature record: CXX_FEATURE:0cxx_generalized_initializers
+    Feature record: CXX_FEATURE:0cxx_generic_lambdas
+    Feature record: CXX_FEATURE:0cxx_inheriting_constructors
+    Feature record: CXX_FEATURE:0cxx_inline_namespaces
+    Feature record: CXX_FEATURE:0cxx_lambdas
+    Feature record: CXX_FEATURE:0cxx_lambda_init_captures
+    Feature record: CXX_FEATURE:0cxx_local_type_template_args
+    Feature record: CXX_FEATURE:0cxx_long_long_type
+    Feature record: CXX_FEATURE:0cxx_noexcept
+    Feature record: CXX_FEATURE:0cxx_nonstatic_member_init
+    Feature record: CXX_FEATURE:0cxx_nullptr
+    Feature record: CXX_FEATURE:0cxx_override
+    Feature record: CXX_FEATURE:0cxx_range_for
+    Feature record: CXX_FEATURE:0cxx_raw_string_literals
+    Feature record: CXX_FEATURE:0cxx_reference_qualified_functions
+    Feature record: CXX_FEATURE:0cxx_relaxed_constexpr
+    Feature record: CXX_FEATURE:0cxx_return_type_deduction
+    Feature record: CXX_FEATURE:0cxx_right_angle_brackets
+    Feature record: CXX_FEATURE:0cxx_rvalue_references
+    Feature record: CXX_FEATURE:0cxx_sizeof_member
+    Feature record: CXX_FEATURE:0cxx_static_assert
+    Feature record: CXX_FEATURE:0cxx_strong_enums
+    Feature record: CXX_FEATURE:1cxx_template_template_parameters
+    Feature record: CXX_FEATURE:0cxx_thread_local
+    Feature record: CXX_FEATURE:0cxx_trailing_return_types
+    Feature record: CXX_FEATURE:0cxx_unicode_literals
+    Feature record: CXX_FEATURE:0cxx_uniform_initialization
+    Feature record: CXX_FEATURE:0cxx_unrestricted_unions
+    Feature record: CXX_FEATURE:0cxx_user_literals
+    Feature record: CXX_FEATURE:0cxx_variable_templates
+    Feature record: CXX_FEATURE:0cxx_variadic_macros
+    Feature record: CXX_FEATURE:0cxx_variadic_templates
+Determining if the include file sys/types.h exists passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_7de5f/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_7de5f.dir/build.make CMakeFiles/cmTC_7de5f.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_7de5f.dir/CheckIncludeFile.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_7de5f.dir/CheckIncludeFile.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckIncludeFile.c
+Linking C executable cmTC_7de5f
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7de5f.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_7de5f.dir/CheckIncludeFile.c.o  -o cmTC_7de5f 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if the include file stdint.h exists passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_0412f/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_0412f.dir/build.make CMakeFiles/cmTC_0412f.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_0412f.dir/CheckIncludeFile.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_0412f.dir/CheckIncludeFile.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckIncludeFile.c
+Linking C executable cmTC_0412f
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_0412f.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_0412f.dir/CheckIncludeFile.c.o  -o cmTC_0412f 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if the include file stddef.h exists passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_e5e39/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_e5e39.dir/build.make CMakeFiles/cmTC_e5e39.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_e5e39.dir/CheckIncludeFile.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_e5e39.dir/CheckIncludeFile.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckIncludeFile.c
+Linking C executable cmTC_e5e39
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_e5e39.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_e5e39.dir/CheckIncludeFile.c.o  -o cmTC_e5e39 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining size of off64_t passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_e7780/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_e7780.dir/build.make CMakeFiles/cmTC_e7780.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_e7780.dir/OFF64_T.c.o
+/usr/bin/cc -DHAVE_STDDEF_H -DHAVE_STDINT_H -DHAVE_SYS_TYPES_H -D_LARGEFILE64_SOURCE=1  -fPIE   -o CMakeFiles/cmTC_e7780.dir/OFF64_T.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckTypeSize/OFF64_T.c
+Linking C executable cmTC_e7780
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_e7780.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_e7780.dir/OFF64_T.c.o  -o cmTC_e7780 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if the function fseeko exists passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_b3962/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_b3962.dir/build.make CMakeFiles/cmTC_b3962.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_b3962.dir/CheckFunctionExists.c.o
+/usr/bin/cc   -DCHECK_FUNCTION_EXISTS=fseeko -fPIE   -o CMakeFiles/cmTC_b3962.dir/CheckFunctionExists.c.o   -c /usr/local/share/cmake-3.14/Modules/CheckFunctionExists.c
+Linking C executable cmTC_b3962
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_b3962.dir/link.txt --verbose=1
+/usr/bin/cc  -DCHECK_FUNCTION_EXISTS=fseeko    -rdynamic CMakeFiles/cmTC_b3962.dir/CheckFunctionExists.c.o  -o cmTC_b3962 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if the include file unistd.h exists passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_92ab6/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_92ab6.dir/build.make CMakeFiles/cmTC_92ab6.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_92ab6.dir/CheckIncludeFile.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_92ab6.dir/CheckIncludeFile.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckIncludeFile.c
+Linking C executable cmTC_92ab6
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_92ab6.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_92ab6.dir/CheckIncludeFile.c.o  -o cmTC_92ab6 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if the function gethostbyname exists in the nsl passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_657b9/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_657b9.dir/build.make CMakeFiles/cmTC_657b9.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_657b9.dir/CheckFunctionExists.c.o
+/usr/bin/cc   -DCHECK_FUNCTION_EXISTS=gethostbyname -fPIE   -o CMakeFiles/cmTC_657b9.dir/CheckFunctionExists.c.o   -c /usr/local/share/cmake-3.14/Modules/CheckFunctionExists.c
+Linking C executable cmTC_657b9
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_657b9.dir/link.txt --verbose=1
+/usr/bin/cc  -DCHECK_FUNCTION_EXISTS=gethostbyname    -rdynamic CMakeFiles/cmTC_657b9.dir/CheckFunctionExists.c.o  -o cmTC_657b9 -lnsl 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if the function clock_gettime exists in the rt passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_f41ab/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_f41ab.dir/build.make CMakeFiles/cmTC_f41ab.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_f41ab.dir/CheckFunctionExists.c.o
+/usr/bin/cc   -DCHECK_FUNCTION_EXISTS=clock_gettime -fPIE   -o CMakeFiles/cmTC_f41ab.dir/CheckFunctionExists.c.o   -c /usr/local/share/cmake-3.14/Modules/CheckFunctionExists.c
+Linking C executable cmTC_f41ab
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_f41ab.dir/link.txt --verbose=1
+/usr/bin/cc  -DCHECK_FUNCTION_EXISTS=clock_gettime    -rdynamic CMakeFiles/cmTC_f41ab.dir/CheckFunctionExists.c.o  -o cmTC_f41ab -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files sys/socket.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_09e21/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_09e21.dir/build.make CMakeFiles/cmTC_09e21.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_09e21.dir/HAVE_SYS_SOCKET_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_09e21.dir/HAVE_SYS_SOCKET_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_SYS_SOCKET_H.c
+Linking C executable cmTC_09e21
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_09e21.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_09e21.dir/HAVE_SYS_SOCKET_H.c.o  -o cmTC_09e21 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files arpa/inet.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_fb322/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_fb322.dir/build.make CMakeFiles/cmTC_fb322.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_fb322.dir/HAVE_ARPA_INET_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_fb322.dir/HAVE_ARPA_INET_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_ARPA_INET_H.c
+Linking C executable cmTC_fb322
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_fb322.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_fb322.dir/HAVE_ARPA_INET_H.c.o  -o cmTC_fb322 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files arpa/nameser_compat.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_c6815/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_c6815.dir/build.make CMakeFiles/cmTC_c6815.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_c6815.dir/HAVE_ARPA_NAMESER_COMPAT_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_c6815.dir/HAVE_ARPA_NAMESER_COMPAT_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_ARPA_NAMESER_COMPAT_H.c
+Linking C executable cmTC_c6815
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_c6815.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_c6815.dir/HAVE_ARPA_NAMESER_COMPAT_H.c.o  -o cmTC_c6815 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files arpa/nameser.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_b1b47/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_b1b47.dir/build.make CMakeFiles/cmTC_b1b47.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_b1b47.dir/HAVE_ARPA_NAMESER_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_b1b47.dir/HAVE_ARPA_NAMESER_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_ARPA_NAMESER_H.c
+Linking C executable cmTC_b1b47
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_b1b47.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_b1b47.dir/HAVE_ARPA_NAMESER_H.c.o  -o cmTC_b1b47 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files assert.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_14483/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_14483.dir/build.make CMakeFiles/cmTC_14483.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_14483.dir/HAVE_ASSERT_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_14483.dir/HAVE_ASSERT_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_ASSERT_H.c
+Linking C executable cmTC_14483
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_14483.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_14483.dir/HAVE_ASSERT_H.c.o  -o cmTC_14483 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files errno.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_7fd93/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_7fd93.dir/build.make CMakeFiles/cmTC_7fd93.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_7fd93.dir/HAVE_ERRNO_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_7fd93.dir/HAVE_ERRNO_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_ERRNO_H.c
+Linking C executable cmTC_7fd93
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7fd93.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_7fd93.dir/HAVE_ERRNO_H.c.o  -o cmTC_7fd93 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files fcntl.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_2b35c/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_2b35c.dir/build.make CMakeFiles/cmTC_2b35c.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_2b35c.dir/HAVE_FCNTL_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_2b35c.dir/HAVE_FCNTL_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_FCNTL_H.c
+Linking C executable cmTC_2b35c
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_2b35c.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_2b35c.dir/HAVE_FCNTL_H.c.o  -o cmTC_2b35c 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files inttypes.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_0954c/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_0954c.dir/build.make CMakeFiles/cmTC_0954c.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_0954c.dir/HAVE_INTTYPES_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_0954c.dir/HAVE_INTTYPES_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_INTTYPES_H.c
+Linking C executable cmTC_0954c
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_0954c.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_0954c.dir/HAVE_INTTYPES_H.c.o  -o cmTC_0954c 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files limits.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_45b6f/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_45b6f.dir/build.make CMakeFiles/cmTC_45b6f.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_45b6f.dir/HAVE_LIMITS_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_45b6f.dir/HAVE_LIMITS_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_LIMITS_H.c
+Linking C executable cmTC_45b6f
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_45b6f.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_45b6f.dir/HAVE_LIMITS_H.c.o  -o cmTC_45b6f 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files malloc.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_62a45/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_62a45.dir/build.make CMakeFiles/cmTC_62a45.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_62a45.dir/HAVE_MALLOC_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_62a45.dir/HAVE_MALLOC_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_MALLOC_H.c
+Linking C executable cmTC_62a45
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_62a45.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_62a45.dir/HAVE_MALLOC_H.c.o  -o cmTC_62a45 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files memory.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_f916d/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_f916d.dir/build.make CMakeFiles/cmTC_f916d.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_f916d.dir/HAVE_MEMORY_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_f916d.dir/HAVE_MEMORY_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_MEMORY_H.c
+Linking C executable cmTC_f916d
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_f916d.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_f916d.dir/HAVE_MEMORY_H.c.o  -o cmTC_f916d 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files netdb.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_f7414/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_f7414.dir/build.make CMakeFiles/cmTC_f7414.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_f7414.dir/HAVE_NETDB_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_f7414.dir/HAVE_NETDB_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_NETDB_H.c
+Linking C executable cmTC_f7414
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_f7414.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_f7414.dir/HAVE_NETDB_H.c.o  -o cmTC_f7414 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files netinet/in.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_b79b5/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_b79b5.dir/build.make CMakeFiles/cmTC_b79b5.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_b79b5.dir/HAVE_NETINET_IN_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_b79b5.dir/HAVE_NETINET_IN_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_NETINET_IN_H.c
+Linking C executable cmTC_b79b5
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_b79b5.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_b79b5.dir/HAVE_NETINET_IN_H.c.o  -o cmTC_b79b5 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files netinet/tcp.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_4e878/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_4e878.dir/build.make CMakeFiles/cmTC_4e878.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_4e878.dir/HAVE_NETINET_TCP_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_4e878.dir/HAVE_NETINET_TCP_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_NETINET_TCP_H.c
+Linking C executable cmTC_4e878
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_4e878.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_4e878.dir/HAVE_NETINET_TCP_H.c.o  -o cmTC_4e878 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files net/if.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_5fd74/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_5fd74.dir/build.make CMakeFiles/cmTC_5fd74.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_5fd74.dir/HAVE_NET_IF_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_5fd74.dir/HAVE_NET_IF_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_NET_IF_H.c
+Linking C executable cmTC_5fd74
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_5fd74.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_5fd74.dir/HAVE_NET_IF_H.c.o  -o cmTC_5fd74 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files signal.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_876b3/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_876b3.dir/build.make CMakeFiles/cmTC_876b3.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_876b3.dir/HAVE_SIGNAL_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_876b3.dir/HAVE_SIGNAL_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_SIGNAL_H.c
+Linking C executable cmTC_876b3
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_876b3.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_876b3.dir/HAVE_SIGNAL_H.c.o  -o cmTC_876b3 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files stdbool.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_12527/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_12527.dir/build.make CMakeFiles/cmTC_12527.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_12527.dir/HAVE_STDBOOL_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_12527.dir/HAVE_STDBOOL_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_STDBOOL_H.c
+Linking C executable cmTC_12527
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_12527.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_12527.dir/HAVE_STDBOOL_H.c.o  -o cmTC_12527 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files stdlib.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_e98d3/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_e98d3.dir/build.make CMakeFiles/cmTC_e98d3.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_e98d3.dir/HAVE_STDLIB_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_e98d3.dir/HAVE_STDLIB_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_STDLIB_H.c
+Linking C executable cmTC_e98d3
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_e98d3.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_e98d3.dir/HAVE_STDLIB_H.c.o  -o cmTC_e98d3 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files strings.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_48fd5/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_48fd5.dir/build.make CMakeFiles/cmTC_48fd5.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_48fd5.dir/HAVE_STRINGS_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_48fd5.dir/HAVE_STRINGS_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_STRINGS_H.c
+Linking C executable cmTC_48fd5
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_48fd5.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_48fd5.dir/HAVE_STRINGS_H.c.o  -o cmTC_48fd5 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files string.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_2ca78/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_2ca78.dir/build.make CMakeFiles/cmTC_2ca78.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_2ca78.dir/HAVE_STRING_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_2ca78.dir/HAVE_STRING_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_STRING_H.c
+Linking C executable cmTC_2ca78
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_2ca78.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_2ca78.dir/HAVE_STRING_H.c.o  -o cmTC_2ca78 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files sys/ioctl.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_f8913/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_f8913.dir/build.make CMakeFiles/cmTC_f8913.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_f8913.dir/HAVE_SYS_IOCTL_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_f8913.dir/HAVE_SYS_IOCTL_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_SYS_IOCTL_H.c
+Linking C executable cmTC_f8913
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_f8913.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_f8913.dir/HAVE_SYS_IOCTL_H.c.o  -o cmTC_f8913 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files sys/param.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_86dff/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_86dff.dir/build.make CMakeFiles/cmTC_86dff.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_86dff.dir/HAVE_SYS_PARAM_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_86dff.dir/HAVE_SYS_PARAM_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_SYS_PARAM_H.c
+Linking C executable cmTC_86dff
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_86dff.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_86dff.dir/HAVE_SYS_PARAM_H.c.o  -o cmTC_86dff 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files sys/select.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_bfadd/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_bfadd.dir/build.make CMakeFiles/cmTC_bfadd.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_bfadd.dir/HAVE_SYS_SELECT_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_bfadd.dir/HAVE_SYS_SELECT_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_SYS_SELECT_H.c
+Linking C executable cmTC_bfadd
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_bfadd.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_bfadd.dir/HAVE_SYS_SELECT_H.c.o  -o cmTC_bfadd 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files sys/stat.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_17ea4/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_17ea4.dir/build.make CMakeFiles/cmTC_17ea4.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_17ea4.dir/HAVE_SYS_STAT_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_17ea4.dir/HAVE_SYS_STAT_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_SYS_STAT_H.c
+Linking C executable cmTC_17ea4
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_17ea4.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_17ea4.dir/HAVE_SYS_STAT_H.c.o  -o cmTC_17ea4 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files sys/time.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_40988/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_40988.dir/build.make CMakeFiles/cmTC_40988.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_40988.dir/HAVE_SYS_TIME_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_40988.dir/HAVE_SYS_TIME_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_SYS_TIME_H.c
+Linking C executable cmTC_40988
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_40988.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_40988.dir/HAVE_SYS_TIME_H.c.o  -o cmTC_40988 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files sys/uio.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_4182c/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_4182c.dir/build.make CMakeFiles/cmTC_4182c.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_4182c.dir/HAVE_SYS_UIO_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_4182c.dir/HAVE_SYS_UIO_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_SYS_UIO_H.c
+Linking C executable cmTC_4182c
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_4182c.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_4182c.dir/HAVE_SYS_UIO_H.c.o  -o cmTC_4182c 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files time.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_44563/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_44563.dir/build.make CMakeFiles/cmTC_44563.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_44563.dir/HAVE_TIME_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_44563.dir/HAVE_TIME_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_TIME_H.c
+Linking C executable cmTC_44563
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_44563.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_44563.dir/HAVE_TIME_H.c.o  -o cmTC_44563 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files dlfcn.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_43044/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_43044.dir/build.make CMakeFiles/cmTC_43044.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_43044.dir/HAVE_DLFCN_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_43044.dir/HAVE_DLFCN_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_DLFCN_H.c
+Linking C executable cmTC_43044
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_43044.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_43044.dir/HAVE_DLFCN_H.c.o  -o cmTC_43044 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if files unistd.h exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_04f38/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_04f38.dir/build.make CMakeFiles/cmTC_04f38.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_04f38.dir/HAVE_UNISTD_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_04f38.dir/HAVE_UNISTD_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_UNISTD_H.c
+Linking C executable cmTC_04f38
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_04f38.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_04f38.dir/HAVE_UNISTD_H.c.o  -o cmTC_04f38 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Performing C SOURCE FILE Test HAVE_SOCKLEN_T succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_7edd1/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_7edd1.dir/build.make CMakeFiles/cmTC_7edd1.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_7edd1.dir/src.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -DHAVE_SOCKLEN_T -fPIE   -o CMakeFiles/cmTC_7edd1.dir/src.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_7edd1
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7edd1.dir/link.txt --verbose=1
+/usr/bin/cc  -DHAVE_SOCKLEN_T    -rdynamic CMakeFiles/cmTC_7edd1.dir/src.c.o  -o cmTC_7edd1 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+
+		#include <stdio.h>
+		#include <stdlib.h>
+	
+		#include <stdbool.h>
+		#include <sys/types.h>
+		#include <arpa/inet.h>
+		#include <arpa/nameser.h>
+		#include <netdb.h>
+		#include <net/if.h>
+		#include <netinet/in.h>
+		#include <netinet/tcp.h>
+		#include <signal.h>
+		#include <stdlib.h>
+		#include <string.h>
+		#include <strings.h>
+		#include <sys/ioctl.h>
+		#include <sys/select.h>
+		#include <sys/socket.h>
+		#include <sys/time.h>
+		#include <sys/uio.h>
+		#include <time.h>
+		#include <fcntl.h>
+		#include <unistd.h>
+		int main() {
+			socklen_t var_exists;
+			(void)var_exists;
+			return 0;
+		}
+	
+Performing C SOURCE FILE Test HAVE_BOOL_T succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_623dc/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_623dc.dir/build.make CMakeFiles/cmTC_623dc.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_623dc.dir/src.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -DHAVE_BOOL_T -fPIE   -o CMakeFiles/cmTC_623dc.dir/src.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_623dc
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_623dc.dir/link.txt --verbose=1
+/usr/bin/cc  -DHAVE_BOOL_T    -rdynamic CMakeFiles/cmTC_623dc.dir/src.c.o  -o cmTC_623dc -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+
+		#include <stdio.h>
+		#include <stdlib.h>
+	
+		#include <stdbool.h>
+		#include <sys/types.h>
+		#include <arpa/inet.h>
+		#include <arpa/nameser.h>
+		#include <netdb.h>
+		#include <net/if.h>
+		#include <netinet/in.h>
+		#include <netinet/tcp.h>
+		#include <signal.h>
+		#include <stdlib.h>
+		#include <string.h>
+		#include <strings.h>
+		#include <sys/ioctl.h>
+		#include <sys/select.h>
+		#include <sys/socket.h>
+		#include <sys/time.h>
+		#include <sys/uio.h>
+		#include <time.h>
+		#include <fcntl.h>
+		#include <unistd.h>
+		int main() {
+			bool var_exists;
+			(void)var_exists;
+			return 0;
+		}
+	
+Performing C SOURCE FILE Test HAVE_SSIZE_T succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_f3bd1/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_f3bd1.dir/build.make CMakeFiles/cmTC_f3bd1.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_f3bd1.dir/src.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -DHAVE_SSIZE_T -fPIE   -o CMakeFiles/cmTC_f3bd1.dir/src.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_f3bd1
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_f3bd1.dir/link.txt --verbose=1
+/usr/bin/cc  -DHAVE_SSIZE_T    -rdynamic CMakeFiles/cmTC_f3bd1.dir/src.c.o  -o cmTC_f3bd1 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+
+		#include <stdio.h>
+		#include <stdlib.h>
+	
+		#include <stdbool.h>
+		#include <sys/types.h>
+		#include <arpa/inet.h>
+		#include <arpa/nameser.h>
+		#include <netdb.h>
+		#include <net/if.h>
+		#include <netinet/in.h>
+		#include <netinet/tcp.h>
+		#include <signal.h>
+		#include <stdlib.h>
+		#include <string.h>
+		#include <strings.h>
+		#include <sys/ioctl.h>
+		#include <sys/select.h>
+		#include <sys/socket.h>
+		#include <sys/time.h>
+		#include <sys/uio.h>
+		#include <time.h>
+		#include <fcntl.h>
+		#include <unistd.h>
+		int main() {
+			ssize_t var_exists;
+			(void)var_exists;
+			return 0;
+		}
+	
+Performing C SOURCE FILE Test HAVE_LONGLONG succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_da334/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_da334.dir/build.make CMakeFiles/cmTC_da334.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_da334.dir/src.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -DHAVE_LONGLONG -fPIE   -o CMakeFiles/cmTC_da334.dir/src.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_da334
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_da334.dir/link.txt --verbose=1
+/usr/bin/cc  -DHAVE_LONGLONG    -rdynamic CMakeFiles/cmTC_da334.dir/src.c.o  -o cmTC_da334 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+
+		#include <stdio.h>
+		#include <stdlib.h>
+	
+		#include <stdbool.h>
+		#include <sys/types.h>
+		#include <arpa/inet.h>
+		#include <arpa/nameser.h>
+		#include <netdb.h>
+		#include <net/if.h>
+		#include <netinet/in.h>
+		#include <netinet/tcp.h>
+		#include <signal.h>
+		#include <stdlib.h>
+		#include <string.h>
+		#include <strings.h>
+		#include <sys/ioctl.h>
+		#include <sys/select.h>
+		#include <sys/socket.h>
+		#include <sys/time.h>
+		#include <sys/uio.h>
+		#include <time.h>
+		#include <fcntl.h>
+		#include <unistd.h>
+		int main() {
+			long long var_exists;
+			(void)var_exists;
+			return 0;
+		}
+	
+Performing C SOURCE FILE Test HAVE_SIG_ATOMIC_T succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_3b32d/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_3b32d.dir/build.make CMakeFiles/cmTC_3b32d.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_3b32d.dir/src.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -DHAVE_SIG_ATOMIC_T -fPIE   -o CMakeFiles/cmTC_3b32d.dir/src.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_3b32d
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_3b32d.dir/link.txt --verbose=1
+/usr/bin/cc  -DHAVE_SIG_ATOMIC_T    -rdynamic CMakeFiles/cmTC_3b32d.dir/src.c.o  -o cmTC_3b32d -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+
+		#include <stdio.h>
+		#include <stdlib.h>
+	
+		#include <stdbool.h>
+		#include <sys/types.h>
+		#include <arpa/inet.h>
+		#include <arpa/nameser.h>
+		#include <netdb.h>
+		#include <net/if.h>
+		#include <netinet/in.h>
+		#include <netinet/tcp.h>
+		#include <signal.h>
+		#include <stdlib.h>
+		#include <string.h>
+		#include <strings.h>
+		#include <sys/ioctl.h>
+		#include <sys/select.h>
+		#include <sys/socket.h>
+		#include <sys/time.h>
+		#include <sys/uio.h>
+		#include <time.h>
+		#include <fcntl.h>
+		#include <unistd.h>
+		int main() {
+			sig_atomic_t var_exists;
+			(void)var_exists;
+			return 0;
+		}
+	
+Performing C SOURCE FILE Test HAVE_STRUCT_ADDRINFO succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_1d3f0/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_1d3f0.dir/build.make CMakeFiles/cmTC_1d3f0.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_1d3f0.dir/src.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -DHAVE_STRUCT_ADDRINFO -fPIE   -o CMakeFiles/cmTC_1d3f0.dir/src.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_1d3f0
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_1d3f0.dir/link.txt --verbose=1
+/usr/bin/cc  -DHAVE_STRUCT_ADDRINFO    -rdynamic CMakeFiles/cmTC_1d3f0.dir/src.c.o  -o cmTC_1d3f0 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+
+		#include <stdio.h>
+		#include <stdlib.h>
+	
+		#include <stdbool.h>
+		#include <sys/types.h>
+		#include <arpa/inet.h>
+		#include <arpa/nameser.h>
+		#include <netdb.h>
+		#include <net/if.h>
+		#include <netinet/in.h>
+		#include <netinet/tcp.h>
+		#include <signal.h>
+		#include <stdlib.h>
+		#include <string.h>
+		#include <strings.h>
+		#include <sys/ioctl.h>
+		#include <sys/select.h>
+		#include <sys/socket.h>
+		#include <sys/time.h>
+		#include <sys/uio.h>
+		#include <time.h>
+		#include <fcntl.h>
+		#include <unistd.h>
+		int main() {
+			struct addrinfo var_exists;
+			(void)var_exists;
+			return 0;
+		}
+	
+Performing C SOURCE FILE Test HAVE_STRUCT_IN6_ADDR succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_b3671/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_b3671.dir/build.make CMakeFiles/cmTC_b3671.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_b3671.dir/src.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -DHAVE_STRUCT_IN6_ADDR -fPIE   -o CMakeFiles/cmTC_b3671.dir/src.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_b3671
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_b3671.dir/link.txt --verbose=1
+/usr/bin/cc  -DHAVE_STRUCT_IN6_ADDR    -rdynamic CMakeFiles/cmTC_b3671.dir/src.c.o  -o cmTC_b3671 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+
+		#include <stdio.h>
+		#include <stdlib.h>
+	
+		#include <stdbool.h>
+		#include <sys/types.h>
+		#include <arpa/inet.h>
+		#include <arpa/nameser.h>
+		#include <netdb.h>
+		#include <net/if.h>
+		#include <netinet/in.h>
+		#include <netinet/tcp.h>
+		#include <signal.h>
+		#include <stdlib.h>
+		#include <string.h>
+		#include <strings.h>
+		#include <sys/ioctl.h>
+		#include <sys/select.h>
+		#include <sys/socket.h>
+		#include <sys/time.h>
+		#include <sys/uio.h>
+		#include <time.h>
+		#include <fcntl.h>
+		#include <unistd.h>
+		int main() {
+			struct in6_addr var_exists;
+			(void)var_exists;
+			return 0;
+		}
+	
+Performing C SOURCE FILE Test HAVE_STRUCT_SOCKADDR_IN6 succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_14f77/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_14f77.dir/build.make CMakeFiles/cmTC_14f77.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_14f77.dir/src.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -DHAVE_STRUCT_SOCKADDR_IN6 -fPIE   -o CMakeFiles/cmTC_14f77.dir/src.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_14f77
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_14f77.dir/link.txt --verbose=1
+/usr/bin/cc  -DHAVE_STRUCT_SOCKADDR_IN6    -rdynamic CMakeFiles/cmTC_14f77.dir/src.c.o  -o cmTC_14f77 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+
+		#include <stdio.h>
+		#include <stdlib.h>
+	
+		#include <stdbool.h>
+		#include <sys/types.h>
+		#include <arpa/inet.h>
+		#include <arpa/nameser.h>
+		#include <netdb.h>
+		#include <net/if.h>
+		#include <netinet/in.h>
+		#include <netinet/tcp.h>
+		#include <signal.h>
+		#include <stdlib.h>
+		#include <string.h>
+		#include <strings.h>
+		#include <sys/ioctl.h>
+		#include <sys/select.h>
+		#include <sys/socket.h>
+		#include <sys/time.h>
+		#include <sys/uio.h>
+		#include <time.h>
+		#include <fcntl.h>
+		#include <unistd.h>
+		int main() {
+			struct sockaddr_in6 var_exists;
+			(void)var_exists;
+			return 0;
+		}
+	
+Performing C SOURCE FILE Test HAVE_STRUCT_SOCKADDR_STORAGE succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_92bc2/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_92bc2.dir/build.make CMakeFiles/cmTC_92bc2.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_92bc2.dir/src.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -DHAVE_STRUCT_SOCKADDR_STORAGE -fPIE   -o CMakeFiles/cmTC_92bc2.dir/src.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_92bc2
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_92bc2.dir/link.txt --verbose=1
+/usr/bin/cc  -DHAVE_STRUCT_SOCKADDR_STORAGE    -rdynamic CMakeFiles/cmTC_92bc2.dir/src.c.o  -o cmTC_92bc2 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+
+		#include <stdio.h>
+		#include <stdlib.h>
+	
+		#include <stdbool.h>
+		#include <sys/types.h>
+		#include <arpa/inet.h>
+		#include <arpa/nameser.h>
+		#include <netdb.h>
+		#include <net/if.h>
+		#include <netinet/in.h>
+		#include <netinet/tcp.h>
+		#include <signal.h>
+		#include <stdlib.h>
+		#include <string.h>
+		#include <strings.h>
+		#include <sys/ioctl.h>
+		#include <sys/select.h>
+		#include <sys/socket.h>
+		#include <sys/time.h>
+		#include <sys/uio.h>
+		#include <time.h>
+		#include <fcntl.h>
+		#include <unistd.h>
+		int main() {
+			struct sockaddr_storage var_exists;
+			(void)var_exists;
+			return 0;
+		}
+	
+Performing C SOURCE FILE Test HAVE_STRUCT_TIMEVAL succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_9921c/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_9921c.dir/build.make CMakeFiles/cmTC_9921c.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_9921c.dir/src.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -DHAVE_STRUCT_TIMEVAL -fPIE   -o CMakeFiles/cmTC_9921c.dir/src.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_9921c
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_9921c.dir/link.txt --verbose=1
+/usr/bin/cc  -DHAVE_STRUCT_TIMEVAL    -rdynamic CMakeFiles/cmTC_9921c.dir/src.c.o  -o cmTC_9921c -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+
+		#include <stdio.h>
+		#include <stdlib.h>
+	
+		#include <stdbool.h>
+		#include <sys/types.h>
+		#include <arpa/inet.h>
+		#include <arpa/nameser.h>
+		#include <netdb.h>
+		#include <net/if.h>
+		#include <netinet/in.h>
+		#include <netinet/tcp.h>
+		#include <signal.h>
+		#include <stdlib.h>
+		#include <string.h>
+		#include <strings.h>
+		#include <sys/ioctl.h>
+		#include <sys/select.h>
+		#include <sys/socket.h>
+		#include <sys/time.h>
+		#include <sys/uio.h>
+		#include <time.h>
+		#include <fcntl.h>
+		#include <unistd.h>
+		int main() {
+			struct timeval var_exists;
+			(void)var_exists;
+			return 0;
+		}
+	
+Determining if the AF_INET6 exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_5eedc/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_5eedc.dir/build.make CMakeFiles/cmTC_5eedc.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_5eedc.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_5eedc.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_5eedc
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_5eedc.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_5eedc.dir/CheckSymbolExists.c.o  -o cmTC_5eedc -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef AF_INET6
+  return ((int*)(&AF_INET6))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the O_NONBLOCK exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_60313/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_60313.dir/build.make CMakeFiles/cmTC_60313.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_60313.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_60313.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_60313
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_60313.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_60313.dir/CheckSymbolExists.c.o  -o cmTC_60313 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef O_NONBLOCK
+  return ((int*)(&O_NONBLOCK))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the FIONBIO exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_7bbb1/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_7bbb1.dir/build.make CMakeFiles/cmTC_7bbb1.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_7bbb1.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_7bbb1.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_7bbb1
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7bbb1.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_7bbb1.dir/CheckSymbolExists.c.o  -o cmTC_7bbb1 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef FIONBIO
+  return ((int*)(&FIONBIO))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the SIOCGIFADDR exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_fd356/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_fd356.dir/build.make CMakeFiles/cmTC_fd356.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_fd356.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_fd356.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_fd356
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_fd356.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_fd356.dir/CheckSymbolExists.c.o  -o cmTC_fd356 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef SIOCGIFADDR
+  return ((int*)(&SIOCGIFADDR))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the MSG_NOSIGNAL exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_57b53/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_57b53.dir/build.make CMakeFiles/cmTC_57b53.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_57b53.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_57b53.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_57b53
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_57b53.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_57b53.dir/CheckSymbolExists.c.o  -o cmTC_57b53 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef MSG_NOSIGNAL
+  return ((int*)(&MSG_NOSIGNAL))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the PF_INET6 exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_f10d2/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_f10d2.dir/build.make CMakeFiles/cmTC_f10d2.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_f10d2.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_f10d2.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_f10d2
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_f10d2.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_f10d2.dir/CheckSymbolExists.c.o  -o cmTC_f10d2 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef PF_INET6
+  return ((int*)(&PF_INET6))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the CLOCK_MONOTONIC exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_74b90/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_74b90.dir/build.make CMakeFiles/cmTC_74b90.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_74b90.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_74b90.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_74b90
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_74b90.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_74b90.dir/CheckSymbolExists.c.o  -o cmTC_74b90 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef CLOCK_MONOTONIC
+  return ((int*)(&CLOCK_MONOTONIC))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Performing C SOURCE FILE Test HAVE_SOCKADDR_IN6_SIN6_SCOPE_ID succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_2f72a/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_2f72a.dir/build.make CMakeFiles/cmTC_2f72a.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_2f72a.dir/src.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -DHAVE_SOCKADDR_IN6_SIN6_SCOPE_ID -fPIE   -o CMakeFiles/cmTC_2f72a.dir/src.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_2f72a
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_2f72a.dir/link.txt --verbose=1
+/usr/bin/cc  -DHAVE_SOCKADDR_IN6_SIN6_SCOPE_ID    -rdynamic CMakeFiles/cmTC_2f72a.dir/src.c.o  -o cmTC_2f72a -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main()
+{
+   (void)sizeof(((struct sockaddr_in6 *)0)->sin6_scope_id);
+   return 0;
+}
+
+Performing C SOURCE FILE Test HAVE_LL succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_2d6e0/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_2d6e0.dir/build.make CMakeFiles/cmTC_2d6e0.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_2d6e0.dir/src.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -DHAVE_LL -fPIE   -o CMakeFiles/cmTC_2d6e0.dir/src.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c
+Linking C executable cmTC_2d6e0
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_2d6e0.dir/link.txt --verbose=1
+/usr/bin/cc  -DHAVE_LL    -rdynamic CMakeFiles/cmTC_2d6e0.dir/src.c.o  -o cmTC_2d6e0 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { int n=1234LL; return 0; }
+Determining if the connect exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_492be/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_492be.dir/build.make CMakeFiles/cmTC_492be.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_492be.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_492be.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_492be
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_492be.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_492be.dir/CheckSymbolExists.c.o  -o cmTC_492be -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef connect
+  return ((int*)(&connect))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the fcntl exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_a6488/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_a6488.dir/build.make CMakeFiles/cmTC_a6488.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_a6488.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_a6488.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_a6488
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_a6488.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_a6488.dir/CheckSymbolExists.c.o  -o cmTC_a6488 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef fcntl
+  return ((int*)(&fcntl))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the freeaddrinfo exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_10c74/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_10c74.dir/build.make CMakeFiles/cmTC_10c74.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_10c74.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_10c74.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_10c74
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_10c74.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_10c74.dir/CheckSymbolExists.c.o  -o cmTC_10c74 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef freeaddrinfo
+  return ((int*)(&freeaddrinfo))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the getaddrinfo exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_104f2/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_104f2.dir/build.make CMakeFiles/cmTC_104f2.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_104f2.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_104f2.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_104f2
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_104f2.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_104f2.dir/CheckSymbolExists.c.o  -o cmTC_104f2 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef getaddrinfo
+  return ((int*)(&getaddrinfo))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the getenv exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_822c9/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_822c9.dir/build.make CMakeFiles/cmTC_822c9.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_822c9.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_822c9.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_822c9
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_822c9.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_822c9.dir/CheckSymbolExists.c.o  -o cmTC_822c9 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef getenv
+  return ((int*)(&getenv))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the gethostbyaddr exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_6fdfc/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_6fdfc.dir/build.make CMakeFiles/cmTC_6fdfc.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_6fdfc.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_6fdfc.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_6fdfc
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_6fdfc.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_6fdfc.dir/CheckSymbolExists.c.o  -o cmTC_6fdfc -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef gethostbyaddr
+  return ((int*)(&gethostbyaddr))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the gethostbyname exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_58b23/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_58b23.dir/build.make CMakeFiles/cmTC_58b23.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_58b23.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_58b23.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_58b23
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_58b23.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_58b23.dir/CheckSymbolExists.c.o  -o cmTC_58b23 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef gethostbyname
+  return ((int*)(&gethostbyname))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the gethostname exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_bf393/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_bf393.dir/build.make CMakeFiles/cmTC_bf393.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_bf393.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_bf393.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_bf393
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_bf393.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_bf393.dir/CheckSymbolExists.c.o  -o cmTC_bf393 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef gethostname
+  return ((int*)(&gethostname))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the getnameinfo exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_68260/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_68260.dir/build.make CMakeFiles/cmTC_68260.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_68260.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_68260.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_68260
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_68260.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_68260.dir/CheckSymbolExists.c.o  -o cmTC_68260 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef getnameinfo
+  return ((int*)(&getnameinfo))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the getservbyport_r exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_b4f22/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_b4f22.dir/build.make CMakeFiles/cmTC_b4f22.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_b4f22.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_b4f22.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_b4f22
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_b4f22.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_b4f22.dir/CheckSymbolExists.c.o  -o cmTC_b4f22 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef getservbyport_r
+  return ((int*)(&getservbyport_r))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the gettimeofday exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_987d5/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_987d5.dir/build.make CMakeFiles/cmTC_987d5.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_987d5.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_987d5.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_987d5
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_987d5.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_987d5.dir/CheckSymbolExists.c.o  -o cmTC_987d5 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef gettimeofday
+  return ((int*)(&gettimeofday))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the if_indextoname exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_83634/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_83634.dir/build.make CMakeFiles/cmTC_83634.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_83634.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_83634.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_83634
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_83634.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_83634.dir/CheckSymbolExists.c.o  -o cmTC_83634 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef if_indextoname
+  return ((int*)(&if_indextoname))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the inet_ntop exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_e0971/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_e0971.dir/build.make CMakeFiles/cmTC_e0971.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_e0971.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_e0971.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_e0971
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_e0971.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_e0971.dir/CheckSymbolExists.c.o  -o cmTC_e0971 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef inet_ntop
+  return ((int*)(&inet_ntop))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the inet_pton exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_cb5e3/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_cb5e3.dir/build.make CMakeFiles/cmTC_cb5e3.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_cb5e3.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_cb5e3.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_cb5e3
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_cb5e3.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_cb5e3.dir/CheckSymbolExists.c.o  -o cmTC_cb5e3 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef inet_pton
+  return ((int*)(&inet_pton))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the ioctl exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_19c10/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_19c10.dir/build.make CMakeFiles/cmTC_19c10.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_19c10.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_19c10.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_19c10
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_19c10.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_19c10.dir/CheckSymbolExists.c.o  -o cmTC_19c10 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef ioctl
+  return ((int*)(&ioctl))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the recv exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_fe9e6/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_fe9e6.dir/build.make CMakeFiles/cmTC_fe9e6.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_fe9e6.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_fe9e6.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_fe9e6
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_fe9e6.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_fe9e6.dir/CheckSymbolExists.c.o  -o cmTC_fe9e6 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef recv
+  return ((int*)(&recv))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the recvfrom exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_2cd38/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_2cd38.dir/build.make CMakeFiles/cmTC_2cd38.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_2cd38.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_2cd38.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_2cd38
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_2cd38.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_2cd38.dir/CheckSymbolExists.c.o  -o cmTC_2cd38 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef recvfrom
+  return ((int*)(&recvfrom))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the send exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_57186/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_57186.dir/build.make CMakeFiles/cmTC_57186.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_57186.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_57186.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_57186
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_57186.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_57186.dir/CheckSymbolExists.c.o  -o cmTC_57186 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef send
+  return ((int*)(&send))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the setsockopt exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_85a94/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_85a94.dir/build.make CMakeFiles/cmTC_85a94.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_85a94.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_85a94.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_85a94
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_85a94.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_85a94.dir/CheckSymbolExists.c.o  -o cmTC_85a94 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef setsockopt
+  return ((int*)(&setsockopt))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the socket exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_3e72a/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_3e72a.dir/build.make CMakeFiles/cmTC_3e72a.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_3e72a.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_3e72a.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_3e72a
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_3e72a.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_3e72a.dir/CheckSymbolExists.c.o  -o cmTC_3e72a -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef socket
+  return ((int*)(&socket))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the strcasecmp exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_2b787/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_2b787.dir/build.make CMakeFiles/cmTC_2b787.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_2b787.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_2b787.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_2b787
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_2b787.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_2b787.dir/CheckSymbolExists.c.o  -o cmTC_2b787 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef strcasecmp
+  return ((int*)(&strcasecmp))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the strdup exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_506d0/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_506d0.dir/build.make CMakeFiles/cmTC_506d0.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_506d0.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_506d0.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_506d0
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_506d0.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_506d0.dir/CheckSymbolExists.c.o  -o cmTC_506d0 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef strdup
+  return ((int*)(&strdup))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the strncasecmp exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_a2da2/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_a2da2.dir/build.make CMakeFiles/cmTC_a2da2.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_a2da2.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_a2da2.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_a2da2
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_a2da2.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_a2da2.dir/CheckSymbolExists.c.o  -o cmTC_a2da2 -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef strncasecmp
+  return ((int*)(&strncasecmp))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the writev exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_c4e4d/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_c4e4d.dir/build.make CMakeFiles/cmTC_c4e4d.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_c4e4d.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_c4e4d.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_c4e4d
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_c4e4d.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_c4e4d.dir/CheckSymbolExists.c.o  -o cmTC_c4e4d -lnsl -lrt 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef writev
+  return ((int*)(&writev))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the include file pthread.h exists passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_ffa99/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_ffa99.dir/build.make CMakeFiles/cmTC_ffa99.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_ffa99.dir/CheckIncludeFile.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_ffa99.dir/CheckIncludeFile.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckIncludeFile.c
+Linking C executable cmTC_ffa99
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_ffa99.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_ffa99.dir/CheckIncludeFile.c.o  -o cmTC_ffa99 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if the function pthread_create exists in the pthread passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_f4485/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_f4485.dir/build.make CMakeFiles/cmTC_f4485.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_f4485.dir/CheckFunctionExists.c.o
+/usr/bin/cc   -DCHECK_FUNCTION_EXISTS=pthread_create -fPIE   -o CMakeFiles/cmTC_f4485.dir/CheckFunctionExists.c.o   -c /usr/local/share/cmake-3.14/Modules/CheckFunctionExists.c
+Linking C executable cmTC_f4485
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_f4485.dir/link.txt --verbose=1
+/usr/bin/cc  -DCHECK_FUNCTION_EXISTS=pthread_create    -rdynamic CMakeFiles/cmTC_f4485.dir/CheckFunctionExists.c.o  -o cmTC_f4485 -lpthread 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Checking whether the ASM compiler is GNU using "--version" matched "(GNU assembler)|(GCC)|(Free Software Foundation)":
+cc (GCC) 4.8.5 20150623 (Red Hat 4.8.5-4)
+Copyright (C) 2015 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Determining if the include file fnmatch.h exists passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_03b18/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_03b18.dir/build.make CMakeFiles/cmTC_03b18.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_03b18.dir/CheckIncludeFile.cxx.o
+/usr/bin/c++    -fPIE   -o CMakeFiles/cmTC_03b18.dir/CheckIncludeFile.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckIncludeFile.cxx
+Linking CXX executable cmTC_03b18
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_03b18.dir/link.txt --verbose=1
+/usr/bin/c++       -rdynamic CMakeFiles/cmTC_03b18.dir/CheckIncludeFile.cxx.o  -o cmTC_03b18 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining size of uint32_t passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_48a70/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_48a70.dir/build.make CMakeFiles/cmTC_48a70.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_48a70.dir/uint32_t.cpp.o
+/usr/bin/c++    -fPIE   -o CMakeFiles/cmTC_48a70.dir/uint32_t.cpp.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckTypeSize/uint32_t.cpp
+Linking CXX executable cmTC_48a70
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_48a70.dir/link.txt --verbose=1
+/usr/bin/c++       -rdynamic CMakeFiles/cmTC_48a70.dir/uint32_t.cpp.o  -o cmTC_48a70 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+
+Determining if the strtoll exist passed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_91f5b/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_91f5b.dir/build.make CMakeFiles/cmTC_91f5b.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_91f5b.dir/CheckSymbolExists.cxx.o
+/usr/bin/c++    -fPIE   -o CMakeFiles/cmTC_91f5b.dir/CheckSymbolExists.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.cxx
+Linking CXX executable cmTC_91f5b
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_91f5b.dir/link.txt --verbose=1
+/usr/bin/c++       -rdynamic CMakeFiles/cmTC_91f5b.dir/CheckSymbolExists.cxx.o  -o cmTC_91f5b 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.cxx:
+/* */
+#include <stdlib.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef strtoll
+  return ((int*)(&strtoll))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Performing C++ SOURCE FILE Test HAVE_CXX_FLAG_STD_CXX11 succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_1c42b/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_1c42b.dir/build.make CMakeFiles/cmTC_1c42b.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_1c42b.dir/src.cxx.o
+/usr/bin/c++    -DHAVE_CXX_FLAG_STD_CXX11  -std=c++11 -fPIE   -std=c++11 -o CMakeFiles/cmTC_1c42b.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_1c42b
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_1c42b.dir/link.txt --verbose=1
+/usr/bin/c++   -DHAVE_CXX_FLAG_STD_CXX11  -std=c++11    -rdynamic CMakeFiles/cmTC_1c42b.dir/src.cxx.o  -o cmTC_1c42b 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test HAVE_CXX_FLAG_WALL succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_4321f/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_4321f.dir/build.make CMakeFiles/cmTC_4321f.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_4321f.dir/src.cxx.o
+/usr/bin/c++    -std=c++11 -DHAVE_CXX_FLAG_WALL  -Wall -fPIE   -Wall -o CMakeFiles/cmTC_4321f.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_4321f
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_4321f.dir/link.txt --verbose=1
+/usr/bin/c++    -std=c++11 -DHAVE_CXX_FLAG_WALL  -Wall    -rdynamic CMakeFiles/cmTC_4321f.dir/src.cxx.o  -o cmTC_4321f 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test HAVE_CXX_FLAG_WEXTRA succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_03ba2/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_03ba2.dir/build.make CMakeFiles/cmTC_03ba2.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_03ba2.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall -DHAVE_CXX_FLAG_WEXTRA  -Wextra -fPIE   -Wextra -o CMakeFiles/cmTC_03ba2.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_03ba2
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_03ba2.dir/link.txt --verbose=1
+/usr/bin/c++    -std=c++11  -Wall -DHAVE_CXX_FLAG_WEXTRA  -Wextra    -rdynamic CMakeFiles/cmTC_03ba2.dir/src.cxx.o  -o cmTC_03ba2 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test HAVE_CXX_FLAG_WSHADOW succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_e4883/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_e4883.dir/build.make CMakeFiles/cmTC_e4883.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_e4883.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall  -Wextra -DHAVE_CXX_FLAG_WSHADOW  -Wshadow -fPIE   -Wshadow -o CMakeFiles/cmTC_e4883.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_e4883
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_e4883.dir/link.txt --verbose=1
+/usr/bin/c++    -std=c++11  -Wall  -Wextra -DHAVE_CXX_FLAG_WSHADOW  -Wshadow    -rdynamic CMakeFiles/cmTC_e4883.dir/src.cxx.o  -o cmTC_e4883 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test HAVE_CXX_FLAG_WERROR succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_2fe0f/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_2fe0f.dir/build.make CMakeFiles/cmTC_2fe0f.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_2fe0f.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow -DHAVE_CXX_FLAG_WERROR  -Werror -fPIE   -Werror -o CMakeFiles/cmTC_2fe0f.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_2fe0f
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_2fe0f.dir/link.txt --verbose=1
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow -DHAVE_CXX_FLAG_WERROR  -Werror    -rdynamic CMakeFiles/cmTC_2fe0f.dir/src.cxx.o  -o cmTC_2fe0f 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test HAVE_CXX_FLAG_PEDANTIC succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_2bbfd/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_2bbfd.dir/build.make CMakeFiles/cmTC_2bbfd.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_2bbfd.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow -DHAVE_CXX_FLAG_PEDANTIC  -pedantic -fPIE   -pedantic -o CMakeFiles/cmTC_2bbfd.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_2bbfd
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_2bbfd.dir/link.txt --verbose=1
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow -DHAVE_CXX_FLAG_PEDANTIC  -pedantic    -rdynamic CMakeFiles/cmTC_2bbfd.dir/src.cxx.o  -o cmTC_2bbfd 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test HAVE_CXX_FLAG_PEDANTIC_ERRORS succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_7f523/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_7f523.dir/build.make CMakeFiles/cmTC_7f523.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_7f523.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic -DHAVE_CXX_FLAG_PEDANTIC_ERRORS  -pedantic-errors -fPIE   -pedantic-errors -o CMakeFiles/cmTC_7f523.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_7f523
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7f523.dir/link.txt --verbose=1
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic -DHAVE_CXX_FLAG_PEDANTIC_ERRORS  -pedantic-errors    -rdynamic CMakeFiles/cmTC_7f523.dir/src.cxx.o  -o cmTC_7f523 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test HAVE_CXX_FLAG_WFLOAT_EQUAL succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_78bcc/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_78bcc.dir/build.make CMakeFiles/cmTC_78bcc.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_78bcc.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors -DHAVE_CXX_FLAG_WFLOAT_EQUAL  -Wfloat-equal -fPIE   -Wfloat-equal -o CMakeFiles/cmTC_78bcc.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_78bcc
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_78bcc.dir/link.txt --verbose=1
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors -DHAVE_CXX_FLAG_WFLOAT_EQUAL  -Wfloat-equal    -rdynamic CMakeFiles/cmTC_78bcc.dir/src.cxx.o  -o cmTC_78bcc 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test HAVE_CXX_FLAG_FSTRICT_ALIASING succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_44420/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_44420.dir/build.make CMakeFiles/cmTC_44420.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_44420.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors  -Wfloat-equal -DHAVE_CXX_FLAG_FSTRICT_ALIASING  -fstrict-aliasing -fPIE   -fstrict-aliasing -o CMakeFiles/cmTC_44420.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_44420
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_44420.dir/link.txt --verbose=1
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors  -Wfloat-equal -DHAVE_CXX_FLAG_FSTRICT_ALIASING  -fstrict-aliasing    -rdynamic CMakeFiles/cmTC_44420.dir/src.cxx.o  -o cmTC_44420 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test HAVE_CXX_FLAG_WSTRICT_ALIASING succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_b8c20/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_b8c20.dir/build.make CMakeFiles/cmTC_b8c20.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_b8c20.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors  -Wfloat-equal  -fstrict-aliasing -DHAVE_CXX_FLAG_WSTRICT_ALIASING  -Wstrict-aliasing -fPIE   -Wstrict-aliasing -o CMakeFiles/cmTC_b8c20.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_b8c20
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_b8c20.dir/link.txt --verbose=1
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors  -Wfloat-equal  -fstrict-aliasing -DHAVE_CXX_FLAG_WSTRICT_ALIASING  -Wstrict-aliasing    -rdynamic CMakeFiles/cmTC_b8c20.dir/src.cxx.o  -o cmTC_b8c20 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test HAVE_CXX_FLAG_COVERAGE succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_d3433/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_d3433.dir/build.make CMakeFiles/cmTC_d3433.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_d3433.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors  -Wfloat-equal  -fstrict-aliasing  -Wstrict-aliasing -DHAVE_CXX_FLAG_COVERAGE  --coverage -fPIE   --coverage -o CMakeFiles/cmTC_d3433.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_d3433
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_d3433.dir/link.txt --verbose=1
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors  -Wfloat-equal  -fstrict-aliasing  -Wstrict-aliasing -DHAVE_CXX_FLAG_COVERAGE  --coverage    -rdynamic CMakeFiles/cmTC_d3433.dir/src.cxx.o  -o cmTC_d3433 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test BENCHMARK_HAS_O3_FLAG succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_42e2d/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_42e2d.dir/build.make CMakeFiles/cmTC_42e2d.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_42e2d.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors  -Wfloat-equal  -fstrict-aliasing  -Wstrict-aliasing -DBENCHMARK_HAS_O3_FLAG -fPIE   -O3 -o CMakeFiles/cmTC_42e2d.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_42e2d
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_42e2d.dir/link.txt --verbose=1
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors  -Wfloat-equal  -fstrict-aliasing  -Wstrict-aliasing -DBENCHMARK_HAS_O3_FLAG    -rdynamic CMakeFiles/cmTC_42e2d.dir/src.cxx.o  -o cmTC_42e2d 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test BENCHMARK_HAS_CXX03_FLAG succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_9c4d3/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_9c4d3.dir/build.make CMakeFiles/cmTC_9c4d3.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_9c4d3.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors  -Wfloat-equal  -fstrict-aliasing  -Wstrict-aliasing -DBENCHMARK_HAS_CXX03_FLAG -fPIE   -std=c++03 -o CMakeFiles/cmTC_9c4d3.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_9c4d3
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_9c4d3.dir/link.txt --verbose=1
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors  -Wfloat-equal  -fstrict-aliasing  -Wstrict-aliasing -DBENCHMARK_HAS_CXX03_FLAG    -rdynamic CMakeFiles/cmTC_9c4d3.dir/src.cxx.o  -o cmTC_9c4d3 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test BENCHMARK_HAS_WNO_ODR succeeded with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_f5c8d/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_f5c8d.dir/build.make CMakeFiles/cmTC_f5c8d.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_f5c8d.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors  -Wfloat-equal  -fstrict-aliasing  -Wstrict-aliasing -DBENCHMARK_HAS_WNO_ODR -fPIE   -Wno-odr -o CMakeFiles/cmTC_f5c8d.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+Linking CXX executable cmTC_f5c8d
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_f5c8d.dir/link.txt --verbose=1
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors  -Wfloat-equal  -fstrict-aliasing  -Wstrict-aliasing -DBENCHMARK_HAS_WNO_ODR    -rdynamic CMakeFiles/cmTC_f5c8d.dir/src.cxx.o  -o cmTC_f5c8d 
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+
+Source file was:
+int main() { return 0; }

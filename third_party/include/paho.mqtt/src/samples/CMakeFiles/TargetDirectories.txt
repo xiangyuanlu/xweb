@@ -1,0 +1,4 @@
+/root/cjc/paho.mqtt.c/src/samples/CMakeFiles/rebuild_cache.dir
+/root/cjc/paho.mqtt.c/src/samples/CMakeFiles/edit_cache.dir
+/root/cjc/paho.mqtt.c/src/samples/CMakeFiles/MQTTClient_publish.dir
+/root/cjc/paho.mqtt.c/src/samples/CMakeFiles/MQTTClient_subscribe.dir

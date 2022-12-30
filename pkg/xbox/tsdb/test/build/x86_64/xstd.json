@@ -1,0 +1,10 @@
+{
+    "pageSize": 16,
+    "maxRamTime": 60,
+    "maxRamSize": 1,
+    "maxPersistenceTime": 90,
+    "maxSearchTime": 7,
+    "maxSearchPoint": 20,
+    "persistenceDir": "/xbrother/data/xstdb/",
+    "bStorage":1
+}

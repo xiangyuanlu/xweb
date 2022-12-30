@@ -486,8 +486,7 @@ const std::string schemaDefault = R"(
             "required": [
                 "ip1",
                 "ip2",
-                "port",
-                "timeout"
+                "port"
             ],
             "properties": {
                 "transfer": {
@@ -513,7 +512,7 @@ const std::string schemaDefault = R"(
                     "type": "string",
                     "title": "IP地址2",
                     "description": "设备IP地址",
-                    "default": "",
+                    "default": "0.0.0.0",
                     "err:pattern": "非法的IP地址",
                     "err:options": {
                         "required": "不能为空"
@@ -526,17 +525,6 @@ const std::string schemaDefault = R"(
                     "description": "设备端口",
                     "default": "102",
                     "err:pattern": "必须为1到65535之间的数字",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                },
-                "timeout": {
-                    "pattern": "^[1-9][0-9]{1,}$",
-                    "type": "string",
-                    "title": "超时时间(ms) ",
-                    "description": "超时时间，单位毫秒",
-                    "default": "5000",
-                    "err:pattern": "超时时间最小为10",
                     "err:options": {
                         "required": "不能为空"
                     }

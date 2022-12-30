@@ -1,0 +1,38 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+/home/cjc/cjc/test/grpc/third_party/boringssl/decrepit/rc4/rc4_decrepit.c
+openssl/rc4.h
+-
+
+third_party/boringssl/decrepit/../include/openssl/base.h
+stddef.h
+-
+stdint.h
+-
+sys/types.h
+-
+stdio.h
+-
+openssl/is_boringssl.h
+-
+openssl/opensslconf.h
+-
+boringssl_prefix_symbols.h
+-
+memory
+-
+
+third_party/boringssl/decrepit/../include/openssl/is_boringssl.h
+
+third_party/boringssl/decrepit/../include/openssl/opensslconf.h
+
+third_party/boringssl/decrepit/../include/openssl/rc4.h
+openssl/base.h
+-
+

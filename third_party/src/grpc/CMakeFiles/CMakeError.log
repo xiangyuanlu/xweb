@@ -1,0 +1,924 @@
+Determining if the function res_servicename exists in the resolv failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_d326d/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_d326d.dir/build.make CMakeFiles/cmTC_d326d.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_d326d.dir/CheckFunctionExists.c.o
+/usr/bin/cc   -DCHECK_FUNCTION_EXISTS=res_servicename -fPIE   -o CMakeFiles/cmTC_d326d.dir/CheckFunctionExists.c.o   -c /usr/local/share/cmake-3.14/Modules/CheckFunctionExists.c
+Linking C executable cmTC_d326d
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_d326d.dir/link.txt --verbose=1
+/usr/bin/cc  -DCHECK_FUNCTION_EXISTS=res_servicename    -rdynamic CMakeFiles/cmTC_d326d.dir/CheckFunctionExists.c.o  -o cmTC_d326d -lresolv 
+CMakeFiles/cmTC_d326d.dir/CheckFunctionExists.c.o: In function `main':
+CheckFunctionExists.c:(.text+0x10): undefined reference to `res_servicename'
+collect2: error: ld returned 1 exit status
+gmake[1]: *** [cmTC_d326d] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_d326d/fast] Error 2
+
+
+Determining if the function gethostbyname exists in the socket failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_9d0e3/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_9d0e3.dir/build.make CMakeFiles/cmTC_9d0e3.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_9d0e3.dir/CheckFunctionExists.c.o
+/usr/bin/cc   -DCHECK_FUNCTION_EXISTS=gethostbyname -fPIE   -o CMakeFiles/cmTC_9d0e3.dir/CheckFunctionExists.c.o   -c /usr/local/share/cmake-3.14/Modules/CheckFunctionExists.c
+Linking C executable cmTC_9d0e3
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_9d0e3.dir/link.txt --verbose=1
+/usr/bin/cc  -DCHECK_FUNCTION_EXISTS=gethostbyname    -rdynamic CMakeFiles/cmTC_9d0e3.dir/CheckFunctionExists.c.o  -o cmTC_9d0e3 -lsocket 
+/usr/bin/ld: cannot find -lsocket
+collect2: error: ld returned 1 exit status
+gmake[1]: *** [cmTC_9d0e3] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_9d0e3/fast] Error 2
+
+
+Determining if the function socket exists in the socket failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_117a5/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_117a5.dir/build.make CMakeFiles/cmTC_117a5.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_117a5.dir/CheckFunctionExists.c.o
+/usr/bin/cc   -DCHECK_FUNCTION_EXISTS=socket -fPIE   -o CMakeFiles/cmTC_117a5.dir/CheckFunctionExists.c.o   -c /usr/local/share/cmake-3.14/Modules/CheckFunctionExists.c
+Linking C executable cmTC_117a5
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_117a5.dir/link.txt --verbose=1
+/usr/bin/cc  -DCHECK_FUNCTION_EXISTS=socket    -rdynamic CMakeFiles/cmTC_117a5.dir/CheckFunctionExists.c.o  -o cmTC_117a5 -lsocket 
+/usr/bin/ld: cannot find -lsocket
+collect2: error: ld returned 1 exit status
+gmake[1]: *** [cmTC_117a5] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_117a5/fast] Error 2
+
+
+Determining if files socket.h exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_e20b2/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_e20b2.dir/build.make CMakeFiles/cmTC_e20b2.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_e20b2.dir/HAVE_SOCKET_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_e20b2.dir/HAVE_SOCKET_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_SOCKET_H.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_SOCKET_H.c:2:20: fatal error: socket.h: No such file or directory
+ #include <socket.h>
+                    ^
+compilation terminated.
+gmake[1]: *** [CMakeFiles/cmTC_e20b2.dir/HAVE_SOCKET_H.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_e20b2/fast] Error 2
+
+Source:
+/* */
+#include <socket.h>
+
+
+int main(void){return 0;}
+
+Determining if files stropts.h exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_f1051/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_f1051.dir/build.make CMakeFiles/cmTC_f1051.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_f1051.dir/HAVE_STROPTS_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_f1051.dir/HAVE_STROPTS_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_STROPTS_H.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_STROPTS_H.c:2:21: fatal error: stropts.h: No such file or directory
+ #include <stropts.h>
+                     ^
+compilation terminated.
+gmake[1]: *** [CMakeFiles/cmTC_f1051.dir/HAVE_STROPTS_H.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_f1051/fast] Error 2
+
+Source:
+/* */
+#include <stropts.h>
+
+
+int main(void){return 0;}
+
+Determining if files winsock2.h;windows.h exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_c9280/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_c9280.dir/build.make CMakeFiles/cmTC_c9280.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_c9280.dir/HAVE_WINSOCK2_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_c9280.dir/HAVE_WINSOCK2_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_WINSOCK2_H.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_WINSOCK2_H.c:2:22: fatal error: winsock2.h: No such file or directory
+ #include <winsock2.h>
+                      ^
+compilation terminated.
+gmake[1]: *** [CMakeFiles/cmTC_c9280.dir/HAVE_WINSOCK2_H.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_c9280/fast] Error 2
+
+Source:
+/* */
+#include <winsock2.h>
+#include <windows.h>
+
+
+int main(void){return 0;}
+
+Determining if files winsock2.h;ws2tcpip.h;windows.h exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_4175d/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_4175d.dir/build.make CMakeFiles/cmTC_4175d.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_4175d.dir/HAVE_WS2TCPIP_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_4175d.dir/HAVE_WS2TCPIP_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_WS2TCPIP_H.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_WS2TCPIP_H.c:2:22: fatal error: winsock2.h: No such file or directory
+ #include <winsock2.h>
+                      ^
+compilation terminated.
+gmake[1]: *** [CMakeFiles/cmTC_4175d.dir/HAVE_WS2TCPIP_H.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_4175d/fast] Error 2
+
+Source:
+/* */
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <windows.h>
+
+
+int main(void){return 0;}
+
+Determining if files winsock.h;windows.h exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_38bfd/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_38bfd.dir/build.make CMakeFiles/cmTC_38bfd.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_38bfd.dir/HAVE_WINSOCK_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_38bfd.dir/HAVE_WINSOCK_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_WINSOCK_H.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_WINSOCK_H.c:2:21: fatal error: winsock.h: No such file or directory
+ #include <winsock.h>
+                     ^
+compilation terminated.
+gmake[1]: *** [CMakeFiles/cmTC_38bfd.dir/HAVE_WINSOCK_H.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_38bfd/fast] Error 2
+
+Source:
+/* */
+#include <winsock.h>
+#include <windows.h>
+
+
+int main(void){return 0;}
+
+Determining if files windows.h exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_883f3/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_883f3.dir/build.make CMakeFiles/cmTC_883f3.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_883f3.dir/HAVE_WINDOWS_H.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_883f3.dir/HAVE_WINDOWS_H.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_WINDOWS_H.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CheckIncludeFiles/HAVE_WINDOWS_H.c:2:21: fatal error: windows.h: No such file or directory
+ #include <windows.h>
+                     ^
+compilation terminated.
+gmake[1]: *** [CMakeFiles/cmTC_883f3.dir/HAVE_WINDOWS_H.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_883f3/fast] Error 2
+
+Source:
+/* */
+#include <windows.h>
+
+
+int main(void){return 0;}
+
+Performing C SOURCE FILE Test HAVE_TYPE_SOCKET failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_da1b6/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_da1b6.dir/build.make CMakeFiles/cmTC_da1b6.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_da1b6.dir/src.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -DHAVE_TYPE_SOCKET -fPIE   -o CMakeFiles/cmTC_da1b6.dir/src.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c: In function ‘main’:
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.c:26:4: error: unknown type name ‘SOCKET’
+    SOCKET var_exists;
+    ^
+gmake[1]: *** [CMakeFiles/cmTC_da1b6.dir/src.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_da1b6/fast] Error 2
+
+Source file was:
+
+		#include <stdio.h>
+		#include <stdlib.h>
+	
+		#include <stdbool.h>
+		#include <sys/types.h>
+		#include <arpa/inet.h>
+		#include <arpa/nameser.h>
+		#include <netdb.h>
+		#include <net/if.h>
+		#include <netinet/in.h>
+		#include <netinet/tcp.h>
+		#include <signal.h>
+		#include <stdlib.h>
+		#include <string.h>
+		#include <strings.h>
+		#include <sys/ioctl.h>
+		#include <sys/select.h>
+		#include <sys/socket.h>
+		#include <sys/time.h>
+		#include <sys/uio.h>
+		#include <time.h>
+		#include <fcntl.h>
+		#include <unistd.h>
+		int main() {
+			SOCKET var_exists;
+			(void)var_exists;
+			return 0;
+		}
+	
+Determining if the SO_NONBLOCK exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_a9049/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_a9049.dir/build.make CMakeFiles/cmTC_a9049.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_a9049.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_a9049.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c: In function ‘main’:
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: error: ‘SO_NONBLOCK’ undeclared (first use in this function)
+   return ((int*)(&SO_NONBLOCK))[argc];
+                   ^
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: note: each undeclared identifier is reported only once for each function it appears in
+gmake[1]: *** [CMakeFiles/cmTC_a9049.dir/CheckSymbolExists.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_a9049/fast] Error 2
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef SO_NONBLOCK
+  return ((int*)(&SO_NONBLOCK))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the bitncmp exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_aa9ad/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_aa9ad.dir/build.make CMakeFiles/cmTC_aa9ad.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_aa9ad.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_aa9ad.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c: In function ‘main’:
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: error: ‘bitncmp’ undeclared (first use in this function)
+   return ((int*)(&bitncmp))[argc];
+                   ^
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: note: each undeclared identifier is reported only once for each function it appears in
+gmake[1]: *** [CMakeFiles/cmTC_aa9ad.dir/CheckSymbolExists.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_aa9ad/fast] Error 2
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef bitncmp
+  return ((int*)(&bitncmp))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the closesocket exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_90eab/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_90eab.dir/build.make CMakeFiles/cmTC_90eab.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_90eab.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_90eab.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c: In function ‘main’:
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: error: ‘closesocket’ undeclared (first use in this function)
+   return ((int*)(&closesocket))[argc];
+                   ^
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: note: each undeclared identifier is reported only once for each function it appears in
+gmake[1]: *** [CMakeFiles/cmTC_90eab.dir/CheckSymbolExists.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_90eab/fast] Error 2
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef closesocket
+  return ((int*)(&closesocket))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the CloseSocket exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_e5df8/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_e5df8.dir/build.make CMakeFiles/cmTC_e5df8.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_e5df8.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_e5df8.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c: In function ‘main’:
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: error: ‘CloseSocket’ undeclared (first use in this function)
+   return ((int*)(&CloseSocket))[argc];
+                   ^
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: note: each undeclared identifier is reported only once for each function it appears in
+gmake[1]: *** [CMakeFiles/cmTC_e5df8.dir/CheckSymbolExists.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_e5df8/fast] Error 2
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef CloseSocket
+  return ((int*)(&CloseSocket))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the inet_net_pton exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_4d7c6/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_4d7c6.dir/build.make CMakeFiles/cmTC_4d7c6.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_4d7c6.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_4d7c6.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_4d7c6
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_4d7c6.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_4d7c6.dir/CheckSymbolExists.c.o  -o cmTC_4d7c6 -lnsl -lrt 
+CMakeFiles/cmTC_4d7c6.dir/CheckSymbolExists.c.o: In function `main':
+CheckSymbolExists.c:(.text+0x1b): undefined reference to `inet_net_pton'
+collect2: error: ld returned 1 exit status
+gmake[1]: *** [cmTC_4d7c6] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_4d7c6/fast] Error 2
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef inet_net_pton
+  return ((int*)(&inet_net_pton))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the ioctlsocket exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_cee02/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_cee02.dir/build.make CMakeFiles/cmTC_cee02.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_cee02.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_cee02.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c: In function ‘main’:
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: error: ‘ioctlsocket’ undeclared (first use in this function)
+   return ((int*)(&ioctlsocket))[argc];
+                   ^
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: note: each undeclared identifier is reported only once for each function it appears in
+gmake[1]: *** [CMakeFiles/cmTC_cee02.dir/CheckSymbolExists.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_cee02/fast] Error 2
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef ioctlsocket
+  return ((int*)(&ioctlsocket))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the IoctlSocket exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_b9efb/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_b9efb.dir/build.make CMakeFiles/cmTC_b9efb.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_b9efb.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_b9efb.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c: In function ‘main’:
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: error: ‘IoctlSocket’ undeclared (first use in this function)
+   return ((int*)(&IoctlSocket))[argc];
+                   ^
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: note: each undeclared identifier is reported only once for each function it appears in
+gmake[1]: *** [CMakeFiles/cmTC_b9efb.dir/CheckSymbolExists.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_b9efb/fast] Error 2
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef IoctlSocket
+  return ((int*)(&IoctlSocket))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the strcmpi exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_1aeb2/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_1aeb2.dir/build.make CMakeFiles/cmTC_1aeb2.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_1aeb2.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_1aeb2.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c: In function ‘main’:
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: error: ‘strcmpi’ undeclared (first use in this function)
+   return ((int*)(&strcmpi))[argc];
+                   ^
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: note: each undeclared identifier is reported only once for each function it appears in
+gmake[1]: *** [CMakeFiles/cmTC_1aeb2.dir/CheckSymbolExists.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_1aeb2/fast] Error 2
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef strcmpi
+  return ((int*)(&strcmpi))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the stricmp exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_61c9f/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_61c9f.dir/build.make CMakeFiles/cmTC_61c9f.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_61c9f.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_61c9f.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c: In function ‘main’:
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: error: ‘stricmp’ undeclared (first use in this function)
+   return ((int*)(&stricmp))[argc];
+                   ^
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: note: each undeclared identifier is reported only once for each function it appears in
+gmake[1]: *** [CMakeFiles/cmTC_61c9f.dir/CheckSymbolExists.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_61c9f/fast] Error 2
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef stricmp
+  return ((int*)(&stricmp))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the strncmpi exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_0dd3f/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_0dd3f.dir/build.make CMakeFiles/cmTC_0dd3f.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_0dd3f.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_0dd3f.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c: In function ‘main’:
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: error: ‘strncmpi’ undeclared (first use in this function)
+   return ((int*)(&strncmpi))[argc];
+                   ^
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: note: each undeclared identifier is reported only once for each function it appears in
+gmake[1]: *** [CMakeFiles/cmTC_0dd3f.dir/CheckSymbolExists.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_0dd3f/fast] Error 2
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef strncmpi
+  return ((int*)(&strncmpi))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the strnicmp exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_44eca/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_44eca.dir/build.make CMakeFiles/cmTC_44eca.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_44eca.dir/CheckSymbolExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -fPIE   -o CMakeFiles/cmTC_44eca.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c: In function ‘main’:
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: error: ‘strnicmp’ undeclared (first use in this function)
+   return ((int*)(&strnicmp))[argc];
+                   ^
+/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:27:19: note: each undeclared identifier is reported only once for each function it appears in
+gmake[1]: *** [CMakeFiles/cmTC_44eca.dir/CheckSymbolExists.c.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_44eca/fast] Error 2
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <stdbool.h>
+#include <sys/types.h>
+#include <arpa/inet.h>
+#include <arpa/nameser.h>
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef strnicmp
+  return ((int*)(&strnicmp))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the function __system_property_get exists failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_ad79e/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_ad79e.dir/build.make CMakeFiles/cmTC_ad79e.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_ad79e.dir/CheckFunctionExists.c.o
+/usr/bin/cc -D_GNU_SOURCE -D_POSIX_C_SOURCE=199309L -D_XOPEN_SOURCE=600  -DCHECK_FUNCTION_EXISTS=__system_property_get -fPIE   -o CMakeFiles/cmTC_ad79e.dir/CheckFunctionExists.c.o   -c /usr/local/share/cmake-3.14/Modules/CheckFunctionExists.c
+Linking C executable cmTC_ad79e
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_ad79e.dir/link.txt --verbose=1
+/usr/bin/cc  -DCHECK_FUNCTION_EXISTS=__system_property_get    -rdynamic CMakeFiles/cmTC_ad79e.dir/CheckFunctionExists.c.o  -o cmTC_ad79e -lnsl -lrt 
+CMakeFiles/cmTC_ad79e.dir/CheckFunctionExists.c.o: In function `main':
+CheckFunctionExists.c:(.text+0x10): undefined reference to `__system_property_get'
+collect2: error: ld returned 1 exit status
+gmake[1]: *** [cmTC_ad79e] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_ad79e/fast] Error 2
+
+
+Determining if the pthread_create exist failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_edb27/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_edb27.dir/build.make CMakeFiles/cmTC_edb27.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_edb27.dir/CheckSymbolExists.c.o
+/usr/bin/cc   -fPIE   -o CMakeFiles/cmTC_edb27.dir/CheckSymbolExists.c.o   -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c
+Linking C executable cmTC_edb27
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_edb27.dir/link.txt --verbose=1
+/usr/bin/cc      -rdynamic CMakeFiles/cmTC_edb27.dir/CheckSymbolExists.c.o  -o cmTC_edb27 
+CMakeFiles/cmTC_edb27.dir/CheckSymbolExists.c.o: In function `main':
+CheckSymbolExists.c:(.text+0x1b): undefined reference to `pthread_create'
+collect2: error: ld returned 1 exit status
+gmake[1]: *** [cmTC_edb27] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_edb27/fast] Error 2
+
+File /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <pthread.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef pthread_create
+  return ((int*)(&pthread_create))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the function pthread_create exists in the pthreads failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_95a03/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_95a03.dir/build.make CMakeFiles/cmTC_95a03.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building C object CMakeFiles/cmTC_95a03.dir/CheckFunctionExists.c.o
+/usr/bin/cc   -DCHECK_FUNCTION_EXISTS=pthread_create -fPIE   -o CMakeFiles/cmTC_95a03.dir/CheckFunctionExists.c.o   -c /usr/local/share/cmake-3.14/Modules/CheckFunctionExists.c
+Linking C executable cmTC_95a03
+/usr/local/bin/cmake -E cmake_link_script CMakeFiles/cmTC_95a03.dir/link.txt --verbose=1
+/usr/bin/cc  -DCHECK_FUNCTION_EXISTS=pthread_create    -rdynamic CMakeFiles/cmTC_95a03.dir/CheckFunctionExists.c.o  -o cmTC_95a03 -lpthreads 
+/usr/bin/ld: cannot find -lpthreads
+collect2: error: ld returned 1 exit status
+gmake[1]: *** [cmTC_95a03] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_95a03/fast] Error 2
+
+
+Performing C++ SOURCE FILE Test HAVE_CXX_FLAG_WSHORTEN_64_TO_32 failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_19688/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_19688.dir/build.make CMakeFiles/cmTC_19688.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_19688.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors -DHAVE_CXX_FLAG_WSHORTEN_64_TO_32  -Wshorten-64-to-32 -fPIE   -Wshorten-64-to-32 -o CMakeFiles/cmTC_19688.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+c++: error: unrecognized command line option '-Wshorten-64-to-32'
+c++: error: unrecognized command line option '-Wshorten-64-to-32'
+gmake[1]: *** [CMakeFiles/cmTC_19688.dir/src.cxx.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_19688/fast] Error 2
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test HAVE_CXX_FLAG_WD654 failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_0ed2f/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_0ed2f.dir/build.make CMakeFiles/cmTC_0ed2f.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_0ed2f.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors  -Wfloat-equal  -fstrict-aliasing  -Wstrict-aliasing -DHAVE_CXX_FLAG_WD654  -wd654 -fPIE   -wd654 -o CMakeFiles/cmTC_0ed2f.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+c++: error: unrecognized command line option '-wd654'
+c++: error: unrecognized command line option '-wd654'
+gmake[1]: *** [CMakeFiles/cmTC_0ed2f.dir/src.cxx.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_0ed2f/fast] Error 2
+
+Source file was:
+int main() { return 0; }
+Performing C++ SOURCE FILE Test HAVE_CXX_FLAG_WTHREAD_SAFETY failed with the following output:
+Change Dir: /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp
+
+Run Build Command(s):/usr/bin/gmake cmTC_baade/fast 
+/usr/bin/gmake -f CMakeFiles/cmTC_baade.dir/build.make CMakeFiles/cmTC_baade.dir/build
+gmake[1]: Entering directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+Building CXX object CMakeFiles/cmTC_baade.dir/src.cxx.o
+/usr/bin/c++    -std=c++11  -Wall  -Wextra  -Wshadow  -pedantic  -pedantic-errors  -Wfloat-equal  -fstrict-aliasing  -Wstrict-aliasing -DHAVE_CXX_FLAG_WTHREAD_SAFETY  -Wthread-safety -fPIE   -Wthread-safety -o CMakeFiles/cmTC_baade.dir/src.cxx.o -c /home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp/src.cxx
+c++: error: unrecognized command line option '-Wthread-safety'
+c++: error: unrecognized command line option '-Wthread-safety'
+gmake[1]: *** [CMakeFiles/cmTC_baade.dir/src.cxx.o] Error 1
+gmake[1]: Leaving directory `/home/cjc/cjc/test/grpc/CMakeFiles/CMakeTmp'
+gmake: *** [cmTC_baade/fast] Error 2
+
+Source file was:
+int main() { return 0; }

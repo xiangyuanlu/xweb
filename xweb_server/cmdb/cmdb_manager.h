@@ -1,7 +1,7 @@
 #ifndef XWEB_CMDB_H
 #define XWEB_CMDB_H
 
-#include "lib/http_client/http_client.h"
+// #include "lib/http_client/http_client.h"
 #include "oplog/oplog.h"
 #include "proto/bizmod.v1/resource.pb.h"
 #include "proto/bizmod.v1/xbt_resource.pb.h"
@@ -240,11 +240,11 @@ class CmdbManager {
   void notifyToXboard(HTTP_METHOD method, const string &uri,
                       const string &data);
 
-  void notifyToXbroker(HTTP_METHOD method, const string &uri,
-                       const string &data);
+  // void notifyToXbroker(HTTP_METHOD method, const string &uri,
+  //                      const string &data);
 
-  void notifyToXnorth(HTTP_METHOD method, const string &uri,
-                      const string &data);
+  // void notifyToXnorth(HTTP_METHOD method, const string &uri,
+  //                     const string &data);
 
   void initXnorthShm();
 

@@ -9,6 +9,7 @@
 #include "template/loadManage.h"
 
 using namespace xbrother;
+using namespace handy;
 
 void driverQueryHandler(const HttpConnPtr &con) {
   CJsonObject respObj;

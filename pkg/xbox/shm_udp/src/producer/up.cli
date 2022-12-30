@@ -1,0 +1,5 @@
+connect root xbrother 192.168.2.203
+done
+
+put producer /xbrother/app/test/
+put ../consumer/consumer /xbrother/app/test/

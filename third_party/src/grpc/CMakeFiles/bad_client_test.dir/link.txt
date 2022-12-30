@@ -1,0 +1,2 @@
+/usr/bin/ar qc libbad_client_test.a  CMakeFiles/bad_client_test.dir/test/core/bad_client/bad_client.cc.o
+/usr/bin/ranlib libbad_client_test.a
