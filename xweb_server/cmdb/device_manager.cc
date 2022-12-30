@@ -1346,7 +1346,8 @@ bool CmdbManager::ControlSpotStatus(const string &resourceId,
 
 bool CmdbManager::DeviceConnectionTest(const string &resourceId,
                                        string &respString) {
-  string uri = "/test?resource_id=" + resourceId;
+  string uri = "http://" + m_sXboardIp + ":" + to_string(m_iXboardPort) +
+               "/test?resource_id=" + resourceId;
   auto cli = cinatra::client_factory::instance().new_client();
   cinatra::response_data resp = cli->get(uri, 10);
   if (resp.status == 200) {
@@ -1373,7 +1374,7 @@ bool CmdbManager::DeviceConnectionTest(const string &resourceId,
   // }
 
   // respString = resp.body;
-  return true;
+  // return true;
 }
 
 // GetLocalResourceByDevice
