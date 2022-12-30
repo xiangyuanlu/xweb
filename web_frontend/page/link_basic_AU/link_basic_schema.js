@@ -123,8 +123,10 @@ require([
           .forEach((item) => {
             item.addEventListener("click", function () {
               vm.saveDisabled = false;
+              $('.genFromComponent .genFormIcon-qs').attr('tabindex','-1');
             });
           });
+        $('.genFromComponent .genFormIcon-qs').attr('tabindex','-1');
       },
       // 解析url获取对应的参数
       getQueryString: function getQueryString(url, key) {
