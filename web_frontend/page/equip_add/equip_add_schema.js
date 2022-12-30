@@ -176,6 +176,14 @@ require([
             JSON.parse(JSON.stringify(data.formData))
           );
         });
+        document
+          .querySelectorAll(".el-select-dropdown__item")
+          .forEach((item) => {
+            item.addEventListener("click", function () {
+              $('.genFromComponent .genFormIcon-qs').attr('tabindex','-1');
+            });
+          });
+        $('.genFromComponent .genFormIcon-qs').attr('tabindex','-1');
       },
       initEvent: function initEvent() {
         $(".ivu-icon-close").on("click", this.clearChoose);
