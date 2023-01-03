@@ -143,6 +143,7 @@ class XwebLabel {
   constexpr static const char *DEVICE_INFO = "device_info";
   constexpr static const char *VENDOR_INFO = "vendor_info";
   constexpr static const char *DEVICE_TYPE = "device_type";
+  constexpr static const char *DEVICE_COUNT = "device_count";
   constexpr static const char *DEVICES = "devices";
   constexpr static const char *DRIVERS = "drivers";
   constexpr static const char *FILE_NAME = "file_name";
