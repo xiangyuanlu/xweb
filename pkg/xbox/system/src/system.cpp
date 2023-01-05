@@ -61,6 +61,13 @@ void System::SetSystemFile() {
     Shell::ExecCmdWithoutResult(
         "sed -i \"s/HARDWARE=.*,AU/HARDWARE=rainbowC02-PHX,AU/g\" "
         "/xbrother/app/syswatch/config.ini");
+  } else if (GetMachineType() == "RBC02-PRO") {
+    Shell::ExecCmdWithoutResult(
+        "cp /xbrother/app/xweb/config/menu/navmenu_C02.js "
+        "/xbrother/app/xweb/config/menu/navmenu.js");
+    Shell::ExecCmdWithoutResult(
+        "sed -i \"s/HARDWARE=.*,AU/HARDWARE=rainbowC02-PRO,AU/g\" "
+        "/xbrother/app/syswatch/config.ini");
   }
 }
 

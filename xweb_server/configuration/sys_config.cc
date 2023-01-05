@@ -1225,9 +1225,9 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
     }
     //立即同步
 #ifdef ARMV5_GLIBC
-    strCmd = "/usr/bin/ntpdate -b " + ntpInfo.time_server + " && hwclock -uw";
+    strCmd = "ntpdate -b " + ntpInfo.time_server + " && hwclock -uw";
 #else
-    strCmd = "/usr/bin/ntpdate -b " + ntpInfo.time_server + " && hwclock -w";
+    strCmd = "ntpdate -b " + ntpInfo.time_server + " && hwclock -w";
 #endif
     Shell::ExecCmdWithResultNoEndl(strCmd, strResult);
     if (strResult.find("step time server") != string::npos) {
