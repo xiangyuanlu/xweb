@@ -229,7 +229,8 @@ const std::string northConfigDefault =
                         "ui:props": {
                             "type": "download",
                             "text": "下载",
-                            "url": "/api/v3/xboard/export"
+                            "url": "/api/v3/xboard/export",
+                            "withProcess":true
                         }
                     },
                     "uploadButton": {
