@@ -78,8 +78,8 @@ require([
         return this.props.type === "upload";
       },
       isDisabled: function isDisabled() {
-        // 只有是下载的按钮且未创建北向的时候才被禁用
-        return (vm.interfaceList.list[0]?.id && !this.isUpload) || this.isUpload
+        // 只有未创建北向的时候才被禁用
+        return vm.interfaceList.list[0]?.id
           ? ""
           : "cursor: not-allowed";
       },
@@ -95,15 +95,50 @@ require([
       downloadFile: function downloadFile() {
         if (vm.interfaceList.list[0].id) {
           let _this = this;
-          vm.getStatus(
-            "/api/v3/xboard/export:progress?app=xnorth&protocol=" +
-              vm.interfaceList.list[0].protocol +
-              "&table=" +
-              (+vm.currentFormData.oidRule === 1 ? "default" : "diy")
-          ).then(function (data) {
-            if (data) {
-              //下载点表文件
-              vm.progressError = false;
+          if ( typeof(this.props.withProcess) === 'boolean' && this.props.withProcess) {
+            vm.getStatus(
+              "/api/v3/xboard/export:progress?app=xnorth&protocol=" +
+                vm.interfaceList.list[0].protocol +
+                "&table=" +
+                (+vm.currentFormData.oidRule === 1 ? "default" : "diy")
+            ).then(function (data) {
+              if (data) {
+                //下载点表文件
+                vm.progressError = false;
+                var url =
+                  _this.props.url +
+                  "?app=xnorth&protocol=" +
+                  vm.interfaceList.list[0].protocol +
+                  "&table=" +
+                  (+vm.currentFormData.oidRule === 1 ? "default" : "diy");
+                var xhr = new XMLHttpRequest();
+                xhr.open("GET", url, true);
+                xhr.responseType = "blob";
+                xhr.onload = function () {
+                  if (this.readyState === 4) {
+                    if (this.status === 200) {
+                      const blob = this.response;
+                      const blobUrl = window.URL.createObjectURL(blob);
+                      const filename = "metric_map.xlsx";
+                      const a = document.createElement("a");
+                      a.href = blobUrl;
+                      a.style.display = "none";
+                      a.setAttribute("download", filename);
+                      document.body.appendChild(a);
+                      a.click();
+                      a.remove();
+                      window.URL.revokeObjectURL(blobUrl);
+                    } else {
+                      vm.progressError = true;
+                      simpleDialog.error("下载失败" + this.status);
+                    }
+                  }
+                };
+                xhr.send();
+              }
+            });
+          } else {
+            vm.progressError = false;
               var url =
                 _this.props.url +
                 "?app=xnorth&protocol=" +
@@ -134,13 +169,14 @@ require([
                 }
               };
               xhr.send();
-            }
-          });
+          }
         }
       },
       uploadFile: function uploadFile() {
-        this.$refs.upload_file.click();
-        this.$refs.upload_file.value = null;
+        if (vm.interfaceList.list[0].id) {
+          this.$refs.upload_file.click();
+          this.$refs.upload_file.value = null;
+        }
       },
       fileChange: function fileChange(e) {
         let _this = this;
@@ -239,7 +275,9 @@ require([
       },
       fileName: "",
       isUpload: false,
-      uploadFaildFlag: false, // 上传自定义点表失败标志
+      uploadFaildFlag: false, // 上传自定义点表失败标志,
+      interfacePayloadObj: {},
+      interfaceOptionObj: {}
     },
     // 加载效果实例
     methods: {
@@ -254,6 +292,7 @@ require([
         this.addInterfaceShow = index === 0;
         this.snmpToggle = false;
         this.interfaceList.list = [];
+        this.interfaceList.current = 0;
         this.info = {
           ID: "",
           payload: "",
@@ -1054,12 +1093,77 @@ require([
         }
       },
       upgradeConfirm: function upgradeConfirm() {
+        let _this = this;
+        vm.loadingInstance.init();
+        $.ajax({
+          url: "/api/v2/plugin/north/import",
+          type: "post",
+          contentType: "multipart/form-data",
+          data: (new FormData($("#form1")[0])),
+          async: true,
+          dataType: "text",
+          processData: false,
+          success: function success(res) {
+            // if (data.error_code === "00") {
+              simpleDialog.success("上传成功");
+              vm.closeUploadDialog();
+              _this.getConfigInfo(_this).then(function (data) {
+                _this.tabList.list = data;
+                _this.currentCustomRule = new Function(
+                  `return ${_this.tabList.list[_this.tabList.current].customRule}`
+                )();
+              });
+            // } else {
+            //   simpleDialog.error(data.error_msg);
+            // }
+            vm.loadingInstance.stopLoading();
+          },
+          error: function error(error) {
+            vm.loadingInstance.stopLoading();
+            simpleDialog.error("上传失败");
+            vm.uploadFaildFlag = true;
+          },
+        })
       },
       closeUploadDialog: function closeUploadDialog() {
         $("#uploadFile").val("");
         this.fileName = "";
         this.isUpload = false;
       },
+      deleteNorth: function deleteNorth(name) {
+        let _this = this;
+        AlertDialog.confirmBox({
+          title: vars.notify, //配置title内容，默认值为：确认框
+          detail: vars.sureToDeleteThisConfig, //显示的提示信息，可以传入html字符串
+          confirm: vars.confirm, //确认按钮文本默认确定
+          cancel: vars.cancel, //取消按钮文本默认不展示
+          confirmFn: function confirmFn() {
+            $.ajax({
+              url: '/api/v2/plugin/north/delete?name=' + name,
+              type: "DELETE",
+              contentType: "application/x-www-form-urlencoded",
+              async: true,
+              processData: false,
+              success: function success(data) {
+                if (data.error_code === "00") {
+                  simpleDialog.success("删除成功");
+                  _this.getConfigInfo(_this).then(function (data) {
+                    _this.tabList.list = data;
+                    _this.currentCustomRule = new Function(
+                      `return ${_this.tabList.list[_this.tabList.current].customRule}`
+                    )();
+                  })
+                } else {
+                  simpleDialog.error(data.error_msg);
+                }
+              },
+              error: function error(error) {
+                simpleDialog.error('删除失败' + error)
+              }
+            })
+          },
+        });
+      }
     },
     computed: {
       watchTabListCurrent: function () {
@@ -1199,15 +1303,43 @@ require([
             // payload = payload.replace(option,"");
             var payloadObj = JSON.parse(payload);
             var optionObj = JSON.parse(payloadObj.option);
+            vm.interfacePayloadObj = payloadObj;
+            vm.interfaceOptionObj = optionObj;
             vm.interfaceList.list[0].id = data.configs[0].ID;
             vm.interfaceList.list[0].protocol = payloadObj.protocol;
 
-            vm.currentFormData.name = payloadObj.name;
-            vm.currentFormData.protocol = payloadObj.protocol;
-            vm.currentFormData.port = optionObj.port + "";
-            vm.currentFormData.readCommunityKey = optionObj.readCommunityKey;
-            vm.currentFormData.writeCommunityKey = optionObj.writeCommunityKey;
-            vm.currentFormData.oidRule = optionObj.oidRule;
+            for(let dataKey in payloadObj) {
+              Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+                if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+                  if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
+                    vm.currentFormData[key][dataKey] = payloadObj[dataKey];
+                  }
+                } else {
+                  if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+                    vm.currentFormData[dataKey] = payloadObj[dataKey];
+                  }
+                }
+              })
+            }
+            for(let dataKey in optionObj) {
+              Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+                if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+                  if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
+                    vm.currentFormData[key][dataKey] = optionObj[dataKey];
+                  }
+                } else {
+                  if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+                    vm.currentFormData[dataKey] = optionObj[dataKey];
+                  }
+                }
+              })
+            }
+            // vm.currentFormData.name = payloadObj.name;
+            // vm.currentFormData.protocol = payloadObj.protocol;
+            // vm.currentFormData.port = optionObj.port + "";
+            // vm.currentFormData.readCommunityKey = optionObj.readCommunityKey;
+            // vm.currentFormData.writeCommunityKey = optionObj.writeCommunityKey;
+            // vm.currentFormData.oidRule = optionObj.oidRule;
             resolve(payloadObj);
           }
         },
@@ -1238,28 +1370,43 @@ require([
           vm.interfaceInfo = JSON.parse(data.payload);
           vm.interfaceInfo.id = data.ID;
           data = JSON.parse(data.payload);
+          var payloadObj = data;
+          vm.interfacePayloadObj = data;
+          for(let dataKey in payloadObj) {
+            Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+              if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+                if (vm.tabList.list[vm.tabList.current].schema.properties[key]['properties'].hasOwnProperty(dataKey)) {
+                  vm.currentFormData[key][dataKey] = getTypeValueFromSchema(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties'][dataKey].type, payloadObj[dataKey]);
+                }
+              } else {
+                if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+                  vm.currentFormData[dataKey] = getTypeValueFromSchema(vm.tabList.list[vm.tabList.current].schema.properties[dataKey].type, payloadObj[dataKey]);
+                }
+              }
+              vm.interfaceInfo[dataKey] = payloadObj[dataKey];
+            })
+          }
+          // vm.interfaceInfo.target = data.target;
+          // vm.interfaceInfo.name = data.name;
+          // vm.interfaceInfo.breakPoint = data.breakPoint;
+          // vm.interfaceInfo.continueTime = data.continueTime;
+          // vm.interfaceInfo.timingPush = data.timingPush;
+          // vm.interfaceInfo.pushInterval = data.pushInterval || 15;
+          // vm.interfaceInfo.isStandard = data.isStandard;
 
-          vm.interfaceInfo.target = data.target;
-          vm.interfaceInfo.name = data.name;
-          vm.interfaceInfo.breakPoint = data.breakPoint;
-          vm.interfaceInfo.continueTime = data.continueTime;
-          vm.interfaceInfo.timingPush = data.timingPush;
-          vm.interfaceInfo.pushInterval = data.pushInterval || 15;
-          vm.interfaceInfo.isStandard = data.isStandard;
-
-          vm.currentFormData.target = data.target;
-          vm.currentFormData.name = data.name;
-          vm.currentFormData.continueTimeObj.breakPoint = Boolean(
-            data.breakPoint
-          );
-          vm.currentFormData.continueTimeObj.continueTime = data.continueTime;
-          vm.currentFormData.pushIntervalObj.timingPush = Boolean(
-            data.timingPush
-          );
-          vm.currentFormData.pushIntervalObj.pushInterval =
-            data.pushInterval || 15;
-          vm.currentFormData.isStandard = data.isStandard;
-          vm.currentFormData.guid = data.guid;
+          // vm.currentFormData.target = data.target;
+          // vm.currentFormData.name = data.name;
+          // vm.currentFormData.continueTimeObj.breakPoint = Boolean(
+          //   data.breakPoint
+          // );
+          // vm.currentFormData.continueTimeObj.continueTime = data.continueTime;
+          // vm.currentFormData.pushIntervalObj.timingPush = Boolean(
+          //   data.timingPush
+          // );
+          // vm.currentFormData.pushIntervalObj.pushInterval =
+          //   data.pushInterval || 15;
+          // vm.currentFormData.isStandard = data.isStandard;
+          // vm.currentFormData.guid = data.guid;
           // vm.interfaceInfo.saveDate= data.saveDate;
           // TODO:
 
@@ -1327,30 +1474,46 @@ require([
             const { error_code , error_msg,...realData} = data;
             vm.info = realData;
             vm.interfaceInfo.id = data.ID;
-            let config = JSON.parse(data.payload);
-            vm.interfaceInfo.target = config.target;
-            vm.interfaceInfo.name = config.name;
-            vm.interfaceInfo.breakPoint = config.breakPoint;
-            vm.interfaceInfo.continueTime = config.continueTime;
-            vm.interfaceInfo.timingPush = config.timingPush;
-            vm.interfaceInfo.pushInterval = config.pushInterval;
-            vm.interfaceInfo.guid = config.guid;
-            vm.interfaceInfo.isStandard = config.isStandard;
+            // let config = JSON.parse(data.payload);
+            let payloadObj = JSON.parse(data.payload);
 
-            vm.currentFormData.target = config.target;
-            vm.currentFormData.name = config.name;
-            vm.currentFormData.continueTimeObj.breakPoint = Boolean(
-              config.breakPoint
-            );
-            vm.currentFormData.continueTimeObj.continueTime =
-              config.continueTime;
-            vm.currentFormData.pushIntervalObj.timingPush = Boolean(
-              config.timingPush
-            );
-            vm.currentFormData.pushIntervalObj.pushInterval =
-              config.pushInterval;
-            vm.currentFormData.guid = config.guid;
-            vm.currentFormData.isStandard = config.isStandard;
+            for(let dataKey in payloadObj) {
+              Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+                if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+                  if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
+                    vm.currentFormData[key][dataKey] = payloadObj[dataKey];
+                  }
+                } else {
+                  if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+                    vm.currentFormData[dataKey] = payloadObj[dataKey];
+                  }
+                }
+                vm.interfaceInfo[dataKey] = payloadObj[dataKey];
+              })
+            }
+            // vm.interfaceInfo.target = config.target;
+            // vm.interfaceInfo.name = config.name;
+            // vm.interfaceInfo.breakPoint = config.breakPoint;
+            // vm.interfaceInfo.continueTime = config.continueTime;
+            // vm.interfaceInfo.timingPush = config.timingPush;
+            // vm.interfaceInfo.pushInterval = config.pushInterval;
+            // vm.interfaceInfo.guid = config.guid;
+            // vm.interfaceInfo.isStandard = config.isStandard;
+
+            // vm.currentFormData.target = config.target;
+            // vm.currentFormData.name = config.name;
+            // vm.currentFormData.continueTimeObj.breakPoint = Boolean(
+            //   config.breakPoint
+            // );
+            // vm.currentFormData.continueTimeObj.continueTime =
+            //   config.continueTime;
+            // vm.currentFormData.pushIntervalObj.timingPush = Boolean(
+            //   config.timingPush
+            // );
+            // vm.currentFormData.pushIntervalObj.pushInterval =
+            //   config.pushInterval;
+            // vm.currentFormData.guid = config.guid;
+            // vm.currentFormData.isStandard = config.isStandard;
             if (listId) {
               vm.interfaceList.list.splice(
                 vm.interfaceList.current,
@@ -1361,13 +1524,13 @@ require([
               vm.interfaceList.list.push(
                 JSON.parse(JSON.stringify(vm.interfaceInfo))
               );
+              vm.interfaceList.current = vm.interfaceList.list.length - 1;
             }
             if (vm.interfaceList.list.length >= 5) {
               vm.addInterfaceShow = false;
             } else {
               vm.addInterfaceShow = true;
             }
-            vm.interfaceList.current = vm.interfaceList.list.length - 1;
             vm.disabledButton = true;
             vm.setGuidDisabled(true);
           } else {
@@ -1446,17 +1609,33 @@ require([
   }
   // 获取参数
   function getMqttParam() {
-    const obj = transferObj(vm.currentFormData);
-    obj.breakPoint = obj.breakPoint ? 1 : 0;
-    obj.timingPush = obj.timingPush ? 1 : 0;
-    if (obj.pushInterval) {
-      obj.pushInterval = parseInt(obj.pushInterval, 10);
-    }
-    obj.continueTime = Number(obj.continueTime);
-    obj.isStandard = !!obj.isStandard;
-    var param = JSON.parse(JSON.stringify(obj));
+    // const obj = transferObj(vm.currentFormData);
+    // obj.breakPoint = obj.breakPoint ? 1 : 0;
+    // obj.timingPush = obj.timingPush ? 1 : 0;
+    // if (obj.pushInterval) {
+    //   obj.pushInterval = parseInt(obj.pushInterval, 10);
+    // }
+    // obj.continueTime = Number(obj.continueTime);
+    // obj.isStandard = !!obj.isStandard;
+    // var param = JSON.parse(JSON.stringify(obj));
+    // param.id = vm.interfaceInfo.id;
+    var param = JSON.parse(JSON.stringify(vm.currentFormData));
     param.id = vm.interfaceInfo.id;
-    vm.info.payload = JSON.stringify(param);
+    var payloadObj = vm.interfacePayloadObj;
+    for(let dataKey in payloadObj) {
+      Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+        if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+          if (vm.tabList.list[vm.tabList.current].schema.properties[key]['properties'].hasOwnProperty(dataKey)) {
+            param[key][dataKey] = getTypeValueFromSchema(typeof(payloadObj[dataKey]), param[key][dataKey]);
+          }
+        } else {
+          if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+            param[dataKey] = getTypeValueFromSchema(typeof(payloadObj[dataKey]), param[dataKey]);
+          }
+        }
+      })
+    }
+    vm.info.payload = JSON.stringify(transferObj(param));
     return vm.info || {};
   }
   function getParam() {
@@ -1467,6 +1646,39 @@ require([
       vm.currentFormData.writeCommunityKey = vm.currentFormData.writeCommunityKey.trim();
     }
     var param = JSON.parse(JSON.stringify(vm.currentFormData));
+    var payloadObj = vm.interfacePayloadObj;
+    var optionObj = vm.interfaceOptionObj;
+    // for(let dataKey in payloadObj) {
+    //   Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+    //     if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+    //       if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
+    //         param[key][dataKey] = getTypeValueFromSchema(typeof(payloadObj[dataKey]), param[]);
+    //       }
+    //     } else {
+    //       if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+    //         param[dataKey] = payloadObj[dataKey];
+    //       }
+    //     }
+    //   })
+    // }
+    // 保存时根据获取参数的接口的optionObj的字段的值的类型重新做类型转换
+    for(let dataKey in optionObj) {
+      Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+        if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+          if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
+            param[key][dataKey] = getTypeValueFromSchema(typeof(optionObj[dataKey]), param[key][dataKey]);
+          }
+        } else {
+          if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+            param[dataKey] = getTypeValueFromSchema(typeof(optionObj[dataKey]), param[dataKey]);
+          }
+        }
+      })
+    }
+    var paramOptionObj  = {};
+    Object.keys(optionObj).forEach(key => {
+      paramOptionObj[key] = param[key];
+    });
     var snmpObj = {
       target: "", // 无关参数，后端设计
       id: vm.interfaceList.list[0].id,
@@ -1478,15 +1690,31 @@ require([
       continueTime: 3, // 无关参数
       timingPush: 0, // 无关参数
       pushInterval: 15, // 无关参数
-      option: JSON.stringify({
-        port: Number(param.port) || 161,
-        oidRule: Number(param.oidRule) || -1,
-        readCommunityKey: param.readCommunityKey || "public",
-        writeCommunityKey: param.writeCommunityKey || "private",
-      }),
+      // option: JSON.stringify({
+      //   port: Number(param.port) || 161,
+      //   oidRule: Number(param.oidRule) || -1,
+      //   readCommunityKey: param.readCommunityKey || "public",
+      //   writeCommunityKey: param.writeCommunityKey || "private",
+      // }),
+      option: JSON.stringify(paramOptionObj)
     };
     vm.info.payload = JSON.stringify(snmpObj);
     return vm.info || {};
+  }
+  /**
+   * 获取从schema中配置的类型转换后的值
+   */
+  function getTypeValueFromSchema(type, val) {
+    switch (type) {
+      case 'string':
+        return String(val);
+      case 'number':
+        return Number(val);
+      case 'boolean':
+        return Boolean(val);
+      default:
+        return val;
+    }
   }
   // 扁平化一层嵌套的对象
   function transferObj(obj) {

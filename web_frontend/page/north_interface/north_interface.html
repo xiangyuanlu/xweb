@@ -16,7 +16,9 @@
             <div class="tab-left">
                 <div class="tab-left-list">
                         <div v-for="(tab, $index) in tabList.list" @click="toTab($index)" class="tab-left-item"
-                             :class="{'tab-left-item-current': tabList.current == $index}" v-if="$index<3"><span>{{ tab.title }}</span>
+                             :class="{'tab-left-item-current': tabList.current == $index}" v-if="$index<3">
+                             <div class="tab-left-func" v-if="tab.name!=='mqtt'" @click.stop="deleteNorth(tab.name)"><i class="fa fa-times" aria-hidden="true" :title="'删除'+tab.title"></i></div>
+                             <span>{{ tab.title }}</span>
                         </div>
                         <el-dropdown v-if="tabList.list.length>3" class="tab-left-item" :class="{'tab-left-item-current': tabList.current > 2}" @command="handleCommand">
                             <span class="el-dropdown-link">{{  tabList.current > 2 ? tabList.list[tabList.current].name : '更多'}}<i class="el-icon-arrow-down el-icon--right"></i></span>
@@ -24,7 +26,7 @@
                                 <el-dropdown-item v-for="(tab, $index) in tabList.list" :command="$index" v-if="$index>2">{{ tab.name }}</el-dropdown-item>
                             </el-dropdown-menu>
                         </el-dropdown>
-                        <div class="tab-left-item" @click="uploadNorth" style="display: none;">
+                        <div class="tab-left-item" @click="uploadNorth">
                             <i class="fa fa-plus-square-o fa-3x"></i>
                         </div>
                 </div>
@@ -32,7 +34,7 @@
                     <div class="tab-contentBox-interface" v-if="tabList.list[tabList.current]?.leftModel === 'list'">
                         <div class="tab-contentBox-interface-param" v-for="(item, $index) in interfaceList.list"
                              :class="{'tab-contentBox-interface-param-shadow': interfaceList.current == $index}"
-                             @click="checkInterface($index)">
+                             @click="checkInterface($index)" :key="item.id">
                             <div class="interface-param-enable">
                                 <i class="delete-btn fa fa-trash"  @click="deleteInterface(item.id, item.target)"> </i>
                                 <span class="refresh-btn fa fa-refresh" @click="relink(item)"></span>
@@ -141,7 +143,7 @@
                             <input type="text" class="dialog-upload-name" readonly v-model="fileName" :title="fileName">
                             <button onclick="$('#uploadFile').click()">浏览</button>
                             <form id="form1" method="post" enctype="multipart/form-data">
-                                <input type="file" id="uploadFile" name="upload_file" accept=".patch,.tgz"
+                                <input type="file" id="uploadFile" name="upload_file" accept=".tar"
                                     @change="changeFile($event)"/>
                             </form>
                         </div>

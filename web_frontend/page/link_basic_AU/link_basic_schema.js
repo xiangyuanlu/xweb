@@ -101,6 +101,9 @@ require([
         if (data.formData.hasOwnProperty('name')) {
           data.formData.name = vm.currentInfo.name;
         }
+        if (data.formData.hasOwnProperty('name')) {
+          data.formData.device_id = vm.currentInfo.device_id;
+        }
         if (data.formData.transfer_items) {
           for (let key in vm.transferObj) {
             if (data.formData.transfer_items.hasOwnProperty(key)) {
@@ -293,7 +296,6 @@ require([
           obj.rule_items
         );
         var devices = [_this8.currentInfo];
-
         var param = {
           devices: devices,
         };
