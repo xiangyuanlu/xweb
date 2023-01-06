@@ -66,10 +66,18 @@ body {
   -ms-transform-origin: center;
   -o-transform-origin: center;
   transform-origin: center; }
+.tab-left-func {
+  display: none;
+  position: absolute;
+  color: #057CDD;
+  right: 0;
+  top: 0;
+  line-height: 1;}
+.tab-left-item:hover .tab-left-func {
+  display: block;}
 .tab-left-item-current {
   /*color: #057CDD; */
-  border-bottom: 7px solid #057CDD;
-}
+  border-bottom: 7px solid #057CDD;}
 .tab-left-item-current::before {
   /*color: #6ea6ed;*/
   -webkit-transform: scale(1);
