@@ -277,7 +277,8 @@ const std::string schemaDefault = R"(
             "type": "object",
             "required": [
                 "limit_interval",
-                "name"
+                "name",
+                "device_id"
             ],
             "properties": {
                 "device_type": {
@@ -299,6 +300,14 @@ const std::string schemaDefault = R"(
                 "name": {
                     "type": "string",
                     "title": "设备名称",
+                    "default": "",
+                    "err:options": {
+                        "required": "不能为空"
+                    }
+                },
+                "device_id": {
+                    "type": "string",
+                    "title": "设备编码",
                     "default": "",
                     "err:options": {
                         "required": "不能为空"

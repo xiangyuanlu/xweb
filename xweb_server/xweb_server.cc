@@ -351,7 +351,7 @@ int XWebServer::ServerBind(int port) {
   // cmdb
   server.onPost("/xcmdb.Cmdb/ListGetLocalResources",
                 decorate(getLocalResourcesHandler));
-  server.onPost("/xcmdb.Cmdb/resources/all", decorate(getCMDBResourcesHandler));
+  server.onGet("/xcmdb.Cmdb/resources/all", decorate(getCMDBResourcesHandler));
   server.onPost("/xagent.XAgent/Control",
                 decorate(spotCtrlHandler));  //控制设备测点状态，北向特别定制
   server.onPost("/api/v3/project/xnorth/refresh",
