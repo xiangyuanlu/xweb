@@ -813,7 +813,11 @@ void XWebServer::onDefault() {
         if (!File::Exist(fpath)) {
           continue;
         }
-
+        auto vec = String::Split(fpath,".");
+        if(!vec.empty() && vec.back()=="js")
+        {
+          resp.headers["Content-Type"] = "application/javascript";
+        }
         resp.headers["Cache-Control"] = "max-age=604800";
         // 在执行resp.clear()之后，此处可直接使用con.sendFile
         con.sendFile(fpath);
