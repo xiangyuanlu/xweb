@@ -149,6 +149,10 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       string name, title;
       alpObj.Get("name", name);
       alpObj.Get("title", title);
+      if (name.empty() || title.empty()) {
+        respObj.SetFail(-99, "协议配置文件缺失关键key");
+        break;
+      }
       schemaObj.Add("name", name);
       schemaObj.Add("title", title);
 
@@ -171,7 +175,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
         }
         northCfgObj["norths"].Add(schemaObj);
         northCfgObj.SaveFile(globalCfg["file_north_config"]);
-      } catch (std::exception e) {
+      } catch (const std::exception& e) {
         respObj.SetFail(-99, "协议配置更新失败");
         Errorf("north config update failed! %s", e.what());
         break;
@@ -182,9 +186,15 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       Shell::ExecCmdWithoutResult("mv /tmp/north_tmp/" + libName + " " +
                                   globalCfg["dir_libs"]);
       //移动剩余配置文件
-      if (access(globalCfg["dir_norths"].c_str(), F_OK) != 0) {
-        Shell::ExecCmdWithoutResult("mkdir " + globalCfg["dir_norths"]);
-        Infof("make north dir: %s", globalCfg["dir_norths"]);
+      const string& northDir = globalCfg["dir_norths"];
+      string protocolNorthDir = northDir + "/" + name;
+
+      if (access(protocolNorthDir.c_str(), F_OK) != 0) {
+        if (access(northDir.c_str(), F_OK) != 0) {
+          Shell::ExecCmdWithoutResult("mkdir " + northDir);
+        }
+        Shell::ExecCmdWithoutResult("mkdir " + protocolNorthDir);
+        Infof("make north dir: %s", protocolNorthDir);
       }
       temp = "mv ";
       for (const string& configFile : configFiles) {
