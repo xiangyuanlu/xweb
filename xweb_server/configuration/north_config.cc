@@ -81,6 +81,32 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
         respObj.SetFail(-99, "暂不支持的插件版本:" + needVersion);
         break;
       }
+      CJsonObject tempObj;
+      string temp;
+      if (mainfestObj.Get("config", tempObj)) {
+        //有待检查的配置文件，检查配置文件是否存在
+        for (int i = 0, n = tempObj.GetArraySize(); i < n; ++i) {
+          tempObj.Get(i, temp);
+          if (!file::fileExists("/tmp/north_tmp/" + temp)) {
+            respObj.SetFail(-99, "插件包配置文件" + temp + "缺失");
+            Shell::ExecCmdWithoutResult("rm -r /tmp/north_tmp*");
+            resp.body = Slice(respObj.ToString());
+            return;
+          }
+        }
+      }
+      //执行预处理指令
+      if (mainfestObj["commands"].Get("prepare", temp)) {
+        if (system(temp.c_str()) != 0) {
+          respObj.SetFail(-99, "执行预处理指令 " + temp + " 失败");
+          Shell::ExecCmdWithoutResult("rm -r /tmp/north_tmp*");
+          resp.body = Slice(respObj.ToString());
+          return;
+        }
+      }
+      //执行常规指令
+      if (mainfestObj["commands"].Get("regular", temp)) system(temp.c_str());
+
       string descPath = "/tmp/north_tmp/" + descName;
       // 2-- 合并配置
       CJsonObject alpObj, schemaObj;
@@ -118,9 +144,12 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       //移动库文件 TODO如果libName与xboard的北向配置不相同，使用xboard配置的名称
       Shell::ExecCmdWithoutResult("mv /tmp/north_tmp/" + libName + " " +
                                   globalCfg["dir_libs"]);
+      //移动剩余配置文件
       Shell::ExecCmdWithoutResult("mv /tmp/north_tmp " +
                                   globalCfg["dir_norths"] + "/" + name);
-      //移动配置文件
+      //执行清理指令
+      if (mainfestObj["commands"].Get("clean", temp)) system(temp.c_str());
+
       OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接", "新增配置",
                                     getClientIp(con), "新增" + northName,
                                     "成功");
