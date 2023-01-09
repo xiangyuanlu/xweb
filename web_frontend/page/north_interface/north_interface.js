@@ -1094,36 +1094,47 @@ require([
       },
       upgradeConfirm: function upgradeConfirm() {
         let _this = this;
-        vm.loadingInstance.init();
-        $.ajax({
-          url: "/api/v2/plugin/north/import",
-          type: "post",
-          contentType: "multipart/form-data",
-          data: (new FormData($("#form1")[0])),
-          async: true,
-          dataType: "text",
-          processData: false,
-          success: function success(res) {
-            // if (data.error_code === "00") {
-              simpleDialog.success("上传成功");
-              vm.closeUploadDialog();
-              _this.getConfigInfo(_this).then(function (data) {
-                _this.tabList.list = data;
-                _this.currentCustomRule = new Function(
-                  `return ${_this.tabList.list[_this.tabList.current].customRule}`
-                )();
-              });
-            // } else {
-            //   simpleDialog.error(data.error_msg);
-            // }
-            vm.loadingInstance.stopLoading();
+        if (!$("#uploadFile").val()) {
+          return
+        }
+        AlertDialog.confirmBox({
+          title: vars.notify, //配置title内容，默认值为：确认框
+          detail: '导入插件包可能重启采集模块，确认导入？', //显示的提示信息，可以传入html字符串
+          confirm: vars.confirm, //确认按钮文本默认确定
+          cancel: vars.cancel, //取消按钮文本默认不展示
+          confirmFn: function confirmFn() {
+            vm.loadingInstance.init();
+            $.ajax({
+              url: "/api/v2/plugin/north/import",
+              type: "post",
+              contentType: "multipart/form-data",
+              data: (new FormData($("#form1")[0])),
+              async: true,
+              dataType: "text",
+              processData: false,
+              success: function success(res) {
+                // if (data.error_code === "00") {
+                  simpleDialog.success("上传成功");
+                  vm.closeUploadDialog();
+                  _this.getConfigInfo(_this).then(function (data) {
+                    _this.tabList.list = data;
+                    _this.currentCustomRule = new Function(
+                      `return ${_this.tabList.list[_this.tabList.current].customRule}`
+                    )();
+                  });
+                // } else {
+                //   simpleDialog.error(data.error_msg);
+                // }
+                vm.loadingInstance.stopLoading();
+              },
+              error: function error(error) {
+                vm.loadingInstance.stopLoading();
+                simpleDialog.error("上传失败");
+                vm.uploadFaildFlag = true;
+              },
+            })
           },
-          error: function error(error) {
-            vm.loadingInstance.stopLoading();
-            simpleDialog.error("上传失败");
-            vm.uploadFaildFlag = true;
-          },
-        })
+        });
       },
       closeUploadDialog: function closeUploadDialog() {
         $("#uploadFile").val("");
@@ -1134,7 +1145,7 @@ require([
         let _this = this;
         AlertDialog.confirmBox({
           title: vars.notify, //配置title内容，默认值为：确认框
-          detail: vars.sureToDeleteThisConfig, //显示的提示信息，可以传入html字符串
+          detail: '删除插件将会重启采集模块，确认删除', //显示的提示信息，可以传入html字符串
           confirm: vars.confirm, //确认按钮文本默认确定
           cancel: vars.cancel, //取消按钮文本默认不展示
           confirmFn: function confirmFn() {
