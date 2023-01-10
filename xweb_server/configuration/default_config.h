@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 //默认的北向插件配置，只有标准北向
+// ps:默认的文件在north_schema.json，由xweb维护
 const std::string northConfigDefault =
     R"(
 {
@@ -190,9 +191,11 @@ const std::string schemaDefault = R"(
                     }
                 },
                 "device_id": {
+                    "pattern": "^[\u4e00-\u9fa5\\w\\d\\s\\.,\\(\\)#\\$*-_]+$",
                     "type": "string",
                     "title": "设备编码",
                     "default": "",
+                    "err:pattern": "不能含有特殊字符",
                     "err:options": {
                         "required": "不能为空"
                     }
