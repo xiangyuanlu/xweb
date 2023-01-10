@@ -1,5 +1,7 @@
 #include <Poco/StreamCopier.h>
 
+#include <cinatra.hpp>
+
 #include "Poco/Data/SQLChannel.h"
 #include "Poco/Data/SQLite/Connector.h"
 #include "Poco/Data/Statement.h"
@@ -10,7 +12,6 @@
 #include "common/file.h"
 #include "template/label.h"
 #include "template/loadManage.h"
-
 using namespace Poco;
 using Poco::Net::HTTPClientSession;
 using Poco::Net::HTTPRequest;
@@ -56,17 +57,30 @@ bool CmdbManager::askForDbIdList(int reqDeviceCnt, std::list<int> &ids) {
     }
 
     // 先查找reqDeviceCnt个被删除的ID
-    session << "SELECT id FROM devices WHERE deleted=1 ORDER BY id ASC limit ?",
-        use(reqDeviceCnt), into(ids), now;
-    //查找到的delete个数少于要求的存储空间，需要再向数据库申请新的id
-    std::vector<int> id_;
+    // session << "SELECT id FROM devices WHERE deleted=1 ORDER BY id ASC limit
+    // ?",
+    //     use(reqDeviceCnt), into(ids), now;
+    // //查找到的delete个数少于要求的存储空间，需要再向数据库申请新的id
+    // std::vector<int> id_;
+    // session << "begin transaction", now;
+    // for (; ids.size() < reqDeviceCnt;) {
+    //   session << "INSERT INTO devices (deleted) VALUES(1); SELECT "
+    //              "LAST_INSERT_ROWID() FROM devices LIMIT 1;",
+    //       into(id_), now;
+    //   if (id_.size() == 1) {
+    //     ids.push_back(id_[0]);
+    //   }
+    // }
+    // session << "commit transaction", now;
+    std::vector<int> idTemps;
     session << "begin transaction", now;
     for (; ids.size() < reqDeviceCnt;) {
+      //先添加一个空行来获取一个自增的id，设deleted为1防止误用
       session << "INSERT INTO devices (deleted) VALUES(1); SELECT "
                  "LAST_INSERT_ROWID() FROM devices LIMIT 1;",
-          into(id_), now;
-      if (id_.size() == 1) {
-        ids.push_back(id_[0]);
+          into(idTemps), now;
+      if (idTemps.size() == 1) {
+        ids.push_back(idTemps[0]);
       }
     }
     session << "commit transaction", now;
@@ -138,6 +152,49 @@ bool CmdbManager::updateDevicesToDB(std::list<S_Device> &vctDevice) {
     session << "commit transaction", now;
   } catch (const std::exception &e) {
     Errorf("updateDevicesToDB fail: %s", e.what());
+    return false;
+  }
+  malloc_trim(0);
+  return true;
+}
+
+//当该ID是最大ID时置deleted为yes,否则真正删除
+bool CmdbManager::deleteDevicesInDB(std::list<S_Device> &devices) {
+  try {
+    Session session(Poco::Data::SQLite::Connector::KEY, m_dbFile);
+    if (session.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
+      Errorf("deleteDevicesInDB session connect timeout");
+      return false;
+    }
+    session.setConnectionTimeout(5);
+    if (!session.isConnected()) {
+      Errorf("deleteDevicesInDB session is not connect");
+      return false;
+    }
+
+    session << "begin transaction", now;
+    for (auto &device : devices) {
+      std::list<int> largeID;
+      session << "SELECT id FROM devices WHERE id > ? limit 1",
+          use(device.m_iId), into(largeID), now;
+      if (largeID.empty()) {
+        device.m_sTransfer =
+            String::Replace(device.m_sTransfer, "COM", "/dev/ttyS");
+        session << "REPLACE INTO devices (id, name, resource_id, device_type, "
+                   "is_collect, protocol, transfer, attributes, version, "
+                   "deleted) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            use(device.m_iId), use(device.m_sName), use(device.m_sResourceId),
+            use(device.m_sDeviceType), use(device.m_iIsCollect),
+            use(device.m_sProtocol), use(device.m_sTransfer),
+            use(device.m_sAttributes), use(device.m_iVersion),
+            use(device.m_iDeleted), now;
+      } else {
+        session << "DELETE FROM devices WHERE id = ?", use(device.m_iId), now;
+      }
+    }
+    session << "commit transaction", now;
+  } catch (const std::exception &e) {
+    Errorf("deleteDevicesInDB fail: %s", e.what());
     return false;
   }
   malloc_trim(0);
@@ -806,7 +863,7 @@ bool CmdbManager::DeleteDevices(const std::vector<string> &vctReqResourceId) {
     device.m_iDeleted = DELETED_YES;  // find it, set delete = YES
   }
 
-  updateDevicesToDB(oldDevices);
+  deleteDevicesInDB(oldDevices);
 
   string uri = "/delete?resource_id=" + vctReqResourceId[0];
   for (int i = 1; i < vctReqResourceId.size(); ++i) {
@@ -1289,23 +1346,35 @@ bool CmdbManager::ControlSpotStatus(const string &resourceId,
 
 bool CmdbManager::DeviceConnectionTest(const string &resourceId,
                                        string &respString) {
-  string uri = "/test?resource_id=" + resourceId;
-
-  httpClient client(m_sXboardIp, m_iXboardPort, 10000);
-  auto req = client.GetRequest();
-  auto resp = client.GET(uri, req);
-  if (resp.status != 200) {
-    Errorf("DeviceConnectionTest resp invalid, status:%d", resp.status);
-    return false;
-  }
-
-  if (resp.body.size() == 0) {
+  string uri = "http://" + m_sXboardIp + ":" + to_string(m_iXboardPort) +
+               "/test?resource_id=" + resourceId;
+  auto cli = cinatra::client_factory::instance().new_client();
+  cinatra::response_data resp = cli->get(uri, 10);
+  if (resp.status == 200) {
+    if (resp.resp_body.size() != 0) {
+      respString = resp.resp_body;
+      return true;
+    }
     Errorf("DeviceConnectionTest resp size == 0");
-    return false;
+  } else {
+    Errorf("DeviceConnectionTest resp invalid, status:%d", resp.status);
   }
+  return false;
+  // httpClient client(m_sXboardIp, m_iXboardPort, 10000);
+  // auto req = client.GetRequest();
+  // auto resp = client.GET(uri, req);
+  // if (respStatus != 200) {
+  //   Errorf("DeviceConnectionTest resp invalid, status:%d", respStatus);
+  //   return false;
+  // }
 
-  respString = resp.body;
-  return true;
+  // if (resp.body.size() == 0) {
+  //   Errorf("DeviceConnectionTest resp size == 0");
+  //   return false;
+  // }
+
+  // respString = resp.body;
+  // return true;
 }
 
 // GetLocalResourceByDevice
@@ -1504,12 +1573,12 @@ bool CmdbManager::GetSpotStatus(const string &resourceId,
   CJsonObject parser(respContent);
   int spotCount = parser[XwebLabel::DATA][XwebLabel::SPOTS].GetArraySize();
   if (spotCount == 0) {
-    Errorf("get value fail");
-    return false;
+    Errorf("get value fail spotCount = 0");
+    // return false;
   }
 
   for (int i = 0; i < spotCount; i++) {
-    uint64_t time;
+    uint64 time;
     string value;
     string spot_id;
     int status;

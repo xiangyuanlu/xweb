@@ -1,0 +1,1 @@
+/usr/bin/cc   -rdynamic CMakeFiles/test15.dir/test15.c.o  -o test15 -Wl,-rpath,/root/cjc/paho.mqtt.c/src ../src/libpaho-mqtt3c.so.1.3.0 -lc -ldl -lpthread 

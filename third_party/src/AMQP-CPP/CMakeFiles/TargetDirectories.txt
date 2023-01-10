@@ -1,0 +1,14 @@
+/root/cjc/AMQP-CPP/CMakeFiles/install/strip.dir
+/root/cjc/AMQP-CPP/CMakeFiles/install/local.dir
+/root/cjc/AMQP-CPP/CMakeFiles/amqpcpp.dir
+/root/cjc/AMQP-CPP/CMakeFiles/edit_cache.dir
+/root/cjc/AMQP-CPP/CMakeFiles/rebuild_cache.dir
+/root/cjc/AMQP-CPP/CMakeFiles/install.dir
+/root/cjc/AMQP-CPP/CMakeFiles/list_install_components.dir
+/root/cjc/AMQP-CPP/examples/CMakeFiles/install/strip.dir
+/root/cjc/AMQP-CPP/examples/CMakeFiles/install/local.dir
+/root/cjc/AMQP-CPP/examples/CMakeFiles/amqpcpp_libhandy_example.dir
+/root/cjc/AMQP-CPP/examples/CMakeFiles/edit_cache.dir
+/root/cjc/AMQP-CPP/examples/CMakeFiles/rebuild_cache.dir
+/root/cjc/AMQP-CPP/examples/CMakeFiles/install.dir
+/root/cjc/AMQP-CPP/examples/CMakeFiles/list_install_components.dir

@@ -1,7 +1,6 @@
 #include "xweb_server.h"
 
 #include <Poco/StreamCopier.h>
-#include <handy/handy.h>
 
 #include <iostream>
 #include <sstream>
@@ -16,10 +15,6 @@
 #include "common/string.h"
 #include "nlohmann/json.hpp"
 #include "oplog/oplog.h"
-#include "rapidjson/document.h"
-#include "rapidjson/istreamwrapper.h"
-#include "rapidjson/prettywriter.h"
-#include "rapidjson/writer.h"
 using namespace std;
 using namespace Poco;
 using namespace std::placeholders;
@@ -375,6 +370,14 @@ int XWebServer::ServerBind(int port) {
   server.onPost("/api/v3/protocol/import", authDecorate(protocolImportHandler));
   server.onDelete("/api/v3/protocol/delete",
                   authDecorate(protocolDeleteHandler));
+
+  //北向配置和插件管理
+  server.onGet("/api/v2/plugin/north/config", decorate(northConfigHandler));
+  // server.onGet("/api/v2/plugin/north/import",
+  //              decorate(northConfigImportHandler));
+  // server.onGet("/api/v2/plugin/north/delete",
+  //              decorate(northConfigDeleteHandler));
+
   //采集组件管理
   server.onGet("/api/v3/plugin/list", authDecorate(pluginListHandler));
   server.onPost("/api/v3/plugin/import", authDecorate(pluginImportHandler));

@@ -3,107 +3,117 @@
 
 #include "utils.h"
 
-/*------------------------------------system configuration------------------------------------*/
-void snHandler(const HttpConnPtr &con);
-void licenseUploadHandler(const HttpConnPtr &con);
-void loginHandler(const HttpConnPtr &con);
-void logoutHandler(const HttpConnPtr &con);
-void changePasswordHandler(const HttpConnPtr &con);
+/*------------------------------------system
+ * configuration------------------------------------*/
+void snHandler(const handy::HttpConnPtr &con);
+void licenseUploadHandler(const handy::HttpConnPtr &con);
+void loginHandler(const handy::HttpConnPtr &con);
+void logoutHandler(const handy::HttpConnPtr &con);
+void changePasswordHandler(const handy::HttpConnPtr &con);
 
-void whiteListHandler(const HttpConnPtr &con);
+void whiteListHandler(const handy::HttpConnPtr &con);
 
-void sysVersionInfoHandler(const HttpConnPtr &con);
+void sysVersionInfoHandler(const handy::HttpConnPtr &con);
 
-void recvUpgradeFileHandler(const HttpConnPtr &con);
-void upgradeHandler(const HttpConnPtr &con);
+void recvUpgradeFileHandler(const handy::HttpConnPtr &con);
+void upgradeHandler(const handy::HttpConnPtr &con);
 
-void backupExportHandler(const HttpConnPtr &con);
-void backupImportHandler(const HttpConnPtr &con);
+void backupExportHandler(const handy::HttpConnPtr &con);
+void backupImportHandler(const handy::HttpConnPtr &con);
 
-void sysRebootHandler(const HttpConnPtr &con);
+void sysRebootHandler(const handy::HttpConnPtr &con);
 
-void getSysTimeHandler(const HttpConnPtr &con);
-void setSysTimeHandler(const HttpConnPtr &con);
-void syncSysTimeHandler(const HttpConnPtr &con);
+void getSysTimeHandler(const handy::HttpConnPtr &con);
+void setSysTimeHandler(const handy::HttpConnPtr &con);
+void syncSysTimeHandler(const handy::HttpConnPtr &con);
 
-void getNetworkInfoHandler(const HttpConnPtr &con);
-void setNetworkInfoHandler(const HttpConnPtr &con);
+void getNetworkInfoHandler(const handy::HttpConnPtr &con);
+void setNetworkInfoHandler(const handy::HttpConnPtr &con);
 
-void getHardwareConfigHandler(const HttpConnPtr &con);
-void setHardwareConfigHandler(const HttpConnPtr &con);
+void getHardwareConfigHandler(const handy::HttpConnPtr &con);
+void setHardwareConfigHandler(const handy::HttpConnPtr &con);
 
-void getComlistHandler(const HttpConnPtr &con);
-void comMsgHandler(const HttpConnPtr &con);
+void getComlistHandler(const handy::HttpConnPtr &con);
+void comMsgHandler(const handy::HttpConnPtr &con);
 
-void getOperateRecord(const HttpConnPtr &con);
+void getOperateRecord(const handy::HttpConnPtr &con);
 
-void itemsHandler(const HttpConnPtr &con);
-void versionHandler(const HttpConnPtr &con);
+void itemsHandler(const handy::HttpConnPtr &con);
+void versionHandler(const handy::HttpConnPtr &con);
 
-void systemInformationHandler(const HttpConnPtr &con);
-void systemTimeSyncHandler(const HttpConnPtr &con);
+void systemInformationHandler(const handy::HttpConnPtr &con);
+void systemTimeSyncHandler(const handy::HttpConnPtr &con);
 
-void passThroughHandler(const HttpConnPtr &con);
+void passThroughHandler(const handy::HttpConnPtr &con);
 
-/*------------------------------------device configuration------------------------------------*/
-void newDeviceHandler(const HttpConnPtr &con);
-void deleteDeviceHandler(const HttpConnPtr &con);
-void updateDeviceHandler(const HttpConnPtr &con);
-void getDeviceListHandler(const HttpConnPtr &con);
-void getDeviceListFromXboardHandler(const HttpConnPtr &con);
+/*------------------------------------device
+ * configuration------------------------------------*/
+void newDeviceHandler(const handy::HttpConnPtr &con);
+void deleteDeviceHandler(const handy::HttpConnPtr &con);
+void updateDeviceHandler(const handy::HttpConnPtr &con);
+void getDeviceListHandler(const handy::HttpConnPtr &con);
+void getDeviceListFromXboardHandler(const handy::HttpConnPtr &con);
 
-void getDeviceInfoHandler(const HttpConnPtr &con);//获取设备信息
+void getDeviceInfoHandler(const handy::HttpConnPtr &con);  //获取设备信息
 
-void getDevicesStatusHandler(const HttpConnPtr &con);//获取设备当前状态
-void updateDevicesStatusHandler(const HttpConnPtr &con);//更新设备状态
+void getDevicesStatusHandler(const handy::HttpConnPtr &con);  //获取设备当前状态
+void updateDevicesStatusHandler(const handy::HttpConnPtr &con);  //更新设备状态
 
-void getDeviceListFromXboardHandler(const HttpConnPtr &con);
-void getDeviceInfoFromXboardHandler(const HttpConnPtr &con);//获取设备信息
+void getDeviceListFromXboardHandler(const handy::HttpConnPtr &con);
+void getDeviceInfoFromXboardHandler(
+    const handy::HttpConnPtr &con);  //获取设备信息
 
-void deviceDebugHandler(const HttpConnPtr &con);
+void deviceDebugHandler(const handy::HttpConnPtr &con);
 ///////spot
-void getDeviceSpotListInfoHandler(const HttpConnPtr &con);//获取设备测点信息
-void getDeviceSpotListStatusHandler(const HttpConnPtr &con);//获取设备测点状态
-void getDeviceSpotStatusHandler(const HttpConnPtr &con);//获取指定测点状态
-void getSpotStatusValuesHandler(const HttpConnPtr &con);//获取指定测点状态 guanty
+void getDeviceSpotListInfoHandler(
+    const handy::HttpConnPtr &con);  //获取设备测点信息
+void getDeviceSpotListStatusHandler(
+    const handy::HttpConnPtr &con);  //获取设备测点状态
+void getDeviceSpotStatusHandler(
+    const handy::HttpConnPtr &con);  //获取指定测点状态
+void getSpotStatusValuesHandler(
+    const handy::HttpConnPtr &con);  //获取指定测点状态 guanty
 
-void spotCtrlHandler(const HttpConnPtr &con);
-void deviceConnectionTestHandler(const HttpConnPtr &con);
-void getLocalResourcesHandler(const HttpConnPtr &con);
-void xnorthRefreshHandler(const HttpConnPtr &con);
-void deviceCountHandler(const HttpConnPtr &con);
-void spotCountHandler(const HttpConnPtr &con);
+void spotCtrlHandler(const handy::HttpConnPtr &con);
+void deviceConnectionTestHandler(const handy::HttpConnPtr &con);
+void getLocalResourcesHandler(const handy::HttpConnPtr &con);
+void xnorthRefreshHandler(const handy::HttpConnPtr &con);
+void deviceCountHandler(const handy::HttpConnPtr &con);
+void spotCountHandler(const handy::HttpConnPtr &con);
 
+/*------------------------------------driver
+ * configuration------------------------------------*/
+void driverQueryHandler(const handy::HttpConnPtr &con);
+void driverImportHandler(const handy::HttpConnPtr &con);
 
-/*------------------------------------driver configuration------------------------------------*/
-void driverQueryHandler(const HttpConnPtr &con);
-void driverImportHandler(const HttpConnPtr &con);
-
-void driverInfoHandler(const HttpConnPtr &con);
-void groupHandler(const HttpConnPtr &con);
-void driverDeleteHandler(const HttpConnPtr &con);
+void driverInfoHandler(const handy::HttpConnPtr &con);
+void groupHandler(const handy::HttpConnPtr &con);
+void driverDeleteHandler(const handy::HttpConnPtr &con);
 
 //协议文件描述管理
-void protocolListHandler(const HttpConnPtr &con);//获取协议列表
-void protocolImportHandler(const HttpConnPtr &con);//导入协议描述文件
-void protocolDeleteHandler(const HttpConnPtr &con);//删除协议描述文件
+void protocolListHandler(const handy::HttpConnPtr &con);  //获取协议列表
+void protocolImportHandler(const handy::HttpConnPtr &con);  //导入协议描述文件
+void protocolDeleteHandler(const handy::HttpConnPtr &con);  //删除协议描述文件
 
 //采集组件管理
-void pluginListHandler(const HttpConnPtr &con);//获取采集组件列表
-void pluginImportHandler(const HttpConnPtr &con);//导入采集组件
-void pluginDeleteHandler(const HttpConnPtr &con);//删除拓展代理
+void pluginListHandler(const handy::HttpConnPtr &con);  //获取采集组件列表
+void pluginImportHandler(const handy::HttpConnPtr &con);  //导入采集组件
+void pluginDeleteHandler(const handy::HttpConnPtr &con);  //删除拓展代理
 
-void loginsso(const HttpConnPtr &con);
-void CountHostNetcardConnection(const HttpConnPtr &con);
-void CountMeterVolume(const HttpConnPtr &con);
-void CountResource(const HttpConnPtr &con);
-void NodeResource(const HttpConnPtr &con);
-void PoolStatistics(const HttpConnPtr &con);
-void InstanceStatistics(const HttpConnPtr &con);
-void TopSample(const HttpConnPtr &con);
+void loginsso(const handy::HttpConnPtr &con);
+void CountHostNetcardConnection(const handy::HttpConnPtr &con);
+void CountMeterVolume(const handy::HttpConnPtr &con);
+void CountResource(const handy::HttpConnPtr &con);
+void NodeResource(const handy::HttpConnPtr &con);
+void PoolStatistics(const handy::HttpConnPtr &con);
+void InstanceStatistics(const handy::HttpConnPtr &con);
+void TopSample(const handy::HttpConnPtr &con);
 
-void passThroughGetHandler(const HttpConnPtr &con);
-void passThroughPostHandler(const HttpConnPtr &con);
+void passThroughGetHandler(const handy::HttpConnPtr &con);
+void passThroughPostHandler(const handy::HttpConnPtr &con);
 
-void comlistGetHandler(const HttpConnPtr &con);
+void comlistGetHandler(const handy::HttpConnPtr &con);
+/*------------------------------------north
+ * configuration------------------------------------*/
+void northConfigHandler(const handy::HttpConnPtr &con);
 #endif

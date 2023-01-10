@@ -1,0 +1,1 @@
+/usr/bin/cc  -std=c99  -rdynamic CMakeFiles/fork_test.dir/test/core/gprpp/fork_test.cc.o  -o fork_test -ldl -lrt -lm -lpthread libgpr.a libgrpc_test_util_unsecure.a libgrpc_unsecure.a libgpr.a third_party/zlib/libz.a third_party/cares/cares/lib/libcares.a -lnsl libaddress_sorting.a -ldl -lrt -lm -lpthread 

@@ -1,0 +1,2 @@
+/usr/bin/ar qc libbad_ssl_test_server.a  CMakeFiles/bad_ssl_test_server.dir/test/core/bad_ssl/server_common.cc.o
+/usr/bin/ranlib libbad_ssl_test_server.a

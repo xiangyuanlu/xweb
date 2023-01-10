@@ -173,6 +173,7 @@ require(['i18n!page/north_interface_GU/nls/vars',
                         vm.interfaceInfo.continueTime = data.continueTime;
                         vm.interfaceInfo.timingPush = data.timingPush;
                         vm.interfaceInfo.pushInterval = data.pushInterval || 15;
+                        vm.interfaceInfo.isStandard = data.isStandard;
                         // vm.interfaceInfo.saveDate= data.saveDate;
                         // TODO:
 
@@ -232,6 +233,7 @@ require(['i18n!page/north_interface_GU/nls/vars',
                         vm.interfaceInfo.continueTime = config.continueTime;
                         vm.interfaceInfo.timingPush = config.timingPush;
                         vm.interfaceInfo.pushInterval = config.pushInterval;
+                        vm.interfaceInfo.isStandard = config.isStandard;
                         parent.vm.interfaceList.list.splice(parent.vm.interfaceList.current, 1, JSON.parse(JSON.stringify(vm.interfaceInfo)));
                         vm.disabledButton = true;
                         $(".saveShow").attr("disabled", true);
@@ -293,7 +295,7 @@ require(['i18n!page/north_interface_GU/nls/vars',
                         vm.interfaceInfo.timingPush = config.timingPush;
                         vm.interfaceInfo.pushInterval = config.pushInterval;
                         vm.interfaceInfo.guid = config.guid;
-                        vm.interfaceInfo.isStandard = data.isStandard;
+                        vm.interfaceInfo.isStandard = config.isStandard;
                         parent.vm.interfaceList.list.push(JSON.parse(JSON.stringify(vm.interfaceInfo)));
                         if (parent.vm.interfaceList.list.length >= 5) {
                             parent.vm.addInterfaceShow = false;
@@ -351,9 +353,12 @@ require(['i18n!page/north_interface_GU/nls/vars',
                         } else {
                             return true;
                         }
+                    } else if (ip.split(':').length > 3) {
+                        return true;
                     } else {
                         return false;
                     }
+
                 },
                 "alertText": vars.invalidateIp
             };

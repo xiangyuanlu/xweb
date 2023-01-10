@@ -1,5 +1,13 @@
 .DS_Store
 node_modules
+<<<<<<< HEAD
 /dist
 .history
 .vscode
+=======
+dist
+build
+.history
+
+*.log
+>>>>>>> develop/V3R4

@@ -1,0 +1,7 @@
+{
+  "protocol": "rainbowB",
+  "description": "rainbowB dio",
+  "version": "1.0",
+  "agent": "DigitalAgent",
+  "transfer": ["DefaultTransfer"]
+}

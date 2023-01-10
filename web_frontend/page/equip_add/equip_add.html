@@ -5,6 +5,7 @@
     <link rel="stylesheet" href="../../css/common/normalize.css">
     <link rel="stylesheet" href="../../css/common/common.css">
     <link rel="stylesheet" href="equip_add.css">
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
     <!--<link rel="stylesheet" href="loading.css">-->
     <title>equip_add</title>
 </head>
@@ -50,11 +51,17 @@
         </div>
         <div v-show="!showChoose" class="p-base">
             <div class="p-unique_left">
-                <div v-for="(item, index) in deviceInfo.list" class="p-unique_left_unit" :class="deviceInfo.current == index?'p-unique_left_unit_active':''" @click="changeDevice(index)" :title="item.name+'#' +(index + 1)">{{ item.name }}#{{index + 1}}</div>
+                <div v-for="(item, index) in deviceInfo.list" class="p-unique_left_unit" :class="deviceInfo.current == index?'p-unique_left_unit_active':''" @click="changeDevice(index)" :title="item.formData?.name+'#' +(index + 1)">{{ item.formData?.name }}#{{index + 1}}</div>
             </div>
             <div class="p-unique_right">
                 <form id="linkInfo">
-                    <p class="p-base-header">{{ i18n.baseInfo}}</p>
+                    <div v-for="(item, formIndex) in schemaArrs" class="formDiv" :key="formIndex">
+                        <vue-form  @on-form-mounted="formMountedFun"  :ref="'form'+formIndex" v-model="deviceInfo.list[deviceInfo.current].formData" :schema="item.schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
+                        <!-- <div v-for="(item, index) in formItemData" v-show="formIndex === deviceInfo.current">
+                            <vue-form  @on-form-mounted="formMountedFun"  :ref="'form'+index" v-model="item.formData" :schema="item.schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
+                        </div> -->
+                    </div>
+                    <!-- <p class="p-base-header">{{ i18n.baseInfo}}</p>
                     <div class="p-base-item">
                         <span class="p-base-title">{{i18n.boardType}}<span class="colon">:</span></span>
                         <input type="text" v-model="driverTemplateInfo.device_type" class="p-base-input" disabled :title="driverTemplateInfo.device_type">
@@ -84,7 +91,7 @@
                     </div>
                     <div class="connect_param">
 
-                    </div>
+                    </div> -->
                     <!--<p class="p-base-header">{{i18n.txztlj}}</p>-->
                     <!--<div class="p-base-item">-->
                     <!--<span class="p-base-title">{{i18n.lxyccs}}</span>-->
@@ -114,7 +121,10 @@
         <button class="p-footer-button" @click="cancelEvent">{{i18n.cancel}}</button>
     </div>
 </div>
+<script src="../../js/plugin/vue2/vue.min.js"></script>
+<script src="../../js/plugin/elementUi/elementUi.js"></script>
+<script src="../../js/plugin/vueJsonSchemaForm/vueJsonSchemaForm.umd.min.js"></script>
 <script src="../../js/plugin/require/require.js"></script>
-<script src="equip_add.js"></script>
+<script src="equip_add_schema.js"></script>
 </body>
 </html>

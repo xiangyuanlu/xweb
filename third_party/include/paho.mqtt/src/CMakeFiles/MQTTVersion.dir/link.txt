@@ -1,0 +1,1 @@
+/usr/bin/cc   -rdynamic CMakeFiles/MQTTVersion.dir/MQTTVersion.c.o  -o MQTTVersion -Wl,-rpath,/root/cjc/paho.mqtt.c/src: libpaho-mqtt3a.so.1.3.0 libpaho-mqtt3c.so.1.3.0 -lc -ldl -lpthread 

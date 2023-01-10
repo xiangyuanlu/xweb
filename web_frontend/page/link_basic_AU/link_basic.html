@@ -7,13 +7,18 @@
     <link rel="stylesheet" href="link_basic.css">
     <link rel="stylesheet" href="../../js/component/checkbox/checkbox.css">
     <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
     <title>link_add</title>
 </head>
 <body>
 <div class="link-add-basic_box" id="app" v-cloak>
     <div class="createLinkTitle add_link" style="display:none"><label>{{i18n.cjlj}}</label></div>
-
     <form id="linkInfo">
+        <div v-for="(item, index) in schemaArr" :key="index" class="formDiv">
+            <vue-form :ref="'form'+index" @on-form-mounted="formMountedFun" v-model="item.formData" :schema="item.schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
+        </div>
+    </form>
+    <!-- <form id="linkInfo">
         <p class="p-base-header">{{ i18n.baseInfo}}</p>
         <div class="p-base-item">
             <span class="p-base-title">{{i18n.boardType}}<span class="colon">:</span></span>
@@ -54,7 +59,7 @@
         </div>
         <div class="status_rule">
 
-        </div>
+        </div> -->
         <!--<p class="p-base-header">{{i18n.txztlj}}</p>-->
         <!--<div class="p-base-item">-->
         <!--<span class="p-base-title">{{i18n.lxyccs}}</span>-->
@@ -68,15 +73,18 @@
         <!--<option :value="level.level" v-for="level in alarmLevel">{{level.name}}</option>-->
         <!--</select>-->
         <!--</div>-->
-    </form>
+    <!-- </form> -->
     <div class="p-btn-box">
         <!--<button id="applyother" class="btn-save" @click="applyToOtherDevice">{{ i18n.applyto }}</button>-->
-        <button class="p-link-add-test btn-save" :disabled="testDisabled" :class="testDisabled?'disable-btn':'enable-btn'" @click="testEvent">{{ i18n.cslj }}</button>
+        <button class="p-link-add-test btn-save" :disabled="isCollect" :class="isCollect?'disable-btn':'enable-btn'" @click="testEvent">{{ i18n.cslj }}</button>
         <!--<button class="p-link-add-option btn-save" data-i18n="hqpz">{{ i18n.hqpz }}</button>-->
-        <button class="p-link-add-save btn-save" :disabled="saveDisabled" :class="saveDisabled?'disable-btn':'enable-btn'"  @click="completeEvent">{{ i18n.bc }}</button>
+        <button class="p-link-add-save btn-save" :disabled="isCollect || saveDisabled" :class="isCollect || saveDisabled?'disable-btn':'enable-btn'"  @click="completeEvent">{{ i18n.bc }}</button>
     </div>
 </div>
+<script src="../../js/plugin/vue2/vue.min.js"></script>
+<script src="../../js/plugin/elementUi/elementUi.js"></script>
+<script src="../../js/plugin/vueJsonSchemaForm/vueJsonSchemaForm.umd.min.js"></script>
 <script src="../../js/plugin/require/require.js"></script>
-<script src="link_basic.js"></script>
+<script src="link_basic_schema.js"></script>
 </body>
 </html>
