@@ -1146,7 +1146,7 @@ require([
         let _this = this;
         AlertDialog.confirmBox({
           title: vars.notify, //配置title内容，默认值为：确认框
-          detail: '删除插件将会重启采集模块，确认删除', //显示的提示信息，可以传入html字符串
+          detail: '删除插件将会重启采集模块，确认删除？', //显示的提示信息，可以传入html字符串
           confirm: vars.confirm, //确认按钮文本默认确定
           cancel: vars.cancel, //取消按钮文本默认不展示
           confirmFn: function confirmFn() {
