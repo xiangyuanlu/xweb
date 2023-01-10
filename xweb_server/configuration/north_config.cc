@@ -8,7 +8,7 @@ void northConfigHandler(const handy::HttpConnPtr& con) {
   CJsonObject respObj;
   unordered_map<string, string> globalCfg;
   JsonConfig::Inst()->GetModule("global", globalCfg);
-  if (!respObj.ParseFile(globalCfg["file_north_config"])) {
+  if (!respObj.ParseFile(globalCfg["file_north_schema"])) {
     if (!respObj.Parse(northConfigDefault)) {
       Errorf("north config parse any exist json failed!");
       respObj.SetFail(-99, "找不到北向配置");
@@ -40,8 +40,15 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   JsonConfig::Inst()->GetModule("global", globalCfg);
   CJsonObject respObj;
   do {
+    int packageNum = multiPartParser.PartCount();
+    if (packageNum < 1) {
+      respObj.SetFail(-99, "无法识别的插件包内容");
+      Errorf("northConfigImport recv package: %s", req.getBody().toString());
+      resp.body = Slice(respObj.ToString());
+      return;
+    }
     bool updateSuccessFlag = false;
-    for (int i = 0; i < multiPartParser.PartCount(); i++) {
+    for (int i = 0; i < packageNum; i++) {
       CJsonObject mainfestObj;
       //各项配置文件
       vector<string> configFiles;
@@ -157,7 +164,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       schemaObj.Add("title", title);
 
       CJsonObject northCfgObj;
-      if (!northCfgObj.ParseFile(globalCfg["file_north_config"])) {
+      if (!northCfgObj.ParseFile(globalCfg["file_north_schema"])) {
         if (!northCfgObj.Parse(northConfigDefault)) {
           Errorf("north config parse any exist json failed!");
         }
@@ -174,7 +181,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
           }
         }
         northCfgObj["norths"].Add(schemaObj);
-        northCfgObj.SaveFile(globalCfg["file_north_config"]);
+        northCfgObj.SaveFile(globalCfg["file_north_schema"]);
       } catch (const std::exception& e) {
         respObj.SetFail(-99, "协议配置更新失败");
         Errorf("north config update failed! %s", e.what());
@@ -250,9 +257,9 @@ void northConfigDeleteHandler(const handy::HttpConnPtr& con) {
     }
     //删除schema
     CJsonObject northCfgObj;
-    if (!northCfgObj.ParseFile(globalCfg["file_north_config"])) {
+    if (!northCfgObj.ParseFile(globalCfg["file_north_schema"])) {
       Errorf("%s parse failed, skip delete target north: %s",
-             globalCfg["file_north_config"], targetName);
+             globalCfg["file_north_schema"], targetName);
       respObj.SetFail(-99, "找不到配置，可能已删除");
       break;
     }
@@ -261,7 +268,7 @@ void northConfigDeleteHandler(const handy::HttpConnPtr& con) {
       northCfgObj["norths"][i].Get("name", oldName);
       if (oldName == targetName) {
         northCfgObj["norths"].Delete(i);
-        northCfgObj.SaveFile(globalCfg["file_north_config"]);
+        northCfgObj.SaveFile(globalCfg["file_north_schema"]);
         break;
       }
     }

@@ -28,7 +28,7 @@
         "file_time_zone": "/xbrother/app/xweb/config/global/timezone.json",
         "file_auth": "/xbrother/app/xtemplate/auth.json",
         "file_protocols": "/xbrother/app/xtemplate/protocols.json",
-        "file_north_config": "/xbrother/app/xtemplate/north_config.json",
+        "file_north_schema": "/xbrother/app/xtemplate/north_schema.json",
         "file_agents": "/xbrother/app/xtemplate/agents.json",
         "file_passthrough": "/xbrother/app/xtemplate/config_passthrough.json",
         "addr_xnorth": "127.0.0.1:6100",
