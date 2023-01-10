@@ -7,6 +7,7 @@ require([
   "alert_dialog",
   "ajax_service",
   "loading",
+  "jquery-form"
 ], function (vars, $, simpleDialog, AlertDialog, ajax, loading) {
   function getProductInfo() {
     var x_product = "";
@@ -1084,7 +1085,7 @@ require([
       uploadNorth: function uploadNorth() {
         this.isUpload = true;
       },
-      changeFile: function chnageFile(event) {
+      changeFile: function changeFile(event) {
         if (event.currentTarget.files.length > 0) {
           this.fileName = $("#uploadFile").val();
         } else {
@@ -1104,11 +1105,11 @@ require([
           cancel: vars.cancel, //取消按钮文本默认不展示
           confirmFn: function confirmFn() {
             vm.loadingInstance.init();
-            $.ajax({
+            $("#form1 ").ajaxSubmit({
               url: "/api/v2/plugin/north/import",
               type: "post",
               contentType: "multipart/form-data",
-              data: (new FormData($("#form1")[0])),
+              data: $('#form1').formSerialize(),
               async: true,
               dataType: "text",
               processData: false,
