@@ -92,7 +92,9 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
         respObj.SetFail(-99, "暂不支持的插件版本:" + needVersion);
         break;
       }
-      CJsonObject tempObj;
+      CJsonObject commandsObj, tempObj;
+      bool withCommand = false;
+      if (mainfestObj.Get("commands", commandsObj)) withCommand = true;
       string temp;
       if (mainfestObj.Get("config", tempObj)) {
         string configFilePath;
@@ -110,7 +112,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
         }
       }
       // 2--执行条件指令
-      if (mainfestObj["commands"].Get("premise", tempObj)) {
+      if (withCommand && commandsObj.Get("premise", tempObj)) {
         tempObj.Get("type", temp);
         bool cmdFailed = false;
         if (temp == "shell") {
@@ -141,7 +143,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
         }
       }
       // 3--执行预处理指令
-      if (mainfestObj["commands"].Get("prepare", temp)) system(temp.c_str());
+      if (withCommand && commandsObj.Get("prepare", temp)) system(temp.c_str());
       // 4-- 合并配置
       string descPath = "/tmp/north_tmp/" + descName;
 
@@ -212,7 +214,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       temp += globalCfg["dir_norths"] + "/" + name;
       Shell::ExecCmdWithoutResult(temp.c_str());
       // 6--执行清理指令
-      if (mainfestObj["commands"].Get("clean", temp)) system(temp.c_str());
+      if (withCommand && commandsObj.Get("clean", temp)) system(temp.c_str());
       temp = updateSuccessFlag ? "新增" : "更新";
       OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接",
                                     temp + "配置", getClientIp(con),
