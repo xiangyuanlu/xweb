@@ -58,6 +58,18 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       // 0--预处理文件
       {
         PartParser* parser = multiPartParser.GetPartParser(i);
+        if (parser->FileName().empty()) {
+          //传进来的formdata或者是这个Parser有bug，会导致含有空的body
+          if (i > 0) {
+            break;  //一个body为空就后面的都为空，直接退出
+          } else {
+            respObj.SetFail(-99, "无法识别的插件包内容");
+            Errorf("northConfigImport recv package: %s",
+                   req.getBody().toString());
+            resp.body = Slice(respObj.ToString());
+            return;
+          }
+        }
         File::Write("/tmp/north_tmp.tar", parser->Content());
         Shell::ExecCmdWithoutResult("mkdir /tmp/north_tmp");
         string tarResult;
