@@ -153,15 +153,17 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       configFiles.emplace_back(descPath);
       alpObj.Get("uiSchema", schemaObj);
       // ps: name-web使用的北向名称
-      string name, title;
+      string name, title, version;
       alpObj.Get("name", name);
       alpObj.Get("title", title);
-      if (name.empty() || title.empty()) {
+      alpObj.Get("version", version);
+      if (name.empty() || title.empty() || version.empty()) {
         respObj.SetFail(-99, "协议配置文件缺失关键key");
         break;
       }
       schemaObj.Add("name", name);
       schemaObj.Add("title", title);
+      schemaObj.Add("version", version);
 
       CJsonObject northCfgObj;
       if (!northCfgObj.ParseFile(globalCfg["file_north_schema"])) {
