@@ -3,6 +3,9 @@
 #include "default_config.h"
 #include "oplog/oplog.h"
 #include "server_config.h"
+
+#define NORTH_TEMP_PATH "/tmp/north_tmp/"
+
 using namespace handy;
 void northConfigHandler(const handy::HttpConnPtr& con) {
   CJsonObject respObj;
@@ -84,7 +87,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
         respObj.SetFail(-99, "插件包描述文件不完整");
         break;
       }
-      if (!file::fileExists("/tmp/north_tmp/" + libName)) {
+      if (!file::fileExists(NORTH_TEMP_PATH + libName)) {
         respObj.SetFail(-99, "插件包动态库缺失");
         break;
       }
@@ -101,7 +104,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
         //有待检查的配置文件，检查配置文件是否存在
         for (int i = 0, n = tempObj.GetArraySize(); i < n; ++i) {
           tempObj.Get(i, temp);
-          configFilePath = "/tmp/north_tmp/" + temp;
+          configFilePath = NORTH_TEMP_PATH + temp;
           if (!file::fileExists(configFilePath)) {
             respObj.SetFail(-99, "插件包配置文件" + temp + "缺失");
             Shell::ExecCmdWithoutResult("rm -r /tmp/north_tmp*");
@@ -145,7 +148,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       // 3--执行预处理指令
       if (withCommand && commandsObj.Get("prepare", temp)) system(temp.c_str());
       // 4-- 合并配置
-      string descPath = "/tmp/north_tmp/" + descName;
+      string descPath = NORTH_TEMP_PATH + descName;
 
       CJsonObject alpObj, schemaObj;
       if (!alpObj.ParseFile(descPath)) {
@@ -161,6 +164,8 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       alpObj.Get("version", version);
       if (name.empty() || title.empty() || version.empty()) {
         respObj.SetFail(-99, "协议配置文件缺失关键key");
+        Errorf("north alp-driver.json get name:%s, title:%s, version:%s", name,
+               title, version);
         break;
       }
       schemaObj.Add("name", name);
@@ -174,11 +179,19 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
         }
       }
       try {
-        //如果已有该north配置，将其删除
+        //如果已有该north配置： 导入新版-替换；导入旧版-删除
         for (int i = 0, n = northCfgObj["norths"].GetArraySize(); i < n; i++) {
-          string oldName;
-          northCfgObj["norths"][i].Get("name", oldName);
-          if (oldName == name) {
+          northCfgObj["norths"][i].Get("name", temp);
+          if (temp == name) {
+            //检查版本，不允许回退
+            if (northCfgObj["norths"][i].Get("version", temp)) {
+              if (version.compare(temp) < 0) {
+                respObj.SetFail(-99, "该" + title + "已经是更高版本：" + temp);
+                Shell::ExecCmdWithoutResult("rm -r /tmp/north_tmp*");
+                resp.body = Slice(respObj.ToString());
+                return;
+              }
+            }
             northCfgObj["norths"].Delete(i);
             updateSuccessFlag = true;
             break;
