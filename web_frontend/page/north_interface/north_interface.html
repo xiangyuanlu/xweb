@@ -17,7 +17,7 @@
                 <div class="tab-left-list">
                         <div v-for="(tab, $index) in tabList.list" @click="toTab($index)" class="tab-left-item"
                              :class="{'tab-left-item-current': tabList.current == $index}" v-if="$index<3">
-                             <div class="tab-left-func" v-if="tab.name!=='mqtt'" @click.stop="deleteNorth(tab.name)"><i class="fa fa-times" aria-hidden="true" :title="'删除'+tab.title"></i></div>
+                             <div class="tab-left-func" v-if="tab.name!=='mqtt'"><a href="javascript: void(0)" @click="openNorthDetail(tab)" title="详情">详情</a><i @click.stop="deleteNorth(tab.name)" class="fa fa-times" aria-hidden="true" :title="'删除'+tab.title"></i></div>
                              <span>{{ tab.title }}</span>
                         </div>
                         <el-dropdown v-if="tabList.list.length>3" class="tab-left-item" :class="{'tab-left-item-current': tabList.current > 2}" @command="handleCommand">
@@ -167,7 +167,7 @@
                         <li>.</li>
                         <li>.</li>
                     </span></div>
-                    
+                    <div class="extraInfo" style="margin-top: 90px;text-align: center;display: none;">{{extraInfo}}</div>
                     <!--进度条-->
                     <div class="detail-bar" style="margin-top: 90px">
                         <div class="progress-br">

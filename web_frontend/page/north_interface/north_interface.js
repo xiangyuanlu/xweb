@@ -96,6 +96,19 @@ require([
       downloadFile: function downloadFile() {
         if (vm.interfaceList.list[0].id) {
           let _this = this;
+          let schemaUrlParams = '?';
+          if(_this.props.param_const) {
+            Object.keys(_this.props.param_const).forEach(key => {
+              const keyVal = key + '=' + _this.props.param_const[key] + '&';
+              schemaUrlParams += keyVal;
+            })
+          }
+          if (_this.props.param_variable) {
+            Object.keys(_this.props.param_variable).forEach(key => {
+              const keyVal = key + '=' + vm.currentFormData[_this.props.param_variable[key]] + '&';
+              schemaUrlParams += keyVal;
+            })
+          }
           if ( typeof(this.props.withProcess) === 'boolean' && this.props.withProcess) {
             vm.getStatus(
               "/api/v3/xboard/export:progress?app=xnorth&protocol=" +
@@ -106,12 +119,7 @@ require([
               if (data) {
                 //下载点表文件
                 vm.progressError = false;
-                var url =
-                  _this.props.url +
-                  "?app=xnorth&protocol=" +
-                  vm.interfaceList.list[0].protocol +
-                  "&table=" +
-                  (+vm.currentFormData.oidRule === 1 ? "default" : "diy");
+                var url = _this.props.url + schemaUrlParams.slice(0,-1);
                 var xhr = new XMLHttpRequest();
                 xhr.open("GET", url, true);
                 xhr.responseType = "blob";
@@ -140,12 +148,7 @@ require([
             });
           } else {
             vm.progressError = false;
-              var url =
-                _this.props.url +
-                "?app=xnorth&protocol=" +
-                vm.interfaceList.list[0].protocol +
-                "&table=" +
-                (+vm.currentFormData.oidRule === 1 ? "default" : "diy");
+              var url = _this.props.url + schemaUrlParams.slice(0,-1);
               var xhr = new XMLHttpRequest();
               xhr.open("GET", url, true);
               xhr.responseType = "blob";
@@ -181,15 +184,25 @@ require([
       },
       fileChange: function fileChange(e) {
         let _this = this;
+        let schemaUrlParams = '?';
+        if(_this.props.param_const) {
+          Object.keys(_this.props.param_const).forEach(key => {
+            const keyVal = key + '=' + _this.props.param_const[key] + '&';
+            schemaUrlParams += keyVal;
+          })
+        }
+        if (_this.props.param_variable) {
+          Object.keys(_this.props.param_variable).forEach(key => {
+            const keyVal = key + '=' + vm.currentFormData[_this.props.param_variable[key]] + '&';
+            schemaUrlParams += keyVal;
+          })
+        }
         vm.loadingInstance.init();
         var reader = new FileReader();
         reader.readAsArrayBuffer(e.target.files[0]);
         reader.onloadend = function (e) {
           $.ajax({
-            url:
-              _this.props.url +
-              "?app=xnorth&protocol=" +
-              vm.interfaceList.list[0].protocol,
+            url: _this.props.url + schemaUrlParams.slice(0,-1),
             type: "post",
             contentType: "application/octet-stream",
             data: e.target.result,
@@ -249,6 +262,7 @@ require([
       IEC61850Toggle: false,
       progressMsg: "",
       progressError: false, // 使用进度条的操作请求错误标记
+      extraInfo: '', // 进度框里的额外信息
       formProps: {
         labelPosition: "right",
         labelWidth: "160px",
@@ -278,7 +292,7 @@ require([
       isUpload: false,
       uploadFaildFlag: false, // 上传自定义点表失败标志,
       interfacePayloadObj: {},
-      interfaceOptionObj: {}
+      interfaceOptionObj: {},
     },
     // 加载效果实例
     methods: {
@@ -1111,22 +1125,42 @@ require([
               contentType: "multipart/form-data",
               data: $('#form1').formSerialize(),
               async: true,
-              dataType: "text",
+              dataType: "json",
               processData: false,
               success: function success(res) {
-                // if (data.error_code === "00") {
-                  simpleDialog.success("上传成功");
+                if (res.error_code === "00") {
                   vm.closeUploadDialog();
-                  _this.getConfigInfo(_this).then(function (data) {
-                    _this.tabList.list = data;
-                    _this.currentCustomRule = new Function(
-                      `return ${_this.tabList.list[_this.tabList.current].customRule}`
-                    )();
-                  });
-                // } else {
-                //   simpleDialog.error(data.error_msg);
-                // }
-                vm.loadingInstance.stopLoading();
+                  // _this.getConfigInfo(_this).then(function (data) {
+                  //   _this.tabList.list = data;
+                  //   _this.currentCustomRule = new Function(
+                  //     `return ${_this.tabList.list[_this.tabList.current].customRule}`
+                  //   )();
+                  // });
+                  vm.loadingInstance.stopLoading();
+                  let seconds = 3;
+                  let timer = null;
+                  vm.progressMsg = '导入插件包之后，采集需重启';
+                  vm.extraInfo = seconds + '秒后自动刷新页面';
+                  $("#showProcessDetail .extraInfo").show();
+                  $("#showProcessDetail .detail-bar").hide();
+                  $("#showProcessDetail").show();
+                  countDown();
+                  function countDown() {
+                    timer && clearTimeout(timer);
+                    timer = setTimeout(() => {
+                      if(seconds < 1) {
+                        location.replace(location.href);
+                        clearTimeout(timer);
+                      }
+                      seconds--;
+                      vm.extraInfo = seconds + '秒后自动刷新页面';
+                      countDown();
+                    }, 1000);
+                  }
+                } else {
+                  vm.loadingInstance.stopLoading();
+                  simpleDialog.error(res.error_msg);
+                }
               },
               error: function error(error) {
                 vm.loadingInstance.stopLoading();
@@ -1155,26 +1189,60 @@ require([
               type: "DELETE",
               contentType: "application/x-www-form-urlencoded",
               async: true,
+              dataType: 'json',
               processData: false,
-              success: function success(data) {
-                if (data.error_code === "00") {
+              success: function success(res) {
+                if (res.error_code === "00") {
                   simpleDialog.success("删除成功");
-                  _this.getConfigInfo(_this).then(function (data) {
-                    _this.tabList.list = data;
-                    _this.currentCustomRule = new Function(
-                      `return ${_this.tabList.list[_this.tabList.current].customRule}`
-                    )();
-                  })
+                  // _this.getConfigInfo(_this).then(function (data) {
+                  //   _this.tabList.list = data;
+                  //   _this.currentCustomRule = new Function(
+                  //     `return ${_this.tabList.list[_this.tabList.current].customRule}`
+                  //   )();
+                  // })
+                  vm.loadingInstance.stopLoading();
+                  let seconds = 3;
+                  let timer = null;
+                  vm.progressMsg = '删除插件包之后，采集需重启';
+                  vm.extraInfo = seconds + '秒后自动刷新页面';
+                  $("#showProcessDetail .extraInfo").show();
+                  $("#showProcessDetail .detail-bar").hide();
+                  $("#showProcessDetail").show();
+                  countDown();
+                  function countDown() {
+                    timer && clearTimeout(timer);
+                    timer = setTimeout(() => {
+                      if(seconds < 1) {
+                        location.replace(location.href);
+                        clearTimeout(timer);
+                      }
+                      seconds--;
+                      vm.extraInfo = seconds + '秒后自动刷新页面';
+                      countDown();
+                    }, 1000);
+                  }
                 } else {
-                  simpleDialog.error(data.error_msg);
+                  simpleDialog.error(res.error_msg);
                 }
               },
               error: function error(error) {
-                simpleDialog.error('删除失败' + error)
+                vm.loadingInstance.stopLoading();
+                simpleDialog.error('删除失败' + error);
               }
             })
           },
         });
+      },
+      openNorthDetail: function openNorthDetail(north) {
+        AlertDialog.confirmBox({
+          title: '详情',
+          detail: `<ul  style="width: fit-content;height: 100%;line-height: 100px;text-align: left;margin: 0 auto;display: flex;flex-direction: column;justify-content: center;">
+                    <li style="height: 20px;line-height: 1;">北向名称：${north.title}</li>
+                    <li style="height: 20px;line-height: 1;">协议：${north.name}</li>
+                    <li style="height: 20px;line-height: 1;">版本：${north.version}</li>
+                  </ul>`,
+          confirm: vars.confirm,
+        })
       }
     },
     computed: {

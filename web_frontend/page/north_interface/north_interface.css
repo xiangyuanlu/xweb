@@ -75,6 +75,9 @@ body {
   line-height: 1;}
 .tab-left-item:hover .tab-left-func {
   display: block;}
+.tab-left-func a {
+  padding-right: 4px;
+}
 .tab-left-item-current {
   /*color: #057CDD; */
   border-bottom: 7px solid #057CDD;}
