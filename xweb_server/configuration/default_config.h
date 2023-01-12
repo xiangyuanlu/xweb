@@ -191,7 +191,7 @@ const std::string schemaDefault = R"(
                     }
                 },
                 "device_id": {
-                    "pattern": "^[\u4e00-\u9fa5\\w\\d\\s\\.,\\(\\)#\\$*-_]+$",
+                    "pattern": "^[\u4e00-\u9fa5\\w\\s\\.,\\(\\)#\\$\\*-]+$",
                     "type": "string",
                     "title": "设备编码",
                     "default": "",

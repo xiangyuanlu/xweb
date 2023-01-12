@@ -1,6 +1,7 @@
 #include <Poco/StreamCopier.h>
 
 #include <cinatra.hpp>
+#include <regex>
 
 #include "Poco/Data/SQLChannel.h"
 #include "Poco/Data/SQLite/Connector.h"
@@ -1249,6 +1250,10 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
       Errorf("UpdateDevices device %d not found device id", i);
       return false;
     }
+    if (device.m_sDeviceId.size() > 64) {
+      err_msg = "设备编码 " + device.m_sDeviceId + " 长度超过了64位";
+      return false;
+    }
     if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::DEVICE_TYPE,
                                               device.m_sDeviceType)) {
       device.m_sDeviceType = "";
@@ -1278,11 +1283,36 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
     vctDeviceId.push_back(device.m_sDeviceId);
     vctReqDevice.push_back(device);
   }
+  if (vctDeviceId.size() > 1) {
+    //去重
+    auto vctDeviceIdCopy = vctDeviceId;
+    sort(vctDeviceIdCopy.begin(), vctDeviceIdCopy.end());
+    for (auto it = vctDeviceIdCopy.begin() + 1; it != vctDeviceIdCopy.end();
+         it++) {
+      if (*it == *(it - 1)) {
+        err_msg = "批量设置了重复的设备编码 " + (*it);
+        return false;
+      }
+    }
+  }
+  //校验
+  auto emptyRegex = std::regex("\\s*");
+  auto device_idRegex = std::regex("[\u4e00-\u9fa5\\w\\s\\.,\\(\\)#\\$\\*-]+");
+  for (const string &device_id : vctDeviceId) {
+    if (std::regex_match(device_id, emptyRegex)) {
+      err_msg = "设备编码不能为空";
+      return false;
+    } else if (!std::regex_match(device_id, device_idRegex)) {
+      err_msg = "设备编码 " + device_id + " 含有特殊字符";
+      return false;
+    }
+  }
 
   int res = uniqueCheckInDB(vctReqDevice, "device_id");
   if (res != 0) {
-    err_msg = res > 0 ? "设备编码 " + vctDeviceId[res - 1] + " 与其他设备冲突"
-                      : "校验设备编码失败";
+    err_msg = res > 0
+                  ? "设备编码 " + vctDeviceId[res - 1] + " 与已存在的设备冲突"
+                  : "校验设备编码失败";
     return false;
   }
 
