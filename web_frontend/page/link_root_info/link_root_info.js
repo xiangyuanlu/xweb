@@ -144,7 +144,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                                 text: vars.tzcg
                             });
                             record.is_collect = 1;
-                            record.status = 1;
+                            // record.status = 1;
                             var rowData = new Object();
                             rowData[index] = record;
                             _self.updateRowData(rowData);

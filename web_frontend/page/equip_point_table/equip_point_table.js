@@ -402,6 +402,14 @@ require([
                         data.formData[key] = vm.defaultObj[key];
                     }
                 }
+                document
+                    .querySelectorAll(".el-select-dropdown__item")
+                    .forEach((item) => {
+                        item.addEventListener("click", function () {
+                        $('.genFromComponent .genFormIcon-qs').attr('tabindex','-1');
+                        });
+                    });
+                $('.genFromComponent .genFormIcon-qs').attr('tabindex','-1');
             },
             getStringFromObj: function getStringFromObj(obj) {
                 let res = "";
