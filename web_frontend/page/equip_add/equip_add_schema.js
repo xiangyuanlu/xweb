@@ -368,6 +368,7 @@ require([
               protocolObj[key] = item.formData[key];
             });
           }
+          item.formData.device_id = item.formData.device_id.trim();
           item.formData.protocol = _this8.getStringFromObj(protocolObj);
           item.formData.limit_interval = parseInt(item.formData.limit_interval);
           item.formData.transfer = _this8.getStringFromObj(

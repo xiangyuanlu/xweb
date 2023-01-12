@@ -288,7 +288,7 @@ require([
         }
         _this8.currentInfo.protocol = _this8.getStringFromObj(_this8.protocolObj);
         _this8.currentInfo.name = obj.name;
-        _this8.currentInfo.device_id = obj.device_id;
+        _this8.currentInfo.device_id = obj.device_id.trim();
         _this8.currentInfo.limit_interval = parseInt(obj.limit_interval);
         _this8.currentInfo.transfer = _this8.getStringFromObj(
           obj.transfer_items

@@ -1726,8 +1726,9 @@ require([
       vm.currentFormData.writeCommunityKey = vm.currentFormData.writeCommunityKey.trim();
     }
     var param = JSON.parse(JSON.stringify(vm.currentFormData));
+    const {target,id,protocol,enable,name,guid,breakPoint,continueTime,timingPush,pushInterval,...optionObjTemp} = param;
     var payloadObj = vm.interfacePayloadObj;
-    var optionObj = vm.interfaceOptionObj;
+    var optionObj = Object.keys(vm.interfaceOptionObj).length === 0 ? optionObjTemp : vm.interfaceOptionObj;
     // for(let dataKey in payloadObj) {
     //   Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
     //     if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
@@ -1757,14 +1758,14 @@ require([
     }
     var paramOptionObj  = {};
     Object.keys(optionObj).forEach(key => {
-      paramOptionObj[key] = param[key];
+      paramOptionObj[key] = typeof(param[key]) === 'string' ? param[key].trim() : param[key];
     });
     var snmpObj = {
       target: "", // 无关参数，后端设计
       id: vm.interfaceList.list[0].id,
-      protocol: param.protocol || vm.tabList.list[vm.tabList.current].name,
+      protocol: param.protocol.trim() || vm.tabList.list[vm.tabList.current].name,
       enable: true,
-      name: param.name,
+      name: param.name.trim(),
       guid: "", // 无关参数
       breakPoint: 0, // 无关参数
       continueTime: 3, // 无关参数
