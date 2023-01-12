@@ -1639,52 +1639,57 @@ require([
         },
       });
     } else {
-      var data = getParam();
-      $.ajax({
-        url: NEW_URL,
-        type: vm.interfaceList.list[0].id ? "PATCH" : "POST",
-        contentType: "*/*;charset=UTF-8",
-        data: JSON.stringify(data),
-        async: true,
-        processData: false,
-        success: function success(data) {
-          if (data && data.error_code == "00") {
-            var payload = data.payload;
-            var payloadObj = JSON.parse(payload);
-            var optionObj = JSON.parse(payloadObj.option);
-            vm.interfaceList.list[0].id = data.ID;
-            vm.interfaceList.list[0].protocol = payloadObj.protocol;
-
-            vm.currentFormData.name = payloadObj.name;
-            vm.currentFormData.protocol = payloadObj.protocol;
-            vm.currentFormData.port = optionObj.port + "";
-            vm.currentFormData.readCommunityKey = optionObj.readCommunityKey;
-            vm.currentFormData.writeCommunityKey = optionObj.writeCommunityKey;
-            vm.currentFormData.oidRule = optionObj.oidRule;
-            simpleDialog.success("保存成功");
-            $('.interface-param button').attr('style', '');
-            vm.disabledButton = true;
-            //   getInterfaceInfo(vm);
-          } else {
+      try {
+        var data = getParam();
+        $.ajax({
+          url: NEW_URL,
+          type: vm.interfaceList.list[0].id ? "PATCH" : "POST",
+          contentType: "*/*;charset=UTF-8",
+          data: JSON.stringify(data),
+          async: true,
+          processData: false,
+          success: function success(data) {
+            if (data && data.error_code == "00") {
+              var payload = data.payload;
+              var payloadObj = JSON.parse(payload);
+              var optionObj = JSON.parse(payloadObj.option);
+              vm.interfaceList.list[0].id = data.ID;
+              vm.interfaceList.list[0].protocol = payloadObj.protocol;
+  
+              vm.currentFormData.name = payloadObj.name;
+              vm.currentFormData.protocol = payloadObj.protocol;
+              vm.currentFormData.port = optionObj.port + "";
+              vm.currentFormData.readCommunityKey = optionObj.readCommunityKey;
+              vm.currentFormData.writeCommunityKey = optionObj.writeCommunityKey;
+              vm.currentFormData.oidRule = optionObj.oidRule;
+              simpleDialog.success("保存成功");
+              $('.interface-param button').attr('style', '');
+              vm.disabledButton = true;
+              //   getInterfaceInfo(vm);
+            } else {
+              simpleDialog.showBox({
+                boxType: "error",
+                time: 2000,
+                text: "保存失败：" + data.error_msg,
+              });
+              vm.disabledButton = false;
+            }
+            vm.loadingInstance.stopLoading();
+          },
+          error: function error(_error3) {
+            vm.disabledButton = false;
+            vm.loadingInstance.stopLoading();
             simpleDialog.showBox({
               boxType: "error",
               time: 2000,
-              text: "保存失败：" + data.error_msg,
+              text: "保存失败",
             });
-            vm.disabledButton = false;
-          }
-          vm.loadingInstance.stopLoading();
-        },
-        error: function error(_error3) {
-          vm.disabledButton = false;
-          vm.loadingInstance.stopLoading();
-          simpleDialog.showBox({
-            boxType: "error",
-            time: 2000,
-            text: "保存失败",
-          });
-        },
-      });
+          },
+        });
+      } catch (error) {
+        console.log(error);
+        vm.loadingInstance.stopLoading();
+      }
     }
   }
   // 获取参数
@@ -1763,7 +1768,7 @@ require([
     var snmpObj = {
       target: "", // 无关参数，后端设计
       id: vm.interfaceList.list[0].id,
-      protocol: param.protocol.trim() || vm.tabList.list[vm.tabList.current].name,
+      protocol: param.protocol || vm.tabList.list[vm.tabList.current].name,
       enable: true,
       name: param.name.trim(),
       guid: "", // 无关参数
