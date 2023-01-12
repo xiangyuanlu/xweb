@@ -915,7 +915,9 @@ bool CmdbManager::WriteDeviceAndSpot(const S_Device &device, int &msgsize,
   pOneResource->set_attributes(attrParser.ToString());
   //再取设备的各个测点
   string spotJsonPath = string();
-  GetDeviceReadSpotList(device.m_sResourceId, spotJsonPath);
+  // GetDeviceReadSpotList(device.m_sResourceId, spotJsonPath);
+  string device_type = device.m_sDeviceType;
+  GetDriverSpotsCJsonObject(device_type, spotJsonPath);
   CJsonObject resultObj;
   if (!resultObj.ParseFile(spotJsonPath)) {
     Errorf("GetLocalResourceByDevice cannot found %s", spotJsonPath.c_str());
