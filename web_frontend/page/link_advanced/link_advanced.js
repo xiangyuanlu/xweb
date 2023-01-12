@@ -92,19 +92,19 @@ require(['jquery', 'i18n!page/device_private_protocol/nls/vars', 'simple_dialog'
                         switch ($eventTr.parents('table').attr('id')) {
                             case 'float':
                             {
-                                $eventTr.find('input.lower_limit').val('1.0');
+                                $eventTr.find('input.lower_limit').val('0');
                                 $eventTr.find('input.upper_limit').val('100.0');
                             }
                                 break;
                             case 'integer':
                             {
-                                $eventTr.find('input.lower_limit').val('1');
+                                $eventTr.find('input.lower_limit').val('0');
                                 $eventTr.find('input.upper_limit').val('100');
                             }
                                 break;
                             case 'character':
                             {
-                                $eventTr.find('input.lower_limit').val('abc');
+                                $eventTr.find('input.lower_limit').val('0');
                             }
                                 break;
                         }

@@ -424,7 +424,6 @@ require([
 
             var _updateCurrentDeviceInfo2 =
               _this9.deviceInfo.list[_this9.deviceInfo.current].formData;
-
             const protocolPropsObj = _this9.schemaArrs.find(function (item) {
               return item.schema.title === "协议参数";
             }).schema.properties;
@@ -450,6 +449,7 @@ require([
                 for (let key in protocolObj) {
                   i.formData[key] = protocolObj[key];
                 }
+                i.formData.limit_interval = _updateCurrentDeviceInfo2.limit_interval;
                 i.formData.protocol = _updateCurrentDeviceInfo2.protocol;
                 i.formData.transfer_items =
                   _updateCurrentDeviceInfo2.transfer_items;
