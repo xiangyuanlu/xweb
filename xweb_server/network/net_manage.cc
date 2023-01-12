@@ -98,7 +98,7 @@ bool NetManager::SearchInterface(const string &ethString,
                " | grep HWaddr | awk -F 'HWaddr ' '{print $2}'";
 
   //兼容彩虹C02-PRO系统
-  if (File::Exist("/dev/i2c-5")) {
+  if (System::GetMachineType() == "RBC02-PRO") {
     cmd = "ifconfig -a " + netConfig.m_sInterfaceId +
           " | grep ether | awk  '{print $2}'";
   }
@@ -176,7 +176,7 @@ bool NetManager::SetNetConfig(NetConfig &netConfig, int status) {
     Shell::ExecCmdWithResultNoEndl(
         "ifconfig -a eth0 | grep HWaddr | awk -F 'HWaddr ' '{print $2}'",
         macStr);
-    if (File::Exist("/dev/i2c-5")) {
+    if (System::GetMachineType() == "RBC02-PRO") {
       Shell::ExecCmdWithResultNoEndl(
           "ifconfig -a eth0 | grep ether | awk '{print $2}'", macStr);
       newContent += "bond-slaves eth0 eth1\n";
@@ -239,7 +239,7 @@ bool NetManager::SetNetConfig(NetConfig &netConfig, int status) {
     addNetString("eth0");
     newContent += "auto eth1\niface eth1 inet static\n";
     addNetString("eth1");
-    if (File::Exist("/dev/i2c-5")) {
+    if (System::GetMachineType() == "RBC02-PRO") {
       newContent +=
           "post-up /sbin/ethtool -s eth1 speed 100 duplex full autoneg off\n";
     }
