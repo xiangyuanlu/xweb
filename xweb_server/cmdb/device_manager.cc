@@ -862,10 +862,14 @@ bool CmdbManager::NewDevices(const string &req_content,
   int device_cnt = reqContentParser[XwebLabel::DEVICES].GetArraySize();
   std::vector<std::string> device_ids;
   for (int i = 0; i < device_cnt; i++) {
-    //获取resource_code
+    //获取device_id
     string device_id = "";
     reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::DEVICE_ID,
                                                 device_id);
+    if (device_id.size() > 64) {
+      err_msg = "设备编码 " + device_id + " 长度超过了64位";
+      return false;
+    }
     device_ids.push_back(device_id);
     //检查通信参数
     string transfer;
@@ -886,6 +890,30 @@ bool CmdbManager::NewDevices(const string &req_content,
       Errorf("%s fail: com %s is been occupied", __FUNCTION__,
              mapTransfer["com"].c_str());
       err_msg = "创建失败，串口被占用";
+      return false;
+    }
+  }
+  if (device_ids.size() > 1) {
+    //去重
+    auto device_idsCopy = device_ids;
+    sort(device_idsCopy.begin(), device_idsCopy.end());
+    for (auto it = device_idsCopy.begin() + 1; it != device_idsCopy.end();
+         it++) {
+      if (*it == *(it - 1)) {
+        err_msg = "批量设置了重复的设备编码 " + (*it);
+        return false;
+      }
+    }
+  }
+  //校验
+  auto emptyRegex = std::regex("\\s*");
+  auto device_idRegex = std::regex("[\u4e00-\u9fa5\\w\\s\\.,\\(\\)#\\$\\*-]+");
+  for (const string &device_id : device_ids) {
+    if (std::regex_match(device_id, emptyRegex)) {
+      err_msg = "设备编码不能为空";
+      return false;
+    } else if (!std::regex_match(device_id, device_idRegex)) {
+      err_msg = "设备编码 " + device_id + " 含有特殊字符";
       return false;
     }
   }
