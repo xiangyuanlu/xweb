@@ -111,10 +111,7 @@ require([
           }
           if ( typeof(this.props.withProcess) === 'boolean' && this.props.withProcess) {
             vm.getStatus(
-              "/api/v3/xboard/export:progress?app=xnorth&protocol=" +
-                vm.interfaceList.list[0].protocol +
-                "&table=" +
-                (+vm.currentFormData.oidRule === 1 ? "default" : "diy")
+              _this.props.url + ":progress" + schemaUrlParams.slice(0,-1)
             ).then(function (data) {
               if (data) {
                 //下载点表文件
@@ -128,7 +125,7 @@ require([
                     if (this.status === 200) {
                       const blob = this.response;
                       const blobUrl = window.URL.createObjectURL(blob);
-                      const filename = "metric_map.xlsx";
+                      const filename = _this.props.fileName || "download.xlsx";
                       const a = document.createElement("a");
                       a.href = blobUrl;
                       a.style.display = "none";
@@ -147,7 +144,7 @@ require([
               }
             });
           } else {
-            vm.progressError = false;
+              vm.progressError = false;
               var url = _this.props.url + schemaUrlParams.slice(0,-1);
               var xhr = new XMLHttpRequest();
               xhr.open("GET", url, true);
@@ -157,7 +154,7 @@ require([
                   if (this.status === 200) {
                     const blob = this.response;
                     const blobUrl = window.URL.createObjectURL(blob);
-                    const filename = "metric_map.xlsx";
+                    const filename = _this.props.fileName || "download.xlsx";
                     const a = document.createElement("a");
                     a.href = blobUrl;
                     a.style.display = "none";
@@ -397,17 +394,33 @@ require([
               data: JSON.stringify(data),
               success: function success(json) {
                 if (json.error_code === "00") {
-                  vm.getStatus(
-                    "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
-                      vm.interfaceList.list[0].protocol +
-                      "&option=load"
-                  )
-                    .then(function (d) {
+                  // vm.getStatus(
+                  //   "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
+                  //     vm.interfaceList.list[0].protocol +
+                  //     "&option=load"
+                  // )
+                  //   .then(function (d) {
+                  //     vm.loadingInstance.stopLoading();
+                  //   })
+                  //   .catch(function (err) {
+                  //     vm.loadingInstance.stopLoading();
+                  //   });
+                  const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
+                  + "?protocol=" + vm.tabList.list[vm.tabList.current].name
+                  + "?option=start";
+                  if (vm.tabList.list[vm.tabList.current].progressAction.includes('start')) {
+                    vm.getStatus(progressUrl).then(ok => {
+                      if (ok) {
+                        vm.loadingInstance.stopLoading();
+                      } else {
+                        vm.loadingInstance.stopLoading();
+                      }
+                    }).catch(function(err) {
                       vm.loadingInstance.stopLoading();
                     })
-                    .catch(function (err) {
-                      vm.loadingInstance.stopLoading();
-                    });
+                  } else {
+                    vm.loadingInstance.stopLoading();
+                  }
                 } else {
                   simpleDialog.error(json.error_msg);
                   vm.loadingInstance.stopLoading();
@@ -430,12 +443,32 @@ require([
               data: JSON.stringify(data),
               success: function success(json) {
                 if (json.error_code === "00") {
-                  setTimeout(function () {
-                    if (snmpToggle) {
-                      simpleDialog.success(vars.closeEnable);
-                    }
-                    vm.loadingInstance.stopLoading();
-                  }, 1000);
+                  const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
+                  + "?protocol=" + vm.tabList.list[vm.tabList.current].name
+                  + "?option=close";
+                  if (vm.tabList.list[vm.tabList.current].progressAction.includes('close')) {
+                    vm.getStatus(progressUrl).then(ok => {
+                      if (ok) {
+                        setTimeout(function () {
+                          if (snmpToggle) {
+                            simpleDialog.success(vars.closeEnable);
+                          }
+                          vm.loadingInstance.stopLoading();
+                        }, 1000);
+                      } else {
+                        vm.loadingInstance.stopLoading();
+                      }
+                    }).catch(error => {
+                      vm.loadingInstance.stopLoading();
+                    })
+                  } else {
+                    setTimeout(function () {
+                      if (snmpToggle) {
+                        simpleDialog.success(vars.closeEnable);
+                      }
+                      vm.loadingInstance.stopLoading();
+                    }, 1000);
+                  }
                 } else {
                   simpleDialog.error(json.error_msg);
                   vm.loadingInstance.stopLoading();
@@ -1550,69 +1583,143 @@ require([
             } else {
               simpleDialog.success(vars.addSuccess);
             }
-            // getInterfaceInfo(data.ID, vm);
-            const { error_code , error_msg,...realData} = data;
-            vm.info = realData;
-            vm.interfaceInfo.id = data.ID;
-            // let config = JSON.parse(data.payload);
-            let payloadObj = JSON.parse(data.payload);
+            const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
+             + "?protocol=" + vm.tabList.list[vm.tabList.current].name
+             + "?option=" + (listId ? 'update' : 'create');
+            if (vm.tabList.list[vm.tabList.current].progressAction.includes( listId ? 'update' : 'create')) {
+              vm.getStatus(progressUrl).then(ok => {
+                if (ok) {
+                  // getInterfaceInfo(data.ID, vm);
+                  const { error_code , error_msg,...realData} = data;
+                  vm.info = realData;
+                  vm.interfaceInfo.id = data.ID;
+                  // let config = JSON.parse(data.payload);
+                  let payloadObj = JSON.parse(data.payload);
 
-            for(let dataKey in payloadObj) {
-              Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
-                if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
-                  if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
-                    vm.currentFormData[key][dataKey] = payloadObj[dataKey];
+                  for(let dataKey in payloadObj) {
+                    Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+                      if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+                        if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
+                          vm.currentFormData[key][dataKey] = payloadObj[dataKey];
+                        }
+                      } else {
+                        if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+                          vm.currentFormData[dataKey] = payloadObj[dataKey];
+                        }
+                      }
+                      vm.interfaceInfo[dataKey] = payloadObj[dataKey];
+                    })
                   }
-                } else {
-                  if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
-                    vm.currentFormData[dataKey] = payloadObj[dataKey];
+                  // vm.interfaceInfo.target = config.target;
+                  // vm.interfaceInfo.name = config.name;
+                  // vm.interfaceInfo.breakPoint = config.breakPoint;
+                  // vm.interfaceInfo.continueTime = config.continueTime;
+                  // vm.interfaceInfo.timingPush = config.timingPush;
+                  // vm.interfaceInfo.pushInterval = config.pushInterval;
+                  // vm.interfaceInfo.guid = config.guid;
+                  // vm.interfaceInfo.isStandard = config.isStandard;
+
+                  // vm.currentFormData.target = config.target;
+                  // vm.currentFormData.name = config.name;
+                  // vm.currentFormData.continueTimeObj.breakPoint = Boolean(
+                  //   config.breakPoint
+                  // );
+                  // vm.currentFormData.continueTimeObj.continueTime =
+                  //   config.continueTime;
+                  // vm.currentFormData.pushIntervalObj.timingPush = Boolean(
+                  //   config.timingPush
+                  // );
+                  // vm.currentFormData.pushIntervalObj.pushInterval =
+                  //   config.pushInterval;
+                  // vm.currentFormData.guid = config.guid;
+                  // vm.currentFormData.isStandard = config.isStandard;
+                  if (listId) {
+                    vm.interfaceList.list.splice(
+                      vm.interfaceList.current,
+                      1,
+                      JSON.parse(JSON.stringify(vm.interfaceInfo))
+                    );
+                  } else {
+                    vm.interfaceList.list.push(
+                      JSON.parse(JSON.stringify(vm.interfaceInfo))
+                    );
+                    vm.interfaceList.current = vm.interfaceList.list.length - 1;
                   }
+                  if (vm.interfaceList.list.length >= 5) {
+                    vm.addInterfaceShow = false;
+                  } else {
+                    vm.addInterfaceShow = true;
+                  }
+                  vm.disabledButton = true;
+                  vm.setGuidDisabled(true);
                 }
-                vm.interfaceInfo[dataKey] = payloadObj[dataKey];
               })
-            }
-            // vm.interfaceInfo.target = config.target;
-            // vm.interfaceInfo.name = config.name;
-            // vm.interfaceInfo.breakPoint = config.breakPoint;
-            // vm.interfaceInfo.continueTime = config.continueTime;
-            // vm.interfaceInfo.timingPush = config.timingPush;
-            // vm.interfaceInfo.pushInterval = config.pushInterval;
-            // vm.interfaceInfo.guid = config.guid;
-            // vm.interfaceInfo.isStandard = config.isStandard;
+            } else {
+              // getInterfaceInfo(data.ID, vm);
+              const { error_code , error_msg,...realData} = data;
+              vm.info = realData;
+              vm.interfaceInfo.id = data.ID;
+              // let config = JSON.parse(data.payload);
+              let payloadObj = JSON.parse(data.payload);
 
-            // vm.currentFormData.target = config.target;
-            // vm.currentFormData.name = config.name;
-            // vm.currentFormData.continueTimeObj.breakPoint = Boolean(
-            //   config.breakPoint
-            // );
-            // vm.currentFormData.continueTimeObj.continueTime =
-            //   config.continueTime;
-            // vm.currentFormData.pushIntervalObj.timingPush = Boolean(
-            //   config.timingPush
-            // );
-            // vm.currentFormData.pushIntervalObj.pushInterval =
-            //   config.pushInterval;
-            // vm.currentFormData.guid = config.guid;
-            // vm.currentFormData.isStandard = config.isStandard;
-            if (listId) {
-              vm.interfaceList.list.splice(
-                vm.interfaceList.current,
-                1,
-                JSON.parse(JSON.stringify(vm.interfaceInfo))
-              );
-            } else {
-              vm.interfaceList.list.push(
-                JSON.parse(JSON.stringify(vm.interfaceInfo))
-              );
-              vm.interfaceList.current = vm.interfaceList.list.length - 1;
+              for(let dataKey in payloadObj) {
+                Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+                  if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+                    if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
+                      vm.currentFormData[key][dataKey] = payloadObj[dataKey];
+                    }
+                  } else {
+                    if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+                      vm.currentFormData[dataKey] = payloadObj[dataKey];
+                    }
+                  }
+                  vm.interfaceInfo[dataKey] = payloadObj[dataKey];
+                })
+              }
+              // vm.interfaceInfo.target = config.target;
+              // vm.interfaceInfo.name = config.name;
+              // vm.interfaceInfo.breakPoint = config.breakPoint;
+              // vm.interfaceInfo.continueTime = config.continueTime;
+              // vm.interfaceInfo.timingPush = config.timingPush;
+              // vm.interfaceInfo.pushInterval = config.pushInterval;
+              // vm.interfaceInfo.guid = config.guid;
+              // vm.interfaceInfo.isStandard = config.isStandard;
+
+              // vm.currentFormData.target = config.target;
+              // vm.currentFormData.name = config.name;
+              // vm.currentFormData.continueTimeObj.breakPoint = Boolean(
+              //   config.breakPoint
+              // );
+              // vm.currentFormData.continueTimeObj.continueTime =
+              //   config.continueTime;
+              // vm.currentFormData.pushIntervalObj.timingPush = Boolean(
+              //   config.timingPush
+              // );
+              // vm.currentFormData.pushIntervalObj.pushInterval =
+              //   config.pushInterval;
+              // vm.currentFormData.guid = config.guid;
+              // vm.currentFormData.isStandard = config.isStandard;
+              if (listId) {
+                vm.interfaceList.list.splice(
+                  vm.interfaceList.current,
+                  1,
+                  JSON.parse(JSON.stringify(vm.interfaceInfo))
+                );
+              } else {
+                vm.interfaceList.list.push(
+                  JSON.parse(JSON.stringify(vm.interfaceInfo))
+                );
+                vm.interfaceList.current = vm.interfaceList.list.length - 1;
+              }
+              if (vm.interfaceList.list.length >= 5) {
+                vm.addInterfaceShow = false;
+              } else {
+                vm.addInterfaceShow = true;
+              }
+              vm.disabledButton = true;
+              vm.setGuidDisabled(true);
             }
-            if (vm.interfaceList.list.length >= 5) {
-              vm.addInterfaceShow = false;
-            } else {
-              vm.addInterfaceShow = true;
-            }
-            vm.disabledButton = true;
-            vm.setGuidDisabled(true);
+            
           } else {
             vm.renderDetailInfo({
               main:
@@ -1650,21 +1757,53 @@ require([
           processData: false,
           success: function success(data) {
             if (data && data.error_code == "00") {
-              var payload = data.payload;
-              var payloadObj = JSON.parse(payload);
-              var optionObj = JSON.parse(payloadObj.option);
-              vm.interfaceList.list[0].id = data.ID;
-              vm.interfaceList.list[0].protocol = payloadObj.protocol;
-  
-              vm.currentFormData.name = payloadObj.name;
-              vm.currentFormData.protocol = payloadObj.protocol;
-              vm.currentFormData.port = optionObj.port + "";
-              vm.currentFormData.readCommunityKey = optionObj.readCommunityKey;
-              vm.currentFormData.writeCommunityKey = optionObj.writeCommunityKey;
-              vm.currentFormData.oidRule = optionObj.oidRule;
-              simpleDialog.success("保存成功");
-              $('.interface-param button').attr('style', '');
-              vm.disabledButton = true;
+              const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
+             + "?protocol=" + vm.tabList.list[vm.tabList.current].name
+             + "?option=" + (vm.interfaceList.list[0].id ? 'update' : 'create');
+              if (vm.tabList.list[vm.tabList.current].progressAction.includes( vm.interfaceList.list[0].id ? 'update' : 'create')) {
+                vm.getStatus(progressUrl).then(ok => {
+                  if(ok) {
+                    var payload = data.payload;
+                    var payloadObj = JSON.parse(payload);
+                    var optionObj = JSON.parse(payloadObj.option);
+                    vm.interfaceList.list[0].id = data.ID;
+                    vm.interfaceList.list[0].protocol = payloadObj.protocol;
+        
+                    vm.currentFormData.name = payloadObj.name;
+                    vm.currentFormData.protocol = payloadObj.protocol;
+                    vm.currentFormData.port = optionObj.port + "";
+                    vm.currentFormData.readCommunityKey = optionObj.readCommunityKey;
+                    vm.currentFormData.writeCommunityKey = optionObj.writeCommunityKey;
+                    vm.currentFormData.oidRule = optionObj.oidRule;
+                    simpleDialog.success("保存成功");
+                    $('.interface-param button').attr('style', '');
+                    vm.disabledButton = true;
+                  } else {
+                    simpleDialog.showBox({
+                      boxType: "error",
+                      time: 2000,
+                      text: "保存失败：" + data.error_msg,
+                    });
+                    vm.disabledButton = false;
+                  }
+                })
+              } else {
+                var payload = data.payload;
+                var payloadObj = JSON.parse(payload);
+                var optionObj = JSON.parse(payloadObj.option);
+                vm.interfaceList.list[0].id = data.ID;
+                vm.interfaceList.list[0].protocol = payloadObj.protocol;
+    
+                vm.currentFormData.name = payloadObj.name;
+                vm.currentFormData.protocol = payloadObj.protocol;
+                vm.currentFormData.port = optionObj.port + "";
+                vm.currentFormData.readCommunityKey = optionObj.readCommunityKey;
+                vm.currentFormData.writeCommunityKey = optionObj.writeCommunityKey;
+                vm.currentFormData.oidRule = optionObj.oidRule;
+                simpleDialog.success("保存成功");
+                $('.interface-param button').attr('style', '');
+                vm.disabledButton = true;
+              }
               //   getInterfaceInfo(vm);
             } else {
               simpleDialog.showBox({
@@ -1824,26 +1963,57 @@ require([
       processData: false,
       success: function success(data) {
         if (data && data.error_code == "00") {
-          simpleDialog.showBox({
-            boxType: "ok",
-            time: 3000,
-            text: vars.deleteSuccess,
-          });
-          removeAlertDialog();
-          vm.interfaceList.list.splice(vm.interfaceList.current, 1);
-          if (vm.interfaceList.list.length > 0) {
-            vm.interfaceList.current = 0;
-            getInterfaceInfo(
-              vm.interfaceList.list[vm.interfaceList.current].id,
-              vm
-            );
+          const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
+             + "?protocol=" + vm.tabList.list[vm.tabList.current].name
+             + "?option=delete";
+          if (vm.tabList.list[vm.tabList.current].progressAction.includes('delete')) {
+            vm.getStatus(progressUrl).then(ok => {
+              if (ok) {
+                simpleDialog.showBox({
+                  boxType: "ok",
+                  time: 3000,
+                  text: vars.deleteSuccess,
+                });
+                removeAlertDialog();
+                vm.interfaceList.list.splice(vm.interfaceList.current, 1);
+                if (vm.interfaceList.list.length > 0) {
+                  vm.interfaceList.current = 0;
+                  getInterfaceInfo(
+                    vm.interfaceList.list[vm.interfaceList.current].id,
+                    vm
+                  );
+                } else {
+                  vm.toTab(0);
+                }
+                if (vm.interfaceList.list.length >= 5) {
+                  vm.addInterfaceShow = false;
+                } else {
+                  vm.addInterfaceShow = true;
+                }
+              }
+            })
           } else {
-            vm.toTab(0);
-          }
-          if (vm.interfaceList.list.length >= 5) {
-            vm.addInterfaceShow = false;
-          } else {
-            vm.addInterfaceShow = true;
+            simpleDialog.showBox({
+              boxType: "ok",
+              time: 3000,
+              text: vars.deleteSuccess,
+            });
+            removeAlertDialog();
+            vm.interfaceList.list.splice(vm.interfaceList.current, 1);
+            if (vm.interfaceList.list.length > 0) {
+              vm.interfaceList.current = 0;
+              getInterfaceInfo(
+                vm.interfaceList.list[vm.interfaceList.current].id,
+                vm
+              );
+            } else {
+              vm.toTab(0);
+            }
+            if (vm.interfaceList.list.length >= 5) {
+              vm.addInterfaceShow = false;
+            } else {
+              vm.addInterfaceShow = true;
+            }
           }
         }
         if (vm.interfaceList.list.length >= 5) {
