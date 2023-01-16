@@ -408,7 +408,7 @@ require([
                   const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
                   + "?protocol=" + vm.tabList.list[vm.tabList.current].name
                   + "?option=start";
-                  if (vm.tabList.list[vm.tabList.current].progressAction.includes('start')) {
+                  if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes('start')) {
                     vm.getStatus(progressUrl).then(ok => {
                       if (ok) {
                         vm.loadingInstance.stopLoading();
@@ -446,7 +446,7 @@ require([
                   const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
                   + "?protocol=" + vm.tabList.list[vm.tabList.current].name
                   + "?option=close";
-                  if (vm.tabList.list[vm.tabList.current].progressAction.includes('close')) {
+                  if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes('close')) {
                     vm.getStatus(progressUrl).then(ok => {
                       if (ok) {
                         setTimeout(function () {
@@ -1586,7 +1586,7 @@ require([
             const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
              + "?protocol=" + vm.tabList.list[vm.tabList.current].name
              + "?option=" + (listId ? 'update' : 'create');
-            if (vm.tabList.list[vm.tabList.current].progressAction.includes( listId ? 'update' : 'create')) {
+            if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes( listId ? 'update' : 'create')) {
               vm.getStatus(progressUrl).then(ok => {
                 if (ok) {
                   // getInterfaceInfo(data.ID, vm);
@@ -1760,7 +1760,7 @@ require([
               const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
              + "?protocol=" + vm.tabList.list[vm.tabList.current].name
              + "?option=" + (vm.interfaceList.list[0].id ? 'update' : 'create');
-              if (vm.tabList.list[vm.tabList.current].progressAction.includes( vm.interfaceList.list[0].id ? 'update' : 'create')) {
+              if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes( vm.interfaceList.list[0].id ? 'update' : 'create')) {
                 vm.getStatus(progressUrl).then(ok => {
                   if(ok) {
                     var payload = data.payload;
@@ -1966,7 +1966,7 @@ require([
           const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
              + "?protocol=" + vm.tabList.list[vm.tabList.current].name
              + "?option=delete";
-          if (vm.tabList.list[vm.tabList.current].progressAction.includes('delete')) {
+          if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes('delete')) {
             vm.getStatus(progressUrl).then(ok => {
               if (ok) {
                 simpleDialog.showBox({
