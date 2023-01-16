@@ -665,6 +665,9 @@ input[type="checkbox"] {
   vertical-align: top;
   margin-left: -4px;  
 }
+.objectField .objectField .fieldGroupWrap_box .el-form-item {
+  flex: 1;
+}
 .objectField .objectField .fieldGroupWrap_box .el-form-item .el-form-item__label {
   width: auto !important;
   padding-right: 0;

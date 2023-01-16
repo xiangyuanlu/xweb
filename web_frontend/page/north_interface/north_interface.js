@@ -644,6 +644,13 @@ require([
                   if (item.schema.properties[key]["ui:widget"] === 'schemaButton') {
                     item.schema.properties[key]["ui:widget"] = schemaButton;
                   }
+                  if (item.schema.properties[key].properties) {
+                    for (let k in item.schema.properties[key].properties) {
+                      if (item.schema.properties[key].properties[k]["ui:widget"] === 'schemaButton') {
+                        item.schema.properties[key].properties[k]["ui:widget"] = schemaButton;
+                      }
+                    }
+                  }
                 }
               })
               resolve(json.norths);
