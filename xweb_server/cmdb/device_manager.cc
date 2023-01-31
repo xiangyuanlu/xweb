@@ -1000,6 +1000,12 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
       oldDevice.m_sTransfer = reqDevice.m_sTransfer;
       break;
     }
+    //新增双网tcp，iec61850采集使用
+    if (mapReqTransfer["transfer"] == "DoubleTcpTransfer") {
+      Errorf("new transfer is DoubleTcpTransfer, write direct");
+      oldDevice.m_sTransfer = reqDevice.m_sTransfer;
+      break;
+    }
     //新请求不是tcp, 也不是Com，认为是异常，直接返回
     if (mapReqTransfer["transfer"] != "ComTransfer") {
       Errorf("req transfer wrong: %s", mapReqTransfer["transfer"].c_str());
