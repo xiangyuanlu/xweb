@@ -915,7 +915,9 @@ bool CmdbManager::WriteDeviceAndSpot(const S_Device &device, int &msgsize,
   pOneResource->set_attributes(attrParser.ToString());
   //再取设备的各个测点
   string spotJsonPath = string();
-  GetDeviceReadSpotList(device.m_sResourceId, spotJsonPath);
+  // GetDeviceReadSpotList(device.m_sResourceId, spotJsonPath);
+  string device_type = device.m_sDeviceType;
+  GetDriverSpotsCJsonObject(device_type, spotJsonPath);
   CJsonObject resultObj;
   if (!resultObj.ParseFile(spotJsonPath)) {
     Errorf("GetLocalResourceByDevice cannot found %s", spotJsonPath.c_str());
@@ -995,6 +997,12 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
     //新请求为tcp，无论现有是tcp或者com，都直接覆盖
     if (mapReqTransfer["transfer"] == "TcpTransfer") {
       Errorf("new transfer is Tcp, write direct");
+      oldDevice.m_sTransfer = reqDevice.m_sTransfer;
+      break;
+    }
+    //新增双网tcp，iec61850采集使用
+    if (mapReqTransfer["transfer"] == "DoubleTcpTransfer") {
+      Errorf("new transfer is DoubleTcpTransfer, write direct");
       oldDevice.m_sTransfer = reqDevice.m_sTransfer;
       break;
     }

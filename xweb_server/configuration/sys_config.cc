@@ -280,8 +280,13 @@ void recvUpgradeFileHandler(const handy::HttpConnPtr &con) {
 
   //检查系统是否有足够内存
   string res;
-  Shell::ExecCmdWithResultOriginal(
-      "free | grep buffers/cache | awk '{print $4}'", res);
+  if (System::GetMachineType() == "RBC02-PRO") {
+    Shell::ExecCmdWithResultOriginal("free | grep Mem | awk '{print $4}'", res);
+  } else {
+    Shell::ExecCmdWithResultOriginal(
+        "free | grep buffers/cache | awk '{print $4}'", res);
+  }
+
   int iRes = atoi(res.c_str());
   if (iRes < 10240) {
     CJsonObject respObj;
