@@ -1085,9 +1085,10 @@ define([
                     if (data.data && data.data.devices && data.data.devices.length > 0) {
                         data = data.data.devices;
                         data.forEach(function (i) {
-                            if (i.is_collect == collectStatus) {
-                                arr.push(i.resource_id);
-                            }
+                            // if (i.is_collect == collectStatus) {
+                            //     arr.push(i.resource_id);
+                            // }
+                            arr[i.is_collect] = (arr[i.is_collect] || []).concat(i.resource_id)
                         });
                     }
                 }else{
@@ -1115,11 +1116,21 @@ define([
             }
         };
         $("#start_collect").on("click", function (e) {
-            var collectArr =  getDeviceList(0);
+            const arr = getDeviceList(0);
+            var collectArr =  arr[0]; // 停止采集的设备
+            var collectArr1 = arr[1]; // 正在采集的设备
             var treeId = $(e.target).closest('li').get(0).id;
             var node = _self.treeObj.getNodeByTId(treeId);
+            var hasUnCollectChild = false;
             if (node.level === 1 || node.level === 2) {
                 collectArr = (collectArr || []).filter(function (id) {return (node.children||[]).some(function (n) { return (n.resource_id === id) || (n.children||[]).some(function (n) { return n.resource_id === id })})});
+                if ((node.children||[]).some(function(n) { 
+                    return (n.hasOwnProperty('is_collect') && !(collectArr1 || []).includes(n.resource_id)) || (n.children||[]).some(function(n) { return !(collectArr1 || []).includes(n.resource_id) })})) {
+                    hasUnCollectChild = true;
+                }
+                if (!hasUnCollectChild) {
+                    return
+                }
             }
             if(collectArr.length == 0){
                 setNodes( _self.treeObj.getNodes(), 1);
@@ -1139,11 +1150,22 @@ define([
             $("#linkMenu").hide();
         });
         $("#stop_collect").on("click", function (e) {
-            var collectArr =  getDeviceList(1);
+            var arr = getDeviceList(1);
+            var collectArr =  arr[1]; // 正在采集的设备
+            var unCollectArr = arr[0];  // 停止采集的设备
             var treeId = $(e.target).closest('li').get(0).id;
             var node = _self.treeObj.getNodeByTId(treeId);
+            var hasIsCollectChild = false;
             if (node.level === 1 || node.level === 2) {
-                collectArr = (collectArr || []).filter(function (id) {return (node.children||[]).some(function (n) { return (n.resource_id === id) || (n.children||[]).some(function (n) { return n.resource_id === id })})});
+                collectArr = (collectArr || []).filter(function (id) {
+                    return (node.children||[]).some(function (n) { return (n.resource_id === id) || (n.children||[]).some(function (n) { return n.resource_id === id })})});
+                if ((node.children||[]).some(function(n) { 
+                    return (n.hasOwnProperty('is_collect') && !(unCollectArr || []).includes(n.resource_id)) || (n.children||[]).some(function(n) { return !(unCollectArr || []).includes(n.resource_id) })})) {
+                    hasIsCollectChild = true
+                }
+                if (!hasIsCollectChild) {
+                    return
+                }
             }
             if(collectArr.length == 0){
                 setNodes( _self.treeObj.getNodes(), 0);
