@@ -620,8 +620,8 @@ void setSysTimeHandler(const handy::HttpConnPtr &con) {
   JsonConfig::Inst()->GetModule("global", globalCfg);
   sysTimeInfo.time_zone_file = globalCfg.at("file_time_zone");
 
-  Shell::ExecCmdWithoutResult(
-      "killall xnorth");  //由于北向中使用了时间戳，修改时间后重启北向服务
+  // Shell::ExecCmdWithoutResult(
+  //     "killall xnorth");  //由于北向中使用了时间戳，修改时间后重启北向服务
   Time::SetSysTimeInfo(sysTimeInfo);
   OpLog::Instance()->WriteOpLog("admin", "系统配置", "时间", getClientIp(con),
                                 "更改时间", "成功", "");
@@ -1203,8 +1203,14 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
   if (!ntpInfo.auto_update && !ntpInfo.now_update) {
     // 非手动更新也非自动更新，则应只取消自动同步配置
     //不勾选 删除 定时任务
+
     strCmd = "sed -i '/sync_time.sh/d'  /xbrother/app/xtemplate/crond/root";
     Shell::ExecCmdWithoutResult(strCmd);
+    if (System::GetMachineType() == "RBC02-PRO") {
+      strCmd = "crontab -u root /xbrother/app/xtemplate/crond/root";
+      Shell::ExecCmdWithoutResult(strCmd);
+    }
+
     string autoUpdate = "0";
     strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate +
              "/g'  /xbrother/app/xtemplate/sync_time.sh";
@@ -1222,11 +1228,17 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
       strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate +
                "/g'  /xbrother/app/xtemplate/sync_time.sh";
       Shell::ExecCmdWithoutResult(strCmd);
+
       strCmd =
           "echo  '0,15,30,45 * * * * /bin/sh "
           "/xbrother/app/xtemplate/sync_time.sh' > "
           "/xbrother/app/xtemplate/crond/root";
+
       Shell::ExecCmdWithoutResult(strCmd);
+      if (System::GetMachineType() == "RBC02-PRO") {
+        strCmd = "crontab -u root /xbrother/app/xtemplate/crond/root";
+        Shell::ExecCmdWithoutResult(strCmd);
+      }
     }
     //立即同步
 #ifdef ARMV5_GLIBC

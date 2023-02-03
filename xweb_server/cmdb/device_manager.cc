@@ -738,7 +738,12 @@ bool CmdbManager::NewDevices(const string &req_content,
     if (File::IsUsed(mapTransfer["com"])) {
       int xboard_id = Shell::ProcessId("\"xboard.v2 -f\"");
       string res;
-      Shell::ExecCmdWithResultOriginal("fuser " + mapTransfer["com"], res);
+      string cmd = " lsof |grep " + mapTransfer["com"] + " |awk '{print $1}'";
+      if (System::GetMachineType() == "RBC02-PRO") {
+        cmd = " lsof |grep " + mapTransfer["com"] + " |awk '{print $2}'";
+      }
+
+      Shell::ExecCmdWithResultOriginal(cmd, res);
       if (String::Contain(res, to_string(xboard_id))) {
         Errorf("%s it is xboard use %s", __FUNCTION__,
                mapTransfer["com"].c_str());
@@ -864,7 +869,15 @@ bool CmdbManager::DeleteDevices(const std::vector<string> &vctReqResourceId) {
   }
 
   deleteDevicesInDB(oldDevices);
-
+  //先暂停采集，避免数据推送至北向与删除的资源推送冲突
+  CJsonObject dataObj;
+  dataObj.AddEmptySubArray(XwebLabel::RESOURCE_ID);
+  for (const auto &device : vctReqResourceId) {
+    dataObj[XwebLabel::RESOURCE_ID].Add(device);
+  }
+  dataObj.Set(XwebLabel::IS_COLLECT, 0);
+  notifyToXboard(HTTP_POST, "/status", dataObj.ToString());
+  //再通知采集删除设备
   string uri = "/delete?resource_id=" + vctReqResourceId[0];
   for (int i = 1; i < vctReqResourceId.size(); ++i) {
     uri += ("," + vctReqResourceId[i]);
