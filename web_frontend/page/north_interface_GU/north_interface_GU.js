@@ -308,7 +308,7 @@ require(['i18n!page/north_interface_GU/nls/vars',
 
                     } else {
                         parent.vm.renderDetailInfo({
-                            main: vars.addFail + '  ' + vars.reason + ": " + vars.errorMsg[data.code],
+                            main: vars.addFail + '  ' + vars.reason + ": " + data.error_msg,
                             more: data.error
                         });
                         $(".saveShow").attr("disabled", false);
