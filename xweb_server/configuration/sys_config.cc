@@ -1364,7 +1364,11 @@ void comlistGetHandler(const handy::HttpConnPtr &con) {
   list<string> keys = data_obj.GetKeyList();
   for (string &key : keys) {
     string res;
-    Shell::ExecCmdWithResultOriginal("fuser " + key, res);
+    string cmd = "fuser " + key;
+    if (System::GetMachineType() == "RBC02-PRO") {
+      cmd = " lsof |grep " + key + " |awk '{print $2}'";
+    }
+    Shell::ExecCmdWithResultOriginal(cmd, res);
     if (res.size() == 0) {
       dest_data_obj.Set(key, data_obj(key));
     }

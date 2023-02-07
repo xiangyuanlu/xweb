@@ -79,7 +79,11 @@ int TtySManager::Send(string &outputStr) {
   if (File::IsUsed(m_sCom)) {
     int xboard_id = Shell::ProcessId("\"xboard.v2 -f\"");
     string res;
-    Shell::ExecCmdWithResultOriginal("fuser " + m_sCom, res);
+    string cmd = "fuser " + m_sCom;
+    if (System::GetMachineType() == "RBC02-PRO") {
+      cmd = " lsof |grep " + m_sCom + " |awk '{print $2}'";
+    }
+    Shell::ExecCmdWithResultOriginal(cmd, res);
     if (String::Contain(res, to_string(xboard_id))) {
       // Errorf("%s it is xboard use %s", __FUNCTION__,
       // mapTransfer["com"].c_str());
