@@ -453,7 +453,7 @@ require([
 
             const protocolPropsObj = _this9.schemaArrs.find(function (item) {
               return item.schema.title === "协议参数";
-            }).schema.properties;
+            })?.schema?.properties || {};
             const protocolObj = {
               protocol: _updateCurrentDeviceInfo2.protocol,
             };
