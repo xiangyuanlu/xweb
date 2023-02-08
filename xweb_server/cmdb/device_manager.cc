@@ -738,12 +738,8 @@ bool CmdbManager::NewDevices(const string &req_content,
     if (File::IsUsed(mapTransfer["com"])) {
       int xboard_id = Shell::ProcessId("\"xboard.v2 -f\"");
       string res;
-      string cmd = " lsof |grep " + mapTransfer["com"] + " |awk '{print $1}'";
-      if (System::GetMachineType() == "RBC02-PRO") {
-        cmd = " lsof |grep " + mapTransfer["com"] + " |awk '{print $2}'";
-      }
+      Shell::ExecCmdWithResultOriginal("fuser " + mapTransfer["com"], res);
 
-      Shell::ExecCmdWithResultOriginal(cmd, res);
       if (String::Contain(res, to_string(xboard_id))) {
         Errorf("%s it is xboard use %s", __FUNCTION__,
                mapTransfer["com"].c_str());
@@ -1092,9 +1088,6 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
         int xboard_id = Shell::ProcessId("\"xboard.v2 -f\"");
         string res;
         string cmd = "fuser " + mapTransfer["com"];
-        if (System::GetMachineType() == "RBC02-PRO") {
-          cmd = " lsof |grep " + mapTransfer["com"] + " |awk '{print $2}'";
-        }
         Shell::ExecCmdWithResultOriginal(cmd, res);
         if (String::Contain(res, to_string(xboard_id))) {
           Errorf("%s it is xboard use %s", __FUNCTION__,

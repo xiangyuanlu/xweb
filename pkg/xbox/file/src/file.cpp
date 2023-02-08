@@ -131,7 +131,7 @@ bool File::IsUsed(const string &file_path) {
   if (!Exist(file_path)) {
     return false;
   }
-  string cmd = "lsof |grep " + file_path;
+  string cmd = "fuser " + file_path;
 
   string result;
   Shell::ExecCmdWithResultNoEndl(cmd, result);
