@@ -406,7 +406,7 @@ require([
                   //     vm.loadingInstance.stopLoading();
                   //   });
                   const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
-                  + "?protocol=" + vm.tabList.list[vm.tabList.current].name
+                  + "?protocol=" + vm.currentFormData.protocol
                   + "?option=start";
                   if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes('start')) {
                     vm.getStatus(progressUrl).then(ok => {
@@ -444,7 +444,7 @@ require([
               success: function success(json) {
                 if (json.error_code === "00") {
                   const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
-                  + "?protocol=" + vm.tabList.list[vm.tabList.current].name
+                  + "?protocol=" + vm.currentFormData.protocol
                   + "?option=close";
                   if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes('close')) {
                     vm.getStatus(progressUrl).then(ok => {
@@ -658,9 +658,11 @@ require([
             //     "norths": [{
             //         "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: \"target\",\n validator(value, rootFormData) {\n if (!/^((25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))\\.){3}(25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))(?:[]|\\:([1-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))?$/.test(value)) {\n return \"请输入有效ip\";\n }\n },\n },\n {\n rule: \"name\",\n validator(value, rootFormData) {\n if (value.length > 32) {\n return \"字符长度不能超过32位\";\n } else if (/[~`!@$%\\^&*=+{}\\[\\]:;\"\"<>,\\?|\\/\\\\]+$/.test(value)) {\n return \"不能包含特殊字符\"\n }\n },\n },\n {\n rule: \"guid\",\n validator(value, rootFormData) {\n if (value.length > 64) {\n return \"字符长度不能超过64位\";\n }\n },\n }\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n \"[object RegExp]\" &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
             //         "title": "标准北向",
-            //         "name": "MqttNorth",
+            //         "detail": false,
+            //         "northName": "MqttNorth",
             //         "heatbeat": true,
             //         "leftModel": "list",
+            //         "protocolName": "mqttProtocol",
             //         "schema": {
             //             "properties": {
             //                 "protocol": {
@@ -771,6 +773,7 @@ require([
             //         "leftModel": "toggle",
             //         "progressURI": "/api/v2/configs/xbroker/xnorth:progress",
             //         "progressAction": ["start"],
+            //         "protocolName": "snmpProtocol",
             //         "schema": {
             //             "properties": {
             //                 "name": {
@@ -870,12 +873,13 @@ require([
             //             "type": "object",
             //             "ui:order": ["name", "protocol", "port", "readCommunityKey", "writeCommunityKey", "oidRule", "downloadButton", "uploadButton"]
             //         },
-            //         "name": "SnmpNorth",
+            //         "northName": "SnmpNorth",
             //         "title": "SNMP北向",
+            //         "detail": true,
             //         "version": "1.0.6"
             //     }]
             // };
-              // resolve(jsonStr.norths);
+            //   resolve(jsonStr.norths);
             },
             error: function error(error) {
               simpleDialog.error("获取config失败");
@@ -1213,7 +1217,7 @@ require([
           title: '详情',
           detail: `<ul  style="width: fit-content;height: 100%;line-height: 100px;text-align: left;margin: 0 auto;display: flex;flex-direction: column;justify-content: center;">
                     <li style="height: 20px;line-height: 1;">北向名称：${north.title}</li>
-                    <li style="height: 20px;line-height: 1;">协议：${north.name}</li>
+                    <li style="height: 20px;line-height: 1;">协议：${north.protocolName}</li>
                     <li style="height: 20px;line-height: 1;">版本：${north.version}</li>
                   </ul>`,
           confirm: vars.confirm,
@@ -1314,7 +1318,7 @@ require([
   function getInterface() {
     return new Promise(function (resolve, reject) {
       $.ajax({
-        url: GET_LIST_URL + "?protocol=" + vm.tabList.list[vm.tabList.current].name,
+        url: GET_LIST_URL + "?protocol=" + vm.tabList.list[vm.tabList.current].northName,
         type: "GET",
         contentType: "*/*;charset=UTF-8",
         async: true,
@@ -1345,7 +1349,7 @@ require([
         url:
           GET_LIST_URL +
           "?protocol=" +
-          vm.tabList.list[vm.tabList.current].name,
+          vm.tabList.list[vm.tabList.current].northName,
         type: "GET",
         contentType: "*/*;charset=UTF-8",
         async: true,
@@ -1481,7 +1485,7 @@ require([
   function saveInterfaceInfo(listId) {
     vm.loadingInstance.init();
     vm.disabledButton = true;
-    if (vm.tabList.list[vm.tabList.current].name === "mqtt") {
+    if (vm.currentFormData.protocol === "mqtt") {
       //遍历已经存在的北向连接信息，如果ip地址和系统名称均相同的连接已经存在，则不能新建
       var interfaceLists = vm.interfaceList.list;
       for (var i = 0; i < interfaceLists.length; i++) {
@@ -1524,7 +1528,7 @@ require([
               simpleDialog.success(vars.addSuccess);
             }
             const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
-             + "?protocol=" + vm.tabList.list[vm.tabList.current].name
+             + "?protocol=" + vm.currentFormData.protocol
              + "?option=" + (listId ? 'update' : 'create');
             if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes( listId ? 'update' : 'create')) {
               vm.getStatus(progressUrl).then(ok => {
@@ -1698,7 +1702,7 @@ require([
           success: function success(data) {
             if (data && data.error_code == "00") {
               const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
-             + "?protocol=" + vm.tabList.list[vm.tabList.current].name
+             + "?protocol=" + vm.currentFormData.protocol
              + "?option=" + (vm.interfaceList.list[0].id ? 'update' : 'create');
               if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes( vm.interfaceList.list[0].id ? 'update' : 'create')) {
                 vm.getStatus(progressUrl).then(ok => {
@@ -1888,7 +1892,7 @@ require([
       success: function success(data) {
         if (data && data.error_code == "00") {
           const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
-             + "?protocol=" + vm.tabList.list[vm.tabList.current].name
+             + "?protocol=" + vm.currentFormData.protocol
              + "?option=delete";
           if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes('delete')) {
             vm.getStatus(progressUrl).then(ok => {

@@ -17,13 +17,13 @@
                 <div class="tab-left-list">
                         <div v-for="(tab, $index) in tabList.list" @click="toTab($index)" class="tab-left-item"
                              :class="{'tab-left-item-current': tabList.current == $index}" v-if="$index<3">
-                             <div class="tab-left-func" v-if="tab.schema.properties.protocol.default!=='mqtt'"><i class="fa fa-info-circle" @click.stop="openNorthDetail(tab)" title="详情"></i></div>
+                             <div class="tab-left-func" v-if="tabList.list[$index].detail"><i class="fa fa-info-circle" @click.stop="openNorthDetail(tab)" title="详情"></i></div>
                              <span>{{ tab.title }}</span>
                         </div>
                         <el-dropdown v-if="tabList.list.length>3" class="tab-left-item" :class="{'tab-left-item-current': tabList.current > 2}" @command="handleCommand">
-                            <span class="el-dropdown-link">{{  tabList.current > 2 ? tabList.list[tabList.current].name : '更多'}}<i class="el-icon-arrow-down el-icon--right"></i></span>
+                            <span class="el-dropdown-link">{{  tabList.current > 2 ? tabList.list[tabList.current].northName : '更多'}}<i class="el-icon-arrow-down el-icon--right"></i></span>
                             <el-dropdown-menu slot="dropdown">
-                                <el-dropdown-item v-for="(tab, $index) in tabList.list" :command="$index" v-if="$index>2">{{ tab.name }}</el-dropdown-item>
+                                <el-dropdown-item v-for="(tab, $index) in tabList.list" :command="$index" v-if="$index>2">{{ tab.northName }}</el-dropdown-item>
                             </el-dropdown-menu>
                         </el-dropdown>
                         <div class="tab-left-item" @click="uploadNorth">
@@ -76,7 +76,7 @@
                              >
                             <div class="snmp-toggle-box">
                                 <p class="snmp-toggle-content">
-                                    <span>{{'启用' + tabList.list[tabList.current].name }}：</span>
+                                    <span>{{'启用' + tabList.list[tabList.current].northName }}：</span>
                                     <div class="toggle-checkbox">
                                         <input type="checkbox" id="snmpToggle" v-model="snmpToggle">
                                         <label for="snmpToggle" @click="enableSnmp(snmpToggle)"></label>
