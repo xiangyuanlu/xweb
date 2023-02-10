@@ -54,24 +54,22 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       Errorf("northConfigImport recv package: %s", req.getBody().toString());
       return;
     }
-    // TODO优化磁盘空间检查
-    auto freeDiskSpaceKB = System::AvailableStorage("home");
-    float needSpaceKB = (parser->ContentSize() * 2.5) / 1024;
-    if (freeDiskSpaceKB < needSpaceKB) {
+    auto freeDiskSpaceMB = System::AvalableDiskSpace("/home", 'M');
+    float needSpaceMB = (parser->ContentSize() >> 20) * 2.5;
+    if (freeDiskSpaceMB < needSpaceMB) {
       respObj.SetFail(-99, "剩余磁盘空间不足");
-      Errorf("disk free: %d kb, while northConfigImport need space: %d kb",
-             freeDiskSpaceKB, needSpaceKB);
+      Errorf("mount /home free: %f Mb, while northConfigImport need: %f Mb",
+             freeDiskSpaceMB, needSpaceMB);
       return;
     }
 
     File::Write("/tmp/north_tmp.tar", parser->Content());
-    Shell::ExecCmdWithoutResult("mkdir " + tempDir);
+    Shell::ExecCmdWithoutResult("mkdir -p " + tempDir);
     string hostArch, tarDir;
-    Shell::ExecCmdWithResultOriginal("arch", hostArch);
-    Shell::ExecCmdWithResultOriginal("tar -xvf /tmp/north_tmp.tar -C " +
-                                         tempDir + " |grep " + hostArch +
-                                         " |head -1",
-                                     tarDir);
+    Shell::ExecCmdWithResultNoEndl("arch", hostArch);
+    Shell::ExecCmdWithResultNoEndl("tar -xvf /tmp/north_tmp.tar -C " + tempDir +
+                                       " |grep " + hostArch + " |head -1",
+                                   tarDir);
     if (tarDir.empty()) {
       respObj.SetFail(-99, "找不到目标架构 " + hostArch + " 的安装包");
       Shell::ExecCmdWithoutResult("rm -rf /tmp/north_tmp*");
@@ -163,7 +161,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       tempObj.Get("command", temp);
       string tempResult;
       //执行结果不为1，则执行指令失败
-      if (Shell::ExecCmdWithResultOriginal(temp, tempResult)) {
+      if (Shell::ExecCmdWithResultNoEndl(temp, tempResult)) {
         if (tempResult.empty() || tempResult[0] != '1') {
           cmdFailed = true;
         }
