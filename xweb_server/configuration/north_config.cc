@@ -111,7 +111,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   }
 
   string northName, libName, descName, needVersion;
-  mainfestObj.Get("name", northName);
+  mainfestObj.Get("northName", northName);
   mainfestObj.Get("sharedLibrary", libName);
   mainfestObj.Get("uiSchema", descName);
   mainfestObj.Get("minPlatformVersion", needVersion);
