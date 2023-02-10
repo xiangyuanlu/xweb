@@ -1120,7 +1120,7 @@ require([
                 if (res.error_code === "00") {
                   vm.closeUploadDialog();
                   vm.loadingInstance.stopLoading();
-                  let seconds = 3;
+                  let seconds = 5;
                   let timer = null;
                   vm.progressMsg = '导入插件包之后，采集需重启';
                   vm.extraInfo = seconds + '秒后自动刷新页面';
@@ -1131,7 +1131,7 @@ require([
                   function countDown() {
                     timer && clearTimeout(timer);
                     timer = setTimeout(() => {
-                      if(seconds < 1) {
+                      if(seconds < 2) {
                         location.replace(location.href);
                         clearTimeout(timer);
                       }
@@ -1184,7 +1184,7 @@ require([
                   //   )();
                   // })
                   vm.loadingInstance.stopLoading();
-                  let seconds = 3;
+                  let seconds = 5;
                   let timer = null;
                   vm.progressMsg = '删除插件包之后，采集需重启';
                   vm.extraInfo = seconds + '秒后自动刷新页面';
@@ -1195,7 +1195,7 @@ require([
                   function countDown() {
                     timer && clearTimeout(timer);
                     timer = setTimeout(() => {
-                      if(seconds < 1) {
+                      if(seconds < 2) {
                         location.replace(location.href);
                         clearTimeout(timer);
                       }
