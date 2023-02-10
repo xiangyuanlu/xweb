@@ -5,6 +5,7 @@
 const std::string northConfigDefault =
     R"(
 {
+    "norths": [{
         "title": "标准北向",
         "northName": "MqttNorth",
         "protocolName": "mqtt",
@@ -151,6 +152,8 @@ const std::string northConfigDefault =
                 "isStandard"
             ]
         }
+    }]
+}
 )";
 
 const std::string schemaDefault = R"(
