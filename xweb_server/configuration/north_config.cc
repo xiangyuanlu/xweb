@@ -65,17 +65,25 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
 
     File::Write("/tmp/north_tmp.tar", parser->Content());
     Shell::ExecCmdWithoutResult("mkdir -p " + tempDir);
-    string hostArch, tarDir;
+    string hostArch, tarDirsStr;
     Shell::ExecCmdWithResultNoEndl("arch", hostArch);
-    Shell::ExecCmdWithResultNoEndl("tar -xvf /tmp/north_tmp.tar -C " + tempDir +
-                                       " |grep " + hostArch + " |head -1",
-                                   tarDir);
-    if (tarDir.empty()) {
+    string tarcmd = "tar -xvf /tmp/north_tmp.tar -C " + tempDir +
+                    " |grep \"/$\" |awk -F\"/\" '{print $1}' ";
+    Shell::ExecCmdWithResultOriginal(tarcmd, tarDirsStr);
+    auto tarDirs = String::Split(tarDirsStr, "\n");
+    string targetTarDir;
+    for (const auto& tarDir : tarDirs) {
+      if (hostArch.substr(0, tarDir.size()) == tarDir) {
+        targetTarDir = tarDir;
+        break;
+      }
+    }
+    if (targetTarDir.empty()) {
       respObj.SetFail(-99, "找不到目标架构 " + hostArch + " 的安装包");
       Shell::ExecCmdWithoutResult("rm -rf /tmp/north_tmp*");
       return;
     }
-    tempDir += tarDir;
+    tempDir = tempDir + targetTarDir + "/";
     Shell::ExecCmdWithoutResult("rm /tmp/north_tmp.tar");
   }
   //函数退出前删除临时目录
