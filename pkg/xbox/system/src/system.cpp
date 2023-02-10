@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <sys/statfs.h>
 
 #include <fstream>
 #include <iostream>
@@ -12,7 +13,8 @@
 using namespace std;
 // example: ��ȡ1024KB��"M"��λ�´�С float storage = FormatBlockSize(1024, "M");
 float FormatBlockSize(const string &src, const string &unit) {
-  float fSrc = atol(src.c_str());
+  float fSrc = atof(src.c_str());
+  // float fSrc = atol(src.c_str());
   if (unit == "G") {
     return (fSrc / 1024 / 1024);
   } else if (unit == "M") {
@@ -72,5 +74,19 @@ float System::AvailableStorage(const string &mount, const string &unit) {
     return FormatBlockSize(result, unit);
   } else {
     return -1.0;
+  }
+}
+
+float System::AvalableDiskSpace(const char *mount, char unit) {
+  struct statfs diskInfo;
+  statfs(mount, &diskInfo);
+  unsigned long long availableDisk = diskInfo.f_bavail * diskInfo.f_bsize;
+  switch (unit) {
+    case 'G':
+      return float(availableDisk >> 30);
+    case 'M':
+      return float(availableDisk >> 20);
+    default:
+      return float(availableDisk >> 10);
   }
 }
