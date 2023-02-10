@@ -66,6 +66,11 @@ const std::string northConfigDefault =
                         "placeholder": "请输入系统标识，不填则自动生成"
                     }
                 },
+                "protocol": {
+                    "default": "mqtt",
+                    "ui:hidden": true,
+                    "type": "string"
+                },
                 "isStandard": {
                     "default": true,
                     "title": "标准协议",
@@ -146,6 +151,7 @@ const std::string northConfigDefault =
             "ui:order": [
                 "target",
                 "name",
+                "protocol",
                 "guid",
                 "continueTimeObj",
                 "pushIntervalObj",
