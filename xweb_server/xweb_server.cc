@@ -414,6 +414,8 @@ int XWebServer::ServerBind(int port) {
                          globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v3/event/eventExport",
                          globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/alarmRule",
+                         globalCfg.at("addr_xboard"));
 
   onDefault();
   return ret;
