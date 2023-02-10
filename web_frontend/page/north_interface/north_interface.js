@@ -1097,6 +1097,10 @@ require([
         if (!$("#uploadFile").val()) {
           return
         }
+        if ($("#uploadFile").val().match(/[^\.]\w*$/i)[0] != 'tar') {
+          simpleDialog.warning('不支持的文件类型');
+          return
+        }
         AlertDialog.confirmBox({
           title: vars.notify, //配置title内容，默认值为：确认框
           detail: '导入插件包可能重启采集模块，确认导入？', //显示的提示信息，可以传入html字符串
@@ -1785,15 +1789,29 @@ require([
         if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
           if (vm.tabList.list[vm.tabList.current].schema.properties[key]['properties'].hasOwnProperty(dataKey)) {
             param[key][dataKey] = getTypeValueFromSchema(typeof(payloadObj[dataKey]), param[key][dataKey]);
+            if (dataKey == 'breakPoint' || dataKey === 'timingPush') {
+              param[key][dataKey] = Number(param[k][dataKey]);
+            }
           }
         } else {
           if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
             param[dataKey] = getTypeValueFromSchema(typeof(payloadObj[dataKey]), param[dataKey]);
+            if (dataKey == 'breakPoint' || dataKey === 'timingPush') {
+              param[dataKey] = Number(param[dataKey]);
+            }
           }
         }
       })
     }
-    vm.info.payload = JSON.stringify(transferObj(param));
+    let payloadTemp = transferObj(param);
+    debugger
+    if (payloadTemp.hasOwnProperty('breakPoint')) {
+      payloadTemp['breakPoint'] = Number(payloadTemp['breakPoint'])
+    }
+    if (payloadTemp.hasOwnProperty('timingPush')) {
+      payloadTemp['timingPush'] = Number(payloadTemp['timingPush'])
+    }
+    vm.info.payload = JSON.stringify(payloadTemp);
     return vm.info || {};
   }
   function getParam() {
@@ -1837,6 +1855,9 @@ require([
     var paramOptionObj  = {};
     Object.keys(optionObj).forEach(key => {
       paramOptionObj[key] = typeof(param[key]) === 'string' ? param[key].trim() : param[key];
+      if(key == 'breakPoint' || key === 'timingPush') {
+        paramOptionObj[key] = Number(paramOptionObj[key]);
+      } 
     });
     var snmpObj = {
       target: "", // 无关参数，后端设计
