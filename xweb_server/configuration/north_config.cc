@@ -293,7 +293,7 @@ void northConfigDeleteHandler(const handy::HttpConnPtr& con) {
       break;
     }
     string libName;
-    if (!mainfestObj.Get("shared_library", libName) || libName.empty()) {
+    if (!mainfestObj.Get("sharedLibrary", libName) || libName.empty()) {
       respObj.SetFail(-99, "找不到动态库，可能已删除");
       Errorf("%s not found, check key: \"shared_library\" in mainfest file: %s",
              libName, mainfestPath);
@@ -309,7 +309,7 @@ void northConfigDeleteHandler(const handy::HttpConnPtr& con) {
     }
     for (int i = 0, n = northCfgObj["norths"].GetArraySize(); i < n; i++) {
       string oldName;
-      northCfgObj["norths"][i].Get("name", oldName);
+      northCfgObj["norths"][i].Get("northName", oldName);
       if (oldName == targetName) {
         northCfgObj["norths"].Delete(i);
         northCfgObj.SaveFile(globalCfg["file_north_schema"]);

@@ -478,58 +478,50 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
     return;
   }
   //检查北向版本,只要版本不相同就不允许还原
+  //检查backup NorthSchema文件，对比current mainfest.json文件
 
   CJsonObject backupNorthSchema;
-  std::vector<std::string> updatedNorths;  //有更新的北向
-  if (!backupNorthSchema.ParseFile("/tmp/backup/north_schema.json")) {
-    CJsonObject currNorthSchema;
-    unordered_map<string, string> globalCfg;
-    JsonConfig::Inst()->GetModule("global", globalCfg);
-    if (currNorthSchema.ParseFile(globalCfg["file_north_schema"])) {
-      // north_schema.json解析成功，检查其他北向的版本
-      std::string backupVersion, currVersion;
-      std::string backupNorth, currNorth;
-      try {
-        for (int i = 0, n = backupNorthSchema["norths"].GetArraySize(); i < n;
-             i++) {
-          const auto &backupNorthObj = backupNorthSchema["norths"][i];
-          backupNorthObj.Get("northName", backupNorth);
-          // TODO 优化检查版本的逻辑
-          if (backupNorth == "MqttNorth") continue;
-          if (backupNorthObj.Get("version", backupVersion)) {
-            for (int i = 0, n = currNorthSchema["norths"].GetArraySize(); i < n;
-                 i++) {
-              const auto &currNorthObj = currNorthSchema["norths"][i];
-              currNorthObj.Get("northName", currNorth);
-              if (currNorth != backupNorth) continue;
-              if (currNorthObj.Get("version", currVersion) &&
-                  currVersion != backupVersion) {
-                Errorf(
-                    "%s refuse backup, current %s north version: %s,"
-                    " backup version: %s",
-                    __FUNCTION__, currNorth, currVersion, backupVersion);
-                Shell::ExecCmdWithoutResult("rm -rf /tmp/backup");
-                Shell::ExecCmdWithoutResult(
-                    "rm -rf /xbrother/app/xtemplate/backup.tgz");
-                std::string errorMsg = "已安装" + currNorth + "北向版本" +
-                                       currVersion + "与备份版本" +
-                                       backupVersion + "冲突";
-                respObj.SetFail(-98, errorMsg);
-                resp.body = Slice(respObj.ToString());
-                OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原",
-                                              getClientIp(con),
-                                              "备份北向版本冲突", "失败", "");
-                return;
-              }
-            }
+  unordered_map<string, string> globalCfg;
+  JsonConfig::Inst()->GetModule("global", globalCfg);
+  bool northConfigUpdated = false;  //有更新的北向并且更新成功了
+  if (backupNorthSchema.ParseFile("/tmp/backup/north_schema.json")) {
+    CJsonObject currMainfestObj;
+    std::string tempNorth, backupVersion, currVersion;
+
+    for (int i = backupNorthSchema["norths"].GetArraySize() - 1; i > 0; i--) {
+      const auto &backupNorthObj = backupNorthSchema["norths"][i];
+      backupNorthObj.Get("northName", tempNorth);
+      if (tempNorth == "MqttNorth") continue;
+      if (backupNorthObj.Get("version", backupVersion)) {
+        if (currMainfestObj.ParseFile(globalCfg["dir_norths"] + "/" +
+                                      tempNorth + "/mainfest.json") &&
+            currMainfestObj.Get("version", currVersion)) {
+          Infof("current %s north version: %s, backup version: %s", tempNorth,
+                currVersion, backupVersion);
+          if (backupVersion != currVersion) {
+            Shell::ExecCmdWithoutResult("rm -rf /tmp/backup");
+            Shell::ExecCmdWithoutResult(
+                "rm -rf /xbrother/app/xtemplate/backup.tgz");
+            std::string errorMsg = "已安装" + tempNorth + "北向版本" +
+                                   currVersion + "与备份版本" + backupVersion +
+                                   "冲突";
+            respObj.SetFail(-98, errorMsg);
+            resp.body = Slice(respObj.ToString());
+            OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原",
+                                          getClientIp(con), "备份北向版本冲突",
+                                          "失败", "");
+            return;
           }
+          //版本相同时表明有动态库，不修改配置
+        } else {
+          //备份文件中有配置，但当前系统没有，删除schema配置
+          backupNorthSchema["norths"].Delete(i);
+          Infof(
+              "backup %s north not found in current platform, "
+              "delete its schema",
+              tempNorth);
+          northConfigUpdated = true;
         }
-      } catch (const std::exception &e) {
-        //不应该发生
-        Errorf("check backup north version failed! %s", e.what());
-        respObj.SetFail(-99, "未知文件错误");
-        resp.body = Slice(respObj.ToString());
-        return;
       }
     }
   }
@@ -540,6 +532,9 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
   // xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
   Shell::ExecCmdWithoutResult(
       "mv /xbrother/app/xtemplate/oplog.db /xbrother/data/ ");
+  if (northConfigUpdated) {
+    backupNorthSchema.SaveFile(globalCfg["file_north_schema"]);
+  }
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
   OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原",
