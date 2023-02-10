@@ -1318,7 +1318,7 @@ require([
   function getInterface() {
     return new Promise(function (resolve, reject) {
       $.ajax({
-        url: GET_LIST_URL + "?protocol=" + vm.tabList.list[vm.tabList.current].northName,
+        url: GET_LIST_URL + "?northor=" + vm.tabList.list[vm.tabList.current].northName,
         type: "GET",
         contentType: "*/*;charset=UTF-8",
         async: true,
@@ -1348,7 +1348,7 @@ require([
       $.ajax({
         url:
           GET_LIST_URL +
-          "?protocol=" +
+          "?northor=" +
           vm.tabList.list[vm.tabList.current].northName,
         type: "GET",
         contentType: "*/*;charset=UTF-8",
