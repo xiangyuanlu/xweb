@@ -466,24 +466,80 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
   Shell::ExecCmdWithoutResult(
       "tar -zxf /xbrother/app/xtemplate/backup.tgz -C /tmp/backup");
 
+  CJsonObject respObj;
   if (!Dir::Exist("/tmp/backup/cmdb/cmdb.db")) {
     Errorf("%s backup file error", __FUNCTION__);
     Shell::ExecCmdWithoutResult("rm -rf /tmp/backup");
     Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup.tgz");
-    CJsonObject respObj;
     respObj.SetFail(-98, "导入的备份文件有误");
     resp.body = Slice(respObj.ToString());
     OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原",
                                   getClientIp(con), "备份文件错误", "失败", "");
     return;
   }
+  //检查北向版本,只要版本不相同就不允许还原
+
+  CJsonObject backupNorthSchema;
+  std::vector<std::string> updatedNorths;  //有更新的北向
+  if (!backupNorthSchema.ParseFile("/tmp/backup/north_schema.json")) {
+    CJsonObject currNorthSchema;
+    unordered_map<string, string> globalCfg;
+    JsonConfig::Inst()->GetModule("global", globalCfg);
+    if (currNorthSchema.ParseFile(globalCfg["file_north_schema"])) {
+      // north_schema.json解析成功，检查其他北向的版本
+      std::string backupVersion, currVersion;
+      std::string backupNorth, currNorth;
+      try {
+        for (int i = 0, n = backupNorthSchema["norths"].GetArraySize(); i < n;
+             i++) {
+          const auto &backupNorthObj = backupNorthSchema["norths"][i];
+          backupNorthObj.Get("northName", backupNorth);
+          // TODO 优化检查版本的逻辑
+          if (backupNorth == "MqttNorth") continue;
+          if (backupNorthObj.Get("version", backupVersion)) {
+            for (int i = 0, n = currNorthSchema["norths"].GetArraySize(); i < n;
+                 i++) {
+              const auto &currNorthObj = currNorthSchema["norths"][i];
+              currNorthObj.Get("northName", currNorth);
+              if (currNorth != backupNorth) continue;
+              if (currNorthObj.Get("version", currVersion) &&
+                  currVersion != backupVersion) {
+                Errorf(
+                    "%s refuse backup, current %s north version: %s,"
+                    " backup version: %s",
+                    __FUNCTION__, currNorth, currVersion, backupVersion);
+                Shell::ExecCmdWithoutResult("rm -rf /tmp/backup");
+                Shell::ExecCmdWithoutResult(
+                    "rm -rf /xbrother/app/xtemplate/backup.tgz");
+                std::string errorMsg = "已安装" + currNorth + "北向版本" +
+                                       currVersion + "与备份版本" +
+                                       backupVersion + "冲突";
+                respObj.SetFail(-98, errorMsg);
+                resp.body = Slice(respObj.ToString());
+                OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原",
+                                              getClientIp(con),
+                                              "备份北向版本冲突", "失败", "");
+                return;
+              }
+            }
+          }
+        }
+      } catch (const std::exception &e) {
+        //不应该发生
+        Errorf("check backup north version failed! %s", e.what());
+        respObj.SetFail(-99, "未知文件错误");
+        resp.body = Slice(respObj.ToString());
+        return;
+      }
+    }
+  }
+
   Shell::ExecCmdWithoutResult(
       "tar -zxf /xbrother/app/xtemplate/backup.tgz -C /xbrother/app/xtemplate");
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup.tgz");
   // xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
   Shell::ExecCmdWithoutResult(
       "mv /xbrother/app/xtemplate/oplog.db /xbrother/data/ ");
-  CJsonObject respObj;
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
   OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原",
