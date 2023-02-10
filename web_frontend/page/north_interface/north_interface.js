@@ -1804,7 +1804,6 @@ require([
       })
     }
     let payloadTemp = transferObj(param);
-    debugger
     if (payloadTemp.hasOwnProperty('breakPoint')) {
       payloadTemp['breakPoint'] = Number(payloadTemp['breakPoint'])
     }
