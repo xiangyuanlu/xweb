@@ -407,7 +407,7 @@ require([
                   //   });
                   const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
                   + "?protocol=" + vm.currentFormData.protocol
-                  + "?option=start";
+                  + "&option=start";
                   if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes('start')) {
                     vm.getStatus(progressUrl).then(ok => {
                       if (ok) {
@@ -445,7 +445,7 @@ require([
                 if (json.error_code === "00") {
                   const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
                   + "?protocol=" + vm.currentFormData.protocol
-                  + "?option=close";
+                  + "&option=close";
                   if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes('close')) {
                     vm.getStatus(progressUrl).then(ok => {
                       if (ok) {
@@ -1529,7 +1529,7 @@ require([
             }
             const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
              + "?protocol=" + vm.currentFormData.protocol
-             + "?option=" + (listId ? 'update' : 'create');
+             + "&option=" + (listId ? 'update' : 'create');
             if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes( listId ? 'update' : 'create')) {
               vm.getStatus(progressUrl).then(ok => {
                 if (ok) {
@@ -1703,7 +1703,7 @@ require([
             if (data && data.error_code == "00") {
               const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
              + "?protocol=" + vm.currentFormData.protocol
-             + "?option=" + (vm.interfaceList.list[0].id ? 'update' : 'create');
+             + "&option=" + (vm.interfaceList.list[0].id ? 'update' : 'create');
               if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes( vm.interfaceList.list[0].id ? 'update' : 'create')) {
                 vm.getStatus(progressUrl).then(ok => {
                   if(ok) {
@@ -1893,7 +1893,7 @@ require([
         if (data && data.error_code == "00") {
           const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
              + "?protocol=" + vm.currentFormData.protocol
-             + "?option=delete";
+             + "&option=delete";
           if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes('delete')) {
             vm.getStatus(progressUrl).then(ok => {
               if (ok) {
