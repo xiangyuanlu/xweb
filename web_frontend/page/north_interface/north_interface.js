@@ -1438,10 +1438,16 @@ require([
               if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
                 if (vm.tabList.list[vm.tabList.current].schema.properties[key]['properties'].hasOwnProperty(dataKey)) {
                   vm.currentFormData[key][dataKey] = getTypeValueFromSchema(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties'][dataKey].type, payloadObj[dataKey]);
+                  if (dataKey == 'breakPoint' || dataKey === 'timingPush') {
+                    vm.currentFormData[key][dataKey] = Boolean(vm.currentFormData[key][dataKey]);
+                  }
                 }
               } else {
                 if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
                   vm.currentFormData[dataKey] = getTypeValueFromSchema(vm.tabList.list[vm.tabList.current].schema.properties[dataKey].type, payloadObj[dataKey]);
+                  if (dataKey == 'breakPoint' || dataKey === 'timingPush') {
+                    vm.currentFormData[dataKey] = Boolean(vm.currentFormData[dataKey]);
+                  }
                 }
               }
               vm.interfaceInfo[dataKey] = payloadObj[dataKey];
@@ -1790,7 +1796,7 @@ require([
           if (vm.tabList.list[vm.tabList.current].schema.properties[key]['properties'].hasOwnProperty(dataKey)) {
             param[key][dataKey] = getTypeValueFromSchema(typeof(payloadObj[dataKey]), param[key][dataKey]);
             if (dataKey == 'breakPoint' || dataKey === 'timingPush') {
-              param[key][dataKey] = Number(param[k][dataKey]);
+              param[key][dataKey] = Number(param[key][dataKey]);
             }
           }
         } else {
