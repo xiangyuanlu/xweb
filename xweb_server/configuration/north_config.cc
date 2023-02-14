@@ -42,34 +42,28 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   // 0--解压文件
   string tempDir = NORTH_TEMP_PATH;
   {
-    auto contentType = req.getHeader("content-type");
-    string boundary = contentType.substr((int)contentType.find("boundary=") +
-                                         strlen("boundary="));
-    MultiPartParser multiPartParser(boundary);
-    multiPartParser.Bind(req.getBody().toString());
-    // PartParser实现的问题，实际上只有第一个Part有内容
-    PartParser* parser = multiPartParser.GetPartParser(0);
-    if (parser->FileName().empty()) {
-      respObj.SetFail(-99, "无法识别的插件包内容");
-      Errorf("northConfigImport recv package: %s", req.getBody().toString());
-      return;
-    }
     auto freeDiskSpaceMB = System::AvalableDiskSpace("/home", 'M');
-    float needSpaceMB = (parser->ContentSize() >> 20) * 2.5;
+    float needSpaceMB = (req.getBody().size() >> 20) * 2.5;
     if (freeDiskSpaceMB < needSpaceMB) {
       respObj.SetFail(-99, "剩余磁盘空间不足");
       Errorf("mount /home free: %f Mb, while northConfigImport need: %f Mb",
              freeDiskSpaceMB, needSpaceMB);
       return;
     }
-
-    File::Write("/tmp/north_tmp.tar", parser->Content());
+    //直接将二进制流写入文件
+    File::Write("/tmp/north_tmp.tar", req.getBody().toString());
     Shell::ExecCmdWithoutResult("mkdir -p " + tempDir);
     string hostArch, tarDirsStr;
     Shell::ExecCmdWithResultNoEndl("arch", hostArch);
+    //解压并查找列出目录
     string tarcmd = "tar -xvf /tmp/north_tmp.tar -C " + tempDir +
                     " |grep \"/$\" |awk -F\"/\" '{print $1}' ";
     Shell::ExecCmdWithResultOriginal(tarcmd, tarDirsStr);
+    if (tarDirsStr.empty()) {
+      respObj.SetFail(-99, "非法的插件包格式");
+      Shell::ExecCmdWithoutResult("rm -rf /tmp/north_tmp*");
+      return;
+    }
     auto tarDirs = String::Split(tarDirsStr, "\n");
     string targetTarDir;
     for (const auto& tarDir : tarDirs) {
@@ -79,9 +73,21 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       }
     }
     if (targetTarDir.empty()) {
-      respObj.SetFail(-99, "找不到目标架构 " + hostArch + " 的安装包");
-      Shell::ExecCmdWithoutResult("rm -rf /tmp/north_tmp*");
-      return;
+      do {
+        if (String::ToLower(hostArch) == "aarch64") {
+          //如果是aarch64架构，允许向下兼容找arm的安装包
+          for (const auto& tarDir : tarDirs) {
+            if (tarDir.substr(0, 3) == "arm") {
+              targetTarDir = tarDir;
+              break;
+            }
+          }
+          if (!targetTarDir.empty()) break;
+        };
+        respObj.SetFail(-99, "找不到目标架构 " + hostArch + " 可用的安装包");
+        Shell::ExecCmdWithoutResult("rm -rf /tmp/north_tmp*");
+        return;
+      } while (0);
     }
     tempDir = tempDir + targetTarDir + "/";
     Shell::ExecCmdWithoutResult("rm /tmp/north_tmp.tar");
