@@ -115,7 +115,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   mainfestObj.Get("sharedLibrary", libName);
   mainfestObj.Get("uiSchema", descName);
   mainfestObj.Get("minPlatformVersion", needVersion);
-  Infof(
+  Warnf(
       "import north name: %s, shared library name: %s,"
       " uiSchema file name: %s minimum platform version: %s",
       northName, libName, descName, needVersion);
@@ -250,7 +250,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
 
   if (access(protocolNorthDir.c_str(), F_OK) != 0) {
     Shell::ExecCmdWithoutResult("mkdir -p " + protocolNorthDir);
-    Infof("create north dir: %s", protocolNorthDir);
+    Warnf("create north dir: %s", protocolNorthDir);
   }
   temp = "mv ";
   for (const string& configFile : configFiles) {
@@ -260,13 +260,13 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   Shell::ExecCmdWithoutResult(temp.c_str());
   // 6--执行清理指令
   if (withCommand && commandsObj.Get("clean", temp)) system(temp.c_str());
-  temp = isUpdate ? "更新" : "新增";
-  OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接", temp + "配置",
+  temp = isUpdate ? "更新插件" : "导入插件";
+  OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接", temp,
                                 getClientIp(con), temp + northName + version,
                                 "成功");
   respObj.SetSucceed();
   // 6--修改了动态库，xboard需要重启
-  Infof("north config update, restart xboard");
+  Warnf("north config update, restart xboard");
   system("killall -9 xboard.v2");
 }
 

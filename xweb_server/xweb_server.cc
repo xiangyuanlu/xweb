@@ -706,7 +706,7 @@ void XWebServer::onDefault() {
                 } else {
                   protocol = "标准";
                 }
-                descStr = "新增" + protocol + "北向";
+                descStr = "创建" + protocol + "北向";
                 typeStr = "新增";
               }
 
