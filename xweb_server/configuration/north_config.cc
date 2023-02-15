@@ -228,8 +228,11 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       if (temp == northName) {
         //检查版本，不允许回退
         if (northCfgObj["norths"][i].Get("version", temp)) {
-          if (version.compare(temp) <= 0) {
+          if (version == temp) {
             respObj.SetFail(-99, "系统" + title + "已是版本：" + temp);
+            return;
+          } else if (version.compare(temp) < 0) {
+            respObj.SetFail(-99, "插件包" + title + temp + "版本过低");
             return;
           }
         }

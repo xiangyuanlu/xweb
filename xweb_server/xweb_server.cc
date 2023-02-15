@@ -403,6 +403,10 @@ int XWebServer::ServerBind(int port) {
 
   streamRedirectToXboard("/api/v3/device/private", globalCfg.at("addr_xboard"));
 
+  //检活
+  streamRedirectToXboard("/api/v3/xboard/keep_alive",
+                         globalCfg.at("addr_xboard"));
+
   //*******xboard文件服务
   streamRedirectToXboard("/api/v3/xboard/export", globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v3/xboard/export:progress",
