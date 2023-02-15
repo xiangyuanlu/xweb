@@ -149,7 +149,7 @@
                         </div>
                     </div>
                     <div class="dialog-footer">
-                        <button class="btn-primary"  @click="upgradeConfirm">
+                        <button class="btn-primary" @click="upgradeConfirm" :class="[disabledUploadConfirmButtonStyle ? 'disabledSign':'']">
                             {{i18n.confirm}}
                         </button>
                         <button class="btn-cancel" @click="closeUploadDialog">

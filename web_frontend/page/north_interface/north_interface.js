@@ -6,8 +6,7 @@ require([
   "simple_dialog",
   "alert_dialog",
   "ajax_service",
-  "loading",
-  "jquery-form"
+  "loading"
 ], function (vars, $, simpleDialog, AlertDialog, ajax, loading) {
   function getProductInfo() {
     var x_product = "";
@@ -287,6 +286,7 @@ require([
       },
       fileName: "",
       isUpload: false,
+      uploadNorthFile: null,
       uploadFaildFlag: false, // 上传自定义点表失败标志,
       interfacePayloadObj: {},
       interfaceOptionObj: {},
@@ -379,7 +379,10 @@ require([
             enable,
             payload,
           };
-          if (snmpToggle) {
+          // schema是否配置了开启和关闭的进度动作
+          const startProgress = vm.tabList.list[vm.tabList.current]?.progressAction?.includes('start');
+          const closeProgress = vm.tabList.list[vm.tabList.current]?.progressAction?.includes('close');
+          if (!startProgress && enable || !closeProgress && snmpToggle) {
             vm.loadingInstance.init();
           }
           vm.progressError = false;
@@ -408,7 +411,7 @@ require([
                   const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
                   + "?protocol=" + vm.currentFormData.protocol
                   + "&option=start";
-                  if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes('start')) {
+                  if (startProgress) {
                     vm.getStatus(progressUrl).then(ok => {
                       if (ok) {
                         vm.loadingInstance.stopLoading();
@@ -425,11 +428,13 @@ require([
                   simpleDialog.error(json.error_msg);
                   vm.loadingInstance.stopLoading();
                 }
+                vm.disabledButton = true;
               },
               error: function error(error) {
                 vm.progressError = true;
                 vm.snmpToggle = false;
                 simpleDialog.error(vars.enableFail);
+                vm.disabledButton = true;
                 vm.loadingInstance.stopLoading();
               },
             });
@@ -446,7 +451,7 @@ require([
                   const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
                   + "?protocol=" + vm.currentFormData.protocol
                   + "&option=close";
-                  if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes('close')) {
+                  if (closeProgress) {
                     vm.getStatus(progressUrl).then(ok => {
                       if (ok) {
                         setTimeout(function () {
@@ -1087,8 +1092,10 @@ require([
       changeFile: function changeFile(event) {
         if (event.currentTarget.files.length > 0) {
           this.fileName = $("#uploadFile").val();
+          this.uploadNorthFile = event.currentTarget.files[0];
         } else {
           this.fileName = "";
+          this.uploadNorthFile = null;
           $("#uploadFile").val("");
         }
       },
@@ -1097,7 +1104,7 @@ require([
         if (!$("#uploadFile").val()) {
           return
         }
-        if ($("#uploadFile").val().match(/[^\.]\w*$/i)[0] != 'tar') {
+        if (!$("#uploadFile").val().match(/.tar$/i)) {
           simpleDialog.warning('不支持的文件类型');
           return
         }
@@ -1108,49 +1115,113 @@ require([
           cancel: vars.cancel, //取消按钮文本默认不展示
           confirmFn: function confirmFn() {
             vm.loadingInstance.init();
-            $("#form1 ").ajaxSubmit({
-              url: "/api/v2/plugin/north/import",
-              type: "post",
-              contentType: "multipart/form-data",
-              data: $('#form1').formSerialize(),
-              async: true,
-              dataType: "json",
-              processData: false,
-              success: function success(res) {
-                if (res.error_code === "00") {
-                  vm.closeUploadDialog();
-                  vm.loadingInstance.stopLoading();
-                  let seconds = 5;
-                  let timer = null;
-                  vm.progressMsg = '导入插件包之后，采集需重启';
-                  vm.extraInfo = seconds + '秒后自动刷新页面';
-                  $("#showProcessDetail .extraInfo").show();
-                  $("#showProcessDetail .detail-bar").hide();
-                  $("#showProcessDetail").show();
-                  countDown();
-                  function countDown() {
-                    timer && clearTimeout(timer);
-                    timer = setTimeout(() => {
-                      if(seconds < 2) {
-                        location.replace(location.href);
-                        clearTimeout(timer);
-                      }
-                      seconds--;
-                      vm.extraInfo = seconds + '秒后自动刷新页面';
-                      countDown();
-                    }, 1000);
+            let reader = new FileReader();
+            reader.readAsArrayBuffer(vm.uploadNorthFile);
+            reader.onloadend = function (e) {
+              $.ajax({
+                url: "/api/v2/plugin/north/import",
+                type: "post",
+                contentType: "application/octet-stream",
+                data: e.target.result,
+                async: true,
+                processData: false,
+                success: function success(res) {
+                  if (res.error_code === "00") {
+                    vm.closeUploadDialog();
+                    getAliveStatus();
+                    function getAliveStatus() {
+                      $.ajax({
+                        url: "/api/v3/xboard/keep_alive",
+                        type: "get",
+                        contentType: "*/*;chartset=UTF-8",
+                        async: true,
+                        processData: false,
+                        success: function success(res) {
+                          vm.loadingInstance.stopLoading();
+                          location.replace(location.href);
+                        },
+                        error: function error() {
+                          setTimeout(() => {
+                            getAliveStatus();
+                          },1000);
+                        }
+                      })
+                    }
+                    // let seconds = 10;
+                    // let timer = null;
+                    // vm.progressMsg = '导入插件包之后，采集需重启';
+                    // vm.extraInfo = seconds + '秒后自动刷新页面';
+                    // $("#showProcessDetail .extraInfo").show();
+                    // $("#showProcessDetail .detail-bar").hide();
+                    // $("#showProcessDetail").show();
+                    // countDown();
+                    // function countDown() {
+                    //   timer && clearTimeout(timer);
+                    //   timer = setTimeout(() => {
+                    //     if(seconds < 2) {
+                    //       location.replace(location.href);
+                    //       clearTimeout(timer);
+                    //     }
+                    //     seconds--;
+                    //     vm.extraInfo = seconds + '秒后自动刷新页面';
+                    //     countDown();
+                    //   }, 1000);
+                    // }
+                  } else {
+                    vm.loadingInstance.stopLoading();
+                    simpleDialog.error(res.error_msg);
                   }
-                } else {
+                },
+                error: function error(error) {
                   vm.loadingInstance.stopLoading();
-                  simpleDialog.error(res.error_msg);
+                  simpleDialog.error("上传失败");
+                  vm.uploadFaildFlag = true;
                 }
-              },
-              error: function error(error) {
-                vm.loadingInstance.stopLoading();
-                simpleDialog.error("上传失败");
-                vm.uploadFaildFlag = true;
-              },
-            })
+              })
+            }
+            // $("#form1 ").ajaxSubmit({
+            //   url: "/api/v2/plugin/north/import",
+            //   type: "post",
+            //   contentType: "multipart/form-data",
+            //   data: $('#form1').formSerialize(),
+            //   async: true,
+            //   dataType: "json",
+            //   processData: false,
+            //   success: function success(res) {
+            //     if (res.error_code === "00") {
+            //       vm.closeUploadDialog();
+            //       vm.loadingInstance.stopLoading();
+            //       let seconds = 5;
+            //       let timer = null;
+            //       vm.progressMsg = '导入插件包之后，采集需重启';
+            //       vm.extraInfo = seconds + '秒后自动刷新页面';
+            //       $("#showProcessDetail .extraInfo").show();
+            //       $("#showProcessDetail .detail-bar").hide();
+            //       $("#showProcessDetail").show();
+            //       countDown();
+            //       function countDown() {
+            //         timer && clearTimeout(timer);
+            //         timer = setTimeout(() => {
+            //           if(seconds < 2) {
+            //             location.replace(location.href);
+            //             clearTimeout(timer);
+            //           }
+            //           seconds--;
+            //           vm.extraInfo = seconds + '秒后自动刷新页面';
+            //           countDown();
+            //         }, 1000);
+            //       }
+            //     } else {
+            //       vm.loadingInstance.stopLoading();
+            //       simpleDialog.error(res.error_msg);
+            //     }
+            //   },
+            //   error: function error(error) {
+            //     vm.loadingInstance.stopLoading();
+            //     simpleDialog.error("上传失败");
+            //     vm.uploadFaildFlag = true;
+            //   },
+            // })
           },
         });
       },
@@ -1184,7 +1255,7 @@ require([
                   //   )();
                   // })
                   vm.loadingInstance.stopLoading();
-                  let seconds = 5;
+                  let seconds = 10;
                   let timer = null;
                   vm.progressMsg = '删除插件包之后，采集需重启';
                   vm.extraInfo = seconds + '秒后自动刷新页面';
@@ -1235,6 +1306,9 @@ require([
       disabledButtonStyle: function () {
         return !(this.currentFormData?.name && !this.disabledButton);
       },
+      disabledUploadConfirmButtonStyle: function () {
+        return !this.fileName
+      }
     },
     watch: {
       watchTabListCurrent: function (newVal, oldVal) {
@@ -1349,6 +1423,8 @@ require([
 
   function getInterfaceSnmp() {
     return new Promise(function (resolve, reject) {
+      vm.interfacePayloadObj = {};
+      vm.interfaceOptionObj = {};
       $.ajax({
         url:
           GET_LIST_URL +
@@ -1493,9 +1569,13 @@ require([
 
   //保存北向连接配置信息
   function saveInterfaceInfo(listId) {
-    vm.loadingInstance.init();
+    const updateProgress = vm.tabList.list[vm.tabList.current]?.progressAction?.includes('update');
+    const createProgress = vm.tabList.list[vm.tabList.current]?.progressAction?.includes('create');
     vm.disabledButton = true;
     if (vm.currentFormData.protocol === "mqtt") {
+      if (listId && !updateProgress || !listId && !createProgress) {
+        vm.loadingInstance.init();
+      } 
       //遍历已经存在的北向连接信息，如果ip地址和系统名称均相同的连接已经存在，则不能新建
       var interfaceLists = vm.interfaceList.list;
       for (var i = 0; i < interfaceLists.length; i++) {
@@ -1540,7 +1620,7 @@ require([
             const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
              + "?protocol=" + vm.currentFormData.protocol
              + "&option=" + (listId ? 'update' : 'create');
-            if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes( listId ? 'update' : 'create')) {
+            if (updateProgress && listId || createProgress && !listId) {
               vm.getStatus(progressUrl).then(ok => {
                 if (ok) {
                   // getInterfaceInfo(data.ID, vm);
@@ -1701,6 +1781,9 @@ require([
       });
     } else {
       try {
+        if (vm.interfaceList.list[0].id && !updateProgress || !vm.interfaceList.list[0].id && !createProgress) {
+          vm.loadingInstance.init();
+        }
         var data = getParam();
         $.ajax({
           url: NEW_URL,
@@ -1714,7 +1797,7 @@ require([
               const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
              + "?protocol=" + vm.currentFormData.protocol
              + "&option=" + (vm.interfaceList.list[0].id ? 'update' : 'create');
-              if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes( vm.interfaceList.list[0].id ? 'update' : 'create')) {
+              if (updateProgress && vm.interfaceList.list[0].id || createProgress && !vm.interfaceList.list[0].id) {
                 vm.getStatus(progressUrl).then(ok => {
                   if(ok) {
                     var payload = data.payload;
@@ -1909,6 +1992,10 @@ require([
   }
 
   function _deleteInterface(id) {
+    const deleteProgress = vm.tabList.list[vm.tabList.current]?.progressAction?.includes('delete');
+    if (!deleteProgress) {
+      vm.loadingInstance.init();
+    } 
     $.ajax({
       url: ITEM_URL + encodeURIComponent(id),
       type: "DELETE",
@@ -1920,7 +2007,7 @@ require([
           const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
              + "?protocol=" + vm.currentFormData.protocol
              + "&option=delete";
-          if (vm.tabList.list[vm.tabList.current]?.progressAction?.includes('delete')) {
+          if (deleteProgress) {
             vm.getStatus(progressUrl).then(ok => {
               if (ok) {
                 simpleDialog.showBox({
@@ -1977,7 +2064,16 @@ require([
         } else {
           vm.addInterfaceShow = true;
         }
+        vm.loadingInstance.stopLoading();
       },
+      error: function error(error) {
+        vm.loadingInstance.stopLoading();
+        simpleDialog.showBox({
+          boxType: "error",
+          time: 2000,
+          text: "删除失败",
+        });
+      }
     });
   }
 

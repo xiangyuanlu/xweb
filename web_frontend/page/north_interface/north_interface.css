@@ -76,7 +76,6 @@ body {
 .tab-left-item:hover .tab-left-func {
   display: block;}
 .tab-left-func i {
-  padding-right: 4px;
   font-size: 18px;
 }
 .tab-left-item-current {
