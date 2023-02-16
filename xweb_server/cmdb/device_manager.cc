@@ -1840,40 +1840,22 @@ bool CmdbManager::GetLocalResource(string &result) {
   if (deviceSize < 1) return true;
   /*
   resObj:
-  {
-    [
-      {
-        "data":[
-          {spot1},
-          {spot2}
-        ],
-        "device_type":"x.x.x.x.x",
-        "spots_count":2
-      },
-      {
-        device1
-      },
-      {
-        device2
-      }
-    ],
-    [
-      {
-        "data":[
-          {spot1},
-          {spot2}
-        ],
-        "device_type":"x.x.x.x.x",
-        "spots_count":2
-      },
-      {
-        device3
-      },
-      {
-        device4
-      }
-    ],
-  }
+  [
+    {
+      "device_type": "2.5.14.1.1.1.2",
+      "spots": [{},{}],
+      "spot_count": 2,
+      "devices": [{}],
+      "device_count": 1
+    },
+    {
+      "device_type": "2.5.14.1.1.1.3",
+      "spots": [{},{}],
+      "spot_count": 2,
+      "devices": [{},{}],
+      "device_count": 2
+    },
+  ],
   */
   return GetResourceByDeviceList(devices, result);
 }

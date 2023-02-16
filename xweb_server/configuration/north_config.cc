@@ -143,7 +143,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   configFiles.emplace_back(temp);
 
   if (!needVersion.empty() && !SupportVersion(needVersion)) {
-    respObj.SetFail(-99, "暂不支持的插件版本:" + needVersion);
+    respObj.SetFail(-99, "暂不支持的平台版本:" + needVersion);
     return;
   }
   CJsonObject commandsObj, tempObj;
@@ -228,8 +228,8 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       if (temp == northName) {
         //检查版本，不允许回退
         if (northCfgObj["norths"][i].Get("version", temp)) {
-          int compareRes = String::BigDataCompare(version,temp,".");
-          if (compareRes==0) {
+          int compareRes = String::BigDataCompare(version, temp, ".");
+          if (compareRes == 0) {
             respObj.SetFail(-99, "系统" + title + "已是版本：" + temp);
             return;
           } else if (compareRes < 0) {

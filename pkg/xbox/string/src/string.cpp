@@ -341,7 +341,7 @@ int String::BigDataCompare(const string& leftStr, const string& rightStr,
   int pos = 0, leftSize = leftStrs.size(), rightSize = rightStrs.size();
   while (pos < leftSize) {
     if (pos > rightSize) return 1;
-    int dev = atoi(leftStrs[pos].c_str()) - atoi(leftStrs[pos].c_str());
+    int dev = atoi(leftStrs[pos].c_str()) - atoi(rightStrs[pos].c_str());
     if (dev != 0) return dev;
     pos++;
   }
