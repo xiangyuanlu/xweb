@@ -941,4 +941,12 @@ button.save {
       white-space: nowrap; }
     .dialog-upload #form1 {
       display: none; }
+    .extraLoadingText {
+      position: absolute;
+      width: 115px;
+      left: -100%;
+      top: 100%;
+      float: left;
+      transform: translateX(7%);
+    }
 /*# sourceMappingURL=north_interface.css.map */

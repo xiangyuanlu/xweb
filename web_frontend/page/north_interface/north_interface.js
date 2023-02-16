@@ -1110,7 +1110,7 @@ require([
         }
         AlertDialog.confirmBox({
           title: vars.notify, //配置title内容，默认值为：确认框
-          detail: '导入插件包可能重启采集模块，确认导入？', //显示的提示信息，可以传入html字符串
+          detail: '导入插件包需要重启采集模块，确认导入？', //显示的提示信息，可以传入html字符串
           confirm: vars.confirm, //确认按钮文本默认确定
           cancel: vars.cancel, //取消按钮文本默认不展示
           confirmFn: function confirmFn() {
@@ -1127,8 +1127,25 @@ require([
                 processData: false,
                 success: function success(res) {
                   if (res.error_code === "00") {
+                    vm.loadingInstance.stopLoading();
                     vm.closeUploadDialog();
-                    getAliveStatus();
+                    simpleDialog.showBox({
+                      boxType: "ok",
+                      time: 3000,
+                      text: res.error_msg,
+                    })
+                    setTimeout(() => {
+                      vm.loadingInstance.init();
+                      $('.ui-loading .loading-cube-grid').append(`<div class="extraLoadingText">
+                        <span>等待采集模块重启</span>
+                          <span class="msg-dots">
+                              <li>.</li>
+                              <li>.</li>
+                              <li>.</li>
+                          </span>
+                      </div>`);
+                      getAliveStatus();
+                    }, 3000);
                     function getAliveStatus() {
                       $.ajax({
                         url: "/api/v3/xboard/keep_alive",
@@ -1143,7 +1160,7 @@ require([
                         error: function error() {
                           setTimeout(() => {
                             getAliveStatus();
-                          },2000);
+                          },1000);
                         }
                       })
                     }
