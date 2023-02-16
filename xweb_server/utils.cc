@@ -15,13 +15,18 @@ string getXboardVersion() { return "1.0.0"; }
 string getXnorthVersion() { return "1.0.0"; }
 
 bool SupportVersion(const string &targetVersion) {
-  string currVersion = getenv("AU_VERSION");
-  if (currVersion.empty()) {
-    Errorf("can not found AU_VERSION in env variable");
+  // TODO 错误和异常应该支持还是不支持？
+  try {
+    string currVersion = getenv("AU_VERSION");
+    if (currVersion.empty()) {
+      Errorf("can not found AU_VERSION in env variable");
+      return false;
+    }
+    return currVersion.compare(targetVersion) >= 0;
+  } catch (const std::exception &e) {
+    Errorf("get AU_VERSION in env variable error: %s", e.what());
     return false;
   }
-  // string currVersion = "V300R004C00B308_CP002B008";
-  return currVersion.compare(targetVersion) >= 0;
 }
 
 void getUpgradeLogInfo(S_UpgradeLog &upgradeLog) {
