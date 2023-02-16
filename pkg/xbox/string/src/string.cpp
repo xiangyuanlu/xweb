@@ -325,6 +325,29 @@ float String::ToFloat(string &data) {
     return f;
 }
 
+/**
+ * @brief 大数比较，可以指定分隔符号，example: 分隔符为_时 400_55_1 > 51_553_1, 20_55 > 019_553
+ * (PS：确保分割后每一部分都是纯数字
+ * (PS:忽略前置0，因此即使不指定分隔符号时效果也与string::compare()不完全相同
+ * @param leftStr
+ * @param rightStr
+ * @param delimiter 分隔字符串
+ * @return leftStr>rightStr时为正值,  =为0， <为负值
+ */
+int String::BigDataCompare(const string& leftStr, const string& rightStr,
+                           const string& delimiter) {
+  vector<string> leftStrs = Split(leftStr, delimiter);
+  vector<string> rightStrs = Split(rightStr, delimiter);
+  int pos = 0, leftSize = leftStrs.size(), rightSize = rightStrs.size();
+  while (pos < leftSize) {
+    if (pos > rightSize) return 1;
+    int dev = atoi(leftStrs[pos].c_str()) - atoi(rightStrs[pos].c_str());
+    if (dev != 0) return dev;
+    pos++;
+  }
+  return pos < rightSize ? -1 : 0;
+}
+
 float String::FloatLimit(float data, int dotSize) {
     int n = 1;
     for (int i = 0;i < dotSize; i++) {

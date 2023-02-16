@@ -1143,7 +1143,7 @@ require([
                         error: function error() {
                           setTimeout(() => {
                             getAliveStatus();
-                          },1000);
+                          },2000);
                         }
                       })
                     }
