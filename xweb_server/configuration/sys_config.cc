@@ -478,31 +478,44 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
     return;
   }
   //检查北向版本,只要版本不相同就不允许还原
-  //检查backup NorthSchema文件，对比current mainfest.json文件
+  //检查backup NorthSchema和current NorthSchema文件
+  //(如果检查mainfest文件，可能存在已有mainfest但页面未使用的情况)
 
-  CJsonObject backupNorthSchema;
+  CJsonObject backupNorthSchema, currNorthSchema;
   unordered_map<string, string> globalCfg;
   JsonConfig::Inst()->GetModule("global", globalCfg);
-  bool northConfigUpdated = false;  //有更新的北向并且更新成功了
-  if (backupNorthSchema.ParseFile("/tmp/backup/north_schema.json")) {
-    CJsonObject currMainfestObj;
-    std::string tempNorth, backupVersion, currVersion;
+  //因为当前系统中没有而在备份文件schema中被删除的北向
+  vector<string> deletedNorths;
+  if (backupNorthSchema.ParseFile("/tmp/backup/north_schema.json") &&
+      currNorthSchema.ParseFile(globalCfg["file_north_schema"])) {
+    std::string backupNorth, currNorth, backupVersion, currVersion;
+    int currNorthCount = currNorthSchema["norths"].GetArraySize();
 
     for (int i = backupNorthSchema["norths"].GetArraySize() - 1; i > 0; i--) {
-      const auto &backupNorthObj = backupNorthSchema["norths"][i];
-      backupNorthObj.Get("northName", tempNorth);
-      if (tempNorth == "MqttNorth") continue;
-      if (backupNorthObj.Get("version", backupVersion)) {
-        if (currMainfestObj.ParseFile(globalCfg["dir_norths"] + "/" +
-                                      tempNorth + "/mainfest.json") &&
-            currMainfestObj.Get("version", currVersion)) {
-          Infof("current %s north version: %s, backup version: %s", tempNorth,
+      const CJsonObject &backupNorthObj = backupNorthSchema["norths"][i];
+      if (backupNorthObj.Get("northName", backupNorth) &&
+          (backupNorth != "MqttNorth") &&
+          backupNorthObj.Get("version", backupVersion)) {
+        bool existSameNorth = false;
+        //在已有的北向中检查该北向版本
+        for (int j = currNorthCount; j > 0; j--) {
+          const CJsonObject &currNorthObj = currNorthSchema["norths"][i];
+          if (currNorthObj.Get("northName", currNorth) &&
+              (currNorth == backupNorth) &&
+              currNorthObj.Get("version", currVersion)) {
+            existSameNorth = true;
+            break;
+          }
+        }
+        if (existSameNorth) {
+          Warnf("current %s north version: %s, backup version: %s", backupNorth,
                 currVersion, backupVersion);
+          //当前系统也有该北向配置，只允许在版本相同时导入
           if (backupVersion != currVersion) {
             Shell::ExecCmdWithoutResult("rm -rf /tmp/backup");
             Shell::ExecCmdWithoutResult(
                 "rm -rf /xbrother/app/xtemplate/backup.tgz");
-            std::string errorMsg = "已安装" + tempNorth + "北向版本" +
+            std::string errorMsg = "已安装" + backupNorth + "北向版本" +
                                    currVersion + "与备份版本" + backupVersion +
                                    "冲突";
             respObj.SetFail(-98, errorMsg);
@@ -512,15 +525,14 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
                                           "失败", "");
             return;
           }
-          //版本相同时表明有动态库，不修改配置
         } else {
           //备份文件中有配置，但当前系统没有，删除schema配置
           backupNorthSchema["norths"].Delete(i);
-          Infof(
+          Warnf(
               "backup %s north not found in current platform, "
               "delete its schema",
-              tempNorth);
-          northConfigUpdated = true;
+              backupNorth);
+          deletedNorths.emplace_back(backupNorth + backupVersion);
         }
       }
     }
@@ -532,10 +544,18 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
   // xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
   Shell::ExecCmdWithoutResult(
       "mv /xbrother/app/xtemplate/oplog.db /xbrother/data/ ");
-  if (northConfigUpdated) {
+  respObj.Set("error_code", "00");
+  string errMsg = "还原成功，系统即将重启，请稍后重新登录";
+  if (!deletedNorths.empty()) {
     backupNorthSchema.SaveFile(globalCfg["file_north_schema"]);
+    string temp = "已保留备份中的北向配置：";
+    for (const string &deletedNorth : deletedNorths) {
+      temp = temp + deletedNorth + " ";
+    }
+    errMsg = temp + "请重新导入插件再使用\n" + errMsg;
   }
-  respObj.SetSucceed();
+  respObj.Set("error_msg", errMsg);
+
   resp.body = Slice(respObj.ToString());
   OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原",
                                 getClientIp(con), "导入备份", "成功", "");

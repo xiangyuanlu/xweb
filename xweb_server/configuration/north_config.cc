@@ -98,35 +98,31 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
            }};
 
   // 1--检查各项文件
-  vector<string> configFiles;
   CJsonObject mainfestObj;
-  {
-    //插件包描述文件
-    string mainfestPath = tempDir + "mainfest.json";
-    if (access(mainfestPath.c_str(), F_OK) != 0) {
-      Errorf("mainfest.json file: %s not exist", mainfestPath);
-      respObj.SetFail(-99, "找不到插件包描述文件");
-      return;
-    }
-    if (!mainfestObj.ParseFile(mainfestPath)) {
-      Errorf("mainfest.json file: %s parse failed", mainfestPath);
-      respObj.SetFail(-99, "插件包描述文件解析失败");
-      return;
-    }
-    configFiles.emplace_back(mainfestPath);
+  //插件包描述文件
+  string mainfestPath = tempDir + "mainfest.json";
+  if (access(mainfestPath.c_str(), F_OK) != 0) {
+    Errorf("mainfest.json file: %s not exist", mainfestPath);
+    respObj.SetFail(-99, "找不到插件包描述文件");
+    return;
+  }
+  if (!mainfestObj.ParseFile(mainfestPath)) {
+    Errorf("mainfest.json file: %s parse failed", mainfestPath);
+    respObj.SetFail(-99, "插件包描述文件解析失败");
+    return;
   }
 
-  string northName, libName, descName, needVersion;
+  string northName, libName, UIFile, needVersion;
   mainfestObj.Get("northName", northName);
   mainfestObj.Get("sharedLibrary", libName);
-  mainfestObj.Get("uiSchema", descName);
+  mainfestObj.Get("uiSchema", UIFile);
   mainfestObj.Get("minPlatformVersion", needVersion);
   Warnf(
       "import north name: %s, shared library name: %s,"
       " uiSchema file name: %s minimum platform version: %s",
-      northName, libName, descName, needVersion);
+      northName, libName, UIFile, needVersion);
 
-  if (northName.empty() || libName.empty() || descName.empty()) {
+  if (northName.empty() || libName.empty() || UIFile.empty()) {
     respObj.SetFail(-99, "插件包描述文件不完整");
     return;
   }
@@ -135,12 +131,11 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
     respObj.SetFail(-99, "插件包动态库缺失");
     return;
   }
-  temp = tempDir + descName;
-  if (access(temp.c_str(), F_OK) != 0) {
+  UIFile = tempDir + UIFile;
+  if (access(UIFile.c_str(), F_OK) != 0) {
     respObj.SetFail(-99, "插件配置文件缺失");
     return;
   }
-  configFiles.emplace_back(temp);
 
   if (!needVersion.empty() && !SupportVersion(needVersion)) {
     respObj.SetFail(-99, "暂不支持的平台版本:" + needVersion);
@@ -149,6 +144,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   CJsonObject commandsObj, tempObj;
   bool withCommand = false;
   if (mainfestObj.Get("commands", commandsObj)) withCommand = true;
+  vector<string> configFiles;
   if (mainfestObj.Get("configs", tempObj)) {
     string configFilePath;
     //有待检查的配置文件，检查配置文件是否存在
@@ -192,9 +188,8 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   // 3--执行预处理指令
   if (withCommand && commandsObj.Get("prepare", temp)) system(temp.c_str());
   // 4-- 合并配置
-  temp = tempDir + descName;
   CJsonObject schemaObj;
-  if (!schemaObj.ParseFile(temp)) {
+  if (!schemaObj.ParseFile(UIFile)) {
     respObj.SetFail(-99, "插件配置文件解析失败");
     return;
   }
@@ -221,8 +216,11 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
     }
   }
   bool isUpdate = false;
+  //配置文件目录
+  string protocolNorthDir = globalCfg["dir_norths"] + "/" + northName;
+  string errMsg = "导入成功,正在重启采集模块";
   try {
-    //如果已有该north配置： 导入新版-替换；导入旧版-报错
+    //检查northschema,如果已有该north配置： 导入新版-替换；导入旧版-报错
     for (int i = 0, n = northCfgObj["norths"].GetArraySize(); i < n; i++) {
       northCfgObj["norths"][i].Get("northName", temp);
       if (temp == northName) {
@@ -242,6 +240,18 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
         break;
       }
     }
+    //检查是否有schema中没有但对应北向目录下有配置的（来自备份还原
+    if (!isUpdate) {
+      if (tempObj.ParseFile(protocolNorthDir + "/mainfest.json") &&
+          tempObj.Get("version", temp)) {
+        if (String::BigDataCompare(version, temp, ".") < 0) {
+          respObj.SetFail(-99, "系统中存在更高版本" + title + temp + "的配置");
+          return;
+        } else {
+          errMsg = "已继承尚未使用的" + title + temp + "插件配置\n" + errMsg;
+        }
+      }
+    }
     northCfgObj["norths"].Add(schemaObj);
     northCfgObj.SaveFile(globalCfg["file_north_schema"]);
   } catch (const std::exception& e) {
@@ -254,27 +264,29 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   //移动库文件 TODO如果libName与xboard的北向配置不相同，使用xboard配置的名称
   Shell::ExecCmdWithoutResult("mv " + tempDir + libName + " " +
                               globalCfg["dir_libs"]);
-  //移动配置文件
-  const string& northDir = globalCfg["dir_norths"];
-  string protocolNorthDir = northDir + "/" + northName;
 
   if (access(protocolNorthDir.c_str(), F_OK) != 0) {
     Shell::ExecCmdWithoutResult("mkdir -p " + protocolNorthDir);
     Warnf("create north dir: %s", protocolNorthDir);
   }
-  temp = "mv ";
+  //必须移动的：安装文件、UI文件
+  Shell::ExecCmdWithoutResult("mv " + mainfestPath + " " + UIFile + " " +
+                              protocolNorthDir);
+  //没有才移动的
+  temp = "mv -n ";
   for (const string& configFile : configFiles) {
     temp += configFile + " ";
   }
   temp += protocolNorthDir;
-  Shell::ExecCmdWithoutResult(temp.c_str());
+  Shell::ExecCmdWithoutResult(temp);
   // 6--执行清理指令
   if (withCommand && commandsObj.Get("clean", temp)) system(temp.c_str());
   temp = isUpdate ? "更新插件" : "导入插件";
   OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接", temp,
                                 getClientIp(con), temp + northName + version,
                                 "成功");
-  respObj.SetSucceed();
+  respObj.Set("error_code", "00");
+  respObj.Set("error_msg", errMsg);
   // 6--修改了动态库，xboard需要重启
   Warnf("north config update, restart xboard");
   system("killall -9 xboard.v2");
