@@ -489,16 +489,16 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
   if (backupNorthSchema.ParseFile("/tmp/backup/north_schema.json") &&
       currNorthSchema.ParseFile(globalCfg["file_north_schema"])) {
     std::string backupNorth, currNorth, backupVersion, currVersion;
-    int currNorthCount = currNorthSchema["norths"].GetArraySize();
+    int currNorthCount = currNorthSchema["norths"].GetArraySize() - 1;
 
-    for (int i = backupNorthSchema["norths"].GetArraySize() - 1; i > 0; i--) {
+    for (int i = backupNorthSchema["norths"].GetArraySize() - 1; i >= 0; i--) {
       const CJsonObject &backupNorthObj = backupNorthSchema["norths"][i];
       if (backupNorthObj.Get("northName", backupNorth) &&
           (backupNorth != "MqttNorth") &&
           backupNorthObj.Get("version", backupVersion)) {
         bool existSameNorth = false;
         //在已有的北向中检查该北向版本
-        for (int j = currNorthCount; j > 0; j--) {
+        for (int j = currNorthCount; j >= 0; j--) {
           const CJsonObject &currNorthObj = currNorthSchema["norths"][i];
           if (currNorthObj.Get("northName", currNorth) &&
               (currNorth == backupNorth) &&
