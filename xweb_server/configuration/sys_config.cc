@@ -499,7 +499,7 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
         bool existSameNorth = false;
         //在已有的北向中检查该北向版本
         for (int j = currNorthCount; j >= 0; j--) {
-          const CJsonObject &currNorthObj = currNorthSchema["norths"][i];
+          const CJsonObject &currNorthObj = currNorthSchema["norths"][j];
           if (currNorthObj.Get("northName", currNorth) &&
               (currNorth == backupNorth) &&
               currNorthObj.Get("version", currVersion)) {
