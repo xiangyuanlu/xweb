@@ -156,7 +156,8 @@ bool CmdbManager::UpdateDriverSpotsToJsonFile(
 }
 
 // spotsObj 数组
-bool CmdbManager::GetDriverSpotsCJsonObject(string &deviceType, string &path) {
+bool CmdbManager::GetDriverSpotsCJsonObject(const string &deviceType,
+                                            string &path) {
   Infof("GetDriverSpotsCJsonObject:%s", deviceType.c_str());
   std::vector<string> vctString = String::Split(deviceType, ".");
   if (vctString.size() < 2) {
