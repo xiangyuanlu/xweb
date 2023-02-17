@@ -947,6 +947,7 @@ button.save {
       left: -100%;
       top: 100%;
       float: left;
-      transform: translateX(7%);
-    }
+      transform: translateX(7%);}
+    .simple-dialog-container .simple-dialog-text {
+      white-space: pre-wrap;}
 /*# sourceMappingURL=north_interface.css.map */
