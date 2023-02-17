@@ -193,7 +193,7 @@ class CmdbManager {
                                    shared_ptr<xbrother::templateManage> x,
                                    int &readSpotCount);
 
-  bool GetDriverSpotsCJsonObject(string &deviceType, string &path);
+  bool GetDriverSpotsCJsonObject(const string &deviceType, string &path);
 
   //获取指定测点状态 guanty
   bool GetSpotStatus(const string &resourceId, const string &contentBody,

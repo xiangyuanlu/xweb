@@ -1047,7 +1047,7 @@ bool CmdbManager::DeleteDevices(const std::vector<string> &vctReqResourceId) {
   deleteDevicesInDB(oldDevices);
 
   string uri = "/delete?resource_id=" + vctReqResourceId[0];
-  for (int i = 1; i < vctReqResourceId.size(); ++i) {
+  for (int i = 1, n = vctReqResourceId.size(); i < n; ++i) {
     uri += ("," + vctReqResourceId[i]);
   }
   notifyToXboard(HTTP_DELETE, uri, "");
@@ -1095,8 +1095,8 @@ bool CmdbManager::WriteDeviceAndSpot(const S_Device &device, int &msgsize,
   }
   pOneResource->set_attributes(attrParser.ToString());
   //再取设备的各个测点
-  string spotJsonPath = string();
-  GetDeviceReadSpotList(device.m_sResourceId, spotJsonPath);
+  string spotJsonPath = "";
+  GetDriverSpotsCJsonObject(device.m_sDeviceType, spotJsonPath);
   CJsonObject resultObj;
   if (!resultObj.ParseFile(spotJsonPath)) {
     Errorf("GetLocalResourceByDevice cannot found %s", spotJsonPath.c_str());
@@ -1348,12 +1348,12 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
   std::list<S_Device> oldDevices;
   GetDeviceListByResourceId(vctResourceId, oldDevices);
 
-  enum TypeUpdate { Update_none, Update_group };
-  TypeUpdate type = Update_none;
+  // enum TypeUpdate { Update_none, Update_group };
+  // TypeUpdate type = Update_none;
   //再将其中每一个device的attribute值覆盖掉
-  for (int reqDevIdx = 0; reqDevIdx < vctReqDevice.size(); reqDevIdx++) {
-    S_Device reqDevice = vctReqDevice[reqDevIdx];
-    string req_attr = vctReqDevice[reqDevIdx].m_sAttributes;
+  for (const S_Device &reqDevice : vctReqDevice) {
+    // S_Device reqDevice = vctReqDevice[reqDevIdx];
+    // string req_attr = vctReqDevice[reqDevIdx].m_sAttributes;
     for (auto &device : oldDevices) {
       // Attributes字段是设备基本属性的集合
       CJsonObject attrObj(device.m_sAttributes);
@@ -1476,13 +1476,14 @@ bool CmdbManager::GetDeviceReadSpotList(const string &resourceId,
                                         string &path) {
   string device_type;
   if (!FindDeviceTypeByResourceId(resourceId, device_type)) {
-    Errorf("GetDeviceReadSpotList cannot find device type");
+    Errorf("GetDeviceReadSpotList cannot find device type by resource_id: %s",
+           resourceId);
     return false;
   }
-  auto err = GetDriverSpotsCJsonObject(device_type, path);
-  if (err != true) {
-    Errorf("GetDeviceReadSpotList GetDriverSpotList fail");
-    return err;
+  if (!GetDriverSpotsCJsonObject(device_type, path)) {
+    Errorf("GetDeviceReadSpotList get spotsjson file by device_type:%s fail",
+           device_type);
+    return false;
   }
 
   return true;
@@ -1808,9 +1809,9 @@ bool CmdbManager::GetLocalResource(string &result, bool isAsync, string token) {
   } else {
     auto fn = [=]() {
       std::list<S_Device> devices;
-      if (GetDeviceList(devices) != true) {
+      if (!GetDeviceList(devices)) {
         Errorf("CmdbManager::GetLocalResource GetDeviceList fail");
-        return false;
+        return;
       }
       std::lock_guard<std::mutex> lock(m_mt);
       int msgSize = 0;
@@ -1931,7 +1932,8 @@ bool CmdbManager::GetSpotStatus(const string &resourceId,
       Errorf("spot id size wrong:%d", vctSpotId.size());
       return false;
     }
-    int id = String::DecStringToInt(vctSpotId[2]);  //计算spot id的最后一位数字
+    //计算spot id的最后一位数字
+    // int id = String::DecStringToInt(vctSpotId[2]);
     spotStatusArray.Add(obj);
   }
   malloc_trim(0);
@@ -1946,7 +1948,7 @@ bool CmdbManager::RefreshXnorth() {
 
     // POST To xbroker
     string msgToXbroker;
-    int device_cnt = devices.size();
+    // int device_cnt = devices.size();
     for (auto &device : devices) {
       string tmp;
       GetLocalResourceByDevice(device, tmp);
