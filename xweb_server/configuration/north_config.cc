@@ -4,7 +4,7 @@
 #include "oplog/oplog.h"
 #include "server_config.h"
 
-#define NORTH_TEMP_PATH "/tmp/north_tmp/"
+#define NORTH_TEMP_PATH "/xbrother/north_tmp/"
 
 using namespace handy;
 using defer = std::shared_ptr<void>;
@@ -51,17 +51,17 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       return;
     }
     //直接将二进制流写入文件
-    File::Write("/tmp/north_tmp.tar", req.getBody().toString());
+    File::Write("/xbrother/north_tmp.tar", req.getBody().toString());
     Shell::ExecCmdWithoutResult("mkdir -p " + tempDir);
     string hostArch, tarDirsStr;
     Shell::ExecCmdWithResultNoEndl("arch", hostArch);
     //解压并查找列出目录
-    string tarcmd = "tar -xvf /tmp/north_tmp.tar -C " + tempDir +
+    string tarcmd = "tar -xvf /xbrother/north_tmp.tar -C " + tempDir +
                     " |grep \"/$\" |awk -F\"/\" '{print $1}' ";
     Shell::ExecCmdWithResultOriginal(tarcmd, tarDirsStr);
     if (tarDirsStr.empty()) {
       respObj.SetFail(-99, "非法的插件包格式");
-      Shell::ExecCmdWithoutResult("rm -rf /tmp/north_tmp*");
+      Shell::ExecCmdWithoutResult("rm -rf /xbrother/north_tmp*");
       return;
     }
     auto tarDirs = String::Split(tarDirsStr, "\n");
@@ -85,16 +85,16 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
           if (!targetTarDir.empty()) break;
         };
         respObj.SetFail(-99, "找不到目标架构 " + hostArch + " 可用的安装包");
-        Shell::ExecCmdWithoutResult("rm -rf /tmp/north_tmp*");
+        Shell::ExecCmdWithoutResult("rm -rf /xbrother/north_tmp*");
         return;
       } while (0);
     }
     tempDir = tempDir + targetTarDir + "/";
-    Shell::ExecCmdWithoutResult("rm /tmp/north_tmp.tar");
+    Shell::ExecCmdWithoutResult("rm /xbrother/north_tmp.tar");
   }
   //函数退出前删除临时目录
   defer __{nullptr, [&](auto&&) {
-             Shell::ExecCmdWithoutResult("rm -rf /tmp/north_tmp");
+             Shell::ExecCmdWithoutResult("rm -rf /xbrother/north_tmp");
            }};
 
   // 1--检查各项文件
