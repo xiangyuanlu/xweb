@@ -677,6 +677,9 @@ input[type="checkbox"] {
   margin-left: 0 !important;
   padding-left: 10px;
 }
+.el-input.noBorder input {
+  border: none;
+}
 .tab-right-Main_title {
   font-weight: bold;
   position: relative;
@@ -756,7 +759,7 @@ button.save {
     background-color: #fff;
     border: 1px solid rgba(175, 186, 206, 1);
     user-select: none;}
-  .tab-right .interface-param button span {
+  .tab-right .interface-param  span {
     vertical-align: middle;}
   .tab-right .interface-param a {
     display: inline-block;

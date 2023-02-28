@@ -43,7 +43,7 @@ require([
         type: "button",
       };
     },
-    props: ["props"],
+    props: ["props", "value"],
     template: `
         <div class="interface-param" style="padding-left: 0">
           <button @click="clickHandler" :style="isDisabled">
@@ -52,7 +52,7 @@ require([
             type="file"
             name="uploadFile"
             hidden
-            accept=".xls,.xlsx"
+            :accept="acceptFileSuffix"
             ref="upload_file"
             @change="fileChange"
           />
@@ -64,9 +64,13 @@ require([
           />
           <span>{{props.text}}</span>
           </button>
+          <span :style="textStyle">{{value}}</span>
         </div>
         `,
     computed: {
+      acceptFileSuffix: function() {
+        return this.props.fileSuffix.join(',')
+      },
       iconPath: function iconPath() {
         const basePath = "../../images/shortcut/";
         return (
@@ -80,9 +84,23 @@ require([
       isDisabled: function isDisabled() {
         // 只有未创建北向的时候才被禁用
         return vm.interfaceList.list[0]?.id
-          ? ""
-          : "cursor: not-allowed";
+          ? this.buttonStyle
+          : "cursor: not-allowed;" + this.buttonStyle;
       },
+      buttonStyle: function buttonStyle() {
+        let s = [];
+        for(let i in this.props.buttonStyle) {
+          s.push(i + ':' + this.props.buttonStyle[i])
+        }
+        return s.join(';');
+      },
+      textStyle: function textStyle() {
+        let s = [];
+        for(let i in this.props.textStyle) {
+          s.push(i + ':' + this.props.textStyle[i])
+        }
+        return s.join(';');
+      }
     },
     methods: {
       clickHandler: function clickHandler() {
@@ -179,6 +197,12 @@ require([
         }
       },
       fileChange: function fileChange(e) {
+        const fileName = e.target.files[0].name;
+        let reg = new RegExp('('+this.props.fileSuffix.join('|') + ')' + '$', 'i');
+        if (!reg.test(fileName)) {
+          simpleDialog.error('文件类型错误');
+          return
+        }
         let _this = this;
         let schemaUrlParams = '?';
         if(_this.props.param_const) {
@@ -208,6 +232,7 @@ require([
               if (data.error_code === "00") {
                 simpleDialog.success("上传成功");
                 vm.uploadFaildFlag = false;
+                _this.$emit("input", fileName);
               } else {
                 simpleDialog.error(data.error_msg);
                 vm.uploadFaildFlag = true;
@@ -857,26 +882,73 @@ require([
             //                         "withProcess": true
             //                     }
             //                 },
-            //                 "uploadButton": {
-            //                     "title": "点表文件上传",
-            //                     "type": "string",
-            //                     "ui:hidden": "{{rootFormData.oidRule === 1}}",
-            //                     "ui:widget": schemaButton,
-            //                     "ui:props": {
-            //                         "type": "upload",
-            //                         "text": "上传",
-            //                         "url": "/api/v3/xboard/import",
-            //                         "method": "post",
-            //                         "param_const": {
-            //                             "app": "xnorth",
-            //                             "protocol": "snmp"
-            //                         }
+            //                 "uploadTable": {
+            //                   "default": "清锋侠快上传点表",
+            //                   "ui:widget": schemaButton,
+            //                   "type": "string",
+            //                   "ui:props": {
+            //                     "type": "upload",
+            //                     "text": "上传上传",
+            //                     "fileSuffix": [".xlsx",".xls"],
+            //                     "url": "/api/v3/xboard/import",
+            //                     "method": "post",
+            //                     "param_const": {
+            //                         "app": "xnorth",
+            //                         "protocol": "snmp"
+            //                     },
+            //                     "textStyle": {
+            //                       "margin-left": "5px",
+            //                       "background": "rgba(240,240,240,0.8)"
             //                     }
+            //                   },
+            //                   "title": "点表文件上传",
+            //                   "ui:hidden": "{{rootFormData.oidRule === 1}}"
+            //                   // "properties": {
+            //                   //   "uploadButton": {
+            //                   //       "type": "string",
+            //                   //       "ui:options": {
+            //                   //         "fieldStyle": {
+            //                   //           "width": "200px"
+            //                   //         } 
+            //                   //       },
+            //                   //       "ui:widget": schemaButton,
+            //                   //       "ui:props": {
+            //                   //           "type": "upload",
+            //                   //           "text": "上传上传上传上传",
+            //                   //           "fileSuffix": [".xlsx",".xls"],
+            //                   //           "url": "/api/v3/xboard/import",
+            //                   //           "method": "post",
+            //                   //           "param_const": {
+            //                   //               "app": "xnorth",
+            //                   //               "protocol": "snmp"
+            //                   //           },
+            //                   //           "buttonStyle": {
+            //                   //             "width": "200px",
+            //                   //             "color": "#ccc"
+            //                   //           }
+            //                   //       }
+            //                   //   },
+            //                   //   "uploadFileName": {
+            //                   //     "default": "请先上传点表",
+            //                   //     "type": "string",
+            //                   //     "ui:options": {
+            //                   //       "readonly": true,
+            //                   //       "fieldStyle": {
+            //                   //         "flex": "7"
+            //                   //       },
+            //                   //       "class": {
+            //                   //         "noBorder": true
+            //                   //       }
+            //                   //     }
+            //                   //   }
+            //                   // },
+                              
+            //                   // "ui:order": ["uploadButton","uploadFileName"]
             //                 }
             //             },
             //             "required": ["name", "protocol", "port", "readCommunityKey", "writeCommunityKey"],
             //             "type": "object",
-            //             "ui:order": ["name", "protocol", "port", "readCommunityKey", "writeCommunityKey", "oidRule", "downloadButton", "uploadButton"]
+            //             "ui:order": ["name", "protocol", "port", "readCommunityKey", "writeCommunityKey", "oidRule", "downloadButton", "uploadTable"]
             //         },
             //         "northName": "SnmpNorth",
             //         "title": "SNMP北向",
