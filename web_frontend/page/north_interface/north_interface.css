@@ -769,7 +769,17 @@ button.save {
     overflow: hidden;
     text-overflow: ellipsis;
     vertical-align: middle;}
-    
+  .tab-right .interface-param.schema-button a {
+    color: #666666;
+    margin-left: 0;
+    max-width: fit-content;
+    white-space: pre-wrap;}
+  .tab-right  .interface-param .exportFile {
+    cursor: pointer;}
+  .tab-right  .interface-param .exportFile:hover {
+    color: #904EFF;}
+  .tab-right .interface-param .exportDisabled {
+    cursor: not-allowed;}
   .dialog-background {
     background-color: rgba(0, 0, 0, 0.5);
     position: absolute;

@@ -45,7 +45,7 @@ require([
     },
     props: ["props", "value"],
     template: `
-        <div class="interface-param" style="padding-left: 0">
+        <div class="interface-param schema-button" style="padding-left: 0">
           <button @click="clickHandler" :style="isDisabled">
           <input
             v-if="isUpload"
@@ -64,12 +64,12 @@ require([
           />
           <span>{{props.text}}</span>
           </button>
-          <span :style="textStyle">{{value}}</span>
+          <span :class="exportDisabled ? 'exportDisabled' : 'exportFile'" @click="downloadFile" :style="textStyle">{{value}}</span>
         </div>
         `,
     computed: {
       acceptFileSuffix: function() {
-        return this.props.fileSuffix.join(',')
+        return this.props.importAction.fileSuffix.join(',') || ""
       },
       iconPath: function iconPath() {
         const basePath = "../../images/shortcut/";
@@ -82,10 +82,25 @@ require([
         return this.props.type === "upload";
       },
       isDisabled: function isDisabled() {
-        // 只有未创建北向的时候才被禁用
-        return vm.interfaceList.list[0]?.id
-          ? this.buttonStyle
-          : "cursor: not-allowed;" + this.buttonStyle;
+        // 配置了availableBeforeCreate为true才可在创建北向前使用未创建北向的时候才被禁用
+        if (this.props.exportAction?.availableBeforeCreate) {
+          return this.buttonStyle
+        } else {
+          return vm.interfaceList.list[0]?.id
+            ? this.buttonStyle
+            : "cursor: not-allowed;" + this.buttonStyle;
+        }
+      },
+      exportDisabled: function exportDisabled() {
+        if (this.props.exportAction?.availableBeforeCreate) {
+          return false
+        } else {
+          if (!vm.interfaceList.list[0]?.id || this.props.exportAction.primaryUploadText === this.value || !vm.disabledButtonStyle) {
+            return true
+          } else {
+            return false
+          }
+        }
       },
       buttonStyle: function buttonStyle() {
         let s = [];
@@ -110,30 +125,33 @@ require([
           this.uploadFile();
         }
       },
-      downloadFile: function downloadFile() {
-        if (vm.interfaceList.list[0].id) {
+      downloadFile: function downloadFile(event) {
+        if (this.exportDisabled) {
+          return
+        }
+        if (this.props.exportAction.availableBeforeCreate || vm.interfaceList.list[0].id) {
           let _this = this;
           let schemaUrlParams = '?';
-          if(_this.props.param_const) {
-            Object.keys(_this.props.param_const).forEach(key => {
-              const keyVal = key + '=' + _this.props.param_const[key] + '&';
+          if(_this.props.exportAction.param_const) {
+            Object.keys(_this.props.exportAction.param_const).forEach(key => {
+              const keyVal = key + '=' + _this.props.exportAction.param_const[key] + '&';
               schemaUrlParams += keyVal;
             })
           }
-          if (_this.props.param_variable) {
-            Object.keys(_this.props.param_variable).forEach(key => {
-              const keyVal = key + '=' + vm.currentFormData[_this.props.param_variable[key]] + '&';
+          if (_this.props.exportAction.param_variable) {
+            Object.keys(_this.props.exportAction.param_variable).forEach(key => {
+              const keyVal = key + '=' + vm.currentFormData[_this.props.exportAction.param_variable[key]] + '&';
               schemaUrlParams += keyVal;
             })
           }
-          if ( typeof(this.props.withProcess) === 'boolean' && this.props.withProcess) {
+          if ( typeof(this.props.exportAction.withProcess) === 'boolean' && this.props.exportAction.withProcess) {
             vm.getStatus(
-              _this.props.url + ":progress" + schemaUrlParams.slice(0,-1)
+              _this.props.exportAction.url + ":progress" + schemaUrlParams.slice(0,-1)
             ).then(function (data) {
               if (data) {
                 //下载点表文件
                 vm.progressError = false;
-                var url = _this.props.url + schemaUrlParams.slice(0,-1);
+                var url = _this.props.exportAction.url + schemaUrlParams.slice(0,-1);
                 var xhr = new XMLHttpRequest();
                 xhr.open("GET", url, true);
                 xhr.responseType = "blob";
@@ -142,7 +160,7 @@ require([
                     if (this.status === 200) {
                       const blob = this.response;
                       const blobUrl = window.URL.createObjectURL(blob);
-                      const filename = _this.props.fileName || "download.xlsx";
+                      const filename = event?.target?.className === "exportFile" ? _this.value : (_this.props.exportAction.fileName || "download.xlsx");
                       const a = document.createElement("a");
                       a.href = blobUrl;
                       a.style.display = "none";
@@ -162,7 +180,7 @@ require([
             });
           } else {
               vm.progressError = false;
-              var url = _this.props.url + schemaUrlParams.slice(0,-1);
+              var url = _this.props.exportAction.url + schemaUrlParams.slice(0,-1);
               var xhr = new XMLHttpRequest();
               xhr.open("GET", url, true);
               xhr.responseType = "blob";
@@ -171,7 +189,7 @@ require([
                   if (this.status === 200) {
                     const blob = this.response;
                     const blobUrl = window.URL.createObjectURL(blob);
-                    const filename = _this.props.fileName || "download.xlsx";
+                    const filename = event?.target?.className === "exportFile" ? _this.value : (_this.props.exportAction.fileName || "download.xlsx");
                     const a = document.createElement("a");
                     a.href = blobUrl;
                     a.style.display = "none";
@@ -191,29 +209,29 @@ require([
         }
       },
       uploadFile: function uploadFile() {
-        if (vm.interfaceList.list[0].id) {
+        if (this.props.exportAction.availableBeforeCreate || vm.interfaceList.list[0].id) {
           this.$refs.upload_file.click();
           this.$refs.upload_file.value = null;
         }
       },
       fileChange: function fileChange(e) {
         const fileName = e.target.files[0].name;
-        let reg = new RegExp('('+this.props.fileSuffix.join('|') + ')' + '$', 'i');
+        let reg = new RegExp('('+this.props.importAction.fileSuffix.join('|') + ')' + '$', 'i');
         if (!reg.test(fileName)) {
           simpleDialog.error('文件类型错误');
           return
         }
         let _this = this;
         let schemaUrlParams = '?';
-        if(_this.props.param_const) {
-          Object.keys(_this.props.param_const).forEach(key => {
-            const keyVal = key + '=' + _this.props.param_const[key] + '&';
+        if(_this.props.importAction.param_const) {
+          Object.keys(_this.props.importAction.param_const).forEach(key => {
+            const keyVal = key + '=' + _this.props.importAction.param_const[key] + '&';
             schemaUrlParams += keyVal;
           })
         }
-        if (_this.props.param_variable) {
-          Object.keys(_this.props.param_variable).forEach(key => {
-            const keyVal = key + '=' + vm.currentFormData[_this.props.param_variable[key]] + '&';
+        if (_this.props.importAction.param_variable) {
+          Object.keys(_this.props.importAction.param_variable).forEach(key => {
+            const keyVal = key + '=' + vm.currentFormData[_this.props.importAction.param_variable[key]] + '&';
             schemaUrlParams += keyVal;
           })
         }
@@ -222,7 +240,7 @@ require([
         reader.readAsArrayBuffer(e.target.files[0]);
         reader.onloadend = function (e) {
           $.ajax({
-            url: _this.props.url + schemaUrlParams.slice(0,-1),
+            url: _this.props.importAction.url + schemaUrlParams.slice(0,-1),
             type: "post",
             contentType: "application/octet-stream",
             data: e.target.result,
@@ -232,7 +250,7 @@ require([
               if (data.error_code === "00") {
                 simpleDialog.success("上传成功");
                 vm.uploadFaildFlag = false;
-                _this.$emit("input", fileName);
+                _this.$emit("input", fileName + '\u200d');
               } else {
                 simpleDialog.error(data.error_msg);
                 vm.uploadFaildFlag = true;
@@ -869,40 +887,92 @@ require([
             //                     "ui:props": {
             //                         "type": "download",
             //                         "text": "下载",
-            //                         "fileName": "metric_map.xlsx",
-            //                         "url": "/api/v3/xboard/export",
-            //                         "method": "get",
-            //                         "param_const": {
-            //                             "protocol": "snmp",
-            //                             "app": "xnorth"
-            //                         },
-            //                         "param_variable": {
+            //                         "exportAction": {
+            //                           "fileName": "metric_map.xlsx",
+            //                           "url": "/api/v3/xboard/export",
+            //                           "method": "get",
+            //                           "param_const": {
+            //                               "app": "xnorth"
+            //                           },
+            //                           "param_variable": {
+            //                             "protocol": "protocol",
             //                             "option": "oidRule"
+            //                           },
+            //                           "withProcess": true
             //                         },
-            //                         "withProcess": true
-            //                     }
+            //                     },
+            //                     "ui:hidden": "{{rootFormData.oidRule === -1}}"
             //                 },
             //                 "uploadTable": {
-            //                   "default": "清锋侠快上传点表",
-            //                   "ui:widget": schemaButton,
-            //                   "type": "string",
-            //                   "ui:props": {
-            //                     "type": "upload",
-            //                     "text": "上传上传",
-            //                     "fileSuffix": [".xlsx",".xls"],
-            //                     "url": "/api/v3/xboard/import",
-            //                     "method": "post",
-            //                     "param_const": {
-            //                         "app": "xnorth",
-            //                         "protocol": "snmp"
+            //                     "title": "点表文件上传",
+            //                     "default": "请先上传点表",
+            //                     "ui:widget": schemaButton,
+            //                     "type": "string",
+            //                     "ui:options": {
+            //                       "style": {
+            //                         "width": "100%"
+            //                       }
             //                     },
-            //                     "textStyle": {
-            //                       "margin-left": "5px",
-            //                       "background": "rgba(240,240,240,0.8)"
-            //                     }
-            //                   },
-            //                   "title": "点表文件上传",
-            //                   "ui:hidden": "{{rootFormData.oidRule === 1}}"
+            //                     "ui:props": {
+            //                       "type": "upload",
+            //                       "text": "上传上传",
+            //                       "importAction": {
+            //                         "fileSuffix": [".xlsx",".xls"],
+            //                         "url": "/api/v3/xboard/import",
+            //                         "method": "post",
+            //                         "param_const": {
+            //                             "app": "xnorth",
+            //                         },
+            //                         "param_variable": {
+            //                           "protocol": "protocol",
+            //                         },
+            //                       },
+            //                       "exportAction": {
+            //                         "primaryUploadText": "请先上传点表",
+            //                         "url": "/api/v3/xboard/export",
+            //                         "param_const": {
+            //                           "app": "xnorth"
+            //                         },
+            //                         "param_variable": {
+            //                           "protocol": "protocol",
+            //                           "option": "oidRule"
+            //                         },
+            //                       },
+            //                       "textStyle": {
+            //                         "display": "inline-flex",
+            //                         "height": "100%",
+            //                         "align-items": "center",
+            //                         "justify-content": "center",
+            //                         "border-radius": "5px",
+            //                         "margin-left": "5px",
+            //                         "padding": "10px",
+            //                         "background": "#EFF5F9"
+            //                       },
+            //                     },
+            //                     "type": "string",
+            //                     "ui:hidden": "{{rootFormData.oidRule === 1}}"
+            //                 },
+            //                 // "test": {
+            //                 //   "default": "清锋侠快上传点表",
+            //                 //   "ui:widget": schemaButton,
+            //                 //   "type": "string",
+            //                 //   "ui:props": {
+            //                 //     "type": "upload",
+            //                 //     "text": "上传test",
+            //                 //     "fileSuffix": [".xlsx",".xls"],
+            //                 //     "url": "/api/v3/xboard/import",
+            //                 //     "method": "post",
+            //                 //     "param_const": {
+            //                 //         "app": "xnorth",
+            //                 //         "protocol": "snmp"
+            //                 //     },
+            //                 //     "textStyle": {
+            //                 //       "margin-left": "5px",
+            //                 //       "background": "rgba(240,240,240,0.8)"
+            //                 //     }
+            //                 //   },
+            //                 //   "title": "测试测试"
+            //                 // }
             //                   // "properties": {
             //                   //   "uploadButton": {
             //                   //       "type": "string",
@@ -944,11 +1014,10 @@ require([
             //                   // },
                               
             //                   // "ui:order": ["uploadButton","uploadFileName"]
-            //                 }
             //             },
             //             "required": ["name", "protocol", "port", "readCommunityKey", "writeCommunityKey"],
             //             "type": "object",
-            //             "ui:order": ["name", "protocol", "port", "readCommunityKey", "writeCommunityKey", "oidRule", "downloadButton", "uploadTable"]
+            //             "ui:order": ["name", "protocol", "port", "readCommunityKey", "writeCommunityKey", "oidRule", "downloadButton", "uploadTable", "test"]
             //         },
             //         "northName": "SnmpNorth",
             //         "title": "SNMP北向",
