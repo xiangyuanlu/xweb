@@ -96,7 +96,7 @@ require([
         if (this.props.exportAction?.availableBeforeCreate) {
           return false
         } else {
-          if (!vm.interfaceList.list[0]?.id || this.props.exportAction.primaryName === this.value || !vm.disabledButtonStyle) {
+          if (!vm.interfaceList.list[0]?.id || this.props.exportAction.primaryName === this.value || (!vm.disabledButtonStyle && vm.changeFileFlag)) {
             return true
           } else {
             return false
@@ -249,6 +249,7 @@ require([
             processData: false,
             success: function success(data) {
               if (data.error_code === "00") {
+                vm.changeFileFlag = true;
                 simpleDialog.success("上传成功");
                 vm.uploadFaildFlag = false;
                 _this.$emit("input", fileName + '\u200d');
@@ -334,6 +335,7 @@ require([
       uploadFaildFlag: false, // 上传自定义点表失败标志,
       interfacePayloadObj: {},
       interfaceOptionObj: {},
+      changeFileFlag: false, // schemaButton上传文件的文件名改变
     },
     // 加载效果实例
     methods: {
@@ -2000,6 +2002,7 @@ require([
                     simpleDialog.success("保存成功");
                     $('.interface-param button').attr('style', '');
                     vm.disabledButton = true;
+                    vm.changeFileFlag = false;
                   } else {
                     simpleDialog.showBox({
                       boxType: "error",
@@ -2051,6 +2054,7 @@ require([
                 simpleDialog.success("保存成功");
                 $('.interface-param button').attr('style', '');
                 vm.disabledButton = true;
+                vm.changeFileFlag = false;
               }
               //   getInterfaceInfo(vm);
             } else {
