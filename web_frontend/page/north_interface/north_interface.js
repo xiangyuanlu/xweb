@@ -82,8 +82,8 @@ require([
         return this.props.type === "upload";
       },
       isDisabled: function isDisabled() {
-        // 配置了availableBeforeCreate为true才可在创建北向前使用未创建北向的时候才被禁用
-        if (this.props.exportAction?.availableBeforeCreate) {
+        // 配置了availableBeforeCreate为true才可在创建北向前使用
+        if (!this.isUpload && this.props.exportAction?.availableBeforeCreate || this.isUpload && this.props.importAction?.availableBeforeCreate) {
           return this.buttonStyle
         } else {
           return vm.interfaceList.list[0]?.id
@@ -91,11 +91,12 @@ require([
             : "cursor: not-allowed;" + this.buttonStyle;
         }
       },
+      // 上传按钮旁边的下载文件功能
       exportDisabled: function exportDisabled() {
         if (this.props.exportAction?.availableBeforeCreate) {
           return false
         } else {
-          if (!vm.interfaceList.list[0]?.id || this.props.exportAction.primaryUploadText === this.value || !vm.disabledButtonStyle) {
+          if (!vm.interfaceList.list[0]?.id || this.props.importAction.primaryUploadText === this.value || !vm.disabledButtonStyle) {
             return true
           } else {
             return false
