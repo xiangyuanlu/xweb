@@ -218,7 +218,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   bool isUpdate = false;
   //配置文件目录
   string protocolNorthDir = globalCfg["dir_norths"] + "/" + northName;
-  string errMsg = "导入成功,采集重启后请清除缓存";
+  string errMsg = "导入成功,请在采集重启后清除缓存";
   try {
     //检查northschema,如果已有该north配置： 导入新版-替换；导入旧版-报错
     for (int i = 0, n = northCfgObj["norths"].GetArraySize(); i < n; i++) {
