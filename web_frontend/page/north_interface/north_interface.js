@@ -126,7 +126,7 @@ require([
           this.uploadFile();
         }
       },
-      downloadFile: function downloadFile(event) {
+      downloadFile: function downloadFile() {
         if (this.exportDisabled) {
           return
         }
@@ -161,7 +161,7 @@ require([
                     if (this.status === 200) {
                       const blob = this.response;
                       const blobUrl = window.URL.createObjectURL(blob);
-                      const filename = event?.target?.className === "exportFile" ? _this.value : (_this.props.exportAction.fileName || "download.xlsx");
+                      const filename = _this.props.exportAction.fileName;
                       const a = document.createElement("a");
                       a.href = blobUrl;
                       a.style.display = "none";
@@ -190,7 +190,7 @@ require([
                   if (this.status === 200) {
                     const blob = this.response;
                     const blobUrl = window.URL.createObjectURL(blob);
-                    const filename = event?.target?.className === "exportFile" ? _this.value : (_this.props.exportAction.fileName || "download.xlsx");
+                    const filename = _this.props.exportAction.fileName;
                     const a = document.createElement("a");
                     a.href = blobUrl;
                     a.style.display = "none";
@@ -210,7 +210,7 @@ require([
         }
       },
       uploadFile: function uploadFile() {
-        if (this.props.exportAction.availableBeforeCreate || vm.interfaceList.list[0].id) {
+        if (this.props.importAction.availableBeforeCreate || vm.interfaceList.list[0].id) {
           this.$refs.upload_file.click();
           this.$refs.upload_file.value = null;
         }
