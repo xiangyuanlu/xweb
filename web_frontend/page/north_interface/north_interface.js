@@ -96,7 +96,7 @@ require([
         if (this.props.exportAction?.availableBeforeCreate) {
           return false
         } else {
-          if (!vm.interfaceList.list[0]?.id || this.props.importAction.primaryUploadText === this.value || !vm.disabledButtonStyle) {
+          if (!vm.interfaceList.list[0]?.id || this.props.exportAction.primaryName === this.value || !vm.disabledButtonStyle) {
             return true
           } else {
             return false
@@ -1964,13 +1964,39 @@ require([
                     var optionObj = JSON.parse(payloadObj.option);
                     vm.interfaceList.list[0].id = data.ID;
                     vm.interfaceList.list[0].protocol = payloadObj.protocol;
-        
+                    
                     // vm.currentFormData.name = payloadObj.name;
                     // vm.currentFormData.protocol = payloadObj.protocol;
                     // vm.currentFormData.port = optionObj.port + "";
                     // vm.currentFormData.readCommunityKey = optionObj.readCommunityKey;
                     // vm.currentFormData.writeCommunityKey = optionObj.writeCommunityKey;
                     // vm.currentFormData.oidRule = optionObj.oidRule;
+                    for(let dataKey in payloadObj) {
+                      Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+                        if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+                          if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
+                            vm.currentFormData[key][dataKey] = payloadObj[dataKey];
+                          }
+                        } else {
+                          if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+                            vm.currentFormData[dataKey] = payloadObj[dataKey];
+                          }
+                        }
+                      })
+                    }
+                    for(let dataKey in optionObj) {
+                      Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+                        if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+                          if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
+                            vm.currentFormData[key][dataKey] = optionObj[dataKey];
+                          }
+                        } else {
+                          if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+                            vm.currentFormData[dataKey] = optionObj[dataKey];
+                          }
+                        }
+                      })
+                    }
                     simpleDialog.success("保存成功");
                     $('.interface-param button').attr('style', '');
                     vm.disabledButton = true;
@@ -1996,6 +2022,32 @@ require([
                 // vm.currentFormData.readCommunityKey = optionObj.readCommunityKey;
                 // vm.currentFormData.writeCommunityKey = optionObj.writeCommunityKey;
                 // vm.currentFormData.oidRule = optionObj.oidRule;
+                for(let dataKey in payloadObj) {
+                  Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+                    if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+                      if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
+                        vm.currentFormData[key][dataKey] = payloadObj[dataKey];
+                      }
+                    } else {
+                      if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+                        vm.currentFormData[dataKey] = payloadObj[dataKey];
+                      }
+                    }
+                  })
+                }
+                for(let dataKey in optionObj) {
+                  Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+                    if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+                      if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
+                        vm.currentFormData[key][dataKey] = optionObj[dataKey];
+                      }
+                    } else {
+                      if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+                        vm.currentFormData[dataKey] = optionObj[dataKey];
+                      }
+                    }
+                  })
+                }
                 simpleDialog.success("保存成功");
                 $('.interface-param button').attr('style', '');
                 vm.disabledButton = true;
