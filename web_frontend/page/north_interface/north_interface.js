@@ -347,7 +347,7 @@ require([
         this.currentCustomRule = null;
         this.disabledButton = true;
         this.tabList.current = index;
-        this.addInterfaceShow = index === 0;
+        this.addInterfaceShow = this.tabList.list[this.tabList.current]?.leftModel === 'list';
         this.snmpToggle = false;
         this.interfaceList.list = [];
         this.interfaceList.current = 0;
@@ -474,13 +474,13 @@ require([
                   simpleDialog.error(json.error_msg);
                   vm.loadingInstance.stopLoading();
                 }
-                vm.disabledButton = true;
+                // vm.disabledButton = true;
               },
               error: function error(error) {
                 vm.progressError = true;
                 vm.snmpToggle = false;
                 simpleDialog.error(vars.enableFail);
-                vm.disabledButton = true;
+                // vm.disabledButton = true;
                 vm.loadingInstance.stopLoading();
               },
             });
@@ -1122,6 +1122,10 @@ require([
             vm.disabledButton = false;
             vm.uploadFaildFlag = false;
           })
+        });
+        $('.tab-right').on('input', 'input', function() {
+          vm.disabledButton = false;
+          vm.uploadFaildFlag = false;
         })
       },
       downloadOID: function downloadOID() {
@@ -1517,10 +1521,6 @@ require([
       fn();
     },
     mounted: function mounted() {
-      $(document).on("input", "input", function () {
-        vm.disabledButton = false;
-        vm.uploadFaildFlag = false;
-      });
     },
   });
 
