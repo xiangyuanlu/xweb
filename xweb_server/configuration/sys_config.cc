@@ -312,7 +312,7 @@ void recvUpgradeFileHandler(const handy::HttpConnPtr &con) {
         if (file_index == "0") {
           float f_available = System::AvailableStorage("home", "M");
           Infof("%s available space: %f", __FUNCTION__, f_available);
-          if (f_available <= 37) {
+          if (f_available <= 60) {
             CJsonObject respObj;
             respObj.Add("error_code", "-99");
             respObj.Add("error_msg", "No enough space");
@@ -368,8 +368,7 @@ void upgradeHandler(const handy::HttpConnPtr &con) {
                                   getClientIp(con), "升级", "失败", "");
     return;
   }
-  //扩大剩余空间
-  Shell::ExecCmdWithoutResult("mv -r /xbrother/app/xtemplate/plugins /tmp");
+
   //判断升级包是否合法
   Shell::ExecCmdWithoutResult("mkdir /xbrother/upgrade/");
   Infof("%s check upgrade file", __FUNCTION__);
@@ -386,7 +385,7 @@ void upgradeHandler(const handy::HttpConnPtr &con) {
     resp.body = Slice(respObj.ToString());
     Shell::ExecCmdWithoutResult("rm -rf /xbrother/upgrade");
     Shell::ExecCmdWithoutResult("rm /xbrother/app/upgrade.tgz");
-    Shell::ExecCmdWithoutResult("mv -r  /tmp/plugins /xbrother/app/xtemplate/");
+
     OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级",
                                   getClientIp(con), "升级", "失败", "");
     return;
@@ -396,7 +395,7 @@ void upgradeHandler(const handy::HttpConnPtr &con) {
                                 getClientIp(con), "升级", "成功", "");
 
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/upgrade");
-  Shell::ExecCmdWithoutResult("rm -rf /tmp/plugins ");
+
   Shell::ExecCmdWithoutResult(
       "cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
