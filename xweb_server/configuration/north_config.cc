@@ -8,6 +8,9 @@
 
 using namespace handy;
 using defer = std::shared_ptr<void>;
+const char* restartXboardCmd =
+    "kill -9 $(ps -ef |grep xboard.v2 |grep -v \"grep\"|head -1|awk '{print "
+    "$2}')";
 
 void northConfigHandler(const handy::HttpConnPtr& con) {
   CJsonObject respObj;
@@ -289,7 +292,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   respObj.Set("error_msg", errMsg);
   // 6--修改了动态库，xboard需要重启
   Warnf("north config update, restart xboard");
-  system("killall -9 xboard.v2");
+  system(restartXboardCmd);
 }
 
 //删除北向插件包，包含所有北向的schema、配置文件和动态库
@@ -341,7 +344,7 @@ void northConfigDeleteHandler(const handy::HttpConnPtr& con) {
 
     Shell::ExecCmdWithoutResult("rm " + globalCfg["dir_libs"] + "/" + libName);
     Shell::ExecCmdWithoutResult("rm -rf " + targetDir);
-    system("killall -9 xboard.v2");
+    system(restartXboardCmd);
     respObj.SetSucceed();
   } while (0);
 
