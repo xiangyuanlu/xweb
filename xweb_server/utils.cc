@@ -15,6 +15,9 @@ string getXboardVersion() { return "1.0.0"; }
 string getXnorthVersion() { return "1.0.0"; }
 
 bool SupportVersion(const string &targetVersion) {
+#if defined(__x86_64)
+  return true;
+#else
   // TODO 错误和异常应该支持还是不支持？
   try {
     string currVersion = getenv("AU_VERSION");
@@ -27,6 +30,7 @@ bool SupportVersion(const string &targetVersion) {
     Errorf("get AU_VERSION in env variable error: %s", e.what());
     return false;
   }
+#endif
 }
 
 void getUpgradeLogInfo(S_UpgradeLog &upgradeLog) {
