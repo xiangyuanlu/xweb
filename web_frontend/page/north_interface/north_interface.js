@@ -351,6 +351,7 @@ require([
         this.snmpToggle = false;
         this.interfaceList.list = [];
         this.interfaceList.current = 0;
+        this.interfaceInfo.id = ""
         this.info = {
           ID: "",
           payload: "",
@@ -443,32 +444,20 @@ require([
               data: JSON.stringify(data),
               success: function success(json) {
                 if (json.error_code === "00") {
-                  // vm.getStatus(
-                  //   "/api/v2/configs/xbroker/xnorth:progress?protocol=" +
-                  //     vm.interfaceList.list[0].protocol +
-                  //     "&option=load"
-                  // )
-                  //   .then(function (d) {
-                  //     vm.loadingInstance.stopLoading();
-                  //   })
-                  //   .catch(function (err) {
-                  //     vm.loadingInstance.stopLoading();
-                  //   });
                   const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
                   + "?protocol=" + vm.currentFormData.protocol
                   + "&option=start";
                   if (startProgress) {
                     vm.getStatus(progressUrl).then(ok => {
-                      if (ok) {
-                        vm.loadingInstance.stopLoading();
-                      } else {
-                        vm.loadingInstance.stopLoading();
-                      }
+                      vm.loadingInstance.stopLoading();
                     }).catch(function(err) {
                       vm.loadingInstance.stopLoading();
                     })
                   } else {
-                    vm.loadingInstance.stopLoading();
+                    setTimeout(function () {
+                      simpleDialog.success(vars.enableSuccess);
+                      vm.loadingInstance.stopLoading();
+                    }, 1000);
                   }
                 } else {
                   simpleDialog.error(json.error_msg);
@@ -499,24 +488,13 @@ require([
                   + "&option=close";
                   if (closeProgress) {
                     vm.getStatus(progressUrl).then(ok => {
-                      if (ok) {
-                        setTimeout(function () {
-                          if (snmpToggle) {
-                            simpleDialog.success(vars.closeEnable);
-                          }
-                          vm.loadingInstance.stopLoading();
-                        }, 1000);
-                      } else {
-                        vm.loadingInstance.stopLoading();
-                      }
+                      vm.loadingInstance.stopLoading();
                     }).catch(error => {
                       vm.loadingInstance.stopLoading();
                     })
                   } else {
                     setTimeout(function () {
-                      if (snmpToggle) {
-                        simpleDialog.success(vars.closeEnable);
-                      }
+                      simpleDialog.success(vars.closeEnable);
                       vm.loadingInstance.stopLoading();
                     }, 1000);
                   }
@@ -690,6 +668,123 @@ require([
             timeout: 3000,
             contentType: "*/*;charset=UTF-8",
             success: function success(json) {
+              // for(let i = 0;i<4;i++) {
+              //   json.norths.push({
+              //     "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: \"target\",\n validator(value, rootFormData) {\n if (!/^((25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))\\.){3}(25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))(?:[]|\\:([0-9]|[1-9]\\d{1,3}|[1-5]\\d{4}|6[0-5]{2}[0-3][0-5]))?$/.test(value)) {\n return \"请输入有效ip\";\n }\n },\n },\n {\n rule: \"name\",\n validator(value, rootFormData) {\n if (value.length > 32) {\n return \"字符长度不能超过32位\";\n } else if (/[~`!@$%\\^&*=+{}\\[\\]:;\"\"<>,\\?|\\/\\\\]+$/.test(value)) {\n return \"不能包含特殊字符\"\n }\n },\n },\n {\n rule: \"guid\",\n validator(value, rootFormData) {\n if (value.length > 64) {\n return \"字符长度不能超过64位\";\n }\n },\n }\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n \"[object RegExp]\" &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
+              //     "title": "其它list北向" + i,
+              //     "detail": true,
+              //     "northName": "otherListNorth" + i,
+              //     "heatbeat": true,
+              //     "leftModel": "list",
+              //     "protocolName": "otherListProtocol" + i,
+              //     "version": "未知版本" + i,
+              //     "schema": {
+              //         "properties": {
+              //             "protocol": {
+              //                 "type": "string",
+              //                 "default": "otherListProtocol" + i,
+              //                 "ui:hidden": true
+              //             },
+              //             "continueTimeObj": {
+              //                 "properties": {
+              //                     "breakPoint": {
+              //                         "default": false,
+              //                         "type": "boolean",
+              //                         "ui:options": {
+              //                             "label": "开启",
+              //                             "width": "15%"
+              //                         },
+              //                         "ui:widget": "el-checkbox"
+              //                     },
+              //                     "continueTime": {
+              //                         "default": 3,
+              //                         "enum": [0.500000, 1, 3, 5, 7],
+              //                         "enumNames": ["12小时", "1天", "3天", "5天", "7天"],
+              //                         "title": "续传时间",
+              //                         "type": "number",
+              //                         "ui:options": {
+              //                             "width": "85%"
+              //                         },
+              //                         "ui:widget": "SelectWidget"
+              //                     }
+              //                 },
+              //                 "title": "断点续传：",
+              //                 "type": "object",
+              //                 "ui:order": ["breakPoint", "continueTime"]
+              //             },
+              //             "guid": {
+              //                 "title": "系统标识",
+              //                 "type": "string",
+              //                 "default": "",
+              //                 "ui:options": {
+              //                     "placeholder": "请输入系统标识，不填则自动生成"
+              //                 }
+              //             },
+              //             "isStandard": {
+              //                 "default": true,
+              //                 "title": "标准协议",
+              //                 "type": "boolean",
+              //                 "ui:options": {
+              //                     "label": "开启"
+              //                 },
+              //                 "ui:widget": "el-checkbox"
+              //             },
+              //             "name": {
+              //                 "err:options": {
+              //                     "required": "不能为空"
+              //                 },
+              //                 "title": "系统名称",
+              //                 "type": "string",
+              //                 "default": "",
+              //                 "ui:options": {
+              //                     "placeholder": "请输入系统名称"
+              //                 }
+              //             },
+              //             "pushIntervalObj": {
+              //                 "properties": {
+              //                     "pushInterval": {
+              //                         "default": 15,
+              //                         "enum": [5, 10, 15, 20],
+              //                         "enumNames": ["5分钟", "10分钟", "15分钟", "20分钟"],
+              //                         "title": "推送间隔",
+              //                         "type": "number",
+              //                         "ui:options": {
+              //                             "width": "85%"
+              //                         },
+              //                         "ui:widget": "SelectWidget"
+              //                     },
+              //                     "timingPush": {
+              //                         "default": false,
+              //                         "type": "boolean",
+              //                         "ui:options": {
+              //                             "label": "开启",
+              //                             "width": "15%"
+              //                         },
+              //                         "ui:widget": "el-checkbox"
+              //                     }
+              //                 },
+              //                 "title": "定时推送：",
+              //                 "type": "object",
+              //                 "ui:order": ["timingPush", "pushInterval"]
+              //             },
+              //             "target": {
+              //                 "err:options": {
+              //                     "required": "不能为空"
+              //                 },
+              //                 "title": "北向地址",
+              //                 "type": "string",
+              //                 "default": "",
+              //                 "ui:options": {
+              //                     "placeholder": "请输入上层地址（IP：端口），如：192.168.1.10:9001"
+              //                 }
+              //             }
+              //         },
+              //         "required": ["target", "name"],
+              //         "type": "object",
+              //         "ui:order": ["protocol", "target", "name", "guid", "continueTimeObj", "pushIntervalObj", "isStandard"]
+              //     }
+              //   });
+              // }
               json.norths.forEach(item =>  {
                 for (let key in item.schema.properties) {
                   if (item.schema.properties[key]["ui:widget"] === 'schemaButton') {
@@ -1123,10 +1218,6 @@ require([
             vm.uploadFaildFlag = false;
           })
         });
-        $('.tab-right').on('input', 'input', function() {
-          vm.disabledButton = false;
-          vm.uploadFaildFlag = false;
-        })
       },
       downloadOID: function downloadOID() {
         if (vm.interfaceList.list[0].id) {
@@ -1521,6 +1612,12 @@ require([
       fn();
     },
     mounted: function mounted() {
+      this.$nextTick(function() {
+        $('.north_main .tab-right').on("input", "input", function (e) {
+          vm.disabledButton = false;
+          vm.uploadFaildFlag = false;
+        });
+      });
     },
   });
 
@@ -1632,12 +1729,6 @@ require([
                 }
               })
             }
-            // vm.currentFormData.name = payloadObj.name;
-            // vm.currentFormData.protocol = payloadObj.protocol;
-            // vm.currentFormData.port = optionObj.port + "";
-            // vm.currentFormData.readCommunityKey = optionObj.readCommunityKey;
-            // vm.currentFormData.writeCommunityKey = optionObj.writeCommunityKey;
-            // vm.currentFormData.oidRule = optionObj.oidRule;
             resolve(payloadObj);
           }
         },
@@ -1669,7 +1760,9 @@ require([
           vm.interfaceInfo.id = data.ID;
           data = JSON.parse(data.payload);
           var payloadObj = data;
+          var optionObj = JSON.parse(payloadObj.option || "{}");
           vm.interfacePayloadObj = data;
+          vm.interfaceOptionObj = optionObj;
           for(let dataKey in payloadObj) {
             Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
               if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
@@ -1690,29 +1783,19 @@ require([
               vm.interfaceInfo[dataKey] = payloadObj[dataKey];
             })
           }
-          // vm.interfaceInfo.target = data.target;
-          // vm.interfaceInfo.name = data.name;
-          // vm.interfaceInfo.breakPoint = data.breakPoint;
-          // vm.interfaceInfo.continueTime = data.continueTime;
-          // vm.interfaceInfo.timingPush = data.timingPush;
-          // vm.interfaceInfo.pushInterval = data.pushInterval || 15;
-          // vm.interfaceInfo.isStandard = data.isStandard;
-
-          // vm.currentFormData.target = data.target;
-          // vm.currentFormData.name = data.name;
-          // vm.currentFormData.continueTimeObj.breakPoint = Boolean(
-          //   data.breakPoint
-          // );
-          // vm.currentFormData.continueTimeObj.continueTime = data.continueTime;
-          // vm.currentFormData.pushIntervalObj.timingPush = Boolean(
-          //   data.timingPush
-          // );
-          // vm.currentFormData.pushIntervalObj.pushInterval =
-          //   data.pushInterval || 15;
-          // vm.currentFormData.isStandard = data.isStandard;
-          // vm.currentFormData.guid = data.guid;
-          // vm.interfaceInfo.saveDate= data.saveDate;
-          // TODO:
+          for(let dataKey in optionObj) {
+            Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+              if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+                if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
+                  vm.currentFormData[key][dataKey] = optionObj[dataKey];
+                }
+              } else {
+                if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+                  vm.currentFormData[dataKey] = optionObj[dataKey];
+                }
+              }
+            })
+          }
 
           vm.disabledButton = true;
           vm.setGuidDisabled(true);
@@ -1733,7 +1816,7 @@ require([
     const updateProgress = vm.tabList.list[vm.tabList.current]?.progressAction?.includes('update');
     const createProgress = vm.tabList.list[vm.tabList.current]?.progressAction?.includes('create');
     vm.disabledButton = true;
-    if (vm.currentFormData.protocol === "mqtt") {
+    if (vm.tabList.list[vm.tabList.current]?.leftModel === 'list') {
       if (listId && !updateProgress || !listId && !createProgress) {
         vm.loadingInstance.init();
       } 
@@ -1742,11 +1825,11 @@ require([
       for (var i = 0; i < interfaceLists.length; i++) {
         // 不输入端口号时，后端会默认一个端口号，所以只输入 ip 也要检测是否已存在
         if (
-          i != vm.interfaceList.current && 
+          i != vm.interfaceList.current && (
           (interfaceLists[i].target == vm.currentFormData.target &&
             vm.currentFormData.target.indexOf(":") > -1) ||
           (vm.currentFormData.target.indexOf(":") === -1 &&
-            interfaceLists[i].target.indexOf(vm.currentFormData.target) > -1)
+            interfaceLists[i].target.indexOf(vm.currentFormData.target) > -1))
         ) {
           vm.loadingInstance.stopLoading();
           simpleDialog.showBox({
@@ -1757,7 +1840,7 @@ require([
           return;
         }
       }
-      var data = getMqttParam();
+      var data = getParam();
       $.ajax({
         url: listId
           ? ITEM_URL + listId
@@ -1805,29 +1888,6 @@ require([
                       vm.interfaceInfo[dataKey] = payloadObj[dataKey];
                     })
                   }
-                  // vm.interfaceInfo.target = config.target;
-                  // vm.interfaceInfo.name = config.name;
-                  // vm.interfaceInfo.breakPoint = config.breakPoint;
-                  // vm.interfaceInfo.continueTime = config.continueTime;
-                  // vm.interfaceInfo.timingPush = config.timingPush;
-                  // vm.interfaceInfo.pushInterval = config.pushInterval;
-                  // vm.interfaceInfo.guid = config.guid;
-                  // vm.interfaceInfo.isStandard = config.isStandard;
-
-                  // vm.currentFormData.target = config.target;
-                  // vm.currentFormData.name = config.name;
-                  // vm.currentFormData.continueTimeObj.breakPoint = Boolean(
-                  //   config.breakPoint
-                  // );
-                  // vm.currentFormData.continueTimeObj.continueTime =
-                  //   config.continueTime;
-                  // vm.currentFormData.pushIntervalObj.timingPush = Boolean(
-                  //   config.timingPush
-                  // );
-                  // vm.currentFormData.pushIntervalObj.pushInterval =
-                  //   config.pushInterval;
-                  // vm.currentFormData.guid = config.guid;
-                  // vm.currentFormData.isStandard = config.isStandard;
                   if (listId) {
                     vm.interfaceList.list.splice(
                       vm.interfaceList.current,
@@ -1871,29 +1931,6 @@ require([
                   vm.interfaceInfo[dataKey] = payloadObj[dataKey];
                 })
               }
-              // vm.interfaceInfo.target = config.target;
-              // vm.interfaceInfo.name = config.name;
-              // vm.interfaceInfo.breakPoint = config.breakPoint;
-              // vm.interfaceInfo.continueTime = config.continueTime;
-              // vm.interfaceInfo.timingPush = config.timingPush;
-              // vm.interfaceInfo.pushInterval = config.pushInterval;
-              // vm.interfaceInfo.guid = config.guid;
-              // vm.interfaceInfo.isStandard = config.isStandard;
-
-              // vm.currentFormData.target = config.target;
-              // vm.currentFormData.name = config.name;
-              // vm.currentFormData.continueTimeObj.breakPoint = Boolean(
-              //   config.breakPoint
-              // );
-              // vm.currentFormData.continueTimeObj.continueTime =
-              //   config.continueTime;
-              // vm.currentFormData.pushIntervalObj.timingPush = Boolean(
-              //   config.timingPush
-              // );
-              // vm.currentFormData.pushIntervalObj.pushInterval =
-              //   config.pushInterval;
-              // vm.currentFormData.guid = config.guid;
-              // vm.currentFormData.isStandard = config.isStandard;
               if (listId) {
                 vm.interfaceList.list.splice(
                   vm.interfaceList.current,
@@ -1942,13 +1979,13 @@ require([
       });
     } else {
       try {
-        if (vm.interfaceList.list[0].id && !updateProgress || !vm.interfaceList.list[0].id && !createProgress) {
+        if (vm.interfaceList.list[0]?.id && !updateProgress || !vm.interfaceList.list[0]?.id && !createProgress) {
           vm.loadingInstance.init();
         }
         var data = getParam();
         $.ajax({
           url: NEW_URL,
-          type: vm.interfaceList.list[0].id ? "PATCH" : "POST",
+          type: vm.interfaceList.list[0]?.id ? "PATCH" : "POST",
           contentType: "*/*;charset=UTF-8",
           data: JSON.stringify(data),
           async: true,
@@ -1957,8 +1994,8 @@ require([
             if (data && data.error_code == "00") {
               const progressUrl = vm.tabList.list[vm.tabList.current].progressURI
              + "?protocol=" + vm.currentFormData.protocol
-             + "&option=" + (vm.interfaceList.list[0].id ? 'update' : 'create');
-              if (updateProgress && vm.interfaceList.list[0].id || createProgress && !vm.interfaceList.list[0].id) {
+             + "&option=" + (vm.interfaceList.list[0]?.id ? 'update' : 'create');
+              if (updateProgress && vm.interfaceList.list[0]?.id || createProgress && !vm.interfaceList.list[0]?.id) {
                 vm.getStatus(progressUrl).then(ok => {
                   if(ok) {
                     var payload = data.payload;
@@ -2125,22 +2162,30 @@ require([
       vm.currentFormData.writeCommunityKey = vm.currentFormData.writeCommunityKey.trim();
     }
     var param = JSON.parse(JSON.stringify(vm.currentFormData));
+    param = transferObj(param);
     const {target,id,protocol,enable,name,guid,breakPoint,continueTime,timingPush,pushInterval,...optionObjTemp} = param;
     var payloadObj = vm.interfacePayloadObj;
     var optionObj = Object.keys(vm.interfaceOptionObj).length === 0 ? optionObjTemp : vm.interfaceOptionObj;
-    // for(let dataKey in payloadObj) {
-    //   Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
-    //     if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
-    //       if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
-    //         param[key][dataKey] = getTypeValueFromSchema(typeof(payloadObj[dataKey]), param[]);
-    //       }
-    //     } else {
-    //       if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
-    //         param[dataKey] = payloadObj[dataKey];
-    //       }
-    //     }
-    //   })
-    // }
+    for(let dataKey in payloadObj) {
+      Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+        if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+          if (vm.tabList.list[vm.tabList.current].schema.properties[key]['properties'].hasOwnProperty(dataKey)) {
+            param[dataKey] = getTypeValueFromSchema(typeof(payloadObj[dataKey]), param[dataKey]);
+            if (dataKey == 'breakPoint' || dataKey === 'timingPush') {
+              param[dataKey] = Number(param[dataKey]);
+            }
+          }
+        } else {
+          if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+            param[dataKey] = getTypeValueFromSchema(typeof(payloadObj[dataKey]), param[dataKey]);
+            if (dataKey == 'breakPoint' || dataKey === 'timingPush') {
+              param[dataKey] = Number(param[dataKey]);
+            }
+          }
+        }
+      })
+    }
+    
     // 保存时根据获取参数的接口的optionObj的字段的值的类型重新做类型转换
     for(let dataKey in optionObj) {
       Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
@@ -2163,18 +2208,20 @@ require([
       } 
     });
     var snmpObj = {
-      target: "", // 无关参数，后端设计
-      id: vm.interfaceList.list[0].id,
+      target: param?.target || "", // 无关参数，后端设计
+      id: vm.tabList.list[vm.tabList.current].leftModel === 'list' ? vm.interfaceInfo.id : vm.interfaceList.list[0]?.id,
       protocol: param.protocol,
-      enable: true,
       name: param.name.trim(),
-      guid: "", // 无关参数
-      breakPoint: 0, // 无关参数
-      continueTime: 3, // 无关参数
-      timingPush: 0, // 无关参数
-      pushInterval: 15, // 无关参数
+      guid: param?.guid || "", // 无关参数
+      breakPoint: param?.breakPoint || 0, // 无关参数
+      continueTime: param?.continueTime || 3, // 无关参数
+      timingPush: param?.timingPush || 0, // 无关参数
+      pushInterval: param?.pushInterval || 15, // 无关参数
       option: JSON.stringify(paramOptionObj)
     };
+    if (vm.tabList.list[vm.tabList.current].leftModel === 'toggle') {
+      snmpObj.enable = true;
+    }
     vm.info.payload = JSON.stringify(snmpObj);
     return vm.info || {};
   }

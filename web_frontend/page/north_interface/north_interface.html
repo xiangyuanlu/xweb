@@ -21,9 +21,14 @@
                              <span>{{ tab.title }}</span>
                         </div>
                         <el-dropdown v-if="tabList.list.length > 3" class="tab-left-item" :class="{'tab-left-item-current': tabList.current > 2}" @command="handleCommand">
-                            <span class="el-dropdown-link">{{  tabList.current > 2 ? tabList.list[tabList.current].title: '更多'}}<i class="el-icon-arrow-down el-icon--right"></i></span>
-                            <el-dropdown-menu slot="dropdown">
-                                <el-dropdown-item v-for="(tab, $index) in tabList.list" :command="$index" v-if="$index>2">{{ tab.title }}</el-dropdown-item>
+                            <span class="el-dropdown-link">
+                                <div class="tab-left-func" v-if="tabList.current > 2 && tabList.list[tabList.current].detail"><i class="fa fa-info-circle" @click.stop="openNorthDetail(tabList.list[tabList.current])" title="详情"></i></div>
+                                <span>{{  tabList.current > 2 ? tabList.list[tabList.current].title: '更多'}}</span><i class="el-icon-arrow-down el-icon--right"></i></span>
+                            <el-dropdown-menu slot="dropdown" class="tab-left-item-menu">
+                                <el-dropdown-item v-for="(tab, $index) in tabList.list" :command="$index" v-if="$index>2" class="tab-left-item">
+                                    <div class="tab-left-func" v-if="tabList.list[$index].detail"><i class="fa fa-info-circle" @click.stop="openNorthDetail(tab)" title="详情"></i></div>
+                                    <span>{{ tab.title }}</span>
+                                </el-dropdown-item>
                             </el-dropdown-menu>
                         </el-dropdown>
                         <div class="tab-left-item" @click="uploadNorth">
@@ -93,11 +98,11 @@
                     </div>
                 </div>
             </div>
-            <div class="tab-right" v-if="tabList.list[tabList.current]?.leftModel === 'list' || (tabList.list[tabList.current]?.leftModel === 'toggle' && snmpToggle)">
+            <div class="tab-right" v-show="tabList.list[tabList.current]?.leftModel === 'list' || (tabList.list[tabList.current]?.leftModel === 'toggle' && snmpToggle)">
                 <!-- <iframe :src="frameSrc"></iframe> -->
                 <div class="tab-right-Main_title" :style="tabList.list[tabList.current]?.leftModel === 'list'?'':{textAlign: 'right'}">
                     <span class="tab-right-title tab-right-title-active">
-                        <p v-if="tabList.list[tabList.current]?.title === '标准北向'">连接参数</p>
+                        <p v-if="tabList.list[tabList.current]?.leftModel === 'list'">连接参数</p>
                         <button v-else :class="[disabledButtonStyle ? 'disabledSign':'']" @click="confirmSave()">保存</button>
                     </span>
                 </div>
@@ -112,7 +117,7 @@
                     >
                   </div> -->
                 <vue-form :key="watchTabListCurrent" ref="vueForm" v-model="currentFormData"  @on-form-mounted="formMountedFun" :schema="tabList.list[tabList.current]?.schema" :form-props="formProps" :form-footer="{show: false}" :custom-rule="currentCustomRule"></vue-form>
-                <button class="save" :disabled="disabledButtonStyle" @click="confirmSave()" :class="[disabledButtonStyle ? 'disabledSign':'']" v-if="tabList.list[tabList.current]?.title === '标准北向'">{{ i18n.confirm }}</button>
+                <button class="save" :disabled="disabledButtonStyle" @click="confirmSave()" :class="[disabledButtonStyle ? 'disabledSign':'']" v-if="tabList.list[tabList.current]?.leftModel === 'list'">{{ i18n.confirm }}</button>
             </div>
             <div class="p-detail" v-show="showDetailErrorBox">
                 <div class="p-detail-box">
