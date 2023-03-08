@@ -1171,7 +1171,6 @@ require([
                       valueObj.text("0%");
                       brObj.css({ width: "0%" });
                     }, 1000);
-                    vm.progressMsg = "加载中";
                     resolve(res.status === 2);
                     return;
                   }
@@ -1183,7 +1182,7 @@ require([
                     valueObj.text("0%");
                     brObj.css({ width: "0%" });
                   }, 1000);
-                  vm.progressMsg = "加载中";
+                  vm.progressMsg = res.msg || "加载中";
                   resolve(false);
                   return;
                 }
@@ -1193,7 +1192,7 @@ require([
                 valueObj.text("0%");
                 brObj.css({ width: "0%" });
                 $("#showProcessDetail").hide();
-                vm.progressMsg = "加载中";
+                vm.progressMsg = res.msg || "加载中";
                 reject(false);
                 return;
               },
