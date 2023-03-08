@@ -1166,9 +1166,11 @@ require([
                     if (res.status === 4) {
                       simpleDialog.error(res.msg);
                     }
-                    valueObj.text("0%");
-                    brObj.css({ width: "0%" });
-                    $("#showProcessDetail").hide();
+                    setTimeout(() => {
+                      $("#showProcessDetail").hide();
+                      valueObj.text("0%");
+                      brObj.css({ width: "0%" });
+                    }, 1000);
                     vm.progressMsg = "加载中";
                     resolve(res.status === 2);
                     return;
@@ -1176,9 +1178,11 @@ require([
                   request();
                 } else {
                   simpleDialog.error(res.error_msg);
-                  valueObj.text("0%");
-                  brObj.css({ width: "0%" });
-                  $("#showProcessDetail").hide();
+                  setTimeout(() => {
+                    $("#showProcessDetail").hide();
+                    valueObj.text("0%");
+                    brObj.css({ width: "0%" });
+                  }, 1000);
                   vm.progressMsg = "加载中";
                   resolve(false);
                   return;
