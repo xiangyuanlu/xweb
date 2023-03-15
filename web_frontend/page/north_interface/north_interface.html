@@ -15,7 +15,7 @@
         <div class="north_main" v-cloak>
             <div class="tab-left">
                 <div class="tab-left-list">
-                        <div v-for="(tab, $index) in tabList.list" @click="toTab($index)" class="tab-left-item"
+                        <div v-for="(tab, $index) in tabList.list" :key="tab.northName" @click="toTab($index)" class="tab-left-item"
                              :class="{'tab-left-item-current': tabList.current == $index}" v-if="$index<3">
                              <div class="tab-left-func" v-if="tabList.list[$index].detail"><i class="fa fa-info-circle" @click.stop="openNorthDetail(tab)" title="详情"></i></div>
                              <span>{{ tab.title }}</span>
@@ -25,7 +25,7 @@
                                 <div class="tab-left-func" v-if="tabList.current > 2 && tabList.list[tabList.current].detail"><i class="fa fa-info-circle" @click.stop="openNorthDetail(tabList.list[tabList.current])" title="详情"></i></div>
                                 <span>{{  tabList.current > 2 ? tabList.list[tabList.current].title: '更多'}}</span><i class="el-icon-arrow-down el-icon--right"></i></span>
                             <el-dropdown-menu slot="dropdown" class="tab-left-item-menu">
-                                <el-dropdown-item v-for="(tab, $index) in tabList.list" :command="$index" v-if="$index>2" class="tab-left-item">
+                                <el-dropdown-item v-for="(tab, $index) in tabList.list" :key="tab.northName" :command="$index" v-if="$index>2" class="tab-left-item">
                                     <div class="tab-left-func" v-if="tabList.list[$index].detail"><i class="fa fa-info-circle" @click.stop="openNorthDetail(tab)" title="详情"></i></div>
                                     <span>{{ tab.title }}</span>
                                 </el-dropdown-item>

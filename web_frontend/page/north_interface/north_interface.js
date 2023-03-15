@@ -1876,6 +1876,7 @@ require([
                   vm.interfaceInfo.id = data.ID;
                   // let config = JSON.parse(data.payload);
                   let payloadObj = JSON.parse(data.payload);
+                  let optionObj = JSON.parse(payloadObj.option || "{}");
 
                   for(let dataKey in payloadObj) {
                     Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
@@ -1889,6 +1890,19 @@ require([
                         }
                       }
                       vm.interfaceInfo[dataKey] = payloadObj[dataKey];
+                    })
+                  }
+                  for(let dataKey in optionObj) {
+                    Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+                      if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+                        if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
+                          vm.currentFormData[key][dataKey] = optionObj[dataKey];
+                        }
+                      } else {
+                        if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+                          vm.currentFormData[dataKey] = optionObj[dataKey];
+                        }
+                      }
                     })
                   }
                   if (listId) {
@@ -1919,6 +1933,7 @@ require([
               vm.interfaceInfo.id = data.ID;
               // let config = JSON.parse(data.payload);
               let payloadObj = JSON.parse(data.payload);
+              let optionObj = JSON.parse(payloadObj.option || "{}");
 
               for(let dataKey in payloadObj) {
                 Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
@@ -1932,6 +1947,19 @@ require([
                     }
                   }
                   vm.interfaceInfo[dataKey] = payloadObj[dataKey];
+                })
+              }
+              for(let dataKey in optionObj) {
+                Object.keys(vm.tabList.list[vm.tabList.current].schema.properties).forEach(key => {
+                  if(vm.tabList.list[vm.tabList.current].schema.properties[key]['properties']) {
+                    if (vm.tabList.list[vm.tabList.current].schema.properties[key].hasOwnProperty(dataKey)) {
+                      vm.currentFormData[key][dataKey] = optionObj[dataKey];
+                    }
+                  } else {
+                    if (vm.tabList.list[vm.tabList.current].schema.properties.hasOwnProperty(dataKey)) {
+                      vm.currentFormData[dataKey] = optionObj[dataKey];
+                    }
+                  }
                 })
               }
               if (listId) {
