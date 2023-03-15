@@ -14,6 +14,15 @@ string getXboardVersion() { return "1.0.0"; }
 
 string getXnorthVersion() { return "1.0.0"; }
 
+bool RestartXboard() {
+  if (0 != system("killall -9 xboard.v2") &&
+      0 != system("kill -9 $(ps -ef |grep xboard.v2 |grep -v \"grep\"|head "
+                  "-1|awk '{print $2}')")) {
+    return false;
+  }
+  return true;
+}
+
 bool SupportVersion(const string &targetVersion) {
 #if defined(__x86_64)
   return true;

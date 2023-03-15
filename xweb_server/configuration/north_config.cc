@@ -8,9 +8,6 @@
 
 using namespace handy;
 using defer = std::shared_ptr<void>;
-const char* restartXboardCmd =
-    "kill -9 $(ps -ef |grep xboard.v2 |grep -v \"grep\"|head -1|awk '{print "
-    "$2}')";
 
 void northConfigHandler(const handy::HttpConnPtr& con) {
   CJsonObject respObj;
@@ -221,7 +218,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   bool isUpdate = false;
   //配置文件目录
   string protocolNorthDir = globalCfg["dir_norths"] + "/" + northName;
-  string errMsg = "导入成功,请在采集重启后清除缓存";
+  string errMsg;
   try {
     //检查northschema,如果已有该north配置： 导入新版-替换；导入旧版-报错
     for (int i = 0, n = northCfgObj["norths"].GetArraySize(); i < n; i++) {
@@ -251,7 +248,7 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
           respObj.SetFail(-99, "系统中存在更高版本" + title + temp + "的配置");
           return;
         } else {
-          errMsg = "已继承尚未使用的" + title + temp + "插件配置\n" + errMsg;
+          errMsg = "已继承尚未使用的" + title + temp + "插件配置\n";
         }
       }
     }
@@ -265,8 +262,8 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
 
   // 5-- 移动文件
   //移动库文件 TODO如果libName与xboard的北向配置不相同，使用xboard配置的名称
-  Shell::ExecCmdWithoutResult("mv " + tempDir + libName + " " +
-                              globalCfg["dir_libs"]);
+  string cmddd = "mv " + tempDir + libName + " " + globalCfg["dir_libs"];
+  Shell::ExecCmdWithoutResult(cmddd);
 
   if (access(protocolNorthDir.c_str(), F_OK) != 0) {
     Shell::ExecCmdWithoutResult("mkdir -p " + protocolNorthDir);
@@ -288,11 +285,16 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接", temp,
                                 getClientIp(con), temp + northName + version,
                                 "成功");
-  respObj.Set("error_code", "00");
-  respObj.Set("error_msg", errMsg);
   // 6--修改了动态库，xboard需要重启
   Warnf("north config update, restart xboard");
-  system(restartXboardCmd);
+  if (!RestartXboard()) {
+    errMsg += "导入成功，但重启采集失败\n建议在后台手动重启并清除浏览器缓存";
+  } else {
+    errMsg += "导入成功,建议在采集自动重启后清除缓存";
+  }
+
+  respObj.Set("error_code", "00");
+  respObj.Set("error_msg", errMsg);
 }
 
 //删除北向插件包，包含所有北向的schema、配置文件和动态库
@@ -344,7 +346,9 @@ void northConfigDeleteHandler(const handy::HttpConnPtr& con) {
 
     Shell::ExecCmdWithoutResult("rm " + globalCfg["dir_libs"] + "/" + libName);
     Shell::ExecCmdWithoutResult("rm -rf " + targetDir);
-    system(restartXboardCmd);
+    if (!RestartXboard()) {
+      Errorf("restart xboard.v2 when delete %s failed!", targetName);
+    }
     respObj.SetSucceed();
   } while (0);
 

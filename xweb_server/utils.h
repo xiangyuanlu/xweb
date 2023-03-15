@@ -207,6 +207,9 @@ string getXconfigVersion();
 string getXboardVersion();
 string getXnorthVersion();
 
+//使用killall或kill指令重启xboard.v2
+bool RestartXboard();
+
 //只检查targetVersion是否比当前AU02版本低22-12-19
 bool SupportVersion(const string &targetVersion);
 
