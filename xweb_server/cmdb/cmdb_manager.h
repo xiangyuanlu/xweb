@@ -30,6 +30,7 @@ typedef struct Device {
   int m_iId;
   string m_sName;
   string m_sResourceId;
+  string m_sDeviceId;  //设备编码，设备唯一，为了对外提供可更改的唯一key
   string m_sDeviceType;
   int m_iIsCollect;  // 0-stop, 1-start
   string m_sProtocol;
@@ -107,6 +108,9 @@ class CmdbManager {
   string GetCmdbJsonDriverPath(const string &device_type);
 
   /*------------------------------------设备相关--------------------------------------------*/
+  //获取一批默认设备编码，在新建设备时使用
+  bool GetDefaultDeviceID(int size, std::list<std::string> &device_ids);
+
   bool NewDevices(const string &req_content, CJsonObject &device_array,
                   string &err_msg);
 
@@ -139,12 +143,16 @@ class CmdbManager {
 
   bool GetLocalResourceByDevice(const S_Device &device, string &result,
                                 int deleted = -1);
+  bool GetResourceByDeviceList(const std::list<S_Device> &devices,
+                               string &result);
 
   bool GetLocalResourceDataByDevice(const S_Device &device,
                                     bizmod::ResourceBundle &result,
                                     int deleted = -1);
 
   bool GetLocalResource(string &result, bool isAsync, string token = "");
+
+  bool GetLocalResource(string &result);
 
   bool GetReadSpotCntByDeviceTypeFromDriverTable(
       std::map<string, int> &readSpotCnts);
@@ -185,7 +193,7 @@ class CmdbManager {
                                    shared_ptr<xbrother::templateManage> x,
                                    int &readSpotCount);
 
-  bool GetDriverSpotsCJsonObject(string &deviceType, string &path);
+  bool GetDriverSpotsCJsonObject(const string &deviceType, string &path);
 
   //获取指定测点状态 guanty
   bool GetSpotStatus(const string &resourceId, const string &contentBody,
@@ -217,11 +225,21 @@ class CmdbManager {
 
  private:
   /*------------------------------------设备相关--------------------------------------------*/
-  bool newID(int n, std::list<S_ID> &idPairs);
+  int uniqueCheckInDB(const std::vector<std::string> &values,
+                      const std::string &field,
+                      const std::string &table = "devices");
+  int uniqueCheckInDB(const std::vector<S_Device> &devices,
+                      const std::string &field,
+                      const std::string &table = "devices");
+  //检查device_id并申请数据库空间,错误时返回index
+  int askDevicesWithDeviceID(const std::vector<std::string> &device_ids,
+                             std::list<S_Device> &devices);
 
-  bool askForDbIdList(int reqDeviceCnt, std::list<int> &ids);
+  // bool newID(int n, std::list<S_ID> &idPairs);
 
-  bool askForDbDeviceList(int reqDeviceCnt, std::list<S_Device> &devices);
+  // bool askForDbIdList(int reqDeviceCnt, std::list<int> &ids);
+
+  // bool askForDbDeviceList(int reqDeviceCnt, std::list<S_Device> &devices);
 
   bool updateDevicesToDB(std::list<S_Device> &rs);
 

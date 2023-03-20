@@ -75,7 +75,7 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'vue2', 'alert_dialog', 
                             dialogEL.show();
                             $("#restoreErrorMsg").text(i18n.error + '：' + json.error_msg);
                         }else{
-                            parent.vm && parent.vm.restoreFinish('success', i18n.restoreSuccess);
+                            parent.vm && parent.vm.restoreFinish('success', json.error_msg);
                             removeAlertDialog();
                         }
                     },

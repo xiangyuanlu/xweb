@@ -170,10 +170,12 @@ require([
     },
     methods: {
       formMountedFun: function formMountedFun(formRef, data) {
+        // 过滤出设备编码，避免被覆盖
+        const {device_id, ...obj} = data.formData;
         this.deviceInfo.list.forEach((item) => {
           Object.assign(
             item.formData,
-            JSON.parse(JSON.stringify(data.formData))
+            JSON.parse(JSON.stringify(obj))
           );
         });
         document
@@ -239,7 +241,7 @@ require([
         }, 200);
       },
       // 获取对应的驱动模板信息
-      getDeviceInfo: function getDeviceInfo() {
+      getDeviceInfo: function getDeviceInfo(ids) {
         var _this6 = this;
 
         parent.loading.init();
@@ -267,6 +269,7 @@ require([
                   _this6.deviceInfo.list.push({
                     formData: JSON.parse(JSON.stringify(defaultObj)),
                   });
+                  _this6.deviceInfo.list[i].formData['device_id'] = ids[i];
                 }
               }
             } else {
@@ -279,8 +282,28 @@ require([
             parent.loading.stopLoading();
           });
       },
+      // 获取默认设备编码
+      getResourceId: function getResourceId() {
+        var _this = this;
+        return new Promise(function(resolve, reject) {
+          ajaxService.get(GET_DEVICE_URL + _this.numberInfo.select).then(function(json) {
+              if (json.error_code === "00") {
+                  if(json && json.data) {
+                      resolve(json.data.device_ids);
+                  }
+              } else {
+                  simpleDialog.error(json.error_msg);
+                  reject(false)
+              }
+          })['catch'](function (err) {
+              simpleDialog.error(i18n.getDataFailed);
+              reject(false);
+          });
+        })
+      },
       // 上一步/下一步的点击事件
       changeStepsEvent: function changeStepsEvent() {
+        var _this = this;
         if (this.steps.current == 1) {
           this.showSelectInfo = false;
           if (!this.chooseInfo || this.chooseInfo.device_type.length == 0) {
@@ -292,7 +315,9 @@ require([
           //   for (var i = 0; i < this.numberInfo.select; i++) {
           //     this.deviceInfo.list.push(DeviceItem());
           //   }
-          this.getDeviceInfo();
+          this.getResourceId().then(function(ids) {
+            _this.getDeviceInfo(ids);
+          })
         } else {
           this.steps.current--;
           this.showSelectInfo = true;
@@ -343,6 +368,7 @@ require([
               protocolObj[key] = item.formData[key];
             });
           }
+          item.formData.device_id = item.formData.device_id.trim();
           item.formData.protocol = _this8.getStringFromObj(protocolObj);
           item.formData.limit_interval = parseInt(item.formData.limit_interval);
           item.formData.transfer = _this8.getStringFromObj(
@@ -426,7 +452,7 @@ require([
               _this9.deviceInfo.list[_this9.deviceInfo.current].formData;
             const protocolPropsObj = _this9.schemaArrs.find(function (item) {
               return item.schema.title === "协议参数";
-            }).schema.properties;
+            })?.schema?.properties || {};
             const protocolObj = {
               protocol: _updateCurrentDeviceInfo2.protocol,
             };

@@ -68,6 +68,7 @@ bool CmdbManager::initDB() {
     tmp << "CREATE TABLE IF NOT EXISTS devices ("
            "id INTEGER PRIMARY KEY AUTOINCREMENT ,"
            "resource_id varchar(32) NOT NULL DEFAULT '',"
+           "device_id varchar(32) NOT NULL DEFAULT '',"
            "name varchar(128) NOT NULL DEFAULT '',"
            "device_type varchar(48) NOT NULL DEFAULT '',"
            "is_collect smallint(2) NOT NULL DEFAULT 0,"
@@ -78,6 +79,16 @@ bool CmdbManager::initDB() {
            "deleted smallint(6) NOT NULL DEFAULT 1"
            ")",
         now;
+    //升级数据库 检查是否有device_id字段，没有就插入字段
+    std::string tableName;
+    tmp << "SELECT name FROM sqlite_master where name = 'devices' and sql like "
+           "'%device_id%'",
+        into(tableName), now;
+    if (tableName.empty()) {
+      tmp << "AlTER TABLE devices ADD COLUMN device_id varchar(32) NOT NULL "
+             "DEFAULT ''; UPDATE devices set device_id = resource_id;",
+          now;
+    }
     tmp << "CREATE INDEX IF NOT EXISTS device_index ON devices(resource_id)",
         now;
 

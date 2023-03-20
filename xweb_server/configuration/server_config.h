@@ -48,6 +48,8 @@ void passThroughHandler(const handy::HttpConnPtr &con);
 
 /*------------------------------------device
  * configuration------------------------------------*/
+void defaultDeviceIDHandler(
+    const handy::HttpConnPtr &con);  //获取即将新增设备的默认设备编码
 void newDeviceHandler(const handy::HttpConnPtr &con);
 void deleteDeviceHandler(const handy::HttpConnPtr &con);
 void updateDeviceHandler(const handy::HttpConnPtr &con);
@@ -77,6 +79,9 @@ void getSpotStatusValuesHandler(
 void spotCtrlHandler(const handy::HttpConnPtr &con);
 void deviceConnectionTestHandler(const handy::HttpConnPtr &con);
 void getLocalResourcesHandler(const handy::HttpConnPtr &con);
+//获取cmdb中所有设备和测点信息
+//本质上和上面这个接口作用相同,结果是未展开的,效率更高
+void getCMDBResourcesHandler(const handy::HttpConnPtr &con);
 void xnorthRefreshHandler(const handy::HttpConnPtr &con);
 void deviceCountHandler(const handy::HttpConnPtr &con);
 void spotCountHandler(const handy::HttpConnPtr &con);
@@ -116,4 +121,7 @@ void comlistGetHandler(const handy::HttpConnPtr &con);
 /*------------------------------------north
  * configuration------------------------------------*/
 void northConfigHandler(const handy::HttpConnPtr &con);
+void northConfigImportHandler(const handy::HttpConnPtr &con);
+void northConfigDeleteHandler(const handy::HttpConnPtr &con);
+
 #endif

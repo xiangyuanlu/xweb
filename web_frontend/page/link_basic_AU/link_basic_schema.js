@@ -101,6 +101,9 @@ require([
         if (data.formData.hasOwnProperty('name')) {
           data.formData.name = vm.currentInfo.name;
         }
+        if (data.formData.hasOwnProperty('name')) {
+          data.formData.device_id = vm.currentInfo.device_id;
+        }
         if (data.formData.transfer_items) {
           for (let key in vm.transferObj) {
             if (data.formData.transfer_items.hasOwnProperty(key)) {
@@ -285,6 +288,7 @@ require([
         }
         _this8.currentInfo.protocol = _this8.getStringFromObj(_this8.protocolObj);
         _this8.currentInfo.name = obj.name;
+        _this8.currentInfo.device_id = obj.device_id.trim();
         _this8.currentInfo.limit_interval = parseInt(obj.limit_interval);
         _this8.currentInfo.transfer = _this8.getStringFromObj(
           obj.transfer_items
@@ -293,7 +297,6 @@ require([
           obj.rule_items
         );
         var devices = [_this8.currentInfo];
-
         var param = {
           devices: devices,
         };

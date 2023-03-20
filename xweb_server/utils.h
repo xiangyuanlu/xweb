@@ -138,9 +138,12 @@ class XwebLabel {
   constexpr static const char *AGENT = "agent";
   constexpr static const char *AGENTS = "agents";
   constexpr static const char *DESCRIPTION = "description";
+  constexpr static const char *DEVICE_ID = "device_id";  //设备编码
+  constexpr static const char *DEVICE_IDS = "device_ids";
   constexpr static const char *DEVICE_INFO = "device_info";
   constexpr static const char *VENDOR_INFO = "vendor_info";
   constexpr static const char *DEVICE_TYPE = "device_type";
+  constexpr static const char *DEVICE_COUNT = "device_count";
   constexpr static const char *DEVICES = "devices";
   constexpr static const char *DRIVERS = "drivers";
   constexpr static const char *FILE_NAME = "file_name";
@@ -203,6 +206,13 @@ string getXwebVersion();
 string getXconfigVersion();
 string getXboardVersion();
 string getXnorthVersion();
+
+//使用killall或kill指令重启xboard.v2
+bool RestartXboard();
+
+//只检查targetVersion是否比当前AU02版本低22-12-19
+bool SupportVersion(const string &targetVersion);
+
 void getUpgradeLogInfo(S_UpgradeLog &upgradeLog);
 
 string getLocalIp();

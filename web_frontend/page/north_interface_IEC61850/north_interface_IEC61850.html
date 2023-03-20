@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="../../css/common/normalize.css" />
+    <link rel="stylesheet" href="../../css/common/common.css" />
+    <link href="north_interface_IEC61850.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="../../js/component/checkbox/checkbox.css" />
+    <link
+      rel="stylesheet"
+      href="../../css/component/font-awesome/css/font-awesome.min.css"
+    />
+    <script src="../../path.config.js"></script>
+    <title>north_interface_SNMP</title>
+  </head>
+  <body>
+    <div class="SNMP-Main" transition="SNMP-Main">
+      <div class="SNMP-Main_title">
+        <span class="tab-title tab-title-active"
+          ><button
+            :class="[disabledButtonStyle ? 'disabledSign':'']"
+            @click="confirmSave()"
+          >
+            {{ i18n.save }}
+          </button></span
+        >
+      </div>
+      <form @submit.prevent id="interfaceForm" v-show="showInformation">
+        <p>
+          <label class="interface-param-name">{{ i18n.systemName }}:</label
+          ><label class="interface-param">
+            <input
+              @keydown="changeInterface()"
+              type="text"
+              id="SystemName"
+              class="validate[required,custom[systemName],maxSize[32],minSize[1]]"
+              v-model="interfaceInfo.name"
+              :placeholder="i18n.systemNamePrompt"
+            />
+          </label>
+        </p>
+        <p>
+          <label class="interface-param-name">{{i18n.port}}:</label
+          ><label class="interface-param">
+            <input
+              @keydown="changeInterface()"
+              @input="inputPort"
+              type="text"
+              class="validate[required,custom[port]]"
+              v-model="interfaceInfo.port"
+              placeholder="(1~65535)"
+            />
+          </label>
+        </p>
+        <p>
+          <label class="interface-param-name"
+            >{{i18n.modelFileUpload}}:</label
+          ><span class="interface-param">
+            <button @click="uploadOID">
+              <input
+                type="file"
+                name="uploadOID"
+                hidden
+                accept=".xls,.xlsx"
+                v-el:upload_oid
+                @change="fileChange"
+              />
+              <img
+                src="../../images/shortcut/upload.svg"
+                width="20"
+                height="20"
+              />
+              <span>{{i18n.preview}}</span>
+            </button>
+          </span>
+        </p>
+        <p>
+          <label class="interface-param-name"
+            >{{i18n.pointTableFileUpload}}:</label
+          ><span class="interface-param">
+            <button @click="uploadOID">
+              <input
+                type="file"
+                name="uploadOID"
+                hidden
+                accept=".xls,.xlsx"
+                v-el:upload_oid
+                @change="fileChange"
+              />
+              <img
+                src="../../images/shortcut/upload.svg"
+                width="20"
+                height="20"
+              />
+              <span>{{i18n.preview}}</span>
+            </button>
+          </span>
+        </p>
+      </form>
+      <!-- <button class="save" :disabled="disabledButtonStyle" @click="confirmSave()" :class="[disabledButtonStyle ? 'disabledSign':'']" v-show="showInformation">{{ i18n.confirm }}</button>
+    <button class="save" :disabled="customDisabledButton" @click="confirmSave()" :class="[customDisabledButton ? 'disabledSign':'']" v-show="!showInformation">{{ i18n.confirm }}</button> -->
+    </div>
+    <script src="../../js/plugin/require/require.js"></script>
+    <script src="north_interface_IEC61850.js"></script>
+  </body>
+</html>
