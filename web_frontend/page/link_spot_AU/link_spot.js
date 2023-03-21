@@ -86,6 +86,24 @@ require([
                                 case 1:
                                     _text = i18n.zc;
                                     break;
+                                case 2:
+                                    _text = i18n.ggbj;
+                                    break;
+                                case 3:
+                                    _text = i18n.bzcz;
+                                    break;
+                                case 4:
+                                    _text = i18n.gdbj;
+                                    break;
+                                case 5:
+                                    _text = i18n.cwsj;
+                                    break;
+                                case 6:
+                                    _text = i18n.qr;
+                                    break;
+                                case 7:
+                                    _text = i18n.sj;
+                                    break;
                                 case 30:
                                     _text = i18n.tzcj;
                                     break;

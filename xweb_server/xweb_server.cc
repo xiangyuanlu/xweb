@@ -402,6 +402,24 @@ int XWebServer::ServerBind(int port) {
                          globalCfg.at("addr_xboard"));
 
   streamRedirectToXboard("/api/v3/device/private", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/eventInfo",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/UpdateRuleFile",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/GetRuleFile",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/alarmType",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/alarmLevel",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/eventExport",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/alarmRule",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/ruleSchema",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/event/setSchema",
+                         globalCfg.at("addr_xboard"));
 
   //检活
   streamRedirectToXboard("/api/v3/xboard/keep_alive",
@@ -606,7 +624,8 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
       req.uri.find("driver") != string::npos ||
       req.uri.find("/device/private") != string::npos ||
       req.uri.find("strategy") != string::npos ||
-      req.uri.find("xtsdb") != string::npos) {
+      req.uri.find("xtsdb") != string::npos ||
+      req.uri.find("event") != string::npos) {
     if (vSize >= 2) {
       uri = "/" + vctUri[vctUri.size() - 2] + "/" + vctUri[vctUri.size() - 1];
     }
@@ -755,7 +774,6 @@ void XWebServer::onDefault() {
           resp.headers["Content-Type"] = "application/json";
           resp.setStatus(200, "OK");
           redirectRequestToXboard(host, port, req, resp);
-
           if (req.method == "POST" && String::Contain(req.uri, "/task")) {
             string paramStr = req.getBody().toString();
             CJsonObject paramObj(paramStr);
@@ -897,7 +915,10 @@ void XWebServer::onDefault() {
         if (!File::Exist(fpath)) {
           continue;
         }
-
+        auto vec = String::Split(fpath, ".");
+        if (!vec.empty() && vec.back() == "js") {
+          resp.headers["Content-Type"] = "application/javascript";
+        }
         resp.headers["Cache-Control"] = "max-age=604800";
         // 在执行resp.clear()之后，此处可直接使用con.sendFile
         con.sendFile(fpath);
