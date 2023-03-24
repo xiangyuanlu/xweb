@@ -44,6 +44,8 @@ public:
     static string IntToHexString(unsigned int d);
     static float ToFloat(string &data);
 
+    static int BigDataCompare(const string& leftStr, const string& rightStr, const string& delimiter = " ");
+
     /*---------------------------------大小写转化------------------------------------------*/
     //将str转化为小写
     static string ToLower(const string &str);

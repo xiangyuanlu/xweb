@@ -75,6 +75,10 @@
                         <input type="text" v-model="currentInfo.name" class="p-base-input validate[required,maxSize[128],custom[normal]]" maxlength="128">
                     </div>
                     <div class="p-base-item">
+                        <span class="p-base-title"><i class="not-null">* </i>{{i18n.deviceId}}<span class="colon">:</span></span>
+                        <input type="text" v-model="currentInfo.device_id" class="p-base-input validate[required,maxSize[64],custom[tszf]]">
+                    </div>
+                    <div class="p-base-item">
                         <span class="p-base-title"><i class="not-null">* </i>{{i18n.cjjg}}<span class="colon">:</span></span>
                         <input type="number" v-model="currentInfo.limit_interval"  class="p-base-input validate[required, custom[onlyNumber]]">
                     </div>

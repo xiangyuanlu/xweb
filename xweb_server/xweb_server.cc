@@ -215,7 +215,6 @@ int XWebServer::ServerBind(int port) {
 
   // 转发北向接口
   streamRedirect("/api/v2/configs/xbroker/", globalCfg.at("addr_xnorth"));
-
   //////////////////////////////
   // 直接使用json文件模拟接口
   server.onPost("/api/v2/cmdb/resources/items", authDecorate(itemsHandler));
@@ -296,6 +295,8 @@ int XWebServer::ServerBind(int port) {
 
   /////////////////////////////////////////////////////////////////////////
   // 设备操作
+  server.onGet("/api/v3/project/device/device_id",
+               authDecorate(defaultDeviceIDHandler));  //默认设备编码列表
   server.onPost("/api/v3/project/device/new",
                 authDecorate(newDeviceHandler));  //新增设备列表
   server.onDelete("/api/v3/project/device/delete",
@@ -350,6 +351,7 @@ int XWebServer::ServerBind(int port) {
   // cmdb
   server.onPost("/xcmdb.Cmdb/ListGetLocalResources",
                 decorate(getLocalResourcesHandler));
+  server.onGet("/xcmdb.Cmdb/resources/all", decorate(getCMDBResourcesHandler));
   server.onPost("/xagent.XAgent/Control",
                 decorate(spotCtrlHandler));  //控制设备测点状态，北向特别定制
   server.onPost("/api/v3/project/xnorth/refresh",
@@ -370,14 +372,12 @@ int XWebServer::ServerBind(int port) {
   server.onPost("/api/v3/protocol/import", authDecorate(protocolImportHandler));
   server.onDelete("/api/v3/protocol/delete",
                   authDecorate(protocolDeleteHandler));
-
   //北向配置和插件管理
   server.onGet("/api/v2/plugin/north/config", decorate(northConfigHandler));
-  // server.onGet("/api/v2/plugin/north/import",
-  //              decorate(northConfigImportHandler));
-  // server.onGet("/api/v2/plugin/north/delete",
-  //              decorate(northConfigDeleteHandler));
-
+  server.onPost("/api/v2/plugin/north/import",
+                decorate(northConfigImportHandler));
+  server.onDelete("/api/v2/plugin/north/delete",
+                  decorate(northConfigDeleteHandler));
   //采集组件管理
   server.onGet("/api/v3/plugin/list", authDecorate(pluginListHandler));
   server.onPost("/api/v3/plugin/import", authDecorate(pluginImportHandler));
@@ -402,6 +402,16 @@ int XWebServer::ServerBind(int port) {
                          globalCfg.at("addr_xboard"));
 
   streamRedirectToXboard("/api/v3/device/private", globalCfg.at("addr_xboard"));
+
+  //检活
+  streamRedirectToXboard("/api/v3/xboard/keep_alive",
+                         globalCfg.at("addr_xboard"));
+
+  //*******xboard文件服务
+  streamRedirectToXboard("/api/v3/xboard/export", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/xboard/export:progress",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/xboard/import", globalCfg.at("addr_xboard"));
 
   onDefault();
   return ret;
@@ -459,17 +469,19 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
 
     if (body.size() > 0) {
       if (jsonPost.contains("payload")) {
-        string ptc = "mqtt";
         string srcPayload = jsonPost["payload"];
         nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
-        jsonPayload["protocol"] = ptc;
+        //标准北向默认mqtt，其他协议显示指定
+        if (!jsonPayload.contains("protocol")) {
+          jsonPayload["protocol"] = "mqtt";
+        }
         jsonPost["payload"] = jsonPayload;
 
       } else {
         Errorf("string:%s", body.c_str());
       }
-      jsonPost.erase("error_code");
-      jsonPost.erase("error_msg");
+      // jsonPost.erase("error_code");
+      // jsonPost.erase("error_msg");
     }
     uri = "/api/v2/configs/xbroker/xnorth/update";
     HTTPRequest request("POST", uri);
@@ -490,8 +502,8 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
 
     return;
   } else if (String::Contain(uri, "list")) {
-    //获取北向列表
-    HTTPRequest request(req.method, uri);
+    //获取北向列表，使用协议名作为参数查询，默认mqtt
+    HTTPRequest request(req.method, req.query_uri);
     request.setContentLength(req.getBody().toString().length());
     s.sendRequest(request) << req.getBody().toString();
 
@@ -511,8 +523,14 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
     resp.body = jsonResp.dump();
     return;
 
+  } else if (String::Contain(uri, "progress")) {
+    //需要保留查询参数的,由上加入
+    HTTPRequest request(req.method, req.query_uri);
+    request.setContentLength(req.getBody().toString().length());
+    s.sendRequest(request) << req.getBody().toString();
+
   } else {
-    //添加北向
+    //添加北向，修改北向状态
     if (req.method == "POST") {
       /* code */
 
@@ -521,10 +539,12 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
 
       if (body.size() > 0) {
         if (jsonPost.contains("payload")) {
-          string ptc = "mqtt";
           string srcPayload = jsonPost["payload"];
           nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
-          jsonPayload["protocol"] = ptc;
+          //标准北向默认mqtt，其他协议显示指定
+          if (!jsonPayload.contains("protocol")) {
+            jsonPayload["protocol"] = "mqtt";
+          }
           jsonPost["payload"] = jsonPayload;
         } else {
           Errorf("string:%s", body.c_str());
@@ -545,21 +565,28 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
     std::istream &rs = s.receiveResponse(response);
     std::ostringstream ostr;
     StreamCopier::copyStream(rs, ostr);
-    nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
-
-    if (jsonResp.contains("payload")) {
-      string temp = jsonResp["payload"].dump();
-      jsonResp["payload"] = temp;
+    const auto &_status = response.getStatus();
+    if (_status != HTTPResponse::HTTPStatus::HTTP_OK)
+      resp.setStatus(_status, ostr.str());
+    else {
+      nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
+      if (jsonResp.contains("payload")) {
+        string temp = jsonResp["payload"].dump();
+        jsonResp["payload"] = temp;
+      }
+      resp.body = jsonResp.dump();
     }
-    resp.body = jsonResp.dump();
-
     return;
   }
   HTTPResponse response;
   std::istream &rs = s.receiveResponse(response);
   std::ostringstream ostr;
   StreamCopier::copyStream(rs, ostr);
-  resp.body = ostr.str();
+  const auto &_status = response.getStatus();
+  if (_status != HTTPResponse::HTTPStatus::HTTP_OK)
+    resp.setStatus(_status, ostr.str());
+  else
+    resp.body = ostr.str();
 }
 
 void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
@@ -568,6 +595,11 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
 
   std::vector<string> vctUri = String::Split(req.uri, "/");
   string uri = "/" + vctUri[vctUri.size() - 1];
+  // //下载文件
+  // if (uri == "/export") {
+  //   resp.headers["Content-Type"] = "application/octet-stream;charset=UTF-8";
+  //   resp.headers["Content-Disposition"] = "attachment";
+  // }
   //增加特殊接口处理，/task/command 接口不能只传/最后一个信息
   int vSize = vctUri.size();
   if (req.uri.find("/task/command") != string::npos ||
@@ -600,7 +632,11 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
   std::istream &rs = s.receiveResponse(response);
   std::ostringstream ostr;
   StreamCopier::copyStream(rs, ostr);
-  resp.body = ostr.str();
+  const auto &_status = response.getStatus();
+  if (_status != HTTPResponse::HTTPStatus::HTTP_OK)
+    resp.setStatus(_status, ostr.str());
+  else
+    resp.body = ostr.str();
 }
 
 void XWebServer::onDefault() {
@@ -610,7 +646,8 @@ void XWebServer::onDefault() {
     HttpResponse &resp = con.getResponse();
     resp.clear();
     auto auth = AuthManager::Instance();
-    auto err = auth->CheckAuth(getClientIp(con), req.headers["cookie"]);
+    //该校验没有使用到，谁需要用了再加上22-12-20
+    // auto err = auth->CheckAuth(getClientIp(con), req.headers["cookie"]);
     try {
       //处理重定向，不修改uri
       for (auto r : m_mapStreamRedirect) {
@@ -632,17 +669,73 @@ void XWebServer::onDefault() {
             respObj.Get("error_code", errorCode);
             string resultStr = errorCode.compare("00") == 0 ? "成功" : "失败";
             if (req.method == "POST") {
-              descStr = "新增北向";
-              typeStr = "新增";
+              if (String::Contain(req.uri, "status")) {
+                //修改北向状态
+                nlohmann::json jsonPost =
+                    nlohmann::json::parse(req.getBody().toString());
+                string srcPayload = jsonPost["payload"];
+                nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
+                bool enable = jsonPost["enable"];
+                string protocol = jsonPayload["protocol"];
+                if (String::Contain(protocol, "snmp")) {
+                  protocol = "SNMP";
+                }
+                if (enable) {
+                  descStr = "开启" + protocol + "北向";
+                  typeStr = "开启";
+                } else {
+                  descStr = "关闭" + protocol + "北向";
+                  typeStr = "关闭";
+                }
+              } else if (String::Contain(req.uri, "refresh")) {
+                //原来没有这个日志，标准北向的刷新会显示新增北向日志22-12-20
+                nlohmann::json reqBody =
+                    nlohmann::json::parse(req.getBody().toString());
+                //标准北向才会使用guid
+                string northGuid = reqBody["id"];
+                descStr = "刷新北向" + northGuid;
+                typeStr = "刷新";
+              } else {
+                //创建北向
+                nlohmann::json jsonPost =
+                    nlohmann::json::parse(req.getBody().toString());
+                string srcPayload = jsonPost["payload"];
+                nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
+                string protocol;
+                if (jsonPayload.contains("protocol")) {
+                  protocol = jsonPayload["protocol"];
+                  if (String::Contain(protocol, "snmp")) {
+                    protocol = "SNMP";
+                  }
+                } else {
+                  protocol = "标准";
+                }
+                descStr = "创建" + protocol + "北向";
+                typeStr = "新增";
+              }
+
             } else if (req.method == "PATCH") {
-              descStr = "修改北向";
+              nlohmann::json jsonPost =
+                  nlohmann::json::parse(req.getBody().toString());
+              string srcPayload = jsonPost["payload"];
+              nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
+              string protocol;
+              if (jsonPayload.contains("protocol")) {
+                protocol = jsonPayload["protocol"];
+                if (String::Contain(protocol, "snmp")) {
+                  protocol = "SNMP";
+                }
+              } else {
+                protocol = "标准";
+              }
+              descStr = "修改" + protocol + "北向";
               typeStr = "修改";
             } else if (req.method == "DELETE") {
               descStr = "删除北向";
               typeStr = "删除";
             }
             if (descStr.length() > 0) {
-              OpLog::Instance()->WriteOpLog("admin", "工程配置->北向配置",
+              OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接",
                                             typeStr, getClientIp(con), descStr,
                                             resultStr, "");
             }
@@ -658,7 +751,7 @@ void XWebServer::onDefault() {
           string host = "127.0.0.1";
           unsigned int port = 80;
           parseAddr(r.second, host, port);
-
+          //其他类型的请求，xboard自行更改header
           resp.headers["Content-Type"] = "application/json";
           resp.setStatus(200, "OK");
           redirectRequestToXboard(host, port, req, resp);

@@ -1,132 +1,165 @@
 #pragma once
 #include <string>
-#include <vector>
-const std::string northPageDefault = R"(
+//默认的北向插件配置，只有标准北向
+// ps:默认的文件在north_schema.json，由xweb维护
+const std::string northConfigDefault =
+    R"(
 {
-    "title": "northType",
-    "type": "object",
-    "properties": {
-        "mqttNorth": {
-            "type": "object",
-            "title": "\u6807\u51c6\u5317\u5411",
+    "norths": [{
+        "title": "标准北向",
+        "northName": "MqttNorth",
+        "protocolName": "mqtt",
+        "leftModel": "list",
+        "heatbeat": true,
+        "version": "1.0.0",
+        "detail": false,
+        "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: \"target\",\n validator(value, rootFormData) {\n if (!/^((25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))\\.){3}(25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))(?:[]|\\:([0-9]|[1-9]\\d{1,3}|[1-5]\\d{4}|6[0-5]{2}[0-3][0-5]))?$/.test(value)) {\n return \"请输入有效ip\";\n }\n },\n },\n {\n rule: \"name\",\n validator(value, rootFormData) {\n if (value.length > 32) {\n return \"字符长度不能超过32位\";\n } else if (/[~`!@$%\\^&*=+{}\\[\\]:;\"\"<>,\\?|\\/\\\\]+$/.test(value)) {\n return \"不能包含特殊字符\"\n }\n },\n },\n {\n rule: \"guid\",\n validator(value, rootFormData) {\n if (value.length > 64) {\n return \"字符长度不能超过64位\";\n }\n },\n }\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n \"[object RegExp]\" &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
+        "schema": {
             "properties": {
-                "params": {
-                    "type": "object",
-                    "title": "\u8fde\u63a5\u53c2\u6570",
+                "continueTimeObj": {
                     "properties": {
-                        "northAddr": {
-                            "type": "string",
-                            "title": "\u5317\u5411\u5730\u5740",
-                            "default": "Chuck"
+                        "breakPoint": {
+                            "default": false,
+                            "type": "boolean",
+                            "ui:options": {
+                                "label": "开启",
+                                "width": "15%"
+                            },
+                            "ui:widget": "el-checkbox"
                         },
-                        "systemName": {
-                            "type": "string",
-                            "title": "\u7cfb\u7edf\u540d\u79f0"
-                        },
-                        "systemID": {
-                            "type": "string",
-                            "title": "\u7cfb\u7edf\u6807\u8bc6"
-                        },
-                        "breakCache": {
-                            "type": "object",
-                            "title": "\u65ad\u70b9\u7eed\u4f20",
-                            "properties": {
-                                "startOption": {
-                                    "type": "boolean",
-                                    "title": "\u5f00\u542f",
-                                    "default": false
-                                },
-                                "cachePeriod": {
-                                    "type": "string",
-                                    "enum": [
-                                        "\u0031\u0032\u5c0f\u65f6",
-                                        "\u0031\u5929",
-                                        "\u0033\u5929",
-                                        "\u0035\u5929",
-                                        "\u0037\u5929"
-                                    ],
-                                    "default": "\u0033\u5929"
-                                }
-                            }
+                        "continueTime": {
+                            "default": 3,
+                            "enum": [
+                                0.5,
+                                1,
+                                3,
+                                5,
+                                7
+                            ],
+                            "enumNames": [
+                                "12小时",
+                                "1天",
+                                "3天",
+                                "5天",
+                                "7天"
+                            ],
+                            "title": "续传时间",
+                            "type": "number",
+                            "ui:options": {
+                                "width": "85%"
+                            },
+                            "ui:widget": "SelectWidget"
+                        }
+                    },
+                    "title": "断点续传：",
+                    "type": "object",
+                    "ui:order": [
+                        "breakPoint",
+                        "continueTime"
+                    ]
+                },
+                "guid": {
+                    "title": "系统标识",
+                    "type": "string",
+                    "default": "",
+                    "ui:options": {
+                        "placeholder": "请输入系统标识，不填则自动生成"
+                    }
+                },
+                "protocol": {
+                    "default": "mqtt",
+                    "ui:hidden": true,
+                    "type": "string"
+                },
+                "isStandard": {
+                    "default": true,
+                    "title": "标准协议",
+                    "type": "boolean",
+                    "ui:options": {
+                        "label": "开启"
+                    },
+                    "ui:widget": "el-checkbox"
+                },
+                "name": {
+                    "err:options": {
+                        "required": "不能为空"
+                    },
+                    "title": "系统名称",
+                    "type": "string",
+                    "default": "",
+                    "ui:options": {
+                        "placeholder": "请输入系统名称"
+                    }
+                },
+                "pushIntervalObj": {
+                    "properties": {
+                        "pushInterval": {
+                            "default": 15,
+                            "enum": [
+                                5,
+                                10,
+                                15,
+                                20
+                            ],
+                            "enumNames": [
+                                "5分钟",
+                                "10分钟",
+                                "15分钟",
+                                "20分钟"
+                            ],
+                            "title": "推送间隔",
+                            "type": "number",
+                            "ui:options": {
+                                "width": "85%"
+                            },
+                            "ui:widget": "SelectWidget"
                         },
                         "timingPush": {
-                            "type": "object",
-                            "title": "\u5b9a\u65f6\u63a8\u9001",
-                            "properties": {
-                                "startOption": {
-                                    "type": "boolean",
-                                    "title": "\u5f00\u542f",
-                                    "default": false
-                                },
-                                "pushInterval": {
-                                    "type": "string",
-                                    "enum": [
-                                        "\u0035\u5206\u949f",
-                                        "\u0031\u0030\u5206\u949f",
-                                        "\u0031\u0035\u5206\u949f",
-                                        "\u0032\u0030\u5206\u949f"
-                                    ],
-                                    "default": "\u0031\u0035\u5206\u949f"
-                                }
-                            }
-                        },
-                        "standardProtocol": {
+                            "default": false,
                             "type": "boolean",
-                            "title": "\u5f00\u542f",
-                            "default": true
+                            "ui:options": {
+                                "label": "开启",
+                                "width": "15%"
+                            },
+                            "ui:widget": "el-checkbox"
                         }
+                    },
+                    "title": "定时推送：",
+                    "type": "object",
+                    "ui:order": [
+                        "timingPush",
+                        "pushInterval"
+                    ]
+                },
+                "target": {
+                    "err:options": {
+                        "required": "不能为空"
+                    },
+                    "title": "北向地址",
+                    "type": "string",
+                    "default": "",
+                    "ui:options": {
+                        "placeholder": "请输入上层地址（IP：端口），如：192.168.1.10:9001"
                     }
                 }
-            }
-        },
-        "snmpNorth": {
+            },
+            "required": [
+                "target",
+                "name"
+            ],
             "type": "object",
-            "title": "String formats",
-            "properties": {
-                "startOption": {
-                    "type": "boolean",
-                    "title": "\u542f\u7528\u0053\u004e\u004d\u0050\u5317\u5411",
-                    "default": false
-                },
-                "systemName": {
-                    "type": "string",
-                    "title": "\u7cfb\u7edf\u540d\u79f0"
-                },
-                "snmpVersion": {
-                    "type": "string",
-                    "title": "SNMP\u7248\u672c",
-                    "enum": [
-                        "v1",
-                        "v2c"
-                    ],
-                    "default": "v2c"
-                },
-                "port": {
-                    "type": "string",
-                    "title": "\u0053\u004e\u004d\u0050\u7aef\u53e3"
-                },
-                "readCommunityKey": {
-                    "type": "string",
-                    "title": "\u8bfb\u56e2\u4f53\u5b57"
-                },
-                "writeCommunityKey": {
-                    "type": "string",
-                    "title": "\u5199\u56e2\u4f53\u5b57"
-                },
-                "oidRule": {
-                    "type": "string",
-                    "title": "OID\u89c4\u5219",
-                    "enum": [
-                        "\u9ed8\u8ba4OID",
-                        "\u81ea\u5b9a\u4e49OID"
-                    ],
-                    "default": "\u9ed8\u8ba4OID"
-                }
-            }
+            "ui:order": [
+                "target",
+                "name",
+                "protocol",
+                "guid",
+                "continueTimeObj",
+                "pushIntervalObj",
+                "isStandard"
+            ]
         }
-    }
+    }]
 }
-
 )";
 
 const std::string schemaDefault = R"(
@@ -137,7 +170,8 @@ const std::string schemaDefault = R"(
             "type": "object",
             "required": [
                 "limit_interval",
-                "name"
+                "name",
+                "device_id"
             ],
             "properties": {
                 "device_type": {
@@ -160,6 +194,16 @@ const std::string schemaDefault = R"(
                     "type": "string",
                     "title": "设备名称",
                     "default": "",
+                    "err:options": {
+                        "required": "不能为空"
+                    }
+                },
+                "device_id": {
+                    "pattern": "^[\u4e00-\u9fa5\\w\\s\\.,\\(\\)#\\$\\*-]+$",
+                    "type": "string",
+                    "title": "设备编码",
+                    "default": "",
+                    "err:pattern": "不能含有特殊字符",
                     "err:options": {
                         "required": "不能为空"
                     }
