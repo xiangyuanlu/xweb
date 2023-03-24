@@ -376,7 +376,7 @@ void getDeviceSpotListInfoHandler(const handy::HttpConnPtr &con) {
       rapidjson::Value resourceId;
       char buffer[128];
       int len = sprintf(buffer, "%s%s%s", resource_id.c_str(), "_",
-                        spot["map_ids"].GetString());
+                        spot["id"].GetString());
       resourceId.SetString(buffer, len, d.GetAllocator());
 
       spot.AddMember("resource_id", resourceId, d.GetAllocator());
@@ -624,6 +624,7 @@ void getLocalResourcesHandler(const handy::HttpConnPtr &con) {
   CJsonObject parser(content);
   string token;
   string type;
+
   bool isAsync = false;
   parser.Get("token", token);
   parser.Get("type", type);
