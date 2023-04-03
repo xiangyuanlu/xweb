@@ -659,3 +659,7 @@ bool CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName,
 
   return true;
 }
+
+std::string CmdbManager::GetXboardIP() {
+  return m_sXboardIp + ":" + to_string(m_iXboardPort);
+}

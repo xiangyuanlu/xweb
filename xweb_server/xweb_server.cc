@@ -523,7 +523,8 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
     resp.body = jsonResp.dump();
     return;
 
-  } else if (String::Contain(uri, "progress")) {
+  } else if (String::Contain(uri, "progress") ||
+             String::Contain(uri, "advanced")) {
     //需要保留查询参数的,由上加入
     HTTPRequest request(req.method, req.query_uri);
     request.setContentLength(req.getBody().toString().length());

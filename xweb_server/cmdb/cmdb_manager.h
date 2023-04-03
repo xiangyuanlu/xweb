@@ -223,6 +223,10 @@ class CmdbManager {
                         const string &dstConfigUiFileName,
                         const string &dealName);
 
+ public:
+  //获取IP+Port
+  std::string GetXboardIP();
+
  private:
   /*------------------------------------设备相关--------------------------------------------*/
   int uniqueCheckInDB(const std::vector<std::string> &values,
