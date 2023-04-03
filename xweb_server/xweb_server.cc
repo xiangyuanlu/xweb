@@ -523,10 +523,15 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
     resp.body = jsonResp.dump();
     return;
 
-  } else if (String::Contain(uri, "progress") ||
-             String::Contain(uri, "advanced")) {
+  } else if (String::Contain(uri, "progress")) {
     //需要保留查询参数的,由上加入
     HTTPRequest request(req.method, req.query_uri);
+    request.setContentLength(req.getBody().toString().length());
+    s.sendRequest(request) << req.getBody().toString();
+
+  } else if (String::Contain(uri, "advanced")) {
+    //只使用post方法，保留所有查询参数
+    HTTPRequest request("POST", req.query_uri);
     request.setContentLength(req.getBody().toString().length());
     s.sendRequest(request) << req.getBody().toString();
 
@@ -696,6 +701,8 @@ void XWebServer::onDefault() {
                 string northGuid = reqBody["id"];
                 descStr = "刷新北向" + northGuid;
                 typeStr = "刷新";
+              } else if (String::Contain(req.uri, "advanced")) {
+                // TODO：添加拓展接口日志
               } else {
                 //创建北向
                 nlohmann::json jsonPost =

@@ -36,7 +36,7 @@ void northConfigHandler(const handy::HttpConnPtr& con) {
           "http://" + CmdbManager::Instance()->GetXboardIP() +
           "/api/v2/configs/xbroker/xnorth/advanced?protocol=" + northName +
           "&action=dynamicDefault";
-      cinatra::response_data resp = cli->get(uri, 10);
+      cinatra::response_data resp = cli->post(uri, "", 10);
       //默认值来源
       CJsonObject defaultValues;
       if (resp.status == 200 && resp.resp_body.size() > 0 &&
