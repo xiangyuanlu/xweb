@@ -484,9 +484,11 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
 
   } else if (String::Contain(uri, "advanced")) {
     //只使用post方法，保留所有查询参数
-    HTTPRequest request("POST", req.query_uri);
-    request.setContentLength(req.getBody().toString().length());
-    s.sendRequest(request) << req.getBody().toString();
+    uri = "http://" + host + ":" + std::to_string(port) + req.query_uri;
+    res_data = cli_north->post(uri, req.getBody().toString());
+    // HTTPRequest request("POST", req.query_uri);
+    // request.setContentLength(req.getBody().toString().length());
+    // s.sendRequest(request) << req.getBody().toString();
 
   } else {
     //添加北向，修改北向状态
