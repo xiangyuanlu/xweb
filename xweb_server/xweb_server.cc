@@ -482,6 +482,12 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
 
     res_data = cli_north->get(uri);
 
+  } else if (String::Contain(uri, "advanced")) {
+    //只使用post方法，保留所有查询参数
+    HTTPRequest request("POST", req.query_uri);
+    request.setContentLength(req.getBody().toString().length());
+    s.sendRequest(request) << req.getBody().toString();
+
   } else {
     //添加北向，修改北向状态
     if (req.method == "POST") {
@@ -636,6 +642,8 @@ void XWebServer::onDefault() {
                 string northGuid = reqBody["id"];
                 descStr = "刷新北向" + northGuid;
                 typeStr = "刷新";
+              } else if (String::Contain(req.uri, "advanced")) {
+                // TODO：添加拓展接口日志
               } else {
                 //创建北向
                 nlohmann::json jsonPost = nlohmann::json::parse(req.getBody().toString());

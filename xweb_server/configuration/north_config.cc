@@ -1,5 +1,7 @@
+#include <cinatra.hpp>
 #include <fstream>
 
+#include "cmdb/cmdb_manager.h"
 #include "default_config.h"
 #include "oplog/oplog.h"
 #include "server_config.h"
@@ -17,6 +19,35 @@ void northConfigHandler(const handy::HttpConnPtr& con) {
     if (!respObj.Parse(northConfigDefault)) {
       Errorf("north config parse any exist json failed!");
       respObj.SetFail(-99, "找不到北向配置");
+    }
+  }
+  //如果有需要动态配置默认值的(dynamicDefault为true)，请求xboard填充默认值
+  // PS:该动态默认值请求不多，一台AU02最多一个需要动态默认参数的北向
+  auto& northArray = respObj["norths"];
+  for (int i = 0, n = northArray.GetArraySize(); i < n; ++i) {
+    bool dynamicDefault = false;
+    auto& tempNorth = northArray[i];
+    if (tempNorth.Get("dynamicDefault", dynamicDefault) && dynamicDefault) {
+      //直接使用northName作为protocol参数，要求xboard同时兼容protocol
+      string northName;
+      if (!tempNorth.Get("northName", northName)) continue;
+      auto cli = cinatra::client_factory::instance().new_client();
+      string uri =
+          "http://" + CmdbManager::Instance()->GetXboardIP() +
+          "/api/v2/configs/xbroker/xnorth/advanced?protocol=" + northName +
+          "&action=dynamicDefault";
+      cinatra::response_data resp = cli->post(uri, "", 10);
+      //默认值来源
+      CJsonObject defaultValues;
+      if (resp.status == 200 && resp.resp_body.size() > 0 &&
+          defaultValues.Parse(resp.resp_body.data())) {
+        //需要填充默认值的properties
+        auto& northProperties = tempNorth["schema"]["properties"];
+        for (const string& vKey : defaultValues.GetKeyList()) {
+          //充分信任 默认值中的键值对一定存在于schema中
+          northProperties[vKey].Set("default", defaultValues[vKey]);
+        }
+      }
     }
   }
   con.getResponse().body = Slice(respObj.ToString());
