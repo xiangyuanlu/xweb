@@ -41,13 +41,9 @@ include_directories("${THIRDPARTY_PATH}/include/tinyxml2")
 include_directories("${THIRDPARTY_PATH}/include/protobuf")
 include_directories("${BOARD_PATH}/lib/eeprom")
 include_directories("${BOARD_PATH}/lib")
-include_directories("${BOARD_PATH}/lib/drivers")
-include_directories("${BOARD_PATH}/lib/drivers/binary")
 include_directories("${MODULE_PATH}")
  include_directories("${BOARD_PATH}")
 include_directories("${MODULE_PATH}/xweb_server")
-
-
 include_directories("${MODULE_PATH}/pkg/util/xshm")
 include_directories("${MODULE_PATH}/pkg/util/checkfunc")
 
@@ -120,8 +116,7 @@ target_link_libraries(${TARGET_NAME}
 uuid
 ssl
 crypto
-glog
-PocoNet 
+glog 
 PocoDataSQLite
 PocoData  
 PocoFoundation

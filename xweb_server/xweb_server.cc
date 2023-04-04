@@ -6,10 +6,11 @@
 #include <sstream>
 #include <unordered_map>
 
-#include "Poco/Net/HTTPClientSession.h"
-#include "Poco/Net/HTTPRequest.h"
-#include "Poco/Net/HTTPResponse.h"
+// #include "Poco/Net/HTTPClientSession.h"
+// #include "Poco/Net/HTTPRequest.h"
+// #include "Poco/Net/HTTPResponse.h"
 #include "auth/auth_manager.h"
+#include "cinatra.hpp"
 #include "cmdb/cmdb_manager.h"
 #include "common/json_config.h"
 #include "common/string.h"
@@ -19,9 +20,9 @@ using namespace std;
 using namespace Poco;
 using namespace std::placeholders;
 using namespace handy;
-using Poco::Net::HTTPClientSession;
-using Poco::Net::HTTPRequest;
-using Poco::Net::HTTPResponse;
+// using Poco::Net::HTTPClientSession;
+// using Poco::Net::HTTPRequest;
+// using Poco::Net::HTTPResponse;
 
 HttpCallBack decorate(const HttpCallBack &cb) {
   return [=](const HttpConnPtr &con) {
@@ -165,8 +166,7 @@ XWebServer::~XWebServer() {}
 void XWebServer::serverFile(const string &prefix, const string &root) {
   // 用于代理文件
   if (prefix[0] != '/' || prefix[prefix.length() - 1] != '/') {
-    Errorf("error route: '%s', should start with '/' and end with '/'",
-           prefix.c_str());
+    Errorf("error route: '%s', should start with '/' and end with '/'", prefix.c_str());
   }
   m_mapRouter[prefix] = root;
 }
@@ -221,29 +221,17 @@ int XWebServer::ServerBind(int port) {
 
   server.onGet("/api/v2/system/info/version", decorate(versionHandler));
 
-  server.onGet(
-      "/api/v2/system/page_info",
-      jsonFileHandler(globalCfg["dir_config_root"] + "/sys/page_info"));
-  server.onGet(
-      "/api/v2/auth/employee",
-      jsonFileHandler(globalCfg["dir_config_root"] + "/auth/employee.json"));
-  server.onGet(
-      "/api/v3/system/version/process",
-      jsonFileHandler(globalCfg["dir_config_root"] + "/sys/process.json"));
-  server.onGet(
-      "/api/v2/system/check_module",
-      jsonFileHandler(globalCfg["dir_config_root"] + "/sys/check_module.json"));
-  server.onGet(
-      "/api/v2/project/setting",
-      jsonFileHandler(globalCfg["dir_config_root"] +
-                      "/project/setting/enable_device_authentication.json"));
+  server.onGet("/api/v2/system/page_info", jsonFileHandler(globalCfg["dir_config_root"] + "/sys/page_info"));
+  server.onGet("/api/v2/auth/employee", jsonFileHandler(globalCfg["dir_config_root"] + "/auth/employee.json"));
+  server.onGet("/api/v3/system/version/process", jsonFileHandler(globalCfg["dir_config_root"] + "/sys/process.json"));
+  server.onGet("/api/v2/system/check_module", jsonFileHandler(globalCfg["dir_config_root"] + "/sys/check_module.json"));
+  server.onGet("/api/v2/project/setting",
+               jsonFileHandler(globalCfg["dir_config_root"] + "/project/setting/enable_device_authentication.json"));
   // server.onGet("/api/v2/system/system_information",
   // jsonFileHandler(globalCfg["dir_config_root"]+"/sys/system_information.json"));
-  server.onGet("/api/v2/system/system_information",
-               decorate(systemInformationHandler));
+  server.onGet("/api/v2/system/system_information", decorate(systemInformationHandler));
 
-  server.onGet("/device_template/config_ui.json",
-               jsonFileHandler(globalCfg["file_config_ui"]));
+  server.onGet("/device_template/config_ui.json", jsonFileHandler(globalCfg["file_config_ui"]));
 
   /////////////////////////////
   server.onGet("/api/v2/system/authorization", decorate(snHandler));
@@ -251,32 +239,25 @@ int XWebServer::ServerBind(int port) {
 
   server.onPost("/api/v2/auth/sso/login", decorate(loginHandler));
   server.onPost("/api/v2/auth/sso/logout", authDecorate(logoutHandler));
-  server.onPost("/api/v2/auth/employee/change_password",
-                authDecorate(changePasswordHandler));
+  server.onPost("/api/v2/auth/employee/change_password", authDecorate(changePasswordHandler));
 
   server.onPost("/api/v2/sys/whitelist", authDecorate(whiteListHandler));
   server.onGet("/api/v2/sys/version/info", authDecorate(sysVersionInfoHandler));
-  server.onPost("/api/v3/system/sysfile_upload",
-                authDecorate(recvUpgradeFileHandler));
+  server.onPost("/api/v3/system/sysfile_upload", authDecorate(recvUpgradeFileHandler));
   server.onGet("/api/v3/system/upgrade", authDecorate(upgradeHandler));
 
-  server.onGet("/api/v3/system/backup/export",
-               authEmptyDecorate(backupExportHandler));
-  server.onPost("/api/v3/system/backup/import",
-                authDecorate(backupImportHandler));
+  server.onGet("/api/v3/system/backup/export", authEmptyDecorate(backupExportHandler));
+  server.onPost("/api/v3/system/backup/import", authDecorate(backupImportHandler));
 
   server.onPost("/api/v2/system/reboot_system", authDecorate(sysRebootHandler));
 
   server.onGet("/api/v2/system/time_info", authDecorate(getSysTimeHandler));
   server.onPost("/api/v2/system/time_info", authDecorate(setSysTimeHandler));
 
-  server.onPost("/api/v2/system/time_sync",
-                authDecorate(systemTimeSyncHandler));
+  server.onPost("/api/v2/system/time_sync", authDecorate(systemTimeSyncHandler));
 
-  server.onGet("/api/v2/system/network_addr",
-               authDecorate(getNetworkInfoHandler));
-  server.onPost("/api/v2/system/network_addr",
-                authDecorate(setNetworkInfoHandler));
+  server.onGet("/api/v2/system/network_addr", authDecorate(getNetworkInfoHandler));
+  server.onPost("/api/v2/system/network_addr", authDecorate(setNetworkInfoHandler));
 
   server.onGet("/api/v2/system/mode", authDecorate(getHardwareConfigHandler));
   server.onPut("/api/v2/system/mode", authDecorate(setHardwareConfigHandler));
@@ -286,10 +267,8 @@ int XWebServer::ServerBind(int port) {
   // jsonFileHandler(globalCfg["dir_xtemplate"] + "/" + "config_sys_com.json"));
   server.onPost("/api/v2/tools/com/msg", authDecorate(comMsgHandler));
 
-  server.onGet("/api/v2/system/penetrate/serial",
-               authDecorate(passThroughGetHandler));
-  server.onPost("/api/v2/system/penetrate/serial",
-                authDecorate(passThroughPostHandler));
+  server.onGet("/api/v2/system/penetrate/serial", authDecorate(passThroughGetHandler));
+  server.onPost("/api/v2/system/penetrate/serial", authDecorate(passThroughPostHandler));
 
   server.onPost("/api/v2/system/op_record", authDecorate(getOperateRecord));
 
@@ -314,13 +293,11 @@ int XWebServer::ServerBind(int port) {
 
   server.onGet("/api/v3/project/device/children",
                authDecorate(getDeviceSpotListInfoHandler));  //获取设备测点信息
-  server.onGet(
-      "/api/v3/project/device/children/status",
-      authDecorate(getDeviceSpotListStatusHandler));  //获取设备测点状态
+  server.onGet("/api/v3/project/device/children/status",
+               authDecorate(getDeviceSpotListStatusHandler));  //获取设备测点状态
 
-  server.onPost(
-      "/api/v3/project/device/spots/value",
-      authDecorate(getSpotStatusValuesHandler));  //获取指定测点状态 guanty
+  server.onPost("/api/v3/project/device/spots/value",
+                authDecorate(getSpotStatusValuesHandler));  //获取指定测点状态 guanty
   // server.onPost("/api/v3/project/device/spots/status",
   // authDecorate(getDeviceSpotStatusHandler));//获取设备测点状态
   server.onPost("/api/v3/project/device/spot/control",
@@ -335,22 +312,17 @@ int XWebServer::ServerBind(int port) {
   server.onGet("/api/v3/xboard/device/info",
                decorate(getDeviceInfoFromXboardHandler));  //获取设备信息
 
-  streamRedirectToXboard("/api/v3/project/device/debug",
-                         globalCfg.at("addr_xboard"));
-  streamRedirectToXboard("/api/v3/project/device/status",
-                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/project/device/debug", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/project/device/status", globalCfg.at("addr_xboard"));
 
-  streamRedirectToXboard("/api/v3/project/device/task",
-                         globalCfg.at("addr_xboard"));
-  streamRedirectToXboard("/api/v3/project/device/task/command",
-                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/project/device/task", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/project/device/task/command", globalCfg.at("addr_xboard"));
 
   server.onGet("/api/v3/project/device/test",
                authDecorate(deviceConnectionTestHandler));  //获取设备信息
 
   // cmdb
-  server.onPost("/xcmdb.Cmdb/ListGetLocalResources",
-                decorate(getLocalResourcesHandler));
+  server.onPost("/xcmdb.Cmdb/ListGetLocalResources", decorate(getLocalResourcesHandler));
   server.onGet("/xcmdb.Cmdb/resources/all", decorate(getCMDBResourcesHandler));
   server.onPost("/xagent.XAgent/Control",
                 decorate(spotCtrlHandler));  //控制设备测点状态，北向特别定制
@@ -370,14 +342,11 @@ int XWebServer::ServerBind(int port) {
   //协议描述文件管理 add by guanty
   server.onGet("/api/v3/protocol/list", authDecorate(protocolListHandler));
   server.onPost("/api/v3/protocol/import", authDecorate(protocolImportHandler));
-  server.onDelete("/api/v3/protocol/delete",
-                  authDecorate(protocolDeleteHandler));
+  server.onDelete("/api/v3/protocol/delete", authDecorate(protocolDeleteHandler));
   //北向配置和插件管理
   server.onGet("/api/v2/plugin/north/config", decorate(northConfigHandler));
-  server.onPost("/api/v2/plugin/north/import",
-                decorate(northConfigImportHandler));
-  server.onDelete("/api/v2/plugin/north/delete",
-                  decorate(northConfigDeleteHandler));
+  server.onPost("/api/v2/plugin/north/import", decorate(northConfigImportHandler));
+  server.onDelete("/api/v2/plugin/north/delete", decorate(northConfigDeleteHandler));
   //采集组件管理
   server.onGet("/api/v3/plugin/list", authDecorate(pluginListHandler));
   server.onPost("/api/v3/plugin/import", authDecorate(pluginImportHandler));
@@ -387,72 +356,66 @@ int XWebServer::ServerBind(int port) {
   streamRedirectToXboard("/api/v2/strategy/list", globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v2/strategy/info", globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v2/strategy/add", globalCfg.at("addr_xboard"));
-  streamRedirectToXboard("/api/v2/strategy/update",
-                         globalCfg.at("addr_xboard"));
-  streamRedirectToXboard("/api/v2/strategy/delete",
-                         globalCfg.at("addr_xboard"));
-  streamRedirectToXboard("/api/v2/strategy/enable",
-                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v2/strategy/update", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v2/strategy/delete", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v2/strategy/enable", globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v2/strategy/run", globalCfg.at("addr_xboard"));
 
   //存储配置
-  streamRedirectToXboard("/api/v2/storage/xtsdb/get",
-                         globalCfg.at("addr_xboard"));
-  streamRedirectToXboard("/api/v2/storage/xtsdb/set",
-                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v2/storage/xtsdb/get", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v2/storage/xtsdb/set", globalCfg.at("addr_xboard"));
 
   streamRedirectToXboard("/api/v3/device/private", globalCfg.at("addr_xboard"));
 
   //检活
-  streamRedirectToXboard("/api/v3/xboard/keep_alive",
-                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/xboard/keep_alive", globalCfg.at("addr_xboard"));
 
   //*******xboard文件服务
   streamRedirectToXboard("/api/v3/xboard/export", globalCfg.at("addr_xboard"));
-  streamRedirectToXboard("/api/v3/xboard/export:progress",
-                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/xboard/export:progress", globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v3/xboard/import", globalCfg.at("addr_xboard"));
 
   onDefault();
   return ret;
 }
-
-void redirectRequest(string &host, unsigned int port, HttpRequest &req,
-                     HttpResponse &resp) {
+static std::unordered_map<std::string, cinatra::http_method> method_map = {{"GET", cinatra::http_method::GET},
+                                                                           {"POST", cinatra::http_method::POST},
+                                                                           {"PUT", cinatra::http_method::PUT},
+                                                                           {"DELETE", cinatra::http_method::DEL},
+                                                                           {"TRACE", cinatra::http_method::TRACE}};
+static auto cli_north = cinatra::client_factory::instance().new_client();
+void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResponse &resp) {
   //构建请求
-  HTTPClientSession s(host, port);
+  // HTTPClientSession s(host, port);
   string uri = req.uri;
   auto res = String::Strip(uri, "/api/v2/configs/xbroker/xnorth/");
 
+  cinatra::response_data res_data;
   if (String::Contain(uri, "check")) {
     //查询北向状态
     auto id = String::Strip(res, ":check");
-    uri = "/api/v2/configs/xbroker/xnorth/check?id=" + id;
-    HTTPRequest request("GET", uri);
-    request.setContentLength(req.getBody().toString().length());
-    s.sendRequest(request) << req.getBody().toString();
+    uri = "http://" + host + ":" + std::to_string(port) + "/api/v2/configs/xbroker/xnorth/check?id=" + id;
+
+    res_data = cli_north->get(uri);
+
   } else if (String::Contain(uri, "refresh")) {
     //重新连接北向
     auto id = String::Strip(res, ":refresh");
-    uri = "/api/v2/configs/xbroker/xnorth/refresh";
+    uri = "http://" + host + ":" + std::to_string(port) + "/api/v2/configs/xbroker/xnorth/refresh";
     string body = req.getBody().toString();
     nlohmann::json jsonPost = nlohmann::json::parse(body);
     jsonPost["id"] = id;
-    HTTPRequest request("POST", uri);
-    request.setContentLength(jsonPost.dump().length());
-    s.sendRequest(request) << jsonPost.dump();
+
+    res_data = cli_north->post(uri, jsonPost.dump());
+
   } else if (req.method == "DELETE") {
     //删除北向
-    uri = "/api/v2/configs/xbroker/xnorth/delete?id=" + res;
-    HTTPRequest request("DELETE", uri);
-    request.setContentLength(req.getBody().toString().length());
-    s.sendRequest(request) << req.getBody().toString();
+    uri = "http://" + host + ":" + std::to_string(port) + "/api/v2/configs/xbroker/xnorth/delete?id=" + res;
 
-    HTTPResponse response;
-    std::istream &rs = s.receiveResponse(response);
-    std::ostringstream ostr;
-    StreamCopier::copyStream(rs, ostr);
-    nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
+    res_data = cli_north->request(cinatra::http_method::DEL, uri, cinatra::req_content_type::json, 15,
+                                  req.getBody().toString());
+
+    nlohmann::json jsonResp = nlohmann::json::parse(res_data.resp_body);
 
     if (jsonResp.contains("payload")) {
       string temp = jsonResp["payload"].dump();
@@ -483,16 +446,11 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
       // jsonPost.erase("error_code");
       // jsonPost.erase("error_msg");
     }
-    uri = "/api/v2/configs/xbroker/xnorth/update";
-    HTTPRequest request("POST", uri);
-    request.setContentLength(jsonPost.dump().length());
-    s.sendRequest(request) << jsonPost.dump();
+    uri = "http://" + host + ":" + std::to_string(port) + "/api/v2/configs/xbroker/xnorth/update";
 
-    HTTPResponse response;
-    std::istream &rs = s.receiveResponse(response);
-    std::ostringstream ostr;
-    StreamCopier::copyStream(rs, ostr);
-    nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
+    res_data = cli_north->post(uri, jsonPost.dump());
+
+    nlohmann::json jsonResp = nlohmann::json::parse(res_data.resp_body);
 
     if (jsonResp.contains("payload")) {
       string temp = jsonResp["payload"].dump();
@@ -503,15 +461,11 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
     return;
   } else if (String::Contain(uri, "list")) {
     //获取北向列表，使用协议名作为参数查询，默认mqtt
-    HTTPRequest request(req.method, req.query_uri);
-    request.setContentLength(req.getBody().toString().length());
-    s.sendRequest(request) << req.getBody().toString();
+    uri = "http://" + host + ":" + std::to_string(port) + req.query_uri;
 
-    HTTPResponse response;
-    std::istream &rs = s.receiveResponse(response);
-    std::ostringstream ostr;
-    StreamCopier::copyStream(rs, ostr);
-    nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
+    res_data = cli_north->get(uri);
+
+    nlohmann::json jsonResp = nlohmann::json::parse(res_data.resp_body);
     if (jsonResp.contains("configs") && jsonResp["configs"].is_array()) {
       for (auto &c : jsonResp["configs"]) {
         if (c.contains("payload")) {
@@ -524,10 +478,9 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
     return;
 
   } else if (String::Contain(uri, "progress")) {
-    //需要保留查询参数的,由上加入
-    HTTPRequest request(req.method, req.query_uri);
-    request.setContentLength(req.getBody().toString().length());
-    s.sendRequest(request) << req.getBody().toString();
+    uri = "http://" + host + ":" + std::to_string(port) + req.query_uri;
+
+    res_data = cli_north->get(uri);
 
   } else {
     //添加北向，修改北向状态
@@ -550,26 +503,24 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
           Errorf("string:%s", body.c_str());
         }
       }
-      HTTPRequest request(req.method, uri);
+      uri = "http://" + host + ":" + std::to_string(port) + req.query_uri;
 
-      request.setContentLength(jsonPost.dump().length());
-      s.sendRequest(request) << jsonPost.dump();
+      res_data = cli_north->post(uri, jsonPost.dump());
 
     } else if (req.method == "GET") {
-      uri = "/api/v2/configs/xbroker/xnorth/info?id=" + res;
-      HTTPRequest request("GET", uri);
-      request.setContentLength(req.getBody().toString().length());
-      s.sendRequest(request) << req.getBody().toString();
+      uri = "http://" + host + ":" + std::to_string(port) + "/api/v2/configs/xbroker/xnorth/info?id=" + res;
+
+      res_data = cli_north->get(uri);
     }
-    HTTPResponse response;
-    std::istream &rs = s.receiveResponse(response);
-    std::ostringstream ostr;
-    StreamCopier::copyStream(rs, ostr);
-    const auto &_status = response.getStatus();
-    if (_status != HTTPResponse::HTTPStatus::HTTP_OK)
-      resp.setStatus(_status, ostr.str());
+    // HTTPResponse response;
+    // std::istream &rs = s.receiveResponse(response);
+    // std::ostringstream ostr;
+    // StreamCopier::copyStream(rs, ostr);
+    // const auto &_status = response.getStatus();
+    if (res_data.status != 200)
+      resp.setStatus(res_data.status, (std::string)res_data.resp_body);
     else {
-      nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
+      nlohmann::json jsonResp = nlohmann::json::parse(res_data.resp_body);
       if (jsonResp.contains("payload")) {
         string temp = jsonResp["payload"].dump();
         jsonResp["payload"] = temp;
@@ -578,20 +529,19 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
     }
     return;
   }
-  HTTPResponse response;
-  std::istream &rs = s.receiveResponse(response);
-  std::ostringstream ostr;
-  StreamCopier::copyStream(rs, ostr);
-  const auto &_status = response.getStatus();
-  if (_status != HTTPResponse::HTTPStatus::HTTP_OK)
-    resp.setStatus(_status, ostr.str());
+  // HTTPResponse response;
+  // std::istream &rs = s.receiveResponse(response);
+  // std::ostringstream ostr;
+  // StreamCopier::copyStream(rs, ostr);
+  // const auto &_status = response.getStatus();
+  if (res_data.status != 200)
+    resp.setStatus(res_data.status, (std::string)res_data.resp_body);
   else
-    resp.body = ostr.str();
+    resp.body = (std::string)res_data.resp_body;
 }
-
-void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
-                             HttpResponse &resp) {
-  HTTPClientSession s(host, port);
+static auto cli_xboard = cinatra::client_factory::instance().new_client();
+void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req, HttpResponse &resp) {
+  // HTTPClientSession s(host, port);
 
   std::vector<string> vctUri = String::Split(req.uri, "/");
   string uri = "/" + vctUri[vctUri.size() - 1];
@@ -602,10 +552,8 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
   // }
   //增加特殊接口处理，/task/command 接口不能只传/最后一个信息
   int vSize = vctUri.size();
-  if (req.uri.find("/task/command") != string::npos ||
-      req.uri.find("driver") != string::npos ||
-      req.uri.find("/device/private") != string::npos ||
-      req.uri.find("strategy") != string::npos ||
+  if (req.uri.find("/task/command") != string::npos || req.uri.find("driver") != string::npos ||
+      req.uri.find("/device/private") != string::npos || req.uri.find("strategy") != string::npos ||
       req.uri.find("xtsdb") != string::npos) {
     if (vSize >= 2) {
       uri = "/" + vctUri[vctUri.size() - 2] + "/" + vctUri[vctUri.size() - 1];
@@ -623,20 +571,15 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
       iter--;
     }
   }
+  uri = "http://" + host + ":" + std::to_string(port) + uri;
 
-  HTTPRequest request(req.method, uri);
-  request.setContentLength((int)req.getBody().toString().length());
-  s.sendRequest(request) << req.getBody().toString();
+  auto res_data =
+      cli_xboard->request(method_map[req.method], uri, cinatra::req_content_type::json, 15, req.getBody().toString());
 
-  HTTPResponse response;
-  std::istream &rs = s.receiveResponse(response);
-  std::ostringstream ostr;
-  StreamCopier::copyStream(rs, ostr);
-  const auto &_status = response.getStatus();
-  if (_status != HTTPResponse::HTTPStatus::HTTP_OK)
-    resp.setStatus(_status, ostr.str());
+  if (res_data.status != 200)
+    resp.setStatus(res_data.status, (std::string)res_data.resp_body);
   else
-    resp.body = ostr.str();
+    resp.body = (std::string)res_data.resp_body;
 }
 
 void XWebServer::onDefault() {
@@ -671,8 +614,7 @@ void XWebServer::onDefault() {
             if (req.method == "POST") {
               if (String::Contain(req.uri, "status")) {
                 //修改北向状态
-                nlohmann::json jsonPost =
-                    nlohmann::json::parse(req.getBody().toString());
+                nlohmann::json jsonPost = nlohmann::json::parse(req.getBody().toString());
                 string srcPayload = jsonPost["payload"];
                 nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
                 bool enable = jsonPost["enable"];
@@ -689,16 +631,14 @@ void XWebServer::onDefault() {
                 }
               } else if (String::Contain(req.uri, "refresh")) {
                 //原来没有这个日志，标准北向的刷新会显示新增北向日志22-12-20
-                nlohmann::json reqBody =
-                    nlohmann::json::parse(req.getBody().toString());
+                nlohmann::json reqBody = nlohmann::json::parse(req.getBody().toString());
                 //标准北向才会使用guid
                 string northGuid = reqBody["id"];
                 descStr = "刷新北向" + northGuid;
                 typeStr = "刷新";
               } else {
                 //创建北向
-                nlohmann::json jsonPost =
-                    nlohmann::json::parse(req.getBody().toString());
+                nlohmann::json jsonPost = nlohmann::json::parse(req.getBody().toString());
                 string srcPayload = jsonPost["payload"];
                 nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
                 string protocol;
@@ -715,8 +655,7 @@ void XWebServer::onDefault() {
               }
 
             } else if (req.method == "PATCH") {
-              nlohmann::json jsonPost =
-                  nlohmann::json::parse(req.getBody().toString());
+              nlohmann::json jsonPost = nlohmann::json::parse(req.getBody().toString());
               string srcPayload = jsonPost["payload"];
               nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
               string protocol;
@@ -735,8 +674,7 @@ void XWebServer::onDefault() {
               typeStr = "删除";
             }
             if (descStr.length() > 0) {
-              OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接",
-                                            typeStr, getClientIp(con), descStr,
+              OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接", typeStr, getClientIp(con), descStr,
                                             resultStr, "");
             }
           }
@@ -769,8 +707,7 @@ void XWebServer::onDefault() {
               string errorCode;
               respObj.Get("error_code", errorCode);
               string resultStr = errorCode.compare("00") == 0 ? "成功" : "失败";
-              OpLog::Instance()->WriteOpLog("admin", "设备管理->设备",
-                                            "更改设备参数", getClientIp(con),
+              OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备参数", getClientIp(con),
                                             descStr + res_Id, resultStr, "");
             }
           }
@@ -823,9 +760,8 @@ void XWebServer::onDefault() {
               typeStr = "执行";
             }
             if (descStr.length() > 0) {
-              OpLog::Instance()->WriteOpLog("admin", "工程配置->联动策略",
-                                            typeStr, getClientIp(con),
-                                            descStr + nameStr, resultStr, "");
+              OpLog::Instance()->WriteOpLog("admin", "工程配置->联动策略", typeStr, getClientIp(con), descStr + nameStr,
+                                            resultStr, "");
             }
           }
 
@@ -844,9 +780,8 @@ void XWebServer::onDefault() {
               typeStr = "设置参数";
               paramObj.Get(XwebLabel::BOARD_TYPE, contentStr);
               if (typeStr.length() > 0) {
-                OpLog::Instance()->WriteOpLog(
-                    "admin", "工程配置->驱动管理->驱动调试", typeStr,
-                    getClientIp(con), contentStr, resultStr, "");
+                OpLog::Instance()->WriteOpLog("admin", "工程配置->驱动管理->驱动调试", typeStr, getClientIp(con),
+                                              contentStr, resultStr, "");
               }
             }
           }
@@ -858,9 +793,8 @@ void XWebServer::onDefault() {
             respObj.Get("error_code", errorCode);
             string resultStr = errorCode.compare("00") == 0 ? "成功" : "失败";
             string typeStr = "存储配置";
-            OpLog::Instance()->WriteOpLog("admin", "工程配置->存储配置",
-                                          typeStr, getClientIp(con), "设置",
-                                          resultStr, "");
+            OpLog::Instance()->WriteOpLog("admin", "工程配置->存储配置", typeStr, getClientIp(con), "设置", resultStr,
+                                          "");
           }
           con.sendResponse();
           return;
