@@ -1,7 +1,6 @@
 #ifndef XWEB_CMDB_H
 #define XWEB_CMDB_H
 
-#include "cinatra.hpp"
 #include "oplog/oplog.h"
 #include "proto/bizmod.v1/resource.pb.h"
 #include "proto/bizmod.v1/xbt_resource.pb.h"
@@ -273,8 +272,6 @@ class CmdbManager {
   IShm *m_pShm;
   string m_sShmNameXnorth;
   std::mutex m_mt;
-
-  std::shared_ptr<cinatra::http_client> cli;
 };
 
 #endif

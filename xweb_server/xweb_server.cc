@@ -383,10 +383,10 @@ static std::unordered_map<std::string, cinatra::http_method> method_map = {{"GET
                                                                            {"PUT", cinatra::http_method::PUT},
                                                                            {"DELETE", cinatra::http_method::DEL},
                                                                            {"TRACE", cinatra::http_method::TRACE}};
-static auto cli_north = cinatra::client_factory::instance().new_client();
 void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResponse &resp) {
+  auto cli_north = cinatra::client_factory::instance().new_client();
   //构建请求
-  // HTTPClientSession s(host, port);
+  std::shared_ptr<void> _{nullptr, [&](auto &&) { cli_north->close(); }};
   string uri = req.uri;
   auto res = String::Strip(uri, "/api/v2/configs/xbroker/xnorth/");
 
@@ -423,6 +423,7 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
     }
 
     resp.body = jsonResp.dump();
+
     return;
   } else if (req.method == "PATCH") {
     //更新北向信息
@@ -475,6 +476,7 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
       }
     }
     resp.body = jsonResp.dump();
+
     return;
 
   } else if (String::Contain(uri, "progress")) {
@@ -486,10 +488,6 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
     //只使用post方法，保留所有查询参数
     uri = "http://" + host + ":" + std::to_string(port) + req.query_uri;
     res_data = cli_north->post(uri, req.getBody().toString());
-    // HTTPRequest request("POST", req.query_uri);
-    // request.setContentLength(req.getBody().toString().length());
-    // s.sendRequest(request) << req.getBody().toString();
-
   } else {
     //添加北向，修改北向状态
     if (req.method == "POST") {
@@ -520,11 +518,7 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
 
       res_data = cli_north->get(uri);
     }
-    // HTTPResponse response;
-    // std::istream &rs = s.receiveResponse(response);
-    // std::ostringstream ostr;
-    // StreamCopier::copyStream(rs, ostr);
-    // const auto &_status = response.getStatus();
+
     if (res_data.status != 200)
       resp.setStatus(res_data.status, (std::string)res_data.resp_body);
     else {
@@ -535,30 +529,21 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
       }
       resp.body = jsonResp.dump();
     }
+
     return;
   }
-  // HTTPResponse response;
-  // std::istream &rs = s.receiveResponse(response);
-  // std::ostringstream ostr;
-  // StreamCopier::copyStream(rs, ostr);
-  // const auto &_status = response.getStatus();
+
   if (res_data.status != 200)
     resp.setStatus(res_data.status, (std::string)res_data.resp_body);
   else
     resp.body = (std::string)res_data.resp_body;
 }
-static auto cli_xboard = cinatra::client_factory::instance().new_client();
-void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req, HttpResponse &resp) {
-  // HTTPClientSession s(host, port);
 
+void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req, HttpResponse &resp) {
+  auto cli_xboard = cinatra::client_factory::instance().new_client();
+  std::shared_ptr<void> _{nullptr, [&](auto &&) { cli_xboard->close(); }};
   std::vector<string> vctUri = String::Split(req.uri, "/");
   string uri = "/" + vctUri[vctUri.size() - 1];
-  // //下载文件
-  // if (uri == "/export") {
-  //   resp.headers["Content-Type"] = "application/octet-stream;charset=UTF-8";
-  //   resp.headers["Content-Disposition"] = "attachment";
-  // }
-  //增加特殊接口处理，/task/command 接口不能只传/最后一个信息
   int vSize = vctUri.size();
   if (req.uri.find("/task/command") != string::npos || req.uri.find("driver") != string::npos ||
       req.uri.find("/device/private") != string::npos || req.uri.find("strategy") != string::npos ||

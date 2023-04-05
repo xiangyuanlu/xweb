@@ -5,6 +5,7 @@
 #include "Poco/Data/SQLChannel.h"
 #include "Poco/Data/SQLite/Connector.h"
 #include "Poco/Data/Statement.h"
+#include "cinatra.hpp"
 #include "template/loadManage.h"
 using namespace xbrother;
 using namespace Poco::Data::Keywords;
@@ -19,7 +20,6 @@ CmdbManager::CmdbManager() {
   Poco::Data::SQLite::Connector::registerConnector();
   m_pShm = nullptr;
   initXnorthShm();
-  cli = cinatra::client_factory::instance().new_client();
 }
 
 CmdbManager::~CmdbManager() { Poco::Data::SQLite::Connector::unregisterConnector(); }
@@ -149,12 +149,13 @@ void CmdbManager::notifyToXboard(HTTP_METHOD method, const string &uri, const st
         break;
     }
 
-      auto uri_new = "http://" + m_sXboardIp + ":" + std::to_string(m_iXboardPort) + uri;
-
+    auto uri_new = "http://" + m_sXboardIp + ":" + std::to_string(m_iXboardPort) + uri;
+    auto cli = cinatra::client_factory::instance().new_client();
     auto res_data = cli->request(mtd, uri_new, cinatra::req_content_type::json, 15, data);
     if (res_data.status != 200) {
       Errorf("notifyToXboard delete fail");
     }
+    cli->close();
   };
   thread t1(fn);
   t1.detach();
@@ -556,6 +557,4 @@ bool CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName, const stri
   return true;
 }
 
-std::string CmdbManager::GetXboardIP() {
-  return m_sXboardIp + ":" + to_string(m_iXboardPort);
-}
+std::string CmdbManager::GetXboardIP() { return m_sXboardIp + ":" + to_string(m_iXboardPort); }
