@@ -48,6 +48,7 @@ void northConfigHandler(const handy::HttpConnPtr& con) {
           northProperties[vKey].Set("default", defaultValues[vKey]);
         }
       }
+      cli->close();
     }
   }
   con.getResponse().body = Slice(respObj.ToString());
