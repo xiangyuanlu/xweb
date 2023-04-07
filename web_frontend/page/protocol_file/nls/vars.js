@@ -18,7 +18,7 @@ define({
         delete: "删除",
         getDataFailed: "获取数据失败",
         checkFile: '请选择文件',
-        fileError: '文件格式有误，请上传tgz压缩文件',
+        fileError: '文件格式有误，请上传tar压缩文件',
         importFail: '导入失败',
         importSuccess: '导入成功',
         deleteSuccess: "删除成功",
