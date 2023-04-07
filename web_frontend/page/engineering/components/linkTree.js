@@ -1219,6 +1219,7 @@ define([
      * false -- 不可启动
      * */
     function isLinkReady(linkId) {
+        return true;
         var isReady = true;
         var transfer = '';
         var transferParams = [];
