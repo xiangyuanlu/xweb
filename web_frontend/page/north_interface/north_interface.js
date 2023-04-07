@@ -35,6 +35,7 @@ require([
   var EXPORT_URL = "/api/v3/xboard/export?app=xnorth&protocol="; // 导出点表
   var UPLOAD_URL = "/api/v3/xboard/import?app=xnorth&protocol="; // 上传点表
   Vue.use(ELEMENT);
+  Vue.use(Vuex);
   var GET_LIST_URL = "/api/v2/configs/xbroker/xnorth:list"; // 获取北向平台实例出来子系统模块的配置list
   var ITEM_URL = "/api/v2/configs/xbroker/xnorth/"; // 单项配置的url
   let schemaButton = {
@@ -86,7 +87,7 @@ require([
         if (!this.isUpload && this.props.exportAction?.availableBeforeCreate || this.isUpload && this.props.importAction?.availableBeforeCreate) {
           return this.buttonStyle
         } else {
-          return vm.interfaceList.list[0]?.id
+          return store.state.interfaceListId
             ? this.buttonStyle
             : "cursor: not-allowed;" + this.buttonStyle;
         }
@@ -96,7 +97,7 @@ require([
         if (this.props.exportAction?.availableBeforeCreate) {
           return false
         } else {
-          if (!vm.interfaceList.list[0]?.id || this.props.exportAction.primaryName === this.value || (!vm.disabledButtonStyle && vm.changeFileFlag)) {
+          if (!store.state.interfaceListId || this.props.exportAction.primaryName === this.value || (!store.state.disabledButtonStyle && store.state.changeFileFlag)) {
             return true
           } else {
             return false
@@ -270,6 +271,27 @@ require([
     },
   };
 
+  const store = new Vuex.Store({
+    state: {
+      interfaceListId: '',
+      disabledButtonStyle: false,
+      changeFileFlag: false
+    },
+    mutations: {
+      changeId(state, val) {
+        state.interfaceListId = val;
+      },
+      changeDisabledButton(state, val) {
+        state.disabledButtonStyle = val;
+      },
+      changeFileFlag(state, val) {
+        state.changeFileFlag = val;
+      }
+    },
+    getters: {
+      interfaceListId: state => state.interfaceListId
+    }
+  });
   var vm = new Vue({
     el: ".north_main",
     components: {
@@ -1567,6 +1589,9 @@ require([
       },
       disabledUploadConfirmButtonStyle: function () {
         return !this.fileName
+      },
+      interfaceListId: function() {
+        return this.interfaceList.list;
       }
     },
     watch: {
@@ -1575,6 +1600,15 @@ require([
           `return ${vm.tabList.list[vm.tabList.current].customRule}`
         )();
       },
+      interfaceListId: function (val) {
+        store.dispatch('changeId', val);
+      },
+      disabledButtonStyle: function(val) {
+        store.dispatch('changeDisabledButton', val);
+      },
+      changeFileFlag: function(val) {
+        store.dispatch('changeFileFlag', val);
+      }
     },
     created: function created() {
       var _this = this;
@@ -2032,9 +2066,11 @@ require([
                     var payload = data.payload;
                     var payloadObj = JSON.parse(payload);
                     var optionObj = JSON.parse(payloadObj.option);
-                    vm.interfaceList.list[0].id = data.ID;
-                    vm.interfaceList.list[0].protocol = payloadObj.protocol;
-                    
+                    // vm.interfaceList.list[0].id = data.ID;
+                    var firstObj = vm.interfaceList.list[0];
+                    firstObj.id = data.ID;
+                    firstObj.protocol = payloadObj.protocol;
+                    vm.$set(vm.interfaceList.list, 0, firstObj);
                     // vm.currentFormData.name = payloadObj.name;
                     // vm.currentFormData.protocol = payloadObj.protocol;
                     // vm.currentFormData.port = optionObj.port + "";
@@ -2084,8 +2120,12 @@ require([
                 var payload = data.payload;
                 var payloadObj = JSON.parse(payload);
                 var optionObj = JSON.parse(payloadObj.option);
-                vm.interfaceList.list[0].id = data.ID;
-                vm.interfaceList.list[0].protocol = payloadObj.protocol;
+                // vm.interfaceList.list[0].id = data.ID;
+                // vm.interfaceList.list[0].protocol = payloadObj.protocol;
+                var firstObj = vm.interfaceList.list[0];
+                firstObj.id = data.ID;
+                firstObj.protocol = payloadObj.protocol;
+                vm.$set(vm.interfaceList.list, 0, firstObj);
     
                 // vm.currentFormData.name = payloadObj.name;
                 // vm.currentFormData.protocol = payloadObj.protocol;
