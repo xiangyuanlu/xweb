@@ -1,3 +1,0 @@
-/home/tower/xbat/common/test/CMakeFiles/rebuild_cache.dir
-/home/tower/xbat/common/test/CMakeFiles/edit_cache.dir
-/home/tower/xbat/common/test/CMakeFiles/test.dir

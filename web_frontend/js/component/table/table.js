@@ -366,8 +366,12 @@ define(['react', 'react-dom', 'underscore', 'js/component/table/checkbox', 'css!
                     //的右边框，可以只计算该header的右边框参
                     //考线的移动,方便处理
                     resizeHeader = target.prev();
-                    resizeCol =  $(".c-table .c-table__thead table colgroup col").eq(resizeHeader.prevAll().length);
-                    resizeCol1 = $(".c-table .c-table__tbody table colgroup col").eq(resizeHeader.prevAll().length);
+                    const tableElList = target.parents(".c-table");
+                    if(tableElList.size() === 0) return;
+                    const colscolgroups = tableElList[0].querySelectorAll("colgroup");
+                    const  [headGroup, bodyGroup] = colscolgroups;
+                    resizeCol =  $(headGroup).find("col").eq(resizeHeader.prevAll().length);
+                    resizeCol1 = $(bodyGroup).find("col").eq(resizeHeader.prevAll().length);
                     //不响应第一列的左边框拖动事件
                     if(resizeHeader.length == 0)
                         return;
@@ -378,8 +382,14 @@ define(['react', 'react-dom', 'underscore', 'js/component/table/checkbox', 'css!
                 }else if(fnIsRightEdge(e)){
                     //当鼠标停留在右边框时
                     resizeHeader = target;
-                    resizeCol = $(".c-table .c-table__thead table colgroup col").eq(resizeHeader.prevAll().length);
-                    resizeCol1 = $(".c-table .c-table__tbody table colgroup col").eq(resizeHeader.prevAll().length);
+                    const tableElList = target.parents(".c-table");
+                    if(tableElList.size() === 0) return;
+                    const colscolgroups = tableElList[0].querySelectorAll("colgroup");
+                    const  [headGroup, bodyGroup] = colscolgroups;
+                    resizeCol =  $(headGroup).find("col").eq(resizeHeader.prevAll().length);
+                    resizeCol1 = $(bodyGroup).find("col").eq(resizeHeader.prevAll().length);
+                    // resizeCol = $(".c-table .c-table__thead table colgroup col").eq(resizeHeader.prevAll().length);
+                    // resizeCol1 = $(".c-table .c-table__tbody table colgroup col").eq(resizeHeader.prevAll().length);
                     resizable = true;
                     target.css("cursor", "ew-resize");
                 }else{

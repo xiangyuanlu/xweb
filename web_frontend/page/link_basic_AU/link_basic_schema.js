@@ -6,6 +6,7 @@ require([
   "i18n!page/link_basic_AU/nls/vars",
   "alert_dialog",
   "underscore",
+  './components/xv-link-tree.js',
 ], function (
   ajaxService,
   $,
@@ -13,7 +14,8 @@ require([
   simpleDialog,
   i18n,
   alert_dialog,
-  _
+  _,
+  LinkTree,
 ) {
   var GET_DEVICE_INFO_URL = "/api/v3/project/device/info?resource_id="; // 获取设备信息
   var UPDATE_DEVICE_URL = "/api/v3/project/device/update"; // 修改设备信息
@@ -52,7 +54,11 @@ require([
         protocolObj: {}, // 获取到的协议参数
         transferObj: {}, // 获取到的通信参数,
         statusRuleObj: {}, // 获取到的通信中断逻辑,
-        initProtocol: false //协议类型是否已初始化绑定
+        initProtocol: false, //协议类型是否已初始化绑定
+        maskFlag: false, // 应用到其他连接弹框显示
+        sameType: false, // 过滤相同类型设备
+        sameTransfer: false, // 过滤相同通信方式设备
+        timer: null, // 防抖timer
       };
     },
     mounted: function mounted() {
@@ -67,13 +73,41 @@ require([
       $(document).on("input", "#linkInfo", function () {
         _this.saveDisabled = false;
       });
+      window.customFilter = this.customFilter;
     },
     computed: {
       watchProtocol: function() {
         if(this.initProtocol) {
           return this.schemaArr[0].formData.protocol
         }
-      }
+      },
+      customFilter: function() {
+        let _self = this;
+        const commonFilter = function(node) { // 过滤掉自身
+          return _self.currentInfo.resource_id === node.resource_id
+        }
+        if (this.sameType && !this.sameTransfer) {
+          return function(node) {
+            return node.device_type !== _self.currentInfo.device_type || commonFilter(node);
+          }
+        } else if(this.sameTransfer && !this.sameType) {
+          return function(node) {
+            const nodeTransferMapper = formatData(node.transfer.split(';'));
+            const currentTransferMapper = formatData(_self.currentInfo.transfer.split(';'));
+            return nodeTransferMapper.transfer !== currentTransferMapper.transfer || commonFilter(node)
+          }
+        } else if (this.sameType && this.sameTransfer) {
+          return function(node) {
+            const nodeTransferMapper = formatData(node.transfer.split(';'));
+            const currentTransferMapper = formatData(_self.currentInfo.transfer.split(';'));
+            return (node.device_type !== _self.currentInfo.device_type || nodeTransferMapper.transfer !== currentTransferMapper.transfer) || commonFilter(node)
+          }
+        } else {
+           return function(node) {
+            return commonFilter(node)
+           }
+        }
+      },
     },
     watch: {
       watchProtocol: function(newVal,oldVal) {
@@ -100,6 +134,7 @@ require([
         }
         if (data.formData.hasOwnProperty('name')) {
           data.formData.name = vm.currentInfo.name;
+          data.formData.device_id = vm.currentInfo.device_id;
         }
         if (data.formData.transfer_items) {
           for (let key in vm.transferObj) {
@@ -285,6 +320,7 @@ require([
         }
         _this8.currentInfo.protocol = _this8.getStringFromObj(_this8.protocolObj);
         _this8.currentInfo.name = obj.name;
+        _this8.currentInfo.device_id = obj.device_id.trim();
         _this8.currentInfo.limit_interval = parseInt(obj.limit_interval);
         _this8.currentInfo.transfer = _this8.getStringFromObj(
           obj.transfer_items
@@ -293,7 +329,6 @@ require([
           obj.rule_items
         );
         var devices = [_this8.currentInfo];
-
         var param = {
           devices: devices,
         };
@@ -403,6 +438,96 @@ require([
         }
         return res;
       },
+      // 应用到其他连接
+      applyToOtherDevice: function applyToOtherDevice() {
+        this.maskFlag = true;
+        this.$nextTick(() => {
+          this.$refs.linktree.refreshLinkTree(); // 保证重新打开时上次的筛选条件正常
+        })
+      },
+      // 取消应用
+      cancelApply: function cancelApply() {
+        this.maskFlag = false;
+      },
+      // 防抖
+      debounce(fn, wait) {
+        if (this.timer !== null) {
+            clearTimeout(this.timer)
+        }
+        this.timer = setTimeout(fn, wait)
+      },
+      // 防抖筛选条件
+      selectFilterChange() {
+        this.debounce(this.filterConditionChange.bind(this), 500);
+      },
+      // 筛选条件改变【同类型设备，同通信方式】
+      filterConditionChange() {
+        window.customFilter = this.customFilter;
+        this.$refs.linktree.refreshLinkTree();
+      },
+      // 确认应用到其他
+      confirmApply() {
+        const checkedNodes = this.$refs.linktree.treeObj.getCheckedNodes();
+        if (checkedNodes.length === 0) {
+          simpleDialog.showBox({
+            boxType: 'error',
+            time: 2000,
+            text: i18n.applyTip
+          })
+          return
+        }
+        if (!$("input[name='selectItem']").is(':checked')) {
+          simpleDialog.showBox({
+            boxType: 'error',
+            time: 2000,
+            text: i18n.applyItemTip
+          })
+          return
+        }
+        let _self = this;
+        const selectLimitInterval = $("#s_limit_interval").is(':checked');
+        const selectTimeout = $("#s_timeout").is(':checked');
+        const selectStatusRule = $("#s_status_rule").is(':checked');
+        const resultIds = checkedNodes.filter(v => v.ci_type === '2').map(v => v.resource_id);
+        // 选择的设备
+        let devices = window.linkTreeData.filter(v => resultIds.includes(v.resource_id));
+        devices = devices.map(function(item) {
+          if (selectLimitInterval) {
+            item.limit_interval = _self.currentInfo.limit_interval;
+          }
+          if (selectTimeout) {
+            let currentTranfer = formatData(_self.currentInfo.transfer.split(';'));
+            let formatTransfer = formatData(item.transfer.split(';'));
+            if (formatTransfer.hasOwnProperty('timeout')) {
+              formatTransfer.timeout = currentTranfer.timeout;
+              item.transfer = _self.getStringFromObj(formatTransfer);
+            }
+          }
+          if (selectStatusRule) {
+            item.status_rule = _self.currentInfo.status_rule;
+          }
+          delete item.ci_type //与更新接口的请求参数格式一致
+          return item;
+        });
+        const param = {
+          devices
+        }
+        parent && parent.parent && parent.parent.loading.init();
+        ajaxService
+          .post(UPDATE_DEVICE_URL, param)
+          .then(function (json) {
+            if (json.error_code === "00") {
+              simpleDialog.success(i18n.applySuccess);
+            } else {
+              simpleDialog.error(json.error_msg);
+            }
+            parent && parent.parent && parent.parent.loading.stopLoading();
+          })
+          ["catch"](function (err) {
+            simpleDialog.error(i18n.applyFail);
+            parent && parent.parent && parent.parent.loading.stopLoading();
+          });
+      }            
     },
   });
   function formatData(arr) {
@@ -413,5 +538,6 @@ require([
     });
     return resultList;
   }
+  window.checkLeaveSafety = window.parent.parent.checkLeaveSafety;
   window.vm = vm;
 });

@@ -1,0 +1,462 @@
+"use strict";
+
+require([
+  "i18n!page/north_interface_GU/nls/vars",
+  "jquery",
+  "validationEngineLang",
+  "validationEngine",
+  "simple_dialog",
+  "/api/v2/system/info/env.js",
+  "renderTree",
+  "util",
+  "ajax_service",
+  "pointSort",
+  "loading",
+  "alert_dialog",
+], function (
+  vars,
+  $,
+  validationEngineLang_cn,
+  validationEngine,
+  SimpleDialog,
+  env,
+  renderTree,
+  Util,
+  ajaxService,
+  pointSort,
+  loading,
+  alertDialog
+) {
+  var ITEM_URL = "/api/v2/configs/xbroker/xnorth/"; // 单项配置的url
+  const MAX_TIME = 20 * 24 * 60 * 60 * 1000; // 时间最大值（20天）
+  var id, ip;
+  $.validationEngineLanguage.allRules["id"] = {
+    regex: /^[0-9a-zA-Z-]+$/,
+    alertText: vars.letter_number,
+  };
+  Vue.use(ELEMENT);
+  var vm = new Vue({
+    el: ".GU-Main",
+    data: {
+      i18n: vars,
+      disabledButton: false,
+      interfaceInfo: {
+        // method: "1",
+        target: "",
+        id: "",
+        name: "",
+        guid: "",
+        breakPoint: 0,
+        continueTime: 3,
+        timingPush: 0,
+        pushInterval: 15,
+        isStandard: true,
+        // saveDate: 5
+      },
+      showInformation: true, // 用于标识是否显示tab中的北向配置信息
+      allStates: {
+        update: false,
+        resource: false,
+      }, // 判断请求状态
+      info: {
+        ID: "",
+        payload: "",
+        name: "-",
+        template_uri: "xbroker/xnorth/xnorth_xbt",
+      },
+      formData: {},
+      schema: {},
+      customRule: null,
+      formProps: {
+        labelPosition: "right",
+        labelWidth: "160px",
+      },
+    },
+    computed: {
+      disabledButtonStyle: function disabledButtonStyle() {
+        return !(
+          !this.disabledButton &&
+          this.formData.target &&
+          this.formData.name
+        );
+      },
+    },
+
+    // compiled: function compiled() {
+    //     var info = env.PRODUCT;
+    //     var hardware = env.HARDWARE;
+    //     // if (info == "au") {
+    //     //     this.historyValueFlag = true;
+    //     //     this.historyPostType.choice = 1;
+    //     //     if (/rainbow/g.test(hardware)) {
+    //     //         this.rainbow = true;
+    //     //     }
+    //     // }
+    //     var self = this;
+    //     $(document).on('change', 'input[type="checkbox"]', function (ev) {
+    //         if (ev.target.id && ev.target.id == "link_tree") {
+    //             self.customDisabledButton = false;
+    //         } else {
+    //             self.disabledButton = false;
+    //         }
+    //     });
+    // },
+
+    methods: {
+      formMountedFun: function formMountedFun(formRef, data) {
+        id = getQueryString("id");
+        ip = getQueryString("ip");
+        if (id) {
+          getInterfaceInfo(id, this);
+          this.disabledButton = true;
+        } else {
+          this.enabledFlag = false; // 新增情况默认推送连接树
+          this.originalEnabledFlag = false;
+        }
+        document
+          .querySelectorAll(".el-select-dropdown__item")
+          .forEach((item) => {
+            item.addEventListener("click", function () {
+              vm.disabledButton = false;
+            });
+          });
+      },
+      confirmSave: function confirmSave() {
+        if ($('.formItemErrorBox').length>0) {
+            return;
+        }
+        if (this.interfaceInfo.id) {
+          setInterfaceInfo(this.interfaceInfo.id);
+        } else {
+          newInterfaceInfo();
+        }
+      },
+      changeInterface: function changeInterface() {
+        //修改原有的北向配置信息会触发保存按钮变蓝可点击
+        this.disabledButton = false;
+      },
+      changePushInterval(value) {
+        vm.disabledButton = false;
+      },
+      changeContinueTime(value) {
+        vm.disabledButton = false;
+      },
+    },
+    created: function created() {
+      const currentItem = parent.vm.tabList.list.find(function (item) {
+        return item.name === "标准北向";
+      });
+      this.schema = currentItem.schema || {};
+      this.customRule = new Function(`return ${currentItem.customRule}`)();
+      //   id = getQueryString("id");
+      //   ip = getQueryString("ip");
+      //   if (id) {
+      //     getInterfaceInfo(id, this);
+      //     this.disabledButton = true;
+      //   } else {
+      //     this.enabledFlag = false; // 新增情况默认推送连接树
+      //     this.originalEnabledFlag = false;
+      //   }
+    },
+    mounted: function mounted() {
+      $(document).on("input", "#interfaceForm", function () {
+        vm.disabledButton = false;
+      });
+    },
+  });
+  // vm.$watch('interfaceInfo.saveDate', (val,oldVal) => {
+  //     // 编辑状态 改变断点续传的时间 触发保存按钮变蓝可点击
+  //     if (vm.interfaceInfo.id && (val != oldVal)) {
+  //         vm.disabledButton = false;
+  //     }
+  // });
+  /**
+   * 根据键值key，查找对应的QueryString
+   */
+  function getQueryString(key) {
+    var reValue = "";
+    var url = document.URL;
+    var ind = url.indexOf("?");
+
+    if (ind > 0) {
+      var tmp = url.substr(ind + 1).split("&");
+      //遍历分解后的键值对
+      for (var i = 0; i < tmp.length; i++) {
+        //分解一个键值对
+        var param = tmp[i].split("=");
+        if (param[0] == key && param[1] != "") {
+          //找到匹配的的键,且值不为空
+          reValue = param[1];
+          break;
+        }
+      }
+    }
+
+    return reValue;
+  }
+
+  //根据ip得到相对应的北向配置
+  function getInterfaceInfo(id, vm) {
+    $.ajax({
+      url: ITEM_URL + id,
+      type: "GET",
+      contentType: "*/*;charset=UTF-8",
+      async: true,
+      processData: false,
+      success: function success(data) {
+        if (data) {
+          vm.info = data;
+          vm.info.template_uri = "xbroker/xnorth/xnorth_xbt";
+
+          vm.interfaceInfo = JSON.parse(data.payload);
+          vm.interfaceInfo.id = data.ID;
+          data = JSON.parse(data.payload);
+          
+          vm.interfaceInfo.target = data.target;
+          vm.interfaceInfo.name = data.name;
+          vm.interfaceInfo.breakPoint = data.breakPoint;
+          vm.interfaceInfo.continueTime = data.continueTime;
+          vm.interfaceInfo.timingPush = data.timingPush;
+          vm.interfaceInfo.pushInterval = data.pushInterval || 15;
+          vm.interfaceInfo.isStandard = data.isStandard;
+          
+          vm.formData.target = data.target;
+          vm.formData.name = data.name;
+          vm.formData.continueTimeObj.breakPoint = Boolean(data.breakPoint);
+          vm.formData.continueTimeObj.continueTime = data.continueTime;
+          vm.formData.pushIntervalObj.timingPush = Boolean(data.timingPush);
+          vm.formData.pushIntervalObj.pushInterval = data.pushInterval || 15;
+          vm.formData.isStandard = data.isStandard;
+          vm.formData.guid = data.guid;
+          // vm.interfaceInfo.saveDate= data.saveDate;
+          // TODO:
+
+          vm.disabledButton = true;
+        }
+      },
+      error: function error(_error) {
+        SimpleDialog.showBox({
+          boxType: "error",
+          time: 2000,
+          text: vars.getFail,
+        });
+      },
+    });
+    $(".saveShow").attr("disabled", true);
+  }
+
+  //修改北向配置
+  function setInterfaceInfo(id) {
+    //遍历已经存在的北向连接信息，如果ip地址和系统名称均相同的连接已经存在，则不能原有的北向配置
+    var interfaceLists = parent.vm.interfaceList.list;
+    for (var i = 0; i < interfaceLists.length; i++) {
+      // 不输入端口号时，后端会默认一个端口号，所以只输入 ip 也要检测是否已存在
+      if (
+        i != parent.vm.interfaceList.current &&
+        ((interfaceLists[i].target == vm.formData.target &&
+          vm.formData.target.indexOf(":") > -1) ||
+          (vm.formData.target.indexOf(":") === -1 &&
+            interfaceLists[i].target.indexOf(vm.formData.target) > -1))
+      ) {
+        SimpleDialog.showBox({
+          boxType: "error",
+          time: 2000,
+          text: vars.saveConfigFail,
+        });
+        return;
+      }
+    }
+    parent.vm.loadingInstance.init();
+    vm.disabledButton = true;
+    var data = getParam();
+    $.ajax({
+      url: ITEM_URL + id,
+      type: "PATCH",
+      contentType: "*/*;charset=UTF-8",
+      data: JSON.stringify(data),
+      async: true,
+      processData: false,
+      success: function success(data) {
+        parent.vm.loadingInstance.stopLoading();
+        if (data && data.error_code == "00") {
+          SimpleDialog.showBox({
+            boxType: "ok",
+            time: 3000,
+            text: vars.saveSuccess,
+          });
+          ip = vm.interfaceInfo.target;
+          let config = JSON.parse(data.payload);
+          vm.interfaceInfo.target = config.target;
+          vm.interfaceInfo.name = config.name;
+          vm.interfaceInfo.breakPoint = config.breakPoint;
+          vm.interfaceInfo.continueTime = config.continueTime;
+          vm.interfaceInfo.timingPush = config.timingPush;
+          vm.interfaceInfo.pushInterval = config.pushInterval;
+          vm.interfaceInfo.isStandard = config.isStandard;
+
+          vm.formData.target = config.target;
+          vm.formData.name = config.name;
+          vm.formData.continueTimeObj.breakPoint = Boolean(config.breakPoint);
+          vm.formData.continueTimeObj.continueTime = config.continueTime;
+          vm.formData.pushIntervalObj.timingPush = Boolean(config.timingPush);
+          vm.formData.pushIntervalObj.pushInterval = config.pushInterval;
+          vm.formData.guid = config.guid;
+          vm.formData.isStandard = config.isStandard;
+          parent.vm.interfaceList.list.splice(
+            parent.vm.interfaceList.current,
+            1,
+            JSON.parse(JSON.stringify(vm.interfaceInfo))
+          );
+          vm.disabledButton = true;
+          $(".saveShow").attr("disabled", true);
+        } else {
+          // parent.vm.renderDetailInfo({
+          //     main: vars.saveFail + '  ' + vars.reason + ": "+vars.errorMsg[data.code],
+          //     more: data.error
+          // });
+          SimpleDialog.error(
+            vars.saveFail +
+              "  " +
+              vars.reason +
+              ": " +
+              data.error_msg +
+              ":" +
+              data.error,
+            MAX_TIME
+          );
+          $(".saveShow").attr("disabled", false);
+          vm.disabledButton = false;
+        }
+      },
+      error: function error(_error2) {
+        vm.disabledButton = false;
+        parent.vm.loadingInstance.stopLoading();
+        SimpleDialog.showBox({
+          boxType: "error",
+          time: 2000,
+          text: vars.saveFail,
+        });
+      },
+    });
+  }
+
+  //新增北向连接配置信息
+  function newInterfaceInfo() {
+    //遍历已经存在的北向连接信息，如果ip地址和系统名称均相同的连接已经存在，则不能新建
+    var interfaceLists = parent.vm.interfaceList.list;
+    for (var i = 0; i < interfaceLists.length; i++) {
+      // 不输入端口号时，后端会默认一个端口号，所以只输入 ip 也要检测是否已存在
+      if (
+        (interfaceLists[i].target == vm.formData.target &&
+          vm.formData.target.indexOf(":") > -1) ||
+        (vm.formData.target.indexOf(":") === -1 &&
+          interfaceLists[i].target.indexOf(vm.formData.target) > -1)
+      ) {
+        SimpleDialog.showBox({
+          boxType: "error",
+          time: 2000,
+          text: vars.saveConfigFail,
+        });
+        return;
+      }
+    }
+    parent.vm.loadingInstance.init();
+    var data = getParam();
+    vm.disabledButton = true;
+    $.ajax({
+      url: ITEM_URL.slice(0, ITEM_URL.length - 1),
+      type: "POST",
+      contentType: "*/*;charset=UTF-8",
+      data: JSON.stringify(data),
+      async: true,
+      processData: false,
+      success: function success(data) {
+        if (data && data.error_code == "00") {
+          SimpleDialog.success(vars.addSuccess);
+          vm.interfaceInfo.id = data.ID;
+          let config = JSON.parse(data.payload);
+          vm.interfaceInfo.target = config.target;
+          vm.interfaceInfo.name = config.name;
+          vm.interfaceInfo.breakPoint = config.breakPoint;
+          vm.interfaceInfo.continueTime = config.continueTime;
+          vm.interfaceInfo.timingPush = config.timingPush;
+          vm.interfaceInfo.pushInterval = config.pushInterval;
+          vm.interfaceInfo.guid = config.guid;
+          vm.interfaceInfo.isStandard = config.isStandard;
+          
+          vm.formData.target = config.target;
+          vm.formData.name = config.name;
+          vm.formData.continueTimeObj.breakPoint = Boolean(config.breakPoint);
+          vm.formData.continueTimeObj.continueTime = config.continueTime;
+          vm.formData.pushIntervalObj.timingPush = Boolean(config.timingPush);
+          vm.formData.pushIntervalObj.pushInterval = config.pushInterval;
+          vm.formData.guid = config.guid;
+          vm.formData.isStandard = config.isStandard;
+          parent.vm.interfaceList.list.push(
+            JSON.parse(JSON.stringify(vm.interfaceInfo))
+          );
+          if (parent.vm.interfaceList.list.length >= 5) {
+            parent.vm.addInterfaceShow = false;
+          } else {
+            parent.vm.addInterfaceShow = true;
+          }
+          parent.vm.interfaceList.current =
+            parent.vm.interfaceList.list.length - 1;
+          vm.disabledButton = true;
+          $(".saveShow").attr("disabled", true);
+        } else {
+          parent.vm.renderDetailInfo({
+            main:
+              vars.addFail +
+              "  " +
+              vars.reason +
+              ": " +
+              data.error_msg,
+            more: data.error,
+          });
+          $(".saveShow").attr("disabled", false);
+          vm.disabledButton = false;
+        }
+        parent.vm.loadingInstance.stopLoading();
+      },
+      error: function error(_error3) {
+        vm.disabledButton = false;
+        parent.vm.loadingInstance.stopLoading();
+        SimpleDialog.showBox({
+          boxType: "error",
+          time: 2000,
+          text: vars.addFail,
+        });
+      },
+    });
+  }
+  // 获取参数
+  function getParam() {
+    const obj = transferObj(vm.formData);
+    obj.breakPoint = obj.breakPoint ? 1 : 0;
+    obj.timingPush = obj.timingPush ? 1 : 0;
+    if (obj.pushInterval) {
+      obj.pushInterval = parseInt(
+        obj.pushInterval,
+        10
+      );
+    }
+    obj.continueTime = Number(obj.continueTime);
+    obj.isStandard = !!obj.isStandard;
+    var param = JSON.parse(JSON.stringify(obj));
+    vm.info.payload = JSON.stringify(param);
+    return vm.info || {};
+  }
+  // 扁平化一层嵌套的对象
+  function transferObj(obj) {
+    const result = {};
+    Object.keys(obj).forEach(key => {
+        if(typeof(obj[key]) === 'object') {
+            Object.assign(result,JSON.parse(JSON.stringify(obj[key])));
+        } else {
+            result[key] = obj[key]
+        }
+    });
+    return result;
+  }
+});

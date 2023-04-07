@@ -695,7 +695,7 @@ require(
                             if (json.error_code === "00") {
                                 _this8.saveDisabled = true;
                                 _this8.currentInfo.ci_type = 2;
-                                parent.parent.vm.addLinkTreeNode(_this8.currentInfo);
+                                parent.parent.vm.addLinkTreeNode(_this8.currentInfo);                             
                                 $(window.parent.parent.document.querySelector(".c-alertBox__option-remove")).trigger("click");
                                 _this8.getConfigInfo();
                             } else {
@@ -718,6 +718,25 @@ require(
                     $.validationEngineLanguage.allRules["onlyNumber"] = {
                         'regex': /^[0-9]\d*$/,
                         'alertText': i18n.onlyNumber
+                    };
+                    // $.validationEngineLanguage.allRules["tszf"] = {
+                    //     'regex': /^[^~`!@$%\^&=+{}\[\]:;'"<>,\?|\\]*$/,
+                    //     'alertText': i18n.tszf
+                    // }
+                    $.validationEngineLanguage.allRules["tszf"] = {
+                        "func": function func(field, rules, i, options) {
+                            var value = field.val();
+                            if (value) {
+                                if (/((?![_\u4e00-\u9fa5\w\d\s\.,()#$*-]).)+/g.test(value)) {
+                                    return false;
+                                } else {
+                                    return true;
+                                }
+                            } else {
+                                return false;
+                            }
+                        },
+                        "alertText": i18n.tszf
                     };
                     $("#deviceNumber").validationEngine({
                         'validationEventTrigger': 'keyup blur',
