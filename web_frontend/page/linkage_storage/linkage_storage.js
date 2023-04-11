@@ -742,6 +742,8 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                 this.currentElement.key = this.checkedTreeNode.resource_id;
                 this.currentElement.title = this.checkedTreeNode.name;
                 this.currentElement.node = Object.assign({}, this.checkedTreeNode);
+                this.currentElement.options = [] // 选项初始化
+                this.currentElement.value = '' // 赋值初始化
 
                 // 当前选择的有mapper时 需要进行赋值上 options上
                 if (this.checkedTreeNode.mapper) {
