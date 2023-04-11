@@ -183,6 +183,7 @@ require([
           .forEach((item) => {
             item.addEventListener("click", function () {
               $('.genFromComponent .genFormIcon-qs').attr('tabindex','-1');
+              vm.validateCurrentForm();
             });
           });
         $('.genFromComponent .genFormIcon-qs').attr('tabindex','-1');
@@ -326,29 +327,7 @@ require([
       // 完成按钮的点击事件
       completeEvent: async function completeEvent() {
         var _this8 = this;
-        // 校验schema的几个分段表单
-        var validateArr = [];
-        var validateResult;
-        for (let j = 0; j < this.schemaArrs.length; j++) {
-          validateArr.push(this.$refs["form" + j][0].$$uiFormRef.validate());
-        }
-        await Promise.all(validateArr)
-          .then(function (value) {
-            validateResult = true;
-            _this8.deviceInfo.list.forEach(function (item) {
-              for (let key in item.formData) {
-                if (
-                  typeof item.formData[key] === "string" &&
-                  item.formData[key].trim().length === 0
-                ) {
-                  validateResult = false;
-                }
-              }
-            });
-          })
-          .catch(function (err) {
-            validateResult = false;
-          });
+        const validateResult = await this.validateCurrentForm('save');
         if (!validateResult) {
           simpleDialog.warning("校验失败");
           return;
@@ -437,9 +416,13 @@ require([
         this.deviceInfo.current = index;
       },
       // 智能填充按钮的点击事件
-      smartFillEvent: function smartFillEvent() {
+      smartFillEvent: async function smartFillEvent() {
         var _this9 = this;
-
+        const validateResult = await this.validateCurrentForm();
+        if (!validateResult) {
+          simpleDialog.warning("校验失败");
+          return;
+        }
         AlertDialog.confirmBox({
           title: i18n.prompt,
           detail: i18n.sureSmartFill,
@@ -513,6 +496,48 @@ require([
         }
         return res;
       },
+      validateCurrentForm: async function validateCurrentForm(type) {
+        return new Promise(async function(res, rej) {
+          // 校验schema的几个分段表单
+          var validateArr = [];
+          var validateResult;
+          for (let j = 0; j < vm.schemaArrs.length; j++) {
+            validateArr.push(vm.$refs["form" + j][0].$$uiFormRef.validate());
+          }
+          await Promise.all(validateArr)
+            .then(function (value) {
+              validateResult = true;
+              vm.deviceInfo.list.forEach(function (item) {
+                if (type === 'save') {
+                  for (let key in item.formData) {
+                    if (
+                      typeof item.formData[key] === "string" &&
+                      item.formData[key].trim().length === 0
+                    ) {
+                      validateResult = false;
+                      break;
+                    }
+                    if (Object.prototype.toString.call(item.formData[key]) === '[Object Object]') {
+                      for (let key2 in item.formData[key]) {
+                        if (
+                          typeof item.formData[key][key2] === "string" &&
+                          item.formData[key][key2].trim().length === 0
+                        ) {
+                          validateResult = false;
+                          break;
+                        }
+                      }
+                    }
+                  }
+                }
+              });
+            })
+            .catch(function (err) {
+              validateResult = false;
+            });
+          res(validateResult)
+        })
+      }
     },
   });
 });
