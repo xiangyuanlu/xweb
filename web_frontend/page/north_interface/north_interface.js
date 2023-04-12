@@ -1654,6 +1654,20 @@ require([
           vm.disabledButton = false;
           vm.uploadFaildFlag = false;
         });
+        document
+          .querySelectorAll(".el-select-dropdown__item")
+          .forEach((item) => {
+            item.addEventListener("click", function () {
+              vm.disabledButton = false;
+              vm.uploadFaildFlag = false;
+            });
+          });
+        document.querySelectorAll(".el-input-number span[role=button]").forEach(item => {
+          item.addEventListener("click", function() {
+            vm.disabledButton = false;
+            vm.uploadFaildFlag = false;
+          })
+        });
       });
     },
   });
@@ -2234,7 +2248,7 @@ require([
     }
     var param = JSON.parse(JSON.stringify(vm.currentFormData));
     param = transferObj(param);
-    const {target,id,protocol,enable,name,guid,breakPoint,continueTime,timingPush,pushInterval,...optionObjTemp} = param;
+    const {target,id,protocol,enable,name,guid,breakPoint,continueTime,timingPush,pushInterval,isStandard,...optionObjTemp} = param;
     var payloadObj = vm.interfacePayloadObj;
     var optionObj = Object.keys(vm.interfaceOptionObj).length === 0 ? optionObjTemp : vm.interfaceOptionObj;
     for(let dataKey in payloadObj) {
@@ -2288,6 +2302,7 @@ require([
       continueTime: param?.continueTime || 3, // 无关参数
       timingPush: param?.timingPush || 0, // 无关参数
       pushInterval: param?.pushInterval || 15, // 无关参数
+      isStandard: param?.isStandard || false, // 无关参数
       option: JSON.stringify(paramOptionObj)
     };
     if (vm.tabList.list[vm.tabList.current].leftModel === 'toggle') {
