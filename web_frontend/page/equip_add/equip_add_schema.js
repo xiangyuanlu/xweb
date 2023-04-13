@@ -125,6 +125,7 @@ require([
         },
         transferObj: {}, // 获取到的通信参数,
         statusRuleObj: {}, // 获取到的通信中断逻辑
+        linkInfoKey: 0 // 强制DOM刷新
       };
     },
     // 存放驱动模板信息
@@ -313,6 +314,7 @@ require([
           }
           this.steps.current++;
           this.deviceInfo.list = [];
+          this.linkInfoKey++;
           //   for (var i = 0; i < this.numberInfo.select; i++) {
           //     this.deviceInfo.list.push(DeviceItem());
           //   }
