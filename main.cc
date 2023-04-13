@@ -17,6 +17,7 @@
 #include "common/system.h"
 #include "passthrough/passthrough.h"
 #include "template/loadManage.h"
+#include "upgrade/config_upgrade.h"
 #include "version.h"
 #include "xweb_server.h"
 
@@ -162,6 +163,8 @@ int main(int argc, char **argv) {
   //初始化protocols.json 索引文件
   CmdbManager::Instance()->InitProtocolsJsonFile(globalCfg["dir_protocol"],
                                                  globalCfg["file_protocols"]);
+
+  upgrade::SchemaUpgrade(globalCfg["dir_xtemplate"] + "/schema.json");
 
   // Com AI 初始化
   ComIoManager::GetInstance()->Bind(globalCfg["file_com_io"]);
