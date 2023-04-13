@@ -2248,6 +2248,12 @@ require([
     }
     var param = JSON.parse(JSON.stringify(vm.currentFormData));
     param = transferObj(param);
+    if (param.hasOwnProperty('breakPoint')) {
+        param['breakPoint'] = Number(param['breakPoint'])
+    }
+    if (param.hasOwnProperty('timingPush')) {
+        param['timingPush'] = Number(param['timingPush'])
+    }
     const {target,id,protocol,enable,name,guid,breakPoint,continueTime,timingPush,pushInterval,isStandard,...optionObjTemp} = param;
     var payloadObj = vm.interfacePayloadObj;
     var optionObj = Object.keys(vm.interfaceOptionObj).length === 0 ? optionObjTemp : vm.interfaceOptionObj;
