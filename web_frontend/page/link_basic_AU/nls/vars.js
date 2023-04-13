@@ -30,7 +30,7 @@ define({
         "capacityAdd": "智能填充",
         "capacityAddExplain": "将连接参数应用到后置设备，顺序设置后续设备的地址",
         "equipLocation": "设备地址",
-        "timeOutTime": "超时时间",
+        "timeOutTime": "超时时间(ms)",
         "subSystemId": "子系统ID",
         "ljcssb": "连接测试失败！",
         "ljcscg": "连接测试成功！",
