@@ -431,7 +431,16 @@ void pluginImportHandler(const handy::HttpConnPtr &con) {
     } else {
       CJsonObject agentObj;
       agentObj.ParseFile(globalCfg["file_agents"]);
+      std::string temAgentName;
+      std::string descAgentName;
       for (int i = 0; i < descObj[XwebLabel::AGENTS].GetArraySize(); i++) {
+        for (int j = 0; j < agentObj["agents"].GetArraySize(); j++) {
+          agentObj["agents"][j].Get(XwebLabel::NAME, temAgentName);
+          descObj[XwebLabel::AGENTS][i].Get(XwebLabel::NAME, descAgentName);
+          if (temAgentName == descAgentName) {
+            agentObj["agents"].Delete(j);
+          }
+        }
         agentObj["agents"].Add(descObj[XwebLabel::AGENTS][i]);
       }
       agentObj.SaveFile(globalCfg["file_agents"]);

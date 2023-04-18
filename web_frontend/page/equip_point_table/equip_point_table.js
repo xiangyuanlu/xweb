@@ -1203,27 +1203,54 @@ require([
                 // obj临时对象包含所有分段表单的属性与值
                 const obj = {};
                 _this8.schemaArr.forEach(function (item) {
-                Object.assign(obj, item.formData);
+                    Object.assign(obj, item.formData);
                 });
-                _this8.deviceInfo.list[0] = obj;
-                _this8.deviceInfo.list = _this8.deviceInfo.list.map(function(item) {
-                    item.protocol = _this8.getStringFromObj({
-                        protocol: item.protocol,
-                        addr: item.addr
-                    });
+                _this8.deviceInfo.list[0] = obj; 
+                const protocolPropsObj = this.schemaArr.find(function (item) {
+                    return item?.schema?.title === "协议参数";
+                })?.schema?.properties;
+                const deviceInfoListTemp = JSON.parse(JSON.stringify(_this8.deviceInfo));
+                deviceInfoListTemp.list = deviceInfoListTemp.list.map(function (item) {
+                    const protocolObj = { protocol: item.protocol };
+                    if (protocolPropsObj) {
+                        Object.keys(protocolPropsObj).forEach(function (key) {
+                        protocolObj[key] = item[key];
+                        });
+                    }
+                    item.device_id = item.device_id.trim();
+                    item.protocol = _this8.getStringFromObj(protocolObj);
                     item.limit_interval = parseInt(item.limit_interval);
-                    item.transfer = _this8.getStringFromObj(item.transfer_items);
-                    item.status_rules  =_this8.getStringFromObj(item.rule_items);
-                    delete item.addr;
+                    item.transfer = _this8.getStringFromObj(
+                        item.transfer_items
+                    );
+                    item.status_rule = _this8.getStringFromObj(
+                        item.rule_items
+                    );
+                    for (let key in protocolObj) {
+                        if (key !== "protocol") delete item[key];
+                    }
                     delete item.transfer_items;
                     delete item.rule_items;
-                    return item; 
-                })
+                    return item;
+                });
+                // _this8.deviceInfo.list = _this8.deviceInfo.list.map(function(item) {
+                //     item.protocol = _this8.getStringFromObj({
+                //         protocol: item.protocol,
+                //         addr: item.addr
+                //     });
+                //     item.limit_interval = parseInt(item.limit_interval);
+                //     item.transfer = _this8.getStringFromObj(item.transfer_items);
+                //     item.status_rules  =_this8.getStringFromObj(item.rule_items);
+                //     delete item.addr;
+                //     delete item.transfer_items;
+                //     delete item.rule_items;
+                //     return item; 
+                // })
                 let params = {
-                    "board_type" : this.deviceInfo.list[0].device_type,
-                    "transfer": this.deviceInfo.list[0].transfer,
-                    "protocol": this.deviceInfo.list[0].protocol,
-                    "limit_interval": this.deviceInfo.list[0].limit_interval
+                    "board_type" : deviceInfoListTemp.list[0].device_type,
+                    "transfer": deviceInfoListTemp.list[0].transfer,
+                    "protocol": deviceInfoListTemp.list[0].protocol,
+                    "limit_interval": deviceInfoListTemp.list[0].limit_interval
                 };
                 let self = this;
                 ajax.postAsync("/api/v2/driver/setting" , params, 20000).then(function (json) {

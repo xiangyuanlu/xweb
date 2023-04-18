@@ -1,7 +1,6 @@
 #ifndef XWEB_CMDB_H
 #define XWEB_CMDB_H
 
-// #include "lib/http_client/http_client.h"
 #include "oplog/oplog.h"
 #include "proto/bizmod.v1/resource.pb.h"
 #include "proto/bizmod.v1/xbt_resource.pb.h"
@@ -111,27 +110,22 @@ class CmdbManager {
   //获取一批默认设备编码，在新建设备时使用
   bool GetDefaultDeviceID(int size, std::list<std::string> &device_ids);
 
-  bool NewDevices(const string &req_content, CJsonObject &device_array,
-                  string &err_msg);
+  bool NewDevices(const string &req_content, CJsonObject &device_array, string &err_msg);
 
   bool DeleteDevices(const std::vector<string> &vctDeviceId);
 
   bool UpdateDevices(const string &req_content, string &err_msg);
 
-  bool UpdateDevicesStatus(const std::vector<string> &vctResourceId,
-                           int is_collect);
+  bool UpdateDevicesStatus(const std::vector<string> &vctResourceId, int is_collect);
 
   bool UpdateTransfer(const S_Device &reqDevice, S_Device &oldDevice);
   /*设备列表*/
   bool GetDeviceByResourceId(const string &resourceId, S_Device &device);
-  bool GetDeviceListByResourceId(const std::vector<string> &vctResourceId,
-                                 std::list<S_Device> &devices);
+  bool GetDeviceListByResourceId(const std::vector<string> &vctResourceId, std::list<S_Device> &devices);
 
-  bool GetDeviceListByDeviceType(const string &deviceType,
-                                 std::list<S_Device> &devices);
+  bool GetDeviceListByDeviceType(const string &deviceType, std::list<S_Device> &devices);
 
-  bool GetDeviceListByTransfer(const string &transfer,
-                               std::list<S_Device> &devices);
+  bool GetDeviceListByTransfer(const string &transfer, std::list<S_Device> &devices);
 
   bool GetDeviceListByPage(S_Page &page, std::list<S_Device> &devices);
 
@@ -141,44 +135,34 @@ class CmdbManager {
 
   bool DeviceConnectionTest(const string &resourceId, string &dataString);
 
-  bool GetLocalResourceByDevice(const S_Device &device, string &result,
-                                int deleted = -1);
-  bool GetResourceByDeviceList(const std::list<S_Device> &devices,
-                               string &result);
+  bool GetLocalResourceByDevice(const S_Device &device, string &result, int deleted = -1);
+  bool GetResourceByDeviceList(const std::list<S_Device> &devices, string &result);
 
-  bool GetLocalResourceDataByDevice(const S_Device &device,
-                                    bizmod::ResourceBundle &result,
-                                    int deleted = -1);
+  bool GetLocalResourceDataByDevice(const S_Device &device, bizmod::ResourceBundle &result, int deleted = -1);
 
   bool GetLocalResource(string &result, bool isAsync, string token = "");
 
   bool GetLocalResource(string &result);
 
-  bool GetReadSpotCntByDeviceTypeFromDriverTable(
-      std::map<string, int> &readSpotCnts);
+  bool GetReadSpotCntByDeviceTypeFromDriverTable(std::map<string, int> &readSpotCnts);
 
   bool RefreshXnorth();
 
-  bool WriteDeviceAndSpot(const S_Device &device, int &msgsize,
-                          std::string token = "");
+  bool WriteDeviceAndSpot(const S_Device &device, int &msgsize, std::string token = "");
 
   /*测点相关*/
   bool GetDeviceReadSpotList(const string &resourceId, string &path);
 
-  bool GetDeviceSpotsStatus(const string &resourceId,
-                            CJsonObject &spotStatusArray);
+  bool GetDeviceSpotsStatus(const string &resourceId, CJsonObject &spotStatusArray);
 
-  bool ControlSpotStatus(const string &resourceId, const string &value,
-                         string &errCode, string &errorMsg);
+  bool ControlSpotStatus(const string &resourceId, const string &value, string &errCode, string &errorMsg);
 
-  bool FindDeviceTypeByResourceId(const string &resource_id,
-                                  string &device_type);
+  bool FindDeviceTypeByResourceId(const string &resource_id, string &device_type);
 
   /*------------------------------------驱动相关--------------------------------------------*/
   bool UpdateDriversToDb(std::list<S_Driver> &drivers);
 
-  bool GetDrivers(const string &query, S_Page &page,
-                  std::list<S_Driver> &drivers);
+  bool GetDrivers(const string &query, S_Page &page, std::list<S_Driver> &drivers);
 
   bool GetDrivers(std::list<S_Driver> &drivers);
 
@@ -187,53 +171,44 @@ class CmdbManager {
   bool RemoveDriver(string &deviceType);
 
   /*------------------------------------驱动测点相关----------------------------------------*/
-  bool UpdateDriverSpotsToJsonFile(const string &deviceType,
-                                   int &readSpotCount);
-  bool UpdateDriverSpotsToJsonFile(const string &deviceType,
-                                   shared_ptr<xbrother::templateManage> x,
+  bool UpdateDriverSpotsToJsonFile(const string &deviceType, int &readSpotCount);
+  bool UpdateDriverSpotsToJsonFile(const string &deviceType, shared_ptr<xbrother::templateManage> x,
                                    int &readSpotCount);
 
   bool GetDriverSpotsCJsonObject(const string &deviceType, string &path);
 
   //获取指定测点状态 guanty
-  bool GetSpotStatus(const string &resourceId, const string &contentBody,
-                     CJsonObject &spotStatusArray);
+  bool GetSpotStatus(const string &resourceId, const string &contentBody, CJsonObject &spotStatusArray);
 
-  bool GetSpotValueType(const string &deviceType, const string &standardId,
-                        string &valueType);
+  bool GetSpotValueType(const string &deviceType, const string &standardId, string &valueType);
 
   //协议描述文件管理
 
-  void UpgradeProtocolFiles(const string &protocolFileDir,
-                            const string &configUIFilePath);
+  void UpgradeProtocolFiles(const string &protocolFileDir, const string &configUIFilePath);
 
-  bool InitProtocolsJsonFile(const string &protoDir,
-                             const string &protoFileName);
+  bool InitProtocolsJsonFile(const string &protoDir, const string &protoFileName);
 
-  bool DelProtocolsJsonFile(const string &protoFileName,
-                            const string &protoName);
+  bool DelProtocolsJsonFile(const string &protoFileName, const string &protoName);
 
   //采集插件管理
-  bool DelAgentsJsonFile(const string &agentsFileName, const string &agentName,
-                         string &delName);
+  bool DelAgentsJsonFile(const string &agentsFileName, const string &agentName, string &delName);
 
   bool RemovePluginFile(const string &pluginFilePath, const string &delName);
 
-  bool DealConfigUiJson(const string &tmpConfigUiFileName,
-                        const string &dstConfigUiFileName,
-                        const string &dealName);
+  bool DealConfigUiJson(const string &tmpConfigUiFileName, const string &dstConfigUiFileName, const string &dealName);
+
+ public:
+  //获取IP+Port
+  std::string GetXboardIP();
 
  private:
   /*------------------------------------设备相关--------------------------------------------*/
-  int uniqueCheckInDB(const std::vector<std::string> &values,
-                      const std::string &field,
+  int uniqueCheckInDB(const std::vector<std::string> &values, const std::string &field,
                       const std::string &table = "devices");
-  int uniqueCheckInDB(const std::vector<S_Device> &devices,
-                      const std::string &field,
+  int uniqueCheckInDB(const std::vector<S_Device> &devices, const std::string &field,
                       const std::string &table = "devices");
   //检查device_id并申请数据库空间,错误时返回index
-  int askDevicesWithDeviceID(const std::vector<std::string> &device_ids,
-                             std::list<S_Device> &devices);
+  int askDevicesWithDeviceID(const std::vector<std::string> &device_ids, std::list<S_Device> &devices);
 
   // bool newID(int n, std::list<S_ID> &idPairs);
 
@@ -255,8 +230,7 @@ class CmdbManager {
   bool initDrivers();
 
   //通知采集进程
-  void notifyToXboard(HTTP_METHOD method, const string &uri,
-                      const string &data);
+  void notifyToXboard(HTTP_METHOD method, const string &uri, const string &data);
 
   // void notifyToXbroker(HTTP_METHOD method, const string &uri,
   //                      const string &data);
@@ -269,8 +243,7 @@ class CmdbManager {
   void writeXnorthShm(const string &data, string token = "");
 
  private:
-  bool rebuildProtocolJson(CJsonObject &protoFileObj,
-                           CJsonObject &configParamsObj, CJsonObject &result);
+  bool rebuildProtocolJson(CJsonObject &protoFileObj, CJsonObject &configParamsObj, CJsonObject &result);
   bool rebuildProtocolJson(CJsonObject &protoFileObj, CJsonObject &result);
 
   bool checkUpgrade();

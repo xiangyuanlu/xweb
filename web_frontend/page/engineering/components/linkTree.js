@@ -1452,32 +1452,12 @@ define(
      * false -- 不可启动
      * */
     function isLinkReady(linkId) {
-      var isReady = true;
-      var transfer = "";
-      var transferParams = [];
-      if (!config_ui_data) {
-        getConfigUI();
-      }
-      $.ajax({
-        url: ctx + GET_DEVICE_INFO_URL + linkId,
-        type: "GET",
-        contentType: "*/*;charset=UTF-8",
-        async: false,
-        processData: false,
-        success: function (data) {
-          if (data.error_code == "00") {
-            transfer = data.data.transfer;
-          }
-        },
-      });
-      var communicateWay = "";
-      // 判断是否所有参数均有值
-      var tmp = transfer.split(";");
-      for (var i = 0; i < tmp.length; i++) {
-        var param = tmp[i].split("=");
-        if (param.length < 2 && param[0] != "") {
-          isReady = false;
-          break;
+        return true;
+        var isReady = true;
+        var transfer = '';
+        var transferParams = [];
+        if (!config_ui_data) {
+            getConfigUI();
         }
         if (param[0] == "transfer" && param[1] != "") {
           communicateWay = param[1];
@@ -1832,4 +1812,5 @@ define(
     console.log("err", err);
   }
 );
+
 

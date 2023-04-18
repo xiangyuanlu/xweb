@@ -54,7 +54,7 @@
                 <div v-for="(item, index) in deviceInfo.list" class="p-unique_left_unit" :class="deviceInfo.current == index?'p-unique_left_unit_active':''" @click="changeDevice(index)" :title="item.formData?.name+'#' +(index + 1)">{{ item.formData?.name }}#{{index + 1}}</div>
             </div>
             <div class="p-unique_right">
-                <form id="linkInfo">
+                <form id="linkInfo" :key="linkInfoKey">
                     <div v-for="(item, formIndex) in schemaArrs" class="formDiv" :key="formIndex">
                         <vue-form  @on-form-mounted="formMountedFun"  :ref="'form'+formIndex" v-model="deviceInfo.list[deviceInfo.current].formData" :schema="item.schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
                         <!-- <div v-for="(item, index) in formItemData" v-show="formIndex === deviceInfo.current">

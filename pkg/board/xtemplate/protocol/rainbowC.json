@@ -1,7 +1,0 @@
-{
-  "protocol": "rainbowC",
-  "description": "rainbowC dio",
-  "version": "1.0",
-  "agent": "DigitalAgent",
-  "transfer": ["DefaultTransfer"]
-}

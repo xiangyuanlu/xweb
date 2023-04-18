@@ -5,20 +5,14 @@
 #include "Poco/Data/SQLChannel.h"
 #include "Poco/Data/SQLite/Connector.h"
 #include "Poco/Data/Statement.h"
-#include "Poco/Net/HTTPClientSession.h"
-#include "Poco/Net/HTTPRequest.h"
-#include "Poco/Net/HTTPResponse.h"
+#include "cinatra.hpp"
 #include "template/loadManage.h"
-
 using namespace xbrother;
 using namespace Poco::Data::Keywords;
 using Poco::Data::Session;
 
 using namespace std;
 using namespace Poco;
-using Poco::Net::HTTPClientSession;
-using Poco::Net::HTTPRequest;
-using Poco::Net::HTTPResponse;
 
 CmdbManager *CmdbManager::m_pCmdb = nullptr;
 
@@ -28,9 +22,7 @@ CmdbManager::CmdbManager() {
   initXnorthShm();
 }
 
-CmdbManager::~CmdbManager() {
-  Poco::Data::SQLite::Connector::unregisterConnector();
-}
+CmdbManager::~CmdbManager() { Poco::Data::SQLite::Connector::unregisterConnector(); }
 
 bool CmdbManager::InitDb(const string &dbDir) {
   m_dbFile = dbDir + "/" + "cmdb.db";
@@ -89,8 +81,7 @@ bool CmdbManager::initDB() {
              "DEFAULT ''; UPDATE devices set device_id = resource_id;",
           now;
     }
-    tmp << "CREATE INDEX IF NOT EXISTS device_index ON devices(resource_id)",
-        now;
+    tmp << "CREATE INDEX IF NOT EXISTS device_index ON devices(resource_id)", now;
 
     // 驱动信息缓存
     tmp << "CREATE TABLE IF NOT EXISTS drivers ("
@@ -104,8 +95,7 @@ bool CmdbManager::initDB() {
            "deleted smallint(6) NOT NULL DEFAULT 1"
            ")",
         now;
-    tmp << "CREATE INDEX IF NOT EXISTS driver_index ON drivers(device_type)",
-        now;
+    tmp << "CREATE INDEX IF NOT EXISTS driver_index ON drivers(device_type)", now;
   } catch (const std::exception &e) {
     Errorf("CmdbManager::Init %s", e.what());
     return false;
@@ -141,105 +131,35 @@ bool CmdbManager::SetXnorthAddr(const string &param) {
   return true;
 }
 
-void CmdbManager::notifyToXboard(HTTP_METHOD method, const string &uri,
-                                 const string &data) {
+void CmdbManager::notifyToXboard(HTTP_METHOD method, const string &uri, const string &data) {
   auto fn = [=]() {
-    string mtd = "POST";
+    cinatra::http_method mtd = cinatra::http_method::GET;
     switch (method) {
       case HTTP_GET:
-        mtd = "GET";
+        mtd = cinatra::http_method::GET;
         break;
       case HTTP_POST:
-        mtd = "POST";
+        mtd = cinatra::http_method::POST;
         break;
       case HTTP_PUT:
-        mtd = "PUT";
+        mtd = cinatra::http_method::PUT;
         break;
       case HTTP_DELETE:
-        mtd = "DELETE";
+        mtd = cinatra::http_method::DEL;
         break;
     }
-    HTTPClientSession s(m_sXboardIp, m_iXboardPort);
 
-    HTTPRequest request(mtd, uri);
-    request.setContentLength((int)data.length());
-    s.sendRequest(request) << data;
-
-    HTTPResponse response;
-    // std::istream &rs =
-    s.receiveResponse(response);
-    if (response.getStatus() != 200) {
+    auto uri_new = "http://" + m_sXboardIp + ":" + std::to_string(m_iXboardPort) + uri;
+    auto cli = cinatra::client_factory::instance().new_client();
+    auto res_data = cli->request(mtd, uri_new, cinatra::req_content_type::json, 15, data);
+    if (res_data.status != 200) {
       Errorf("notifyToXboard delete fail");
     }
+    cli->close();
   };
   thread t1(fn);
   t1.detach();
 }
-
-// void CmdbManager::notifyToXbroker(HTTP_METHOD method, const string &uri,
-//                                   const string &data) {
-//   auto fn = [=]() {
-//     httpClient client(m_sXbrokerIp, m_iXbrokerPort, 3000);
-//     HttpRequest &req = client.GetRequest();
-//     if (data.size() == 0) {
-//       CJsonObject obj;
-//       req.body = obj.ToString();
-//     } else {
-//       req.body = data;
-//     }
-//     if (method == HTTP_POST) {
-//       client.POST(uri, req);
-//       auto &resp = client.POST(uri, req);
-//       if (resp.status != 200) {
-//         Errorf("notifyToXbroker post fail:%d", resp.status);
-//       }
-//       return;
-//     } else if (method == HTTP_DELETE) {
-//       client.DELETE(uri, req);
-//       auto &resp = client.DELETE(uri, req);
-//       if (resp.status != 200) {
-//         Errorf("notifyToXbroker delete fail");
-//       }
-//       return;
-//     }
-//   };
-//   thread t(fn);
-//   t.detach();
-// }
-
-// void CmdbManager::notifyToXnorth(HTTP_METHOD method, const string &uri,
-//                                  const string &data) {
-//   auto fn = [=]() {
-//     string mtd = "POST";
-//     switch (method) {
-//       case HTTP_GET:
-//         mtd = "GET";
-//         break;
-//       case HTTP_POST:
-//         mtd = "POST";
-//         break;
-//       case HTTP_PUT:
-//         mtd = "PUT";
-//         break;
-//       case HTTP_DELETE:
-//         mtd = "DELETE";
-//         break;
-//     }
-//     HTTPClientSession s(m_sXnorthIp, m_iXnorthPort);
-
-//     HTTPRequest request(mtd, uri);
-//     request.setContentLength((int)data.length());
-//     s.sendRequest(request) << data;
-
-//     HTTPResponse response;
-//     std::istream &rs = s.receiveResponse(response);
-//     if (response.getStatus() != 200) {
-//       Errorf("notifyToXnorth delete fail");
-//     }
-//   };
-//   thread t(fn);
-//   t.detach();
-// }
 
 void CmdbManager::initXnorthShm() {
   m_sShmNameXnorth = "xnorth";
@@ -268,16 +188,14 @@ void CmdbManager::writeXnorthShm(const string &data, string token) {
 }
 
 //将config_ui.json和所有协议文件升级成alp-driver.json
-void CmdbManager::UpgradeProtocolFiles(const string &protocolFileDir,
-                                       const string &configUIFilePath) {
+void CmdbManager::UpgradeProtocolFiles(const string &protocolFileDir, const string &configUIFilePath) {
   CJsonObject configUIObj;
   if (!configUIObj.ParseFile(configUIFilePath)) {
     Errorf("try to parse %s when upgrade failed", configUIFilePath.c_str());
     return;
   }
   // config_ui中的协议参数数组
-  auto &protocolArrayObj =
-      configUIObj[XwebLabel::GROUPS][0][XwebLabel::DIALOGS];
+  auto &protocolArrayObj = configUIObj[XwebLabel::GROUPS][0][XwebLabel::DIALOGS];
   //需要升级的协议文件
   std::vector<string> fileNames;
   Dir::ScanDir(protocolFileDir, fileNames);
@@ -302,8 +220,7 @@ void CmdbManager::UpgradeProtocolFiles(const string &protocolFileDir,
     if (targetDir.find(".lua") != string::npos && File::Exist(targetDir)) {
       Shell::ExecCmdWithoutResult("mv " + targetDir + " " + targetDir + ".bak");
       Shell::ExecCmdWithoutResult("mkdir " + targetDir);
-      Shell::ExecCmdWithoutResult("mv " + targetDir + ".bak" + " " + targetDir +
-                                  "/main.gen.lua");
+      Shell::ExecCmdWithoutResult("mv " + targetDir + ".bak" + " " + targetDir + "/main.gen.lua");
     } else {
       Shell::ExecCmdWithoutResult("mkdir " + targetDir);
     }
@@ -313,24 +230,19 @@ void CmdbManager::UpgradeProtocolFiles(const string &protocolFileDir,
     //查找config_ui中是否配置了该协议参数
     bool matchFlag = false;
     try {
-      for (int pi = 0, size = protocolArrayObj.GetArraySize(); pi < size;
-           ++pi) {
+      for (int pi = 0, size = protocolArrayObj.GetArraySize(); pi < size; ++pi) {
         protocolArrayObj[pi].Get(XwebLabel::ID, tempName);
         //如果config_ui中有该协议参数,一起合并升级
         if (protocolName == tempName) {
-          if (!rebuildProtocolJson(protocolFileObj, protocolArrayObj[pi],
-                                   newProtocolFileObj))
-            Errorf("UpgradeProtocolFiles rebuildProtocolFile failed in :%s",
-                   fileName.c_str());
+          if (!rebuildProtocolJson(protocolFileObj, protocolArrayObj[pi], newProtocolFileObj))
+            Errorf("UpgradeProtocolFiles rebuildProtocolFile failed in :%s", fileName.c_str());
           matchFlag = true;
           break;
         }
       }
-      if (!matchFlag &&
-          !rebuildProtocolJson(protocolFileObj, newProtocolFileObj)) {
+      if (!matchFlag && !rebuildProtocolJson(protocolFileObj, newProtocolFileObj)) {
         //单独升级
-        Errorf("UpgradeProtocolFiles rebuildProtocolFile failed in :%s",
-               fileName.c_str());
+        Errorf("UpgradeProtocolFiles rebuildProtocolFile failed in :%s", fileName.c_str());
       }
       newProtocolFileObj.SaveFile(targetDir + "/alp-driver.json");
       //删除原来的协议文件
@@ -353,9 +265,7 @@ void CmdbManager::UpgradeProtocolFiles(const string &protocolFileDir,
  * @return true: 解析成功,将会写文件
  * @return false: 解析失败,放弃转化该协议文件
  */
-bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj,
-                                      CJsonObject &configParamsObj,
-                                      CJsonObject &alpObj) {
+bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj, CJsonObject &configParamsObj, CJsonObject &alpObj) {
   if (!rebuildProtocolJson(protoFileObj, alpObj)) return false;
   // uischema
   CJsonObject ui_schema;
@@ -419,8 +329,7 @@ bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj,
 }
 
 // config_ui.json中缺失,单独升级协议文件
-bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj,
-                                      CJsonObject &alpObj) {
+bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj, CJsonObject &alpObj) {
   //基本信息
   string temp;
   protoFileObj.Get(XwebLabel::PROTOCOL, temp);
@@ -443,8 +352,7 @@ bool CmdbManager::rebuildProtocolJson(CJsonObject &protoFileObj,
 }
 
 //初始化protocols.json 索引文件
-bool CmdbManager::InitProtocolsJsonFile(const string &protoDir,
-                                        const string &protoFileName) {
+bool CmdbManager::InitProtocolsJsonFile(const string &protoDir, const string &protoFileName) {
   if (protoDir.size() == 0 || protoFileName.size() == 0) {
     Errorf("protoDir or protoFileName empty.");
     return false;
@@ -468,9 +376,8 @@ bool CmdbManager::InitProtocolsJsonFile(const string &protoDir,
     proto.Get("version", stProto.m_sVersion);
     proto.Get("tlp_driver_name", stProto.m_sAgent);
     stProto.m_iUpdatedAt = Time::GetSystemTimeCount();
-    if (stProto.m_sName == "santak" || stProto.m_sName == "lecs" ||
-        stProto.m_sName == "modbusASCII" || stProto.m_sName == "modbusRTU" ||
-        stProto.m_sName == "modbusTCP" || stProto.m_sName == "rainbowC02") {
+    if (stProto.m_sName == "santak" || stProto.m_sName == "lecs" || stProto.m_sName == "modbusASCII" ||
+        stProto.m_sName == "modbusRTU" || stProto.m_sName == "modbusTCP" || stProto.m_sName == "rainbowC02") {
       stProto.m_iBuiltin = 1;
     } else {
       stProto.m_iBuiltin = 0;
@@ -494,8 +401,7 @@ bool CmdbManager::InitProtocolsJsonFile(const string &protoDir,
 }
 
 //删除 protocols.json 索引文件 数组元素的一个元素
-bool CmdbManager::DelProtocolsJsonFile(const string &protoFileName,
-                                       const string &protoName) {
+bool CmdbManager::DelProtocolsJsonFile(const string &protoFileName, const string &protoName) {
   CJsonObject obj;
   if (!obj.ParseFile(protoFileName)) {
     Errorf("protocol file is invalid!");
@@ -529,8 +435,7 @@ bool CmdbManager::DelProtocolsJsonFile(const string &protoFileName,
 }
 
 //删除 agents.json 索引文件 数组元素的一个元素
-bool CmdbManager::DelAgentsJsonFile(const string &agentsFileName,
-                                    const string &agentName, string &delName) {
+bool CmdbManager::DelAgentsJsonFile(const string &agentsFileName, const string &agentName, string &delName) {
   CJsonObject obj;
   if (!obj.ParseFile(agentsFileName)) {
     Errorf("agents file is invalid!");
@@ -564,8 +469,7 @@ bool CmdbManager::DelAgentsJsonFile(const string &agentsFileName,
 }
 
 //删除plugins文件夹下的真正的协议文件
-bool CmdbManager::RemovePluginFile(const string &pluginFilePath,
-                                   const string &delName) {
+bool CmdbManager::RemovePluginFile(const string &pluginFilePath, const string &delName) {
   if (delName.size() == 0) {
     Errorf("delName is empty");
     return false;
@@ -581,8 +485,7 @@ bool CmdbManager::RemovePluginFile(const string &pluginFilePath,
 }
 
 //处理config_ui.json文件
-bool CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName,
-                                   const string &dstConfigUiFileName,
+bool CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName, const string &dstConfigUiFileName,
                                    const string &dealName) {
   if (tmpConfigUiFileName.size() == 0 || dealName.size() == 0) {
     Errorf("tmpConfigUiFileName or dealName empty");
@@ -615,16 +518,12 @@ bool CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName,
           CJsonObject tempDstDlgObj;
           tempDstDlgObj = dstConfObj[XwebLabel::GROUPS][j];
 
-          for (int k = 0; k < tempSrcDlgObj[XwebLabel::DIALOGS].GetArraySize();
-               k++) {
+          for (int k = 0; k < tempSrcDlgObj[XwebLabel::DIALOGS].GetArraySize(); k++) {
             // dialogs层对象
             int flag = -1;
-            tempSrcDlgObj[XwebLabel::DIALOGS][k].Get(XwebLabel::ID,
-                                                     tmpSrcDlgLayerID);
-            for (int m = 0;
-                 m < tempDstDlgObj[XwebLabel::DIALOGS].GetArraySize(); m++) {
-              tempDstDlgObj[XwebLabel::DIALOGS][m].Get(XwebLabel::ID,
-                                                       tmpDstDlgLayerID);
+            tempSrcDlgObj[XwebLabel::DIALOGS][k].Get(XwebLabel::ID, tmpSrcDlgLayerID);
+            for (int m = 0; m < tempDstDlgObj[XwebLabel::DIALOGS].GetArraySize(); m++) {
+              tempDstDlgObj[XwebLabel::DIALOGS][m].Get(XwebLabel::ID, tmpDstDlgLayerID);
               if (tmpSrcDlgLayerID == tmpDstDlgLayerID) {
                 flag = m;  //如果有dialogs里的数据元素有相同的 则替换
                 CJsonObject tmpObj;
@@ -634,8 +533,7 @@ bool CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName,
               }
             }
             if (flag == -1) {
-              tempDstDlgObj[XwebLabel::DIALOGS].Add(
-                  tempSrcDlgObj[XwebLabel::DIALOGS][k]);
+              tempDstDlgObj[XwebLabel::DIALOGS].Add(tempSrcDlgObj[XwebLabel::DIALOGS][k]);
             }
           }
           //处理完后 再更新
@@ -650,8 +548,7 @@ bool CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName,
     dstConfObj.SaveFile(dstConfigUiFileName);
   } else if (dealName == "cover") {
     //覆盖
-    Shell::ExecCmdWithoutResult("cp  " + tmpConfigUiFileName + " " +
-                                dstConfigUiFileName);
+    Shell::ExecCmdWithoutResult("cp  " + tmpConfigUiFileName + " " + dstConfigUiFileName);
   } else {
     Errorf("dealName:%s, illegal", dealName.c_str());
     return false;
@@ -659,3 +556,5 @@ bool CmdbManager::DealConfigUiJson(const string &tmpConfigUiFileName,
 
   return true;
 }
+
+std::string CmdbManager::GetXboardIP() { return m_sXboardIp + ":" + to_string(m_iXboardPort); }

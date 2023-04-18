@@ -6,10 +6,11 @@
 #include <sstream>
 #include <unordered_map>
 
-#include "Poco/Net/HTTPClientSession.h"
-#include "Poco/Net/HTTPRequest.h"
-#include "Poco/Net/HTTPResponse.h"
+// #include "Poco/Net/HTTPClientSession.h"
+// #include "Poco/Net/HTTPRequest.h"
+// #include "Poco/Net/HTTPResponse.h"
 #include "auth/auth_manager.h"
+#include "cinatra.hpp"
 #include "cmdb/cmdb_manager.h"
 #include "common/json_config.h"
 #include "common/string.h"
@@ -19,9 +20,9 @@ using namespace std;
 using namespace Poco;
 using namespace std::placeholders;
 using namespace handy;
-using Poco::Net::HTTPClientSession;
-using Poco::Net::HTTPRequest;
-using Poco::Net::HTTPResponse;
+// using Poco::Net::HTTPClientSession;
+// using Poco::Net::HTTPRequest;
+// using Poco::Net::HTTPResponse;
 
 HttpCallBack decorate(const HttpCallBack &cb) {
   return [=](const HttpConnPtr &con) {
@@ -434,43 +435,50 @@ int XWebServer::ServerBind(int port) {
   onDefault();
   return ret;
 }
-
+static std::unordered_map<std::string, cinatra::http_method> method_map = {
+    {"GET", cinatra::http_method::GET},
+    {"POST", cinatra::http_method::POST},
+    {"PUT", cinatra::http_method::PUT},
+    {"DELETE", cinatra::http_method::DEL},
+    {"TRACE", cinatra::http_method::TRACE}};
 void redirectRequest(string &host, unsigned int port, HttpRequest &req,
                      HttpResponse &resp) {
+  auto cli_north = cinatra::client_factory::instance().new_client();
   //构建请求
-  HTTPClientSession s(host, port);
+  std::shared_ptr<void> _{nullptr, [&](auto &&) { cli_north->close(); }};
   string uri = req.uri;
   auto res = String::Strip(uri, "/api/v2/configs/xbroker/xnorth/");
 
+  cinatra::response_data res_data;
   if (String::Contain(uri, "check")) {
     //查询北向状态
     auto id = String::Strip(res, ":check");
-    uri = "/api/v2/configs/xbroker/xnorth/check?id=" + id;
-    HTTPRequest request("GET", uri);
-    request.setContentLength(req.getBody().toString().length());
-    s.sendRequest(request) << req.getBody().toString();
+    uri = "http://" + host + ":" + std::to_string(port) +
+          "/api/v2/configs/xbroker/xnorth/check?id=" + id;
+
+    res_data = cli_north->get(uri);
+
   } else if (String::Contain(uri, "refresh")) {
     //重新连接北向
     auto id = String::Strip(res, ":refresh");
-    uri = "/api/v2/configs/xbroker/xnorth/refresh";
+    uri = "http://" + host + ":" + std::to_string(port) +
+          "/api/v2/configs/xbroker/xnorth/refresh";
     string body = req.getBody().toString();
     nlohmann::json jsonPost = nlohmann::json::parse(body);
     jsonPost["id"] = id;
-    HTTPRequest request("POST", uri);
-    request.setContentLength(jsonPost.dump().length());
-    s.sendRequest(request) << jsonPost.dump();
+
+    res_data = cli_north->post(uri, jsonPost.dump());
+
   } else if (req.method == "DELETE") {
     //删除北向
-    uri = "/api/v2/configs/xbroker/xnorth/delete?id=" + res;
-    HTTPRequest request("DELETE", uri);
-    request.setContentLength(req.getBody().toString().length());
-    s.sendRequest(request) << req.getBody().toString();
+    uri = "http://" + host + ":" + std::to_string(port) +
+          "/api/v2/configs/xbroker/xnorth/delete?id=" + res;
 
-    HTTPResponse response;
-    std::istream &rs = s.receiveResponse(response);
-    std::ostringstream ostr;
-    StreamCopier::copyStream(rs, ostr);
-    nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
+    res_data = cli_north->request(cinatra::http_method::DEL, uri,
+                                  cinatra::req_content_type::json, 15,
+                                  req.getBody().toString());
+
+    nlohmann::json jsonResp = nlohmann::json::parse(res_data.resp_body);
 
     if (jsonResp.contains("payload")) {
       string temp = jsonResp["payload"].dump();
@@ -478,6 +486,7 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
     }
 
     resp.body = jsonResp.dump();
+
     return;
   } else if (req.method == "PATCH") {
     //更新北向信息
@@ -501,16 +510,12 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
       // jsonPost.erase("error_code");
       // jsonPost.erase("error_msg");
     }
-    uri = "/api/v2/configs/xbroker/xnorth/update";
-    HTTPRequest request("POST", uri);
-    request.setContentLength(jsonPost.dump().length());
-    s.sendRequest(request) << jsonPost.dump();
+    uri = "http://" + host + ":" + std::to_string(port) +
+          "/api/v2/configs/xbroker/xnorth/update";
 
-    HTTPResponse response;
-    std::istream &rs = s.receiveResponse(response);
-    std::ostringstream ostr;
-    StreamCopier::copyStream(rs, ostr);
-    nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
+    res_data = cli_north->post(uri, jsonPost.dump());
+
+    nlohmann::json jsonResp = nlohmann::json::parse(res_data.resp_body);
 
     if (jsonResp.contains("payload")) {
       string temp = jsonResp["payload"].dump();
@@ -521,15 +526,11 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
     return;
   } else if (String::Contain(uri, "list")) {
     //获取北向列表，使用协议名作为参数查询，默认mqtt
-    HTTPRequest request(req.method, req.query_uri);
-    request.setContentLength(req.getBody().toString().length());
-    s.sendRequest(request) << req.getBody().toString();
+    uri = "http://" + host + ":" + std::to_string(port) + req.query_uri;
 
-    HTTPResponse response;
-    std::istream &rs = s.receiveResponse(response);
-    std::ostringstream ostr;
-    StreamCopier::copyStream(rs, ostr);
-    nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
+    res_data = cli_north->get(uri);
+
+    nlohmann::json jsonResp = nlohmann::json::parse(res_data.resp_body);
     if (jsonResp.contains("configs") && jsonResp["configs"].is_array()) {
       for (auto &c : jsonResp["configs"]) {
         if (c.contains("payload")) {
@@ -539,14 +540,18 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
       }
     }
     resp.body = jsonResp.dump();
+
     return;
 
   } else if (String::Contain(uri, "progress")) {
-    //需要保留查询参数的,由上加入
-    HTTPRequest request(req.method, req.query_uri);
-    request.setContentLength(req.getBody().toString().length());
-    s.sendRequest(request) << req.getBody().toString();
+    uri = "http://" + host + ":" + std::to_string(port) + req.query_uri;
 
+    res_data = cli_north->get(uri);
+
+  } else if (String::Contain(uri, "advanced")) {
+    //只使用post方法，保留所有查询参数
+    uri = "http://" + host + ":" + std::to_string(port) + req.query_uri;
+    res_data = cli_north->post(uri, req.getBody().toString());
   } else {
     //添加北向，修改北向状态
     if (req.method == "POST") {
@@ -568,57 +573,43 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req,
           Errorf("string:%s", body.c_str());
         }
       }
-      HTTPRequest request(req.method, uri);
+      uri = "http://" + host + ":" + std::to_string(port) + req.query_uri;
 
-      request.setContentLength(jsonPost.dump().length());
-      s.sendRequest(request) << jsonPost.dump();
+      res_data = cli_north->post(uri, jsonPost.dump());
 
     } else if (req.method == "GET") {
-      uri = "/api/v2/configs/xbroker/xnorth/info?id=" + res;
-      HTTPRequest request("GET", uri);
-      request.setContentLength(req.getBody().toString().length());
-      s.sendRequest(request) << req.getBody().toString();
+      uri = "http://" + host + ":" + std::to_string(port) +
+            "/api/v2/configs/xbroker/xnorth/info?id=" + res;
+
+      res_data = cli_north->get(uri);
     }
-    HTTPResponse response;
-    std::istream &rs = s.receiveResponse(response);
-    std::ostringstream ostr;
-    StreamCopier::copyStream(rs, ostr);
-    const auto &_status = response.getStatus();
-    if (_status != HTTPResponse::HTTPStatus::HTTP_OK)
-      resp.setStatus(_status, ostr.str());
+
+    if (res_data.status != 200)
+      resp.setStatus(res_data.status, (std::string)res_data.resp_body);
     else {
-      nlohmann::json jsonResp = nlohmann::json::parse(ostr.str());
+      nlohmann::json jsonResp = nlohmann::json::parse(res_data.resp_body);
       if (jsonResp.contains("payload")) {
         string temp = jsonResp["payload"].dump();
         jsonResp["payload"] = temp;
       }
       resp.body = jsonResp.dump();
     }
+
     return;
   }
-  HTTPResponse response;
-  std::istream &rs = s.receiveResponse(response);
-  std::ostringstream ostr;
-  StreamCopier::copyStream(rs, ostr);
-  const auto &_status = response.getStatus();
-  if (_status != HTTPResponse::HTTPStatus::HTTP_OK)
-    resp.setStatus(_status, ostr.str());
+
+  if (res_data.status != 200)
+    resp.setStatus(res_data.status, (std::string)res_data.resp_body);
   else
-    resp.body = ostr.str();
+    resp.body = (std::string)res_data.resp_body;
 }
 
 void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
                              HttpResponse &resp) {
-  HTTPClientSession s(host, port);
-
+  auto cli_xboard = cinatra::client_factory::instance().new_client();
+  std::shared_ptr<void> _{nullptr, [&](auto &&) { cli_xboard->close(); }};
   std::vector<string> vctUri = String::Split(req.uri, "/");
   string uri = "/" + vctUri[vctUri.size() - 1];
-  // //下载文件
-  // if (uri == "/export") {
-  //   resp.headers["Content-Type"] = "application/octet-stream;charset=UTF-8";
-  //   resp.headers["Content-Disposition"] = "attachment";
-  // }
-  //增加特殊接口处理，/task/command 接口不能只传/最后一个信息
   int vSize = vctUri.size();
   if (req.uri.find("/task/command") != string::npos ||
       req.uri.find("driver") != string::npos ||
@@ -642,20 +633,16 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
       iter--;
     }
   }
+  uri = "http://" + host + ":" + std::to_string(port) + uri;
 
-  HTTPRequest request(req.method, uri);
-  request.setContentLength((int)req.getBody().toString().length());
-  s.sendRequest(request) << req.getBody().toString();
+  auto res_data = cli_xboard->request(method_map[req.method], uri,
+                                      cinatra::req_content_type::json, 15,
+                                      req.getBody().toString());
 
-  HTTPResponse response;
-  std::istream &rs = s.receiveResponse(response);
-  std::ostringstream ostr;
-  StreamCopier::copyStream(rs, ostr);
-  const auto &_status = response.getStatus();
-  if (_status != HTTPResponse::HTTPStatus::HTTP_OK)
-    resp.setStatus(_status, ostr.str());
+  if (res_data.status != 200)
+    resp.setStatus(res_data.status, (std::string)res_data.resp_body);
   else
-    resp.body = ostr.str();
+    resp.body = (std::string)res_data.resp_body;
 }
 
 void XWebServer::onDefault() {
@@ -714,6 +701,8 @@ void XWebServer::onDefault() {
                 string northGuid = reqBody["id"];
                 descStr = "刷新北向" + northGuid;
                 typeStr = "刷新";
+              } else if (String::Contain(req.uri, "advanced")) {
+                // TODO：添加拓展接口日志
               } else {
                 //创建北向
                 nlohmann::json jsonPost =

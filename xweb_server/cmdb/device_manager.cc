@@ -6,17 +6,18 @@
 #include "Poco/Data/SQLChannel.h"
 #include "Poco/Data/SQLite/Connector.h"
 #include "Poco/Data/Statement.h"
-#include "Poco/Net/HTTPClientSession.h"
-#include "Poco/Net/HTTPRequest.h"
-#include "Poco/Net/HTTPResponse.h"
+// #include "Poco/Net/HTTPClientSession.h"
+// #include "Poco/Net/HTTPRequest.h"
+// #include "Poco/Net/HTTPResponse.h"
+#include "cinatra.hpp"
 #include "cmdb_manager.h"
 #include "common/file.h"
 #include "template/label.h"
 #include "template/loadManage.h"
 using namespace Poco;
-using Poco::Net::HTTPClientSession;
-using Poco::Net::HTTPRequest;
-using Poco::Net::HTTPResponse;
+// using Poco::Net::HTTPClientSession;
+// using Poco::Net::HTTPRequest;
+// using Poco::Net::HTTPResponse;
 
 using namespace xbrother;
 using namespace Poco::Data::Keywords;
@@ -1509,26 +1510,25 @@ bool CmdbManager::GetDeviceReadSpotList(const string &resourceId,
 //向采集模块获取resource_id下的测点状态
 bool CmdbManager::GetDeviceSpotsStatus(const string &resourceId,
                                        CJsonObject &spotStatusArray) {
-  HTTPClientSession s(m_sXboardIp, m_iXboardPort);
-  string uri = "/value?resource_id=" + resourceId +
+  string uri = "http://" + m_sXboardIp + ":" + std::to_string(m_iXboardPort) +
+               "/value?resource_id=" + resourceId +
                "&debug_id=de427434365111e9896a0050563ff0cf";
-  HTTPRequest request("GET", uri);
-  s.sendRequest(request);
+  auto cli = cinatra::client_factory::instance().new_client();
+  std::shared_ptr<void> _{nullptr, [&](auto &&) { cli->close(); }};
 
-  HTTPResponse response;
-  std::istream &rs = s.receiveResponse(response);
-  std::ostringstream ostr;
-  StreamCopier::copyStream(rs, ostr);
-  string respContent = ostr.str();
-  CJsonObject parser(respContent);
+  auto res_data = cli->get(uri);
+
+  CJsonObject parser((std::string)res_data.resp_body);
   if (parser.IsNull(XwebLabel::DATA) ||
       parser[XwebLabel::DATA].IsNull(XwebLabel::SPOTS)) {
     Errorf("GetDeviceSpotsStatus return value is invalid");
+
     return false;
   }
   int spotCount = parser[XwebLabel::DATA][XwebLabel::SPOTS].GetArraySize();
   if (spotCount == 0) {
     Errorf("GetDeviceSpotsStatus get value fail");
+
     return false;
   }
   //根据resourceid 获取device type
@@ -1558,6 +1558,7 @@ bool CmdbManager::GetDeviceSpotsStatus(const string &resourceId,
       std::vector<string> vctSpotId = String::Split(spot_id, "_");
       if (vctSpotId.size() < 5) {
         Errorf("GetDeviceSpotsStatus spot id size wrong:%d", vctSpotId.size());
+
         return false;
       }
       string standard_id =
@@ -1575,6 +1576,7 @@ bool CmdbManager::GetDeviceSpotsStatus(const string &resourceId,
     spotStatusArray.Add(obj);
   }
   malloc_trim(0);
+
   return true;
 }
 
@@ -1584,19 +1586,13 @@ bool CmdbManager::ControlSpotStatus(const string &resourceId,
   CJsonObject obj;
   obj.Set(XwebLabel::RESOURCE_ID, resourceId);
   obj.Set(XwebLabel::VALUE, value);
+  string uri = "http://" + m_sXboardIp + ":" + std::to_string(m_iXboardPort) +
+               "/control";
+  auto cli = cinatra::client_factory::instance().new_client();
+  std::shared_ptr<void> _{nullptr, [&](auto &&) { cli->close(); }};
+  auto res_data = cli->post(uri, obj.ToString());
 
-  HTTPClientSession s(m_sXboardIp, m_iXboardPort);
-  string uri = "/control";
-  HTTPRequest request("POST", uri);
-  request.setContentLength((int)obj.ToString().size());
-  s.sendRequest(request) << obj.ToString();
-
-  HTTPResponse response;
-  std::istream &rs = s.receiveResponse(response);
-  std::ostringstream ostr;
-  StreamCopier::copyStream(rs, ostr);
-  string respContent = ostr.str();
-  CJsonObject respObj(respContent);
+  CJsonObject respObj(std::string(res_data.resp_body));
 
   respObj.Get("error_code", errCode);
   respObj.Get("error_msg", errorMsg);
@@ -1610,16 +1606,20 @@ bool CmdbManager::DeviceConnectionTest(const string &resourceId,
   string uri = "http://" + m_sXboardIp + ":" + to_string(m_iXboardPort) +
                "/test?resource_id=" + resourceId;
   auto cli = cinatra::client_factory::instance().new_client();
+  std::shared_ptr<void> _{nullptr, [&](auto &&) { cli->close(); }};
   cinatra::response_data resp = cli->get(uri, 10);
+
   if (resp.status == 200) {
     if (resp.resp_body.size() != 0) {
       respString = resp.resp_body;
+
       return true;
     }
     Errorf("DeviceConnectionTest resp size == 0");
   } else {
     Errorf("DeviceConnectionTest resp invalid, status:%d", resp.status);
   }
+
   return false;
   // httpClient client(m_sXboardIp, m_iXboardPort, 10000);
   // auto req = client.GetRequest();
@@ -1682,12 +1682,11 @@ bool CmdbManager::GetLocalResourceByDevice(const S_Device &device,
   }
   int spot_size = resultObj[XwebLabel::DATA].GetArraySize();
   string version = to_string(curTime);
-  string map_ids;
+  // string map_ids;
   string id;
   for (int i = 0; i < spot_size; i++) {
     CJsonObject tmpObj;
     resultObj[XwebLabel::DATA][i].Get(XwebLabel::ID, id);
-
     tmpObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId + "_" + id);
     tmpObj.Set(XwebLabel::PARENT_ID, device.m_sResourceId);
     tmpObj.Set(XwebLabel::VERSION, version);
@@ -1905,17 +1904,14 @@ bool CmdbManager::GetDeviceCount(int &n) {
 bool CmdbManager::GetSpotStatus(const string &resourceId,
                                 const string &contentBody,
                                 CJsonObject &spotStatusArray) {
-  HTTPClientSession s(m_sXboardIp, m_iXboardPort);
-  HTTPRequest request("POST", "/value");
-  request.setContentLength((int)contentBody.length());
-  s.sendRequest(request) << contentBody;
+  auto cli = cinatra::client_factory::instance().new_client();
+  std::shared_ptr<void> _{nullptr, [&](auto &&) { cli->close(); }};
 
-  HTTPResponse response;
-  std::istream &rs = s.receiveResponse(response);
-  std::ostringstream ostr;
-  StreamCopier::copyStream(rs, ostr);
-  string respContent = ostr.str();
-  CJsonObject parser(respContent);
+  string uri =
+      "http://" + m_sXboardIp + ":" + std::to_string(m_iXboardPort) + "/value";
+  auto res_data = cli->post(uri, contentBody);
+
+  CJsonObject parser((std::string)res_data.resp_body);
   int spotCount = parser[XwebLabel::DATA][XwebLabel::SPOTS].GetArraySize();
   if (spotCount == 0) {
     Errorf("get value fail spotCount = 0");
@@ -1945,6 +1941,7 @@ bool CmdbManager::GetSpotStatus(const string &resourceId,
     std::vector<string> vctSpotId = String::Split(spot_id, "_");
     if (vctSpotId.size() != 3) {
       Errorf("spot id size wrong:%d", vctSpotId.size());
+
       return false;
     }
     //计算spot id的最后一位数字
@@ -1952,6 +1949,7 @@ bool CmdbManager::GetSpotStatus(const string &resourceId,
     spotStatusArray.Add(obj);
   }
   malloc_trim(0);
+
   return true;
 }
 

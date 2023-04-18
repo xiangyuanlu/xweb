@@ -163,6 +163,7 @@ void getDeviceListHandler(const handy::HttpConnPtr &con) {
     CJsonObject deviceObj;
     deviceObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId);
     deviceObj.Set(XwebLabel::DEVICE_ID, device.m_sResourceId);
+    deviceObj.Set(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval);
     deviceObj.Set(XwebLabel::CI_TYPE, "2");
     deviceObj.Set(XwebLabel::IS_COLLECT, device.m_iIsCollect);
     deviceObj.Set(XwebLabel::NAME, device.m_sName);
@@ -650,6 +651,7 @@ void getLocalResourcesHandler(const handy::HttpConnPtr &con) {
   CJsonObject parser(content);
   string token;
   string type;
+
   bool isAsync = false;
   parser.Get("token", token);
   parser.Get("type", type);
