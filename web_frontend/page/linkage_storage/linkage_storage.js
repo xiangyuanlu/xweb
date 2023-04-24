@@ -269,6 +269,8 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                         success: function success(response) {
                             if (response && '00' == response.error_code) {
                                 resolve();
+                            } else {
+                                reject('');
                             }
                         },
                         error: function error(_error3) {
@@ -729,33 +731,42 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
 
             // 选择测点过后 确定按钮
             confirmTest: function confirmTest() {
-                var checkedNodes = treeObj.getCheckedNodes();
-                if (checkedNodes.length === 0) {
-                    simpleDialog.showBox({
-                        boxType: 'warn',
-                        time: 2000,
-                        text: this.i18n.selectSpot
-                    });
-                    return;
-                }
-                this.checkedTreeNode = checkedNodes[0];
-                this.currentElement.key = this.checkedTreeNode.resource_id;
-                this.currentElement.title = this.checkedTreeNode.name;
-                this.currentElement.node = Object.assign({}, this.checkedTreeNode);
+              var checkedNodes = treeObj.getCheckedNodes();
+              if (checkedNodes.length === 0) {
+                simpleDialog.showBox({
+                  boxType: "warn",
+                  time: 2000,
+                  text: this.i18n.selectSpot,
+                });
+                return;
+              }
+              this.checkedTreeNode = checkedNodes[0];
+              this.currentElement.key = this.checkedTreeNode.resource_id;
+              this.currentElement.title = this.checkedTreeNode.name;
+              this.currentElement.node = Object.assign(
+                {},
+                this.checkedTreeNode
+              );
+              this.currentElement.options = []; // 选项初始化
+              this.currentElement.value = ""; // 赋值初始化
 
-                // 当前选择的有mapper时 需要进行赋值上 options上
-                if (this.checkedTreeNode.mapper) {
-                    var options = this.checkedTreeNode.mapper.split(';').map(function (item) {
-                        var strs = item.split('=');
-                        return { label: strs[1], value: strs[0] };
-                    });
-                    this.currentElement.options = options;
-                }
-                this.currentElement.node = JSON.parse(JSON.stringify(this.checkedTreeNode));
-                // 及时清空引用
-                this.checkedTreeNode = null;
-                this.currentElement = null;
-                this.treeModal = false;
+              // 当前选择的有mapper时 需要进行赋值上 options上
+              if (this.checkedTreeNode.mapper) {
+                var options = this.checkedTreeNode.mapper
+                  .split(";")
+                  .map(function (item) {
+                    var strs = item.split("=");
+                    return { label: strs[1], value: strs[0] };
+                  });
+                this.currentElement.options = options;
+              }
+              this.currentElement.node = JSON.parse(
+                JSON.stringify(this.checkedTreeNode)
+              );
+              // 及时清空引用
+              this.checkedTreeNode = null;
+              this.currentElement = null;
+              this.treeModal = false;
             },
 
             // 初始化树的参数 调用组合成配置树
