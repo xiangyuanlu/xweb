@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" class="link_test">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="link_test.css">
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
+    <script src="../../path.config.js"></script>
+    <title>north_interface_B_link_test</title>
+</head>
+<body class="p-link-test">
+    <div id="app" v-cloak>
+        <div class="p-btn-box">
+            <div class="instructs-box">
+                <span>指令</span>
+                <el-select v-model="selectInstruct" size="small">
+                    <el-option v-for="item in instructs" :key="item.value" :label="item.label" :value="item.value"></el-option>
+                </el-select>
+            </div>
+            <div class="btns">
+                <button class="btn-active" data-status="1" @click="debug">{{debugStart ? '停止调试': '启动调试'}}</button>
+                <button @click="exportDebugInfo">导出调试信息</button>
+                <button @click="clearDebugInfo">清空调试信息</button>
+            </div>
+        </div>
+        <div class="debug-info-box">
+            <el-input type="textarea" v-model="debugInfo" resize="none" :rows="20" ref="debugInfoRef"></el-input>
+        </div>
+    </div>
+    <script src="../../js/plugin/vue2/vue.min.js"></script>
+<script src="../../js/plugin/elementUi/elementUi.js"></script>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="link_test.js"></script>
+</body>
+</html>

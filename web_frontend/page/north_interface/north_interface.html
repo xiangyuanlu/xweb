@@ -13,12 +13,12 @@
 <body>
     <transition appear appear-class="north_main" appear-active-class="north_main-enter">
         <div class="north_main" v-cloak>
-            <div class="tab-left">
+            <template v-if="tabList.list[tabList.current]?.leftModel === 'other'">
                 <div class="tab-left-list">
                         <div v-for="(tab, $index) in tabList.list" :key="tab.northName" @click="toTab($index)" class="tab-left-item"
-                             :class="{'tab-left-item-current': tabList.current == $index}" v-if="$index<3">
-                             <div class="tab-left-func" v-if="tabList.list[$index].detail"><i class="fa fa-info-circle" @click.stop="openNorthDetail(tab)" title="详情"></i></div>
-                             <span>{{ tab.title }}</span>
+                                :class="{'tab-left-item-current': tabList.current == $index}" v-if="$index<3">
+                                <div class="tab-left-func" v-if="tabList.list[$index].detail"><i class="fa fa-info-circle" @click.stop="openNorthDetail(tab)" title="详情"></i></div>
+                                <span>{{ tab.title }}</span>
                         </div>
                         <el-dropdown v-if="tabList.list.length > 3" class="tab-left-item" :class="{'tab-left-item-current': tabList.current > 2}" @command="handleCommand">
                             <span class="el-dropdown-link">
@@ -35,90 +35,116 @@
                             <i class="fa fa-plus-square-o fa-3x"></i>
                         </div>
                 </div>
-                <div class="tab-contentBox">
-                    <div class="tab-contentBox-interface" v-if="tabList.list[tabList.current]?.leftModel === 'list'">
-                        <div class="tab-contentBox-interface-param" v-for="(item, $index) in interfaceList.list"
-                             :class="{'tab-contentBox-interface-param-shadow': interfaceList.current == $index}"
-                             @click="checkInterface($index)" :key="item.id">
-                            <div class="interface-param-enable">
-                                <i class="delete-btn fa fa-trash"  @click="deleteInterface(item.id, item.target)"> </i>
-                                <span class="refresh-btn fa fa-refresh" @click="relink(item)"></span>
-                                <span :class="'status-'+ item.status">{{i18n.statusMsg[item.status]}}</span>
+                <iframe :src="otherNorthInterfaceSrc" noresize="noResize" frameborder="false" allowtransparency="true" scrolling="no"></iframe>
+            </template>
+            <template v-else>
+                <div class="tab-left">
+                    <div class="tab-left-list">
+                            <div v-for="(tab, $index) in tabList.list" :key="tab.northName" @click="toTab($index)" class="tab-left-item"
+                                 :class="{'tab-left-item-current': tabList.current == $index}" v-if="$index<3">
+                                 <div class="tab-left-func" v-if="tabList.list[$index].detail"><i class="fa fa-info-circle" @click.stop="openNorthDetail(tab)" title="详情"></i></div>
+                                 <span>{{ tab.title }}</span>
                             </div>
-                            <div class="interface-param strongFont">
-                                <span>{{ i18n.ip }}: </span><span>{{ item.target }}</span>
+                            <el-dropdown v-if="tabList.list.length > 3" class="tab-left-item" :class="{'tab-left-item-current': tabList.current > 2}" @command="handleCommand">
+                                <span class="el-dropdown-link">
+                                    <div class="tab-left-func" v-if="tabList.current > 2 && tabList.list[tabList.current].detail"><i class="fa fa-info-circle" @click.stop="openNorthDetail(tabList.list[tabList.current])" title="详情"></i></div>
+                                    <span>{{  tabList.current > 2 ? tabList.list[tabList.current].title: '更多'}}</span><i class="el-icon-arrow-down el-icon--right"></i></span>
+                                <el-dropdown-menu slot="dropdown" class="tab-left-item-menu">
+                                    <el-dropdown-item v-for="(tab, $index) in tabList.list" :key="tab.northName" :command="$index" v-if="$index>2" class="tab-left-item">
+                                        <div class="tab-left-func" v-if="tabList.list[$index].detail"><i class="fa fa-info-circle" @click.stop="openNorthDetail(tab)" title="详情"></i></div>
+                                        <span @click="toTab($index)">{{ tab.title }}</span>
+                                    </el-dropdown-item>
+                                </el-dropdown-menu>
+                            </el-dropdown>
+                            <div class="tab-left-item" @click="uploadNorth">
+                                <i class="fa fa-plus-square-o fa-3x"></i>
                             </div>
-                            <div class="interface-param">
-                                <span>{{ i18n.systemName }}: </span><span class="systemName" :title="item.name">{{ item.name }}</span>
-                            </div>
-                            <div class="interface-param">
-                                <span class="break-point">
-                                    <span>{{ i18n.breakPoint }}: </span>
-                                    <span class="systemName" :title="item.breakPoint">{{item.breakPoint? i18n.open : i18n.close}}</span>
-                                </span>
-                                <span class="break-point-time" v-show="item.breakPoint">
-                                    <span style="margin-left: 10px;">{{ i18n.continueTime }}: </span>
-                                    <span class="systemName" :title="item.continueTime">
-                                    {{ item.continueTime == "0.5" ? i18n.halfDay : item.continueTime+i18n.day }}
-                                </span>
-                            </div>
-                            <div class="interface-param">
-                                <span class="timing-push">
-                                    <span>{{ i18n.timingPush }}: </span>
-                                    <span class="systemName">{{item.timingPush? i18n.open : i18n.close}}</span>
-                                </span>
-                                <span class="break-point-time" v-show="item.timingPush">
-                                    <span style="margin-left: 10px;">{{ i18n.pushInterval }}: </span>
-                                    <span class="systemName" :title="item.pushInterval">
-                                    {{ item.pushInterval + i18n.minute }}
-                                </span>
+                    </div>
+                    <div class="tab-contentBox">
+                        <div class="tab-contentBox-interface" v-if="tabList.list[tabList.current]?.leftModel === 'list'">
+                            <div class="tab-contentBox-interface-param" v-for="(item, $index) in interfaceList.list"
+                                 :class="{'tab-contentBox-interface-param-shadow': interfaceList.current == $index}"
+                                 @click="checkInterface($index)" :key="item.id">
+                                <div class="interface-param-enable">
+                                    <i class="delete-btn fa fa-trash"  @click="deleteInterface(item.id, item.target)"> </i>
+                                    <span class="refresh-btn fa fa-refresh" @click="relink(item)"></span>
+                                    <span :class="'status-'+ item.status">{{i18n.statusMsg[item.status]}}</span>
+                                </div>
+                                <div class="interface-param strongFont">
+                                    <span>{{ i18n.ip }}: </span><span>{{ item.target }}</span>
+                                </div>
+                                <div class="interface-param">
+                                    <span>{{ i18n.systemName }}: </span><span class="systemName" :title="item.name">{{ item.name }}</span>
+                                </div>
+                                <div class="interface-param">
+                                    <span class="break-point">
+                                        <span>{{ i18n.breakPoint }}: </span>
+                                        <span class="systemName" :title="item.breakPoint">{{item.breakPoint? i18n.open : i18n.close}}</span>
+                                    </span>
+                                    <span class="break-point-time" v-show="item.breakPoint">
+                                        <span style="margin-left: 10px;">{{ i18n.continueTime }}: </span>
+                                        <span class="systemName" :title="item.continueTime">
+                                        {{ item.continueTime == "0.5" ? i18n.halfDay : item.continueTime+i18n.day }}
+                                    </span>
+                                </div>
+                                <div class="interface-param">
+                                    <span class="timing-push">
+                                        <span>{{ i18n.timingPush }}: </span>
+                                        <span class="systemName">{{item.timingPush? i18n.open : i18n.close}}</span>
+                                    </span>
+                                    <span class="break-point-time" v-show="item.timingPush">
+                                        <span style="margin-left: 10px;">{{ i18n.pushInterval }}: </span>
+                                        <span class="systemName" :title="item.pushInterval">
+                                        {{ item.pushInterval + i18n.minute }}
+                                    </span>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="tab-contentBox-interface" v-else-if="tabList.list[tabList.current]?.leftModel === 'toggle'">
-                        <div class="tab-contentBox-interface-param"
-                             :class="{'tab-contentBox-interface-param-shadow': snmpToggle}"
-                             >
-                            <div class="snmp-toggle-box">
-                                <p class="snmp-toggle-content">
-                                    <span>{{'启用' + tabList.list[tabList.current].title }}：</span>
-                                    <div class="toggle-checkbox">
-                                        <input type="checkbox" id="snmpToggle" v-model="snmpToggle">
-                                        <label for="snmpToggle" @click="enableSnmp(snmpToggle)"></label>
-                                    </div>
-                                </p>
+                        <div class="tab-contentBox-interface" v-else-if="tabList.list[tabList.current]?.leftModel === 'toggle'">
+                            <div class="tab-contentBox-interface-param"
+                                 :class="{'tab-contentBox-interface-param-shadow': snmpToggle}"
+                                 >
+                                <div class="snmp-toggle-box">
+                                    <p class="snmp-toggle-content">
+                                        <span>{{'启用' + tabList.list[tabList.current].title }}：</span>
+                                        <div class="toggle-checkbox">
+                                            <input type="checkbox" id="snmpToggle" v-model="snmpToggle">
+                                            <label for="snmpToggle" @click="enableSnmp(snmpToggle)"></label>
+                                        </div>
+                                    </p>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="tab-contentBox-add-interface" v-show="addInterfaceShow">
-                        <div class="tab-contentBox-add-interface-middle">
-                            <i class="tab-contentBox-add-interface-butt fa fa-plus-circle fa-2x" @click="addNewInterface"></i><br>
-                            <span>{{ i18n.addNew }}<br>{{ i18n.interface }}</span>
+                        <div class="tab-contentBox-add-interface" v-show="addInterfaceShow">
+                            <div class="tab-contentBox-add-interface-middle">
+                                <i class="tab-contentBox-add-interface-butt fa fa-plus-circle fa-2x" @click="addNewInterface"></i><br>
+                                <span>{{ i18n.addNew }}<br>{{ i18n.interface }}</span>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="tab-right" v-show="tabList.list[tabList.current]?.leftModel === 'list' || (tabList.list[tabList.current]?.leftModel === 'toggle' && snmpToggle)">
-                <!-- <iframe :src="frameSrc"></iframe> -->
-                <div class="tab-right-Main_title" :style="tabList.list[tabList.current]?.leftModel === 'list'?'':{textAlign: 'right'}">
-                    <span class="tab-right-title tab-right-title-active">
-                        <p v-if="tabList.list[tabList.current]?.leftModel === 'list'">连接参数</p>
-                        <button v-else :class="[disabledButtonStyle ? 'disabledSign':'']" @click="confirmSave()">保存</button>
-                    </span>
+                <div class="tab-right" v-show="tabList.list[tabList.current]?.leftModel === 'list' || (tabList.list[tabList.current]?.leftModel === 'toggle' && snmpToggle)">
+                    <!-- <iframe :src="frameSrc"></iframe> -->
+                    <div class="tab-right-Main_title" :style="tabList.list[tabList.current]?.leftModel === 'list'?'':{textAlign: 'right'}">
+                        <span class="tab-right-title tab-right-title-active">
+                            <p v-if="tabList.list[tabList.current]?.leftModel === 'list'">连接参数</p>
+                            <button v-else :class="[disabledButtonStyle ? 'disabledSign':'']" @click="confirmSave()">保存</button>
+                        </span>
+                    </div>
+                    <!-- <div class="SNMP-Main_title" v-else-if="tabList.list[tabList.current]?.name === 'SNMP北向'">
+                        <span class="tab-title tab-title-active"
+                          ><button
+                            :class="[disabledButtonStyle ? 'disabledSign':'']"
+                            @click="confirmSave()"
+                          >
+                            保存
+                          </button></span
+                        >
+                      </div> -->
+                    <vue-form :key="watchTabListCurrent" ref="vueForm" v-model="currentFormData"  @on-form-mounted="formMountedFun" :schema="tabList.list[tabList.current]?.schema" :form-props="formProps" :form-footer="{show: false}" :custom-rule="currentCustomRule"></vue-form>
+                    <button class="save" :disabled="disabledButtonStyle" @click="confirmSave()" :class="[disabledButtonStyle ? 'disabledSign':'']" v-if="tabList.list[tabList.current]?.leftModel === 'list'">{{ i18n.confirm }}</button>
                 </div>
-                <!-- <div class="SNMP-Main_title" v-else-if="tabList.list[tabList.current]?.name === 'SNMP北向'">
-                    <span class="tab-title tab-title-active"
-                      ><button
-                        :class="[disabledButtonStyle ? 'disabledSign':'']"
-                        @click="confirmSave()"
-                      >
-                        保存
-                      </button></span
-                    >
-                  </div> -->
-                <vue-form :key="watchTabListCurrent" ref="vueForm" v-model="currentFormData"  @on-form-mounted="formMountedFun" :schema="tabList.list[tabList.current]?.schema" :form-props="formProps" :form-footer="{show: false}" :custom-rule="currentCustomRule"></vue-form>
-                <button class="save" :disabled="disabledButtonStyle" @click="confirmSave()" :class="[disabledButtonStyle ? 'disabledSign':'']" v-if="tabList.list[tabList.current]?.leftModel === 'list'">{{ i18n.confirm }}</button>
-            </div>
+            </template>
             <div class="p-detail" v-show="showDetailErrorBox">
                 <div class="p-detail-box">
                     <div class="p-detail-title">

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
+    <link href="storage_setting.css" rel="stylesheet" type="text/css"/>
+    <script src="../../path.config.js"></script>
+    <title>north_interface_B_storage_setting</title>
+</head>
+<body>
+        <div id="app" v-cloak>
+            <table class="content-container">
+                <tbody>
+                    <tr>
+                        <td colspan="2">
+                            <div class="saveHeader">
+                                <span>存储配置</span>
+                                <button>保存</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span>历史数据存储</span></td>
+                        <td colspan="2">
+                            <el-select v-model="selectDataStorage" size="small">
+                                <el-option v-for="item in dataStorage" :key="item.value" :label="item.label" :value="item.value"></el-option>
+                            </el-select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span>历史告警存储</span></td>
+                        <td colspan="2">
+                            <el-select v-model="selectAlarmStorage" size="small">
+                                <el-option v-for="item in alarmStorage" :key="item.value" :label="item.label" :value="item.value"></el-option>
+                            </el-select>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <table class="content-container">
+                <tbody>
+                    <tr>
+                        <td>
+                            <span>蓄电池放电时存储配置</span>
+                        </td>
+                        <td>
+                            <el-card class="card-box" v-for="(item, index) in storageConfig" :key="item.id">
+                                <div slot="header">
+                                    <i class="fa fa-close" aria-hidden="true" @click="delConfig(index)"></i>
+                                </div>
+                                <span class="content">{{item.content}}</span>
+                            </el-card>
+                            <i class="fa fa-plus-circle"></i>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+<script src="../../js/plugin/vue2/vue.min.js"></script>
+<script src="../../js/plugin/elementUi/elementUi.js"></script>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="storage_setting.js"></script>
+</body>
+</html>

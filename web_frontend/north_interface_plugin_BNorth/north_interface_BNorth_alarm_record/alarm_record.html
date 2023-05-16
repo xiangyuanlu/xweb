@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <!-- <link rel="stylesheet" href="../../css/common/common.css"> -->
+    <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
+    <link href="alarm_record.css" rel="stylesheet" type="text/css"/>
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
+    <script src="../../path.config.js"></script>
+    <title>north_interface_B_alarm_record</title>
+</head>
+<body>
+        <div id="app" v-cloak>
+                <header>
+                    <span>搜索</span>
+                    <el-input v-model="searchInput" placeholder="请输入GUID、名称查询" size="small"></el-input>
+                    <span>告警发送时间</span>
+                    <el-date-picker v-model="alarmSendTime" type="datetimerange" size="small"></el-date-picker>
+                    <button @click="searchEvent">查询</button>
+                </header>
+                <div>
+                    <div ref="table"></div>
+                </div>
+        </div>
+<script src="../../js/plugin/vue2/vue.min.js"></script>
+<script src="../../js/plugin/elementUi/elementUi.js"></script>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="alarm_record.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
+    <link href="north_interface_BNorth.css" rel="stylesheet" type="text/css"/>
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
+    <script src="../../path.config.js"></script>
+    <title>north_interface_BNorth</title>
+</head>
+<body>
+        <div id="north_main" v-cloak>
+                <header>
+                    <button class="add" @click="addNewBInterface">新增</button>
+                </header>
+                <div ref="table"></div>
+            <!-- 上传弹窗 -->
+            <!-- <div class="dialog-background" v-if="isUpload">
+                <div class="dialog-box" style="width: 585px;height: 215px">
+                    <div class="dialog-header">
+                        <span>上传插件包</span>
+                        <b @click="closeUploadDialog"></b>
+                    </div>
+                    <div class="dialog-content">
+                        <div class="dialog-upload">
+                                <span>
+                                    <span class="dialog-required">*</span>插件包：
+                                </span>
+                            <input type="text" class="dialog-upload-name" readonly v-model="fileName" :title="fileName">
+                            <button onclick="$('#uploadFile').click()">浏览</button>
+                            <form id="form1" method="post" enctype="multipart/form-data">
+                                <input type="file" id="uploadFile" name="upload_file" accept=".tar"
+                                    @change="changeFile($event)"/>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="dialog-footer">
+                        <button class="btn-primary" @click="upgradeConfirm" :class="[disabledUploadConfirmButtonStyle ? 'disabledSign':'']">
+                            {{i18n.confirm}}
+                        </button>
+                        <button class="btn-cancel" @click="closeUploadDialog">
+                            {{i18n.cancel}}
+                        </button>
+                    </div>
+                </div>
+            </div> -->
+        </div>
+<script src="../../js/plugin/vue2/vue.min.js"></script>
+<script src="../../js/plugin/elementUi/elementUi.js"></script>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="north_interface_BNorth.js"></script>
+</body>
+</html>

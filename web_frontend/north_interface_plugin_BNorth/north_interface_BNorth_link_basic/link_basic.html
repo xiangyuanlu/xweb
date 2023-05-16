@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" class="link_add">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="link_basic.css">
+    <link rel="stylesheet" href="../../js/component/checkbox/checkbox.css">
+    <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
+    <title>link_basic</title>
+</head>
+<body>
+<div class="link-add-basic_box" id="app" v-cloak>
+    <div class="p-btn-box">
+        <button>导出配置表</button>
+        <button>导入配置表</button>
+        <button class="p-link-add-save" :disabled="saveDisabled" :class="saveDisabled?'disable-btn':'enable-btn'"  @click="completeEvent">保存</button>
+    </div>
+    <form id="linkInfo">
+        <div class="formDiv">
+            <vue-form @on-form-mounted="formMountedFun" v-model="currentFormData" :schema="schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
+        </div>
+    </form>
+</div>
+<script src="../../js/plugin/vue2/vue.min.js"></script>
+<script src="../../js/plugin/elementUi/elementUi.js"></script>
+<script src="../../js/plugin/vueJsonSchemaForm/vueJsonSchemaForm.umd.min.js"></script>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="link_basic.js"></script>
+</body>
+</html>
