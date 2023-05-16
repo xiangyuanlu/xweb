@@ -125,7 +125,9 @@ require([
         },
         transferObj: {}, // 获取到的通信参数,
         statusRuleObj: {}, // 获取到的通信中断逻辑
-        linkInfoKey: 0 // 强制DOM刷新
+        linkInfoKey: 0, // 强制DOM刷新
+        tempAllDeviceInfo: {}, // 临时全量数据
+        validateErrArr: []
       };
     },
     // 存放驱动模板信息
@@ -162,23 +164,75 @@ require([
       showSmartButton: function showSmartButton() {
         return this.numberInfo.select > 1;
       },
+      currentDeviceInfo: function currentDeviceInfo() {
+        return this.deviceInfo.list[this.deviceInfo.current]??{formData: {}}
+      }
     },
     watch: {
       "numberInfo.select": function numberInfoSelect(val) {
         this.deviceInfo.current = 0;
         this.deviceInfo.list = [];
       },
+      "linkInfoKey": async function () {
+        const result = await this.validateCurrentForm();
+        const index = this.validateErrArr.findIndex(item => item === this.tempAllDeviceInfo.preIndex);
+        if (!result) {
+          index === -1 && this.validateErrArr.push(this.tempAllDeviceInfo.preIndex);
+        } else {
+          index > -1 && this.validateErrArr.splice(index, 1);
+        }
+      }
     },
     methods: {
       formMountedFun: function formMountedFun(formRef, data) {
+        let _this = this;
         // 过滤出设备编码，避免被覆盖
         const {device_id, ...obj} = data.formData;
-        this.deviceInfo.list.forEach((item) => {
-          Object.assign(
-            item.formData,
-            JSON.parse(JSON.stringify(obj))
-          );
+        // if (linkInfoKey > 1) return
+        this.deviceInfo.list.forEach((item, index, arr) => {
+          if (Object.keys(_this.tempAllDeviceInfo).length > 0) {
+            _this.$nextTick(() => {
+              _this.$set(arr, index, _this.tempAllDeviceInfo.preDeviceInfoList[index]);
+              this.validateCurrentForm();
+            })
+          } else {
+            _this.$nextTick(() => {
+              _this.$set(arr[index], 'formData', mergeDeep(item.formData, obj));
+              this.validateCurrentForm();
+            })
+          }
         });
+        // if (Object.keys(this.tempAllDeviceInfo).length > 0) {
+        //   debugger
+        // }
+        // if (Object.keys(this.tempAllDeviceInfo).length > 0) {
+        //   this.deviceInfo.list.splice(0, this.deviceInfo.list.length, this.tempAllDeviceInfo);
+        // } else {
+        //   this.deviceInfo.list.forEach((item, index) => {
+        //     const tempObj = JSON.parse(JSON.stringify(obj));
+        //     const tempFormData = JSON.parse(JSON.stringify(item.formData));
+        //     const tempMergeObj = Object.assign(
+        //       tempFormData,
+        //       tempObj
+        //     );
+        //     Object.keys(tempMergeObj).forEach((key) => {
+        //       if (typeof item.formData[key] === 'object') {
+        //           vm.$set(vm.deviceInfo.list[index].formData, key, JSON.parse(JSON.stringify(tempMergeObj[key])))
+        //       } else {
+        //           item.formData[key] = tempMergeObj[key];
+        //       }
+        //     })
+        //     // for(let key in item.formData) {
+                
+        //     //     if (typeof item.formData[key] === 'object') {
+        //     //       item.formData[key] = JSON.parse(JSON.stringify(tempObj[key]))
+        //     //     } else {
+        //     //       item.formData[key] = tempObj[key];
+        //     //     }
+        //     // }
+        //   });
+
+        // }
         document
           .querySelectorAll(".el-select-dropdown__item")
           .forEach((item) => {
@@ -252,9 +306,10 @@ require([
           .then(function (json) {
             if (json.error_code === "00") {
               if (json && json.data) {
-                _this6.driverTemplateInfo = json.data;
+                _this6.$set(_this6.$data, 'driverTemplateInfo', json.data);
                 _this6.driverTemplateInfo.limit_interval = _this6.driverTemplateInfo.limit_interval.toString();
-                _this6.schemaArrs = json.data.schema;
+                // _this6.schemaArrs = json.data.schema;
+                _this6.$set(_this6.$data, 'schemaArrs', json.data.schema);
                 _this6.schemaArrs.forEach(function (item) {
                   _this6.deviceInfo.list.forEach((item) => {
                     item.formData = {};
@@ -273,10 +328,14 @@ require([
                   });
                   _this6.deviceInfo.list[i].formData['device_id'] = ids[i];
                 }
+                // _this6.$nextTick(() => {
+                //   _this6.changeDevice(0);
+                // })
               }
             } else {
               simpleDialog.error(json.error_msg);
             }
+            // _this6.rightFormKey++;
             parent.loading.stopLoading();
           })
           ["catch"](function (err) {
@@ -314,7 +373,11 @@ require([
           }
           this.steps.current++;
           this.deviceInfo.list = [];
-          this.linkInfoKey++;
+          this.validateErrArr = [];
+          // this.linkInfoKey++;
+          // this.rightFormKey++;
+          // this.$nextTick(() => {
+          // })
           //   for (var i = 0; i < this.numberInfo.select; i++) {
           //     this.deviceInfo.list.push(DeviceItem());
           //   }
@@ -330,7 +393,13 @@ require([
       completeEvent: async function completeEvent() {
         var _this8 = this;
         const validateResult = await this.validateCurrentForm('save');
-        if (!validateResult) {
+        if (validateResult) { // 一种是没填，一种是填的错的，validateResult只能知道是否都填了和当前设备的校验是否通过
+          const validateIndex = this.validateErrArr.findIndex(v => v === this.deviceInfo.current);
+          if (validateIndex > -1) {
+            this.validateErrArr.splice(validateIndex, 1);
+          }
+        }
+        if (!validateResult || this.validateErrArr.length > 0) {
           simpleDialog.warning("校验失败");
           return;
         }
@@ -415,7 +484,12 @@ require([
         // 保存当前的数据
         // this.updateCurrentDeviceInfo();
         // 渲染新数据
-        this.deviceInfo.current = index;
+        this.$nextTick(() => {
+          this.$set(this.$data, 'tempAllDeviceInfo', JSON.parse(JSON.stringify({preIndex: this.deviceInfo.current, preDeviceInfoList: this.deviceInfo.list})));
+          this.linkInfoKey++;
+          this.deviceInfo.current = index;
+          this.validateCurrentForm();
+        })
       },
       // 智能填充按钮的点击事件
       smartFillEvent: async function smartFillEvent() {
@@ -492,7 +566,11 @@ require([
         let res = "";
         if (typeof obj === "object") {
           for (let key in obj) {
-            res += key + "=" + obj[key] + ";";
+            if (typeof obj[key] === "object") {
+              res += vm.getStringFromObj(obj[key]) + ";";
+            } else {
+              res += key + "=" + obj[key] + ";";
+            }
           }
           res = res.substring(0, res.length - 1);
         }
@@ -509,8 +587,8 @@ require([
           await Promise.all(validateArr)
             .then(function (value) {
               validateResult = true;
-              vm.deviceInfo.list.forEach(function (item) {
-                if (type === 'save') {
+              if (type == 'save') {
+                vm.deviceInfo.list.forEach(function (item) {
                   for (let key in item.formData) {
                     if (
                       typeof item.formData[key] === "string" &&
@@ -519,7 +597,7 @@ require([
                       validateResult = false;
                       break;
                     }
-                    if (Object.prototype.toString.call(item.formData[key]) === '[Object Object]') {
+                    if (Object.prototype.toString.call(item.formData[key]) === '[object Object]') {
                       for (let key2 in item.formData[key]) {
                         if (
                           typeof item.formData[key][key2] === "string" &&
@@ -531,8 +609,8 @@ require([
                       }
                     }
                   }
-                }
-              });
+                });
+              }
             })
             .catch(function (err) {
               validateResult = false;
@@ -542,6 +620,23 @@ require([
       }
     },
   });
+  /**
+   * @description 合并两个对象的属性且为深拷贝
+   */
+  function mergeDeep(target, source) {
+    target = JSON.parse(JSON.stringify(target));
+    for (let key in source) {
+      if (typeof source[key] === 'object' && source[key] !== null) {
+        if (!target[key]) {
+          Object.assign(target, {[key]: {}});
+        }
+        target[key] = mergeDeep(target[key], source[key]);
+      } else {
+        Object.assign(target, { [key]: source[key] });
+      }
+    }
+    return target
+  }
 });
 
 //# sourceMappingURL=equip_add_schema.js.map

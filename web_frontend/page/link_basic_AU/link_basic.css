@@ -384,7 +384,10 @@ select:disabled{
 .el-form-item__content .el-select {
   width: 100%;
 }
-.el-form .fieldGroupWrap .fieldGroupWrap_title {
+.genFromComponent .fieldGroupWrap+.fieldGroupWrap .fieldGroupWrap_title {
+  margin: 0!important;
+}
+.el-form > .fieldGroupWrap > .fieldGroupWrap_title {
   height: 40px;
   line-height: 30px;
   text-align: center;
@@ -394,6 +397,10 @@ select:disabled{
   background: #ddd;
   margin-bottom: 0;
   font-weight: normal;
+}
+.el-form > .fieldGroupWrap .fieldGroupWrap_box > .objectField {
+  margin: 10px;
+  border: 1px solid #ddd;
 }
 .el-form .el-form-item .formItemErrorBox {
   top: 35%;
