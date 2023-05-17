@@ -84,6 +84,7 @@ require(['jquery',
             '</div>' +
             '</div>' +
             '<span class="newLogin">{{i18n.newIpLogin}}</span>' +
+            '<div class="newLogin">* {{ i18n.ipbondingTip}}</div>' +
             '<div class="button">' +
             '<button class="btn btn-cancel" type="button" @click="close()" >{{i18n.cancel}}</button>' +
             '<button class="btn" type="button" @click="confirm()">{{i18n.confirm}}</button>' +
