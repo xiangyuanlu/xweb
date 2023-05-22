@@ -1505,13 +1505,7 @@ require([
         return this.interfaceList.list;
       },
       otherNorthInterfaceSrc: function() {
-        return "../../north_interface_plugin_" + 
-        this.tabList.list[this.tabList.current].northName + 
-        "/north_interface_" + 
-        this.tabList.list[this.tabList.current].northName + 
-        "/north_interface_" +
-        this.tabList.list[this.tabList.current].northName +
-        ".html";
+        return "../../" + this.tabList.list[this.tabList.current].pagePath;
       }
     },
     watch: {
