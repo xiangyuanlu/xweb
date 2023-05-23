@@ -7,8 +7,16 @@ require([
   "alert_dialog",
   "ajax_service",
   "loading",
-  "../schema_components/index.js"
-], function (vars, $, simpleDialog, AlertDialog, ajax, loading, schemaComponents) {
+  "../schema_components/index.js",
+], function (
+  vars,
+  $,
+  simpleDialog,
+  AlertDialog,
+  ajax,
+  loading,
+  schemaComponents
+) {
   var NEW_URL = "/api/v2/configs/xbroker/xnorth"; //新建或者修改北向的url
   var EXPORT_URL = "/api/v3/xboard/export?app=xnorth&protocol="; // 导出点表
   var UPLOAD_URL = "/api/v3/xboard/import?app=xnorth&protocol="; // 上传点表
@@ -347,6 +355,7 @@ require([
         labelWidth: "160px",
       }, // 表单的初始化样式属性
       currentFormData: {}, // 当前的表单绑定数据
+      currentTabItem: {}, // 当前的表单绑定schema
       currentCustomRule: null, // 当前的表单绑定校验规则
       disabledButton: false,
       interfaceInfo: {
@@ -479,6 +488,13 @@ require([
                     item.schema.properties[key]["ui:widget"] === "schemaButton"
                   ) {
                     item.schema.properties[key]["ui:widget"] = schemaButton;
+                  } else if (
+                    item.schema.properties[key]["ui:widget"].match(/^schema/)
+                  ) {
+                    item.schema.properties[key]["ui:widget"] =
+                      schemaComponents[
+                        item.schema.properties[key]["ui:widget"]
+                      ];
                   }
                   if (item.schema.properties[key].properties) {
                     for (let k in item.schema.properties[key].properties) {
@@ -490,426 +506,23 @@ require([
                         item.schema.properties[key].properties[k][
                           "ui:widget"
                         ] = schemaButton;
-                      } else if (item.schema.properties[key].properties[k][
-                        "ui:widget"
-                      ].match(/^schema/)) {
+                      } else if (
                         item.schema.properties[key].properties[k][
                           "ui:widget"
-                        ] = schemaComponents[item.schema.properties[key].properties[k]["ui:widget"]]
+                        ].match(/^schema/)
+                      ) {
+                        item.schema.properties[key].properties[k]["ui:widget"] =
+                          schemaComponents[
+                            item.schema.properties[key].properties[k][
+                              "ui:widget"
+                            ]
+                          ];
                       }
                     }
                   }
                 }
               });
-              //   resolve(json.norths);
-              var jsonStr = {
-                norths: [
-                  {
-                    "northName": "CTCBNorth",
-                    "title": "电信B接口",
-                    "protocolName": "ctcb",
-                    "descrption": "广东电信B接口",
-                    "detail": true,
-                    "heatbeat": false,
-                    "version": "1.0.0",
-                    "leftModel": "list",
-                    "schema": {
-                        "properties": {
-                            "name": {
-                              "err:options": {
-                                  "required": "不能为空"
-                              },
-                              "title": "系统名称",
-                              "type": "string",
-                              "default": "",
-                              "ui:options": {
-                                  "placeholder": "请输入系统名称"
-                              }
-                            },
-                            "protocol": {
-                                "default": "ctcb",
-                                "ui:hidden": true,
-                                "type": "string"
-                            },
-                            "registerIP": {
-                                "default": "",
-                                "err:options": {
-                                    "required": "不能为空"
-                                },
-                                "title": "SC注册机IP",
-                                "type": "string",
-                                "ui:options": {
-                                    "placeholder": "请输入IP"
-                                }
-                            },
-                            "registerPort": {
-                                "default": 8090,
-                                "err:options": {
-                                    "required": "不能为空"
-                                },
-                                "title": "SC注册机端口",
-                                "type": "number",
-                                "ui:options": {
-                                    "placeholder": "（0~65535）"
-                                },
-                                "minimum": 0,
-                                "maximum": 65535
-                            },
-                            "registerName": {
-                                "default": "",
-                                "err:options": {
-                                    "required": "不能为空"
-                                },
-                                "title": "SC注册机用户名",
-                                "type": "string",
-                                "ui:options": {
-                                    "placeholder": "请输入用户名"
-                                }
-                            },
-                            "registerPassword": {
-                                "default": "",
-                                "err:options": {
-                                    "required": "不能为空"
-                                },
-                                "title": "SC注册机密码",
-                                "type": "string",
-                                "ui:options": {
-                                    "placeholder": "请输入密码",
-                                    "autocomplete": "new-password"
-                                },
-                            },
-                            "SU_ID": {
-                                "default": "",
-                                "err:options": {
-                                    "required": "不能为空"
-                                },
-                                "title": "SU_ID",
-                                "type": "string",
-                                "ui:options": {
-                                    "placeholder": "请输入id"
-                                }
-                            },
-                            "SU_IP": {
-                                "default": "",
-                                "err:options": {
-                                    "required": "不能为空"
-                                },
-                                "title": "SU_IP",
-                                "type": "string",
-                                "ui:options": {
-                                    "placeholder": "请输入IP"
-                                }
-                            },
-                            "SU_port": {
-                                "default": 8090,
-                                "err:options": {
-                                    "required": "不能为空"
-                                },
-                                "title": "SU端口",
-                                "type": "number",
-                                "ui:options": {
-                                    "placeholder": "（0~65535）"
-                                },
-                                "minimum": 0,
-                                "maximum": 65535
-                            },
-                        },
-                        "required": [
-                            "name",
-                            "protocol",
-                            "registerIP",
-                            "registerName",
-                            "registerPassword",
-                            "SU_ID",
-                            "SU_IP",
-                            "SU_outputTemplate"
-                        ],
-                        "type": "object",
-                        "ui:order": [
-                            "name",
-                            "protocol",
-                            "registerIP",
-                            "registerPort",
-                            "registerName",
-                            "registerPassword",
-                            "SU_ID",
-                            "SU_IP",
-                            "SU_port",
-                            "SU_address"
-                        ]
-                    }
-                }
-                  // {
-                  //   customRule:
-                  //     '({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: "name",\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return "不能为空字符";\n } else if (value.length > 32) {\n return "字符长度不能超过32位";\n }\n },\n },\n {\n rule: "port",\n validator(value, rootFormData) {\n if (\n Number(value) < 1 ||\n Number(value) > 65535 ||\n /\\D+/.test(value)\n ) {\n return "请输入1~65535之间的有效端口";\n }\n },\n },\n {\n rule: "readCommunityKey",\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return "不能为空字符";\n }else if (value.length > 32) {\n return "字符长度不能超过32位";\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return "不能为中文";\n } else if (/\\S[\\s]+\\S/g.test(value)) {\n return "字符中间不能有空格";\n } else if (/((?![\\s\\w、`~!@#$%\\^\\&\\*\\(\\)-_=+\\|\\[\\{\\}\\];:\'",<.>/?]).)+/.test(value)) {\n return "不能包含特殊字符";\n }\n },\n },\n {\n rule: "writeCommunityKey",\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return "不能为空字符";\n }else if (value.length > 32) {\n return "字符长度不能超过32位";\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return "不能为中文";\n } else if (/\\S[\\s]+\\S/g.test(value)) {\n return "字符中间不能有空格";\n }else if (/((?![\\s\\w、`~!@#$%\\^\\&\\*\\(\\)-_=+\\|\\[\\{\\}\\];:\'",<.>/?]).)+/.test(value)) {\n return "不能包含特殊字符";\n }\n },\n },\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n "[object RegExp]" &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }',
-                  //   leftModel: "toggle",
-                  //   progressURI: "/api/v2/configs/xbroker/xnorth:progress",
-                  //   progressAction: ["start"],
-                  //   protocolName: "snmpProtocol",
-                  //   schema: {
-                  //     "properties": {
-                  //       "SC_IP": {
-                  //         "default": "",
-                  //         "err:options": {
-                  //           "required": "不能为空",
-                  //         },
-                  //         "title": "SC注册机IP",
-                  //         "type": "string",
-                  //         "ui:options": {
-                  //           "placeholder": "请输入IP",
-                  //         },
-                  //       },
-                  //       "SC_port": {
-                  //         "default": 161,
-                  //         "err:options": {
-                  //           "required": "不能为空",
-                  //         },
-                  //         "title": "SC注册机端口",
-                  //         "type": "number",
-                  //         "ui:options": {
-                  //           "placeholder": "（1~65535）",
-                  //         },
-                  //       },
-                  //       "SC_username": {
-                  //         "default": "",
-                  //         "err:options": {
-                  //           "required": "不能为空",
-                  //         },
-                  //         "title": "SC注册机用户名",
-                  //         "type": "string",
-                  //         "ui:options": {
-                  //           "placeholder": "请输入用户名",
-                  //         },
-                  //       },
-                  //       "SC_password": {
-                  //         "default": "",
-                  //         "err:options": {
-                  //           "required": "不能为空",
-                  //         },
-                  //         "title": "SC注册机密码",
-                  //         "type": "string",
-                  //         "ui:options": {
-                  //           "placeholder": "请输入密码",
-                  //           "autocomplete": "new-password"
-                  //         },
-                  //         "ui:widget": schemaPasswordInput,
-                  //       },
-                  //       "SU_id": {
-                  //         "default": "",
-                  //         "err:options": {
-                  //           "required": "不能为空",
-                  //         },
-                  //         "title": "SUID",
-                  //         "type": "string",
-                  //         "ui:options": {
-                  //           "placeholder": "请输入id",
-                  //         },
-                  //       },
-                  //       "FSU_IP": {
-                  //         "default": "",
-                  //         "err:options": {
-                  //           "required": "不能为空",
-                  //         },
-                  //         "title": "FSUIP",
-                  //         "type": "string",
-                  //         "ui:options": {
-                  //           "placeholder": "请输入IP",
-                  //         },
-                  //       },
-                  //       "FSU_port": {
-                  //         "default": 161,
-                  //         "err:options": {
-                  //           "required": "不能为空",
-                  //         },
-                  //         "title": "FSU端口",
-                  //         "type": "number",
-                  //         "ui:options": {
-                  //           "placeholder": "（1~65535）",
-                  //         },
-                  //       },
-                  //       "uploadWSDL_SC": {
-                  //         "type": "object",
-                  //         "properties": {
-                  //           "uploadBtn": {
-                  //             "default": "请先上传点表",
-                  //             "ui:widget": schemaButton,
-                  //             "type": "string",
-                  //             "ui:options": {
-                  //               "style": {
-                  //                 "width": "100%",
-                  //               },
-                  //             },
-                  //             "ui:props": {
-                  //               "type": "upload",
-                  //               "text": "上传",
-                  //               "importAction": {
-                  //                 "fileSuffix": [".xlsx", ".xls"],
-                  //                 "url": "/api/v3/xboard/import",
-                  //                 "method": "post",
-                  //                 "param_const": {
-                  //                   "app": "xnorth",
-                  //                 },
-                  //                 "param_variable": {
-                  //                   "protocol": "protocol",
-                  //                 },
-                  //               },
-                  //               "exportAction": {
-                  //                 "primaryUploadText": "请先上传点表",
-                  //                 "url": "/api/v3/xboard/export",
-                  //                 "param_const": {
-                  //                   "app": "xnorth",
-                  //                 },
-                  //                 "param_variable": {
-                  //                   "protocol": "protocol",
-                  //                   "option": "oidRule",
-                  //                 },
-                  //               },
-                  //               "textStyle": {
-                  //                 "display": "inline-flex",
-                  //                 "height": "100%",
-                  //                 "align-items": "center",
-                  //                 "justify-content": "center",
-                  //                 "border-radius": "5px",
-                  //                 "margin-left": "5px",
-                  //                 "padding": "10px",
-                  //                 "background": "#EFF5F9",
-                  //               },
-                  //             },
-                  //             "type": "string",
-                  //           }
-                  //         },
-                  //         "title": "SC的WSDL文件：",
-                  //       },
-                  //       "uploadWSDL_SU": {
-                  //         "title": "SU的WSDL文件：",
-                  //         "type": "object",
-                  //         "properties": {
-                  //           "uploadBtn": {
-                  //             "default": "请先上传点表",
-                  //             "ui:widget": schemaButton,
-                  //             "type": "string",
-                  //             "ui:options": {
-                  //               "style": {
-                  //                 "width": "100%",
-                  //               },
-                  //             },
-                  //             "ui:props": {
-                  //               "type": "upload",
-                  //               "text": "上传",
-                  //               "importAction": {
-                  //                 "fileSuffix": [".xlsx", ".xls"],
-                  //                 "url": "/api/v3/xboard/import",
-                  //                 "method": "post",
-                  //                 "param_const": {
-                  //                   "app": "xnorth",
-                  //                 },
-                  //                 "param_variable": {
-                  //                   "protocol": "protocol",
-                  //                 },
-                  //               },
-                  //               "exportAction": {
-                  //                 "primaryUploadText": "请先上传点表",
-                  //                 "url": "/api/v3/xboard/export",
-                  //                 "param_const": {
-                  //                   "app": "xnorth",
-                  //                 },
-                  //                 "param_variable": {
-                  //                   "protocol": "protocol",
-                  //                   "option": "oidRule",
-                  //                 },
-                  //               },
-                  //               "textStyle": {
-                  //                 "display": "inline-flex",
-                  //                 "height": "100%",
-                  //                 "align-items": "center",
-                  //                 "justify-content": "center",
-                  //                 "border-radius": "5px",
-                  //                 "margin-left": "5px",
-                  //                 "padding": "10px",
-                  //                 "background": "#EFF5F9",
-                  //               },
-                  //             },
-                  //             "type": "string",
-                  //           }
-                  //         },
-                  //       },
-                  //       "upload_config": {
-                  //         "title": "配置文件：",
-                  //         "type": "object",
-                  //         "properties": {
-                  //           "uploadBtn": {
-                  //             "default": "请先上传点表",
-                  //             "ui:widget": schemaButton,
-                  //             "type": "string",
-                  //             "ui:options": {
-                  //               "style": {
-                  //                 "width": "100%",
-                  //               },
-                  //             },
-                  //             "ui:props": {
-                  //               "type": "upload",
-                  //               "text": "上传",
-                  //               "importAction": {
-                  //                 "fileSuffix": [".xlsx", ".xls"],
-                  //                 "url": "/api/v3/xboard/import",
-                  //                 "method": "post",
-                  //                 "param_const": {
-                  //                   "app": "xnorth",
-                  //                 },
-                  //                 "param_variable": {
-                  //                   "protocol": "protocol",
-                  //                 },
-                  //               },
-                  //               "exportAction": {
-                  //                 "primaryUploadText": "请先上传点表",
-                  //                 "url": "/api/v3/xboard/export",
-                  //                 "param_const": {
-                  //                   "app": "xnorth",
-                  //                 },
-                  //                 "param_variable": {
-                  //                   "protocol": "protocol",
-                  //                   "option": "oidRule",
-                  //                 },
-                  //               },
-                  //               "textStyle": {
-                  //                 "display": "inline-flex",
-                  //                 "height": "100%",
-                  //                 "align-items": "center",
-                  //                 "justify-content": "center",
-                  //                 "border-radius": "5px",
-                  //                 "margin-left": "5px",
-                  //                 "padding": "10px",
-                  //                 "background": "#EFF5F9",
-                  //               },
-                  //             },
-                  //             "type": "string",
-                  //           }
-                  //         },
-                  //       },
-                  //     },
-                  //     "required": ["SC_IP", "SC_port", "SC_username", "SC_password", "SU_id", "FSU_IP", "FSU_port"],
-                  //     "type": "object",
-                  //     "ui:order": [
-                  //       "SC_IP",
-                  //       "SC_port",
-                  //       "SC_username",
-                  //       "SC_password",
-                  //       "SU_id",
-                  //       "FSU_IP",
-                  //       "FSU_port",
-                  //       "uploadWSDL_SC",
-                  //       "uploadWSDL_SU",
-                  //       "upload_config"
-                  //     ],
-                  //   },
-                  //   "northName": "SnmpNorth",
-                  //   "title": "SNMP北向",
-                  //   "detail": true,
-                  //   "version": "1.0.6",
-                  // },
-                ],
-              };
-              resolve(jsonStr.norths);
+              resolve(json.norths);
             },
             error: function error(error) {
               simpleDialog.error("获取config失败");
@@ -1126,7 +739,8 @@ require([
         this.isUpload = false;
       },
       backHandler: function backHandler() {
-        window.location.href = "../north_interface_BNorth/north_interface_BNorth.html";
+        window.location.href =
+          "../north_interface_BNorth/north_interface_BNorth.html";
       },
     },
     computed: {
@@ -1145,9 +759,9 @@ require([
     },
     watch: {
       watchTabListCurrent: function (newVal, oldVal) {
-        this.currentCustomRule = new Function(
-          `return ${vm.tabList.list[vm.tabList.current].customRule}`
-        )();
+        // this.currentCustomRule = new Function(
+        //   `return ${vm.tabList.list[vm.tabList.current]?.customRule}`
+        // )();
       },
       interfaceListId: function (val) {
         store.dispatch("changeId", val);
@@ -1161,20 +775,66 @@ require([
     },
     created: function created() {
       var _this = this;
-      this.getConfigInfo(this).then(function (data) {
-        vm.tabList.list = data;
-        _this.currentCustomRule = new Function(
-          `return ${_this.tabList.list[_this.tabList.current].customRule}`
-        )();
-        // getInterface()
-        //   .then(function (data) {
-        //     data = _this.formatJson(data);
-        //     vm.interfaceList.list = data;
-        //   })
-        //   ["catch"](function (error) {
-        //     getCatch(error);
-        //   });
+      let currentTabItemTemp = JSON.parse(
+        window.localStorage.getItem("currentTabItem")
+      );
+      currentTabItemTemp.list.forEach((item) => {
+        for (let key in item.schema.properties) {
+          if (
+            item.schema.properties[key]["ui:widget"] === "schemaButton"
+          ) {
+            item.schema.properties[key]["ui:widget"] = schemaButton;
+          } else if (
+            item.schema.properties[key]["ui:widget"]?.match(/^schema/)
+          ) {
+            item.schema.properties[key]["ui:widget"] =
+              schemaComponents[
+                item.schema.properties[key]["ui:widget"]
+              ];
+          }
+          if (item.schema.properties[key].properties) {
+            for (let k in item.schema.properties[key].properties) {
+              if (
+                item.schema.properties[key].properties[k][
+                  "ui:widget"
+                ] === "schemaButton"
+              ) {
+                item.schema.properties[key].properties[k][
+                  "ui:widget"
+                ] = schemaButton;
+              } else if (
+                item.schema.properties[key].properties[k][
+                  "ui:widget"
+                ]?.match(/^schema/)
+              ) {
+                item.schema.properties[key].properties[k]["ui:widget"] =
+                  schemaComponents[
+                    item.schema.properties[key].properties[k][
+                      "ui:widget"
+                    ]
+                  ];
+              }
+            }
+          }
+        }
       });
+      this.tabList.current = currentTabItemTemp.current;
+      this.$set(this.tabList, "list", currentTabItemTemp.list);
+      window.localStorage.removeItem("currentTabItem");
+      // this.getConfigInfo(this).then(function (data) {
+      //   vm.tabList.list = data;
+      //   _this.currentCustomRule = new Function(
+      //     `return ${_this.tabList.list[_this.tabList.current].customRule}`
+      //   )();
+      //   // getInterface()
+      //   //   .then(function (data) {
+      //   //     data = _this.formatJson(data);
+      //   //     vm.interfaceList.list = data;
+      //   //   })
+      //   //   ["catch"](function (error) {
+      //   //     getCatch(error);
+      //   //   });
+      // });
     },
     mounted: function mounted() {
       this.$nextTick(function () {

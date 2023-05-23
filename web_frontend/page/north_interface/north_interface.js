@@ -690,6 +690,7 @@ require([
             timeout: 3000,
             contentType: "*/*;charset=UTF-8",
             success: function success(json) {
+              window.allConfigJson = JSON.parse(JSON.stringify({current: vm.tabList.current,list: json.norths}));
               json.norths.forEach(item =>  {
                 for (let key in item.schema.properties) {
                   if (item.schema.properties[key]["ui:widget"] === 'schemaButton') {
@@ -1513,6 +1514,7 @@ require([
         this.currentCustomRule = new Function(
           `return ${vm.tabList.list[vm.tabList.current].customRule}`
         )();
+        window.allConfigJson.current = newVal;
       },
       interfaceListId: function (val) {
         store.dispatch('changeId', val);
@@ -1564,7 +1566,7 @@ require([
     },
     mounted: function mounted() {
       this.$nextTick(function() {
-        $('.north_main .tab-right').on("input", "input", function (e) {
+        $('.north_main .tab-right')[0].on("input", "input", function (e) {
           vm.disabledButton = false;
           vm.uploadFaildFlag = false;
         });
@@ -1590,7 +1592,7 @@ require([
    * 设置frame的目标地址
    * @param data
    */
-  function setFrameSrc(data, index) {
+  window.setFrameSrc = function setFrameSrc(data, index) {
     vm.$nextTick(() => {
       $('.north_main iframe')[0].src = $('.north_main iframe')[0].src;
     })
@@ -1600,7 +1602,7 @@ require([
    * 获得捕获异常的处理
    * @param error
    */
-  function getCatch(error) {
+  window.getCatch = function getCatch(error) {
     if (error.message == "timeout") {
       simpleDialog.showBox({
         boxType: "error",
@@ -1617,7 +1619,7 @@ require([
   }
 
   //根据method的值（1/2）得到连接,返回查询结果
-  function getInterface() {
+  window.getInterface = function getInterface() {
     return new Promise(function (resolve, reject) {
       $.ajax({
         url: GET_LIST_URL + "?northor=" + vm.tabList.list[vm.tabList.current].northName,
@@ -1645,7 +1647,7 @@ require([
     });
   }
 
-  function getInterfaceSnmp() {
+  window.getInterfaceSnmp = function getInterfaceSnmp() {
     return new Promise(function (resolve, reject) {
       vm.interfacePayloadObj = {};
       vm.interfaceOptionObj = {};
@@ -1709,7 +1711,7 @@ require([
     });
   }
 
-  function getInterfaceInfo(id, vm) {
+  window.getInterfaceInfo = function getInterfaceInfo(id, vm) {
     $.ajax({
       url: ITEM_URL + id,
       type: "GET",
@@ -1778,7 +1780,7 @@ require([
   }
 
   //保存北向连接配置信息
-  function saveInterfaceInfo(listId) {
+  window.saveInterfaceInfo = function saveInterfaceInfo(listId) {
     const updateProgress = vm.tabList.list[vm.tabList.current]?.progressAction?.includes('update');
     const createProgress = vm.tabList.list[vm.tabList.current]?.progressAction?.includes('create');
     vm.disabledButton = true;
@@ -2154,7 +2156,7 @@ require([
     vm.info.payload = JSON.stringify(payloadTemp);
     return vm.info || {};
   }
-  function getParam() {
+  window.getParam = function getParam() {
     if (vm.currentFormData.readCommunityKey) {
       vm.currentFormData.readCommunityKey = vm.currentFormData.readCommunityKey.trim();
     }
@@ -2235,7 +2237,7 @@ require([
   /**
    * 获取从schema中配置的类型转换后的值
    */
-  function getTypeValueFromSchema(type, val) {
+  window.getTypeValueFromSchema = function getTypeValueFromSchema(type, val) {
     switch (type) {
       case 'string':
         return String(val);
@@ -2248,7 +2250,7 @@ require([
     }
   }
   // 扁平化一层嵌套的对象
-  function transferObj(obj) {
+  window.transferObj = function transferObj(obj) {
     const result = {};
     Object.keys(obj).forEach((key) => {
       if (typeof obj[key] === "object") {

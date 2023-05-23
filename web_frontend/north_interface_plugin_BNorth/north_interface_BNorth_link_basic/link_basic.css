@@ -474,11 +474,7 @@ select:disabled {
 .el-form .el-form-item .el-input .el-input__inner {
   height: 30px;
 }
-#linkInfo
-  .el-form
-  .el-form-item__content
-  > .el-input
-  input[readonly="readonly"] {
+.el-form .el-form-item__content > .el-input input[readonly="readonly"],.el-form .el-form-item__content > .el-textarea textarea[readonly="readonly"] {
   background-color: rgba(59, 59, 59, 0.1);
 }
 .el-popper[x-placement^="bottom"] {
@@ -502,9 +498,13 @@ select:disabled {
 .el-form-item.fullWidthTextArea {
   height: auto;
 }
-.fullWidthTextArea .el-form-item__content{
+.fullWidthTextArea .el-form-item__content {
   width: 100%;
 }
-.formDiv .genFromComponent .fieldGroupWrap+.fieldGroupWrap .fieldGroupWrap_title {
+.formDiv
+  .genFromComponent
+  .fieldGroupWrap
+  + .fieldGroupWrap
+  .fieldGroupWrap_title {
   margin: 0;
 }

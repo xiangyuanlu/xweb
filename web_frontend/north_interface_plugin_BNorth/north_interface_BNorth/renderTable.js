@@ -5,18 +5,18 @@ define(["jquery", "table"], function ($, Table) {
   const tableOption = {
     order: { startIndex: 1 },
     columns: [
-      { title: "接口名称", dataIndex: "interface_name" },
-      { title: "SC采集器IP", dataIndex: "ip" },
-      { title: "SC采集器端口", dataIndex: "port" },
+      { title: "系统名称", dataIndex: "name" },
+      { title: "SC采集器IP", dataIndex: "SC_IP" },
+      { title: "SC采集器端口", dataIndex: "SC_port" },
       { title: "通信状态", dataIndex: "status" },
       { title: "SUID", dataIndex: "SU_ID" },
-      { title: "FSU制造商", dataIndex: "FSU_manufacturer" },
-      { title: "FSU型号", dataIndex: "FSU_mode" },
+      { title: "SU制造商", dataIndex: "manufacturer" },
+      { title: "SU型号", dataIndex: "hardwareModel" },
       {
         title: "操作",
         dataIndex: "",
         render: function (text) {
-          const str = `<a href="../north_interface_BNorth_link_edit/link_edit.html" data-index=${curIndex}>查看</a>
+          const str = `<a href="javascript:void(0)" data-index=${curIndex} data-type="view">查看</a>
                              <a href="javascript:void(0)" data-index=${curIndex} data-type="delete">删除</a>`;
           curIndex++;
           return str;
@@ -24,6 +24,8 @@ define(["jquery", "table"], function ($, Table) {
         clickFn: function(text, index, record, ev) {
             if (ev.target.dataset.type === 'delete') {
                 window.vm.deleteBInterface();
+            } else if (ev.target.dataset.type === 'view') {
+              window.vm.viewLinkEdit(ev.target.dataset.index);
             }
         }
       },
@@ -38,17 +40,11 @@ define(["jquery", "table"], function ($, Table) {
         order: {
           startIndex: 1,
         },
-        dataSource: [
-          {
-            ip: "10.10.10.10",
-            port: "8080",
-            interface_name: "广东电信",
-            status: "通信正常",
-          },
-        ],
+        dataSource: [],
       });
     }
     updateDetailTable();
+    return instance;
   }
 
   return renderTable;

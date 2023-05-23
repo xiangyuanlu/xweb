@@ -26,7 +26,7 @@
                         <div class="dialog-content">
                             <form id="linkInfo">
                                 <div class="formDiv">
-                                    <vue-form @on-form-mounted="formMountedFun" v-model="currentFormData" :schema="schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
+                                    <vue-form :key="formKey" @on-form-mounted="formMountedFun" v-model="currentFormData" :schema="instructArr[editIndex].schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
                                 </div>
                             </form>
                         </div>
