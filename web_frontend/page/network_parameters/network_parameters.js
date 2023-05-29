@@ -542,6 +542,17 @@ require(['jquery',
                 isToggleIPBonding: false // 是通过打开/关闭IPBonding打开的弹框
             }
         },
+        computed: {
+            specStatus() {
+                return open => {
+                    if (this.status === undefined) { // 初始加上未知状态，获取接口参数后再显示check状态
+                        return false
+                    } else {
+                        return open ? !!this.status : !this.status
+                    }
+                }
+            }
+        },
         created () {
             this.getInfo();
         },
