@@ -130,26 +130,6 @@ require([
         // );
       // },
       formMountedFun: function formMountedFun(formRef, data) {
-        for(let key in vm.protocolObj) {
-          assignObjDeep(data.formData, key, vm.protocolObj[key]);
-        }
-        for (let key in vm.driverTemplateInfo) {
-          assignObjDeep(data.formData, key, vm.driverTemplateInfo[key]);
-        }
-        if (data.formData.hasOwnProperty('name')) {
-          data.formData.name = vm.currentInfo.name;
-          data.formData.device_id = vm.currentInfo.device_id;
-        }
-        if (data.formData.transfer_items) {
-          for (let key in vm.transferObj) {
-            assignObjDeep(data.formData.transfer_items, key, vm.transferObj[key]);
-          }
-        }
-        if (data.formData.rule_items) {
-          for (let key in vm.statusRuleObj) {
-            assignObjDeep(data.formData.transfer_items, key, vm.statusRuleObj[key]);
-          }
-        }
         if (data.formData.protocol) {
           this.initProtocol = true;
         }
@@ -283,6 +263,39 @@ require([
                 _this6.schemaArr.forEach(function (item) {
                   item.formData = {};
                 });
+                // 处理回显
+                for(let key in vm.protocolObj) {
+                  for (let i = 0;i< _this6.schemaArr.length;i++) {
+                    let findFlag = findSchemaKeyToAssign(_this6.schemaArr[i].schema.properties, key, _this6.schemaArr[i].formData, vm.protocolObj[key]);
+                    if (findFlag || foundSet.has(key)) {
+                      break;
+                    };
+                  }
+                }
+                for(let key in vm.driverTemplateInfo) {
+                  for (let i = 0;i< _this6.schemaArr.length;i++) {
+                    let findFlag = findSchemaKeyToAssign(_this6.schemaArr[i].schema.properties, key, _this6.schemaArr[i].formData, vm.driverTemplateInfo[key]);
+                    if (findFlag || foundSet.has(key)) {
+                      break;
+                    };
+                  }
+                }
+                for(let key in vm.transferObj) {
+                  for (let i = 0;i< _this6.schemaArr.length;i++) {
+                    let findFlag = findSchemaKeyToAssign(_this6.schemaArr[i].schema.properties, key, _this6.schemaArr[i].formData, vm.transferObj[key]);
+                    if (findFlag || foundSet.has(key)) {
+                      break;
+                    };
+                  }
+                }
+                for(let key in vm.statusRuleObj) {
+                  for (let i = 0;i< _this6.schemaArr.length;i++) {
+                    let findFlag = findSchemaKeyToAssign(_this6.schemaArr[i].schema.properties, key, _this6.schemaArr[i].formData, vm.statusRuleObj[key]);
+                    if (findFlag || foundSet.has(key)) {
+                      break;
+                    };
+                  }
+                }
               }
             } else {
               simpleDialog.error(json.error_msg);
@@ -566,21 +579,43 @@ require([
     });
     return resultList;
   }
+
+  let schemaPropTypesArr = ['oneOf', 'anyOf', 'allOf'];
+  let foundSet = new Set(); // 存储已经找到且赋值完毕的key
   /**
-   * 
-   * @param {*} targetObj 需要赋值的对象 
-   * @param {*} key 要找的不为对象的键
+   * @description 找到schema里的key然后把要回显的数据赋值到绑定的数据结构中
+   * @param {Object} properties schema的properties
+   * @param {string} key 要回显赋值的key
+   * @param {Object} formData 双向绑定的数据
    * @param {*} value 值
+   * @returns 返回true即为找到了key并赋值
    */
-  function assignObjDeep(obj, key, value) {
-    for (let prop in obj) {
-      if (obj.hasOwnProperty(prop)) {
-        if (prop === key && typeof obj[prop] !== 'object') {
-          obj[prop] = value;
-          return;
-        }
-        if (typeof obj[prop] === 'object') {
-          assignObjDeep(obj[prop], key, value);
+  function findSchemaKeyToAssign(properties, key, formData, value) {
+    if (!properties) return;
+    for(let prop in properties) {
+      if (properties.hasOwnProperty(prop)) {
+        schemaPropTypesArr.forEach(type => {
+          let res = properties[prop][type];
+          if (res) {
+            !foundSet.has(prop) && (formData[prop] = {});
+            for (let i = 0;i < properties[prop][type].length; i++) {
+              findSchemaKeyToAssign(properties[prop][type][i].properties, key, formData[prop], value);
+            }
+          } 
+        })
+        if (properties[prop].type === 'object') {
+          !foundSet.has(prop) && (formData[prop] = {});
+          findSchemaKeyToAssign(properties[prop].properties, key, formData[prop], value);
+        } else if (properties[prop].type === 'array') {
+          !foundSet.has(prop) && (formData[prop] = []);
+          findSchemaKeyToAssign(properties[prop].properties, key, formData[prop], value);
+        } else if (prop === 'name' || prop === 'device_id') {
+          prop === 'name' && (formData[prop] = vm.currentInfo.name);
+          prop === 'device_id' && (formData[prop] = vm.currentInfo.device_id);
+        } else if (key === prop) {
+          formData[prop] = value;
+          foundSet.add(prop);
+          return true;
         }
       }
     }

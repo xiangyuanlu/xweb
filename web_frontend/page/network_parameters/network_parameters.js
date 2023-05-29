@@ -460,6 +460,9 @@ require(['jquery',
                                         self.gateway3 = self._gateway3;
                                         simpleDialog.error(i18n.dkszsb);
                                     }
+                                },
+                                error: function error() {
+                                    simpleDialog.error(i18n.dkszsb);
                                 }
                             });
                         } else {
@@ -535,7 +538,8 @@ require(['jquery',
                     0: i18n.manual,
                     1: i18n.auto
                 },
-                nextStatus: 0
+                nextStatus: 0,
+                isToggleIPBonding: false // 是通过打开/关闭IPBonding打开的弹框
             }
         },
         created () {
@@ -562,7 +566,12 @@ require(['jquery',
                 });
             },
             updata() {
-                var status = this.status === 1 ? 0 : 1;
+                var status = 0;
+                if (this.isToggleIPBonding) {
+                    status = this.status === 1 ? 0 : 1;
+                } else {
+                    status = this.status;
+                }
                 this.getInfo(status, true);
             },
             changeIPBondingFn (e) {
@@ -572,6 +581,7 @@ require(['jquery',
                 let cInterface = JSON.parse(JSON.stringify(_self.interfaces[0]));
                 cInterface.interface_id = status ? 'bond0' : 'eth';
                 _self.currentInterface = cInterface;
+                _self.isToggleIPBonding = true;
                 _self.showEditBox = true;
                 this.nextStatus = this.status ? 0 : 1;
             },
@@ -582,6 +592,9 @@ require(['jquery',
             },
             cancelEditEvent: function cancelEditEvent() {
                 this.showEditBox = false;
+                if (this.isToggleIPBonding) {
+                    this.isToggleIPBonding = false;
+                } 
             },
             getShowItem: function getShowItem(value, key) {
                 if (key != 'dhcp') {
