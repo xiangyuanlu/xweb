@@ -6,28 +6,18 @@ require([
   "alert_dialog",
   "simple_dialog",
 ], function ($, tab, vars, Vue, alertDialog, simpleDialog) {
-  var url = decodeURIComponent(window.location.href); //父窗口地址
-  var resource_id = getQueryString(url, "resource_id");
   /*解析url获取对应的参数*/
-  function getQueryString(url, key) {
-    var reValue = "";
-    var ind = url.indexOf("?");
-    if (ind > -1) {
-      var tmp = url.substr(ind + 1).split("&");
-      //遍历分解后的键值对
-      for (var i = 0; i < tmp.length; i++) {
-        //分解一个键值对
-        var param = tmp[i].split("=");
-        if (param[0] == key && param[1] != "") {
-          //找到匹配的的键,且值不为空
-          reValue = param[1];
-          break;
-        }
-      }
+  function getUrlParams() {
+    const url = new URL(window.location.href);
+    const searchParams = url.searchParams;
+    let tempObj = {};
+    for (const [key, value] of searchParams) {
+      tempObj[key] = value;
     }
-    return reValue;
+    return tempObj;
   }
-  
+  window.urlParams = getUrlParams();
+  $("#northName").text(window.urlParams.name);
   //创建tab
   var param = {
     tabNames: [

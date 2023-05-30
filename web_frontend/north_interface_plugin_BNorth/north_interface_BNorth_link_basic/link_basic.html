@@ -13,13 +13,13 @@
 <body>
 <div class="link-add-basic_box" id="app" v-cloak>
     <div class="p-btn-box">
-        <button>导出配置表</button>
-        <button>导入配置表</button>
+        <button @click="exportConfigTable">导出配置表</button>
+        <button @click="importConfigTable"><input type="file" ref="uploadConfigFile" accept=".csv" hidden @change="fileChange"/>导入配置表</button>
         <button class="p-link-add-save" :disabled="saveDisabled" :class="saveDisabled?'disable-btn':'enable-btn'"  @click="completeEvent">保存</button>
     </div>
     <form id="linkInfo">
         <div class="formDiv">
-            <vue-form @on-form-mounted="formMountedFun" v-model="currentFormData" :schema="schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
+            <vue-form @on-form-mounted="formMountedFun" v-model="currentFormData" :schema="schema" :form-props="formProps" :form-footer="{show: false}" :key="formKey"></vue-form>
         </div>
     </form>
 </div>

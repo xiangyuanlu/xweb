@@ -23,9 +23,9 @@ define(["jquery", "table"], function ($, Table) {
         },
         clickFn: function(text, index, record, ev) {
             if (ev.target.dataset.type === 'delete') {
-                window.vm.deleteBInterface();
+                window.vm.deleteBInterface(record.id, ev.target.dataset.index);
             } else if (ev.target.dataset.type === 'view') {
-              window.vm.viewLinkEdit(ev.target.dataset.index);
+              window.vm.viewLinkEdit(record.id, record.name);
             }
         }
       },

@@ -10,10 +10,10 @@
 
 .loading > div {
   position: absolute;
-  top: 50%;
+  top: 40%;
   left: 50%;
-  width: 10vw;
-  height: 10vw;
+  width: 250%;
+  height: 250%;
 }
 
 .loading > div span {
@@ -128,7 +128,6 @@
   }
 }
 
-
 .loading-enter {
   animation: bounce-in 0.5s;
 }
@@ -154,12 +153,15 @@
 body {
   font-family: "Microsoft YaHei";
   font-size: 14px;
+  list-style: none;
 }
 
 .loading-box {
-  position: relative;
+  position: absolute;
   height: 46px;
   width: 50px;
+  left: 20px;
+  bottom: 0;
 }
 
 [v-cloak] {
@@ -246,10 +248,10 @@ body {
   padding: 20px;
 }
 .p-btn-box .instructs-box {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    gap: 20px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 20px;
 }
 .p-btn-box .btns {
   display: flex;
@@ -257,7 +259,9 @@ body {
   gap: 20px;
 }
 .debug-info-box {
-    padding: 0 20px;
+  position: relative;
+  padding: 0 20px;
+  overflow: hidden;
 }
 .p-link-test-counter {
   font-size: 1.4rem;
@@ -318,4 +322,9 @@ button {
   font-size: 1.4rem;
   margin-left: 5px;
   word-break: break-all;
+}
+
+.el-textarea .el-textarea__inner {
+  /* padding-bottom: 50px; */
+  background-color: #f7ffde;
 }

@@ -29,6 +29,9 @@ define([], function () {
         });
       },
     },
+    mounted() {
+        this.inputVal = this.value;
+    },
   };
   return schemaPasswordInput;
 });

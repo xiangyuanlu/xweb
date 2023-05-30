@@ -26,6 +26,9 @@
         </div>
         <div class="debug-info-box">
             <el-input type="textarea" v-model="debugInfo" resize="none" :rows="20" ref="debugInfoRef"></el-input>
+            <li class="loading-box">
+                <loading :show.sync="isLoading"></loading>
+            </li>
         </div>
     </div>
     <script src="../../js/plugin/vue2/vue.min.js"></script>

@@ -1487,6 +1487,8 @@ require([
               //     vm.changeFileFlag = false;
               //   }
               //   getInterfaceInfo(vm);
+              simpleDialog.success("保存成功");
+              vm.backHandler();
             } else {
               simpleDialog.showBox({
                 boxType: "error",

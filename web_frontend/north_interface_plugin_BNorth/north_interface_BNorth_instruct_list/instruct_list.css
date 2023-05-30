@@ -100,6 +100,7 @@ input[type="number"] {
 }
 .dialog-content form {
   display: inline-block;
+  width: 100%;
 }
 .dialog-content-search-time {
   margin-top: 10px;
@@ -328,18 +329,24 @@ input[type="number"] {
 .fullWidthTextArea .el-form-item__content {
   width: 100%;
 }
-.el-input .el-input__inner, .el-form textarea {
-    border: 1px solid #ccc;
+.el-input .el-input__inner,
+.el-form textarea {
+  border: 1px solid #ccc;
 }
 #app button {
-    width: 100px;
-    height: 30px;
-    line-height: 1em;
-    color: #FFFFFF;
-    background: #4ea6ed;
-    border: 1px solid #259AC8;
-    cursor: pointer;
-    border-radius: 5px;
+  width: 100px;
+  height: 30px;
+  line-height: 1em;
+  color: #ffffff;
+  background: #4ea6ed;
+  border: 1px solid #259ac8;
+  cursor: pointer;
+  border-radius: 5px;
+}
+#app .disabledSign {
+  cursor: not-allowed;
+  background: #e4e4e4;
+  border: 1px solid #e4e4e4;
 }
 /* .el-date-picker {
     width: 540px!important;

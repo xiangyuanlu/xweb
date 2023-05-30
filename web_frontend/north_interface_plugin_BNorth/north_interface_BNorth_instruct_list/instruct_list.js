@@ -59,6 +59,7 @@ require([
       //           width: "100%",
       //         },
       //       },
+      //       "value-format": "yyyy-MM-dd HH-mm-ss"
       //     },
       //     alarm_end_time: {
       //       title: "告警结束时间",
@@ -102,33 +103,54 @@ require([
         labelWidth: "148px",
         labelSuffix: "",
       }, // 表单的初始化样式属性
-      formKey: 0, // 表单key强制刷新
-      parentUrlParams: ""
+      disabledButton: true,
     },
     computed: {
       disabledConfirmButtonStyle: function () {
-        return;
+        return this.disabledButton;
       },
     },
     methods: {
-      formMountedFun() {},
+      formMountedFun() {
+        document
+          .querySelectorAll(".el-select-dropdown__item")
+          .forEach((item) => {
+            item.addEventListener("click", function () {
+              vm.disabledButton = false;
+            });
+          });
+        document
+          .querySelectorAll(".el-input-number span[role=button]")
+          .forEach((item) => {
+            item.addEventListener("click", function () {
+              vm.disabledButton = false;
+            });
+          });
+        $(".genFromComponent .genFormIcon-qs").attr("tabindex", "-1");
+      },
       editInstruct(index) {
         this.editIndex = index;
         this.showDialog = true;
         this.currentFormData = {};
+        this.getCurrentInstructData(this.instructArr[index].PK_Type);
       },
       closeDialog() {
         this.showDialog = false;
+        this.disabledButton = true;
       },
       confirmEdit() {
-        this.closeDialog();
+        this.setCurrentInstructData(this.instructArr[this.editIndex].PK_Type);
       },
       getTableData() {
         let _this = this;
         return new Promise((resolve, reject) => {
           $.ajax({
             url:
-              "/api/v2/configs/xbroker/xnorth/advanced?" + _this.parentUrlParams +"action=commandSchema",
+              "/api/v2/configs/xbroker/xnorth/advanced?protocol=" +
+              window.parent.urlParams.protocol +
+              "&action=commandSchema" +
+              "&id=" +
+              window.parent.urlParams.id,
             type: "POST",
             async: true,
             timeout: 3000,
@@ -177,25 +199,78 @@ require([
               resolve(res);
             },
             error: function () {
-              simpleDialog.error("获取连接信息失败");
+              simpleDialog.error("获取指令列表失败");
             },
           });
         });
       },
-      getParentUrlParams() {
-        const parentUrl = new URL(window.parent.location.href);
-        const searchParams = parentUrl.searchParams;
-        let tempStr = "";
-        for (const [key, value] of searchParams) {
-          tempStr += key + "=" + value + "&";
-        }
-        this.parentUrlParams = tempStr;
+      getCurrentInstructData(option) {
+        let _this = this;
+        $.ajax({
+          url:
+            "/api/v2/configs/xbroker/xnorth/advanced?protocol=" +
+            window.parent.urlParams.protocol +
+            "&action=getCommandArgs&option=" +
+            option +
+            "&id=" +
+            window.parent.urlParams.id,
+          type: "POST",
+          async: true,
+          timeout: 3000,
+          contentType: "*/*;charset=UTF-8",
+          success: function (res) {
+            if (res && res.args) {
+              for (const key in res.args) {
+                findSchemaKeyToAssign(
+                  _this.instructArr[_this.editIndex].schema.properties,
+                  key,
+                  _this.currentFormData,
+                  res.args[key]
+                );
+              }
+            }
+          },
+          error: function () {
+            simpleDialog.error("获取指令信息失败");
+          },
+        });
+      },
+      setCurrentInstructData(option) {
+        let _this = this;
+        const params = {
+          PK_Type: option,
+          args: _this.currentFormData,
+        };
+        $.ajax({
+          url:
+            "/api/v2/configs/xbroker/xnorth/advanced?protocol=" +
+            window.parent.urlParams.protocol +
+            "&action=setCommandArgs" +
+            "&id=" +
+            window.parent.urlParams.id,
+          type: "POST",
+          async: true,
+          timeout: 3000,
+          contentType: "*/*;charset=UTF-8",
+          data: JSON.stringify(params),
+          success: function (res) {
+            if (res.error_code === "00") {
+              simpleDialog.success("修改成功");
+              _this.closeDialog();
+            } else {
+              simpleDialog.error("修改失败");
+            }
+          },
+          error: function () {
+            simpleDialog.error("修改失败");
+          },
+        });
       },
     },
-    created() {
-      this.getParentUrlParams();
-    },
     mounted() {
+      $("#app").on("input", "input", function (e) {
+        vm.disabledButton = false;
+      });
       this.getTableData().then((data) => {
         this.instructArr = data;
         oTable.update({
@@ -208,5 +283,64 @@ require([
       oTable = renderTable(this.$refs.table);
     },
   });
+
+  let schemaPropTypesArr = ["oneOf", "anyOf", "allOf"];
+  let foundSet = new Set(); // 存储已经找到且赋值完毕的key
+  /**
+   * @description 找到schema里的key然后把要回显的数据赋值到绑定的数据结构中
+   * @param {Object} properties schema的properties
+   * @param {string} key 要回显赋值的key
+   * @param {Object} formData 双向绑定的数据
+   * @param {*} value 值
+   * @returns 返回true即为找到了key并赋值
+   */
+  function findSchemaKeyToAssign(properties, key, formData, value) {
+    if (!properties) return;
+    for (let prop in properties) {
+      if (properties.hasOwnProperty(prop)) {
+        schemaPropTypesArr.forEach((type) => {
+          let res = properties[prop][type];
+          if (res) {
+            !foundSet.has(prop) && (formData[prop] = {});
+            for (let i = 0; i < properties[prop][type].length; i++) {
+              findSchemaKeyToAssign(
+                properties[prop][type][i].properties,
+                key,
+                formData[prop],
+                value
+              );
+            }
+          }
+        });
+        if (properties[prop].type === "object") {
+          if (!foundSet.has(prop)) {
+            formData[prop] = {};
+            foundSet.add(prop);
+          }
+          findSchemaKeyToAssign(
+            properties[prop].properties,
+            key,
+            formData[prop],
+            value
+          );
+        } else if (properties[prop].type === "array") {
+          if (!foundSet.has(prop)) {
+            formData[prop] = [];
+            foundSet.add(prop);
+          }
+          findSchemaKeyToAssign(
+            properties[prop].properties,
+            key,
+            formData[prop],
+            value
+          );
+        } else if (key === prop) {
+          formData[prop] = value;
+          foundSet.add(prop);
+          return true;
+        }
+      }
+    }
+  }
   window.vm = vm;
 });
