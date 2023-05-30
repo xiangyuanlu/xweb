@@ -1,13 +1,17 @@
 <!DOCTYPE html>
+<meta http-equiv="Cache-Control" content="no-cache">
 <html lang="en" class="link_add">
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="../../css/common/normalize.css">
     <link rel="stylesheet" href="../../css/common/common.css">
-    <link rel="stylesheet" href="link_basic.css">
     <link rel="stylesheet" href="../../js/component/checkbox/checkbox.css">
     <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
     <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
+    <script>
+        const STATIC_VERSION = new Date().getTime();
+        document.write(`<link rel="stylesheet" href="link_basic.css?v=${STATIC_VERSION}">`);
+    </script>
     <title>link_add</title>
 </head>
 <body>
@@ -75,6 +79,8 @@
 <script src="../../js/plugin/vueJsonSchemaForm/vueJsonSchemaForm.umd.min.js"></script>
 <script src="../../js/plugin/require/require.js"></script>
 <script src="../../js/ht/util/pointsort.js"></script>
-<script src="link_basic_schema.js?v=1.0.0"></script>
+<script>
+    document.write(`<script src="link_basic_schema.js?v=${STATIC_VERSION}"><\/script>`);
+</script>
 </body>
 </html>

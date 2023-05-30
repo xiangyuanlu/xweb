@@ -1,13 +1,17 @@
 <!DOCTYPE html>
+<meta http-equiv="Cache-Control" content="no-cache">
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="../../css/common/normalize.css">
     <link rel="stylesheet" href="../../css/common/common.css">
     <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
-    <link href="north_interface.css" rel="stylesheet" type="text/css"/>
     <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
     <script src="../../path.config.js"></script>
+    <script>
+        const STATIC_VERSION = new Date().getTime();
+        document.write(`<link href="north_interface.css?v=${STATIC_VERSION}" rel="stylesheet" type="text/css"/>`);
+    </script>
     <title>north_interface</title>
 </head>
 <body>
@@ -191,6 +195,8 @@
 <script src="../../js/plugin/elementUi/elementUi.js"></script>
 <script src="../../js/plugin/vueJsonSchemaForm/vueJsonSchemaForm.umd.min.js"></script>
 <script src="../../js/plugin/require/require.js"></script>
-<script src="north_interface.js"></script>
+<script>
+    document.write(`<script src="north_interface.js?v=${STATIC_VERSION}"><\/script>`);
+</script>
 </body>
 </html>
