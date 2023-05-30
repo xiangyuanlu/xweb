@@ -471,7 +471,7 @@ require([
         labelWidth: "148px",
         labelSuffix: "：",
       },
-      saveDisabled: true,
+      disabledButton: true,
       loadingInstance: new loading(),
       info: {},
       interfaceInfo: {},

@@ -15,7 +15,7 @@
     <div class="p-btn-box">
         <button @click="exportConfigTable">导出配置表</button>
         <button @click="importConfigTable"><input type="file" ref="uploadConfigFile" accept=".csv" hidden @change="fileChange"/>导入配置表</button>
-        <button class="p-link-add-save" :disabled="saveDisabled" :class="saveDisabled?'disable-btn':'enable-btn'"  @click="completeEvent">保存</button>
+        <button class="p-link-add-save" :disabled="disabledButton" :class="disabledButton?'disable-btn':'enable-btn'"  @click="completeEvent">保存</button>
     </div>
     <form id="linkInfo">
         <div class="formDiv">

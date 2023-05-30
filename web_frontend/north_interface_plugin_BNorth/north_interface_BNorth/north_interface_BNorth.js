@@ -10,10 +10,13 @@ require([
 ], function ($, simpleDialog, alertDialog, ajax, loading, renderTable) {
   Vue.use(ELEMENT);
   const ITEM_URL = "/api/v2/configs/xbroker/xnorth/";
+  const currentNorthConfig =
+    window.parent.allConfigJson.list[window.parent.allConfigJson.current];
   let oTable = null;
   let vm = new Vue({
     el: "#north_main",
     data: {
+      loadingInstance: new loading(),
       interfaceList: {
         current: 0,
         list: [],
@@ -64,11 +67,11 @@ require([
               },
               dataSource: vm.tableDataSource,
             });
-            if (this.interfaceList.list[0]?.ID) {
-              this.interfaceList.list.forEach((i, index) => {
-                this.updateItemStatus(i.ID, index);
-              });
-            }
+            // if (this.interfaceList.list[0]?.ID) {
+            //   this.interfaceList.list.forEach((i, index) => {
+            //     this.updateItemStatus(i.ID, index);
+            //   });
+            // }
           })
           .catch((err) => {
             window.parent.getCatch(err);
@@ -78,7 +81,7 @@ require([
       addNewBInterface() {
         window.localStorage.setItem(
           "currentTabItem",
-          JSON.stringify(window.parent.allConfigJson)
+          JSON.stringify(currentNorthConfig)
         );
         window.location.href =
           "../north_interface_BNorth_add/north_interface_BNorth_add.html";
@@ -90,7 +93,7 @@ require([
           confirm: "确认",
           cancel: "取消",
           confirmFn: function confirmFn() {
-            const deleteProgress = window.parent.allConfigJson?.progressAction?.includes(
+            const deleteProgress = currentNorthConfig?.progressAction?.includes(
               "delete"
             );
             if (!deleteProgress) {
@@ -105,9 +108,9 @@ require([
               success: function success(data) {
                 if (data && data.error_code == "00") {
                   const progressUrl =
-                    window.parent.allConfigJson.progressURI +
+                    currentNorthConfig.progressURI +
                     "?protocol=" +
-                    window.parent.allConfigJson.schema.properties.protocol
+                    currentNorthConfig.schema.properties.protocol
                       .default +
                     "&option=delete";
                   if (deleteProgress) {
@@ -133,6 +136,7 @@ require([
                   }
                 }
                 vm.loadingInstance.stopLoading();
+                vm.getTableData();
               },
               error: function error(error) {
                 vm.loadingInstance.stopLoading();
@@ -149,7 +153,7 @@ require([
       viewLinkEdit(id, name) {
         window.location.href =
           "../north_interface_BNorth_link_edit/link_edit.html?protocol=" +
-          window.parent.allConfigJson.schema.properties.protocol.default +
+          currentNorthConfig.schema.properties.protocol.default +
           "&id=" +
           id +
           "&name=" +
