@@ -81,7 +81,7 @@ require([
       addNewBInterface() {
         window.localStorage.setItem(
           "currentTabItem",
-          JSON.stringify(currentNorthConfig)
+          JSON.stringify(window.parent.allConfigJson)
         );
         window.location.href =
           "../north_interface_BNorth_add/north_interface_BNorth_add.html";
