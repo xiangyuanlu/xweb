@@ -448,29 +448,17 @@ require([
             // 时间格式转换
             dataTime: function dataTime(text, ms_show) {
                 var returnText = '-';
-                if (text == "-") {
+                if (text == "-" || isNaN(text)) {
                     return returnText;
                 }
                 var d = new Date(text * 1000);
                 var y = d.getFullYear();
                 var M = d.getMonth() + 1;
                 var D = d.getDate();
-                var h = d.getHours();
-                var m = d.getMinutes();
-                var s = d.getSeconds();
-                var ms = d.getMilliseconds();
-                if (h < 10) {
-                    h = "0" + h;
-                }
-                if (m < 10) {
-                    m = "0" + m;
-                }
-                if (s < 10) {
-                    s = "0" + s;
-                }
-                if (ms < 10) {
-                    ms = "0" + ms;
-                }
+                var h = d.getHours().toString().padStart(2, '0');
+                var m = d.getMinutes().toString().padStart(2, '0');
+                var s = d.getSeconds().toString().padStart(2, '0');
+                var ms = d.getMilliseconds().toString().padStart(2, '0');
                 ms = ms_show ? "." + ms : "";
                 returnText = y + "-" + M + "-" + D + " " + h + ":" + m + ":" + s + ms;
                 return returnText;
