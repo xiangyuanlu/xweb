@@ -18,6 +18,12 @@ require([
   }
   window.urlParams = getUrlParams();
   $("#northName").text(window.urlParams.name);
+  window.parent.$('.tab-left-list').hide();
+  window.parent.$('.iframe_wrapper').css('height','100%');
+  window.addEventListener('beforeunload', function() {
+    window.parent.$('.tab-left-list').show();
+    window.parent.$('.iframe_wrapper').css('height', 'calc(100% - 51px)')
+  });
   //创建tab
   var param = {
     tabNames: [
@@ -70,6 +76,7 @@ require([
   };
   new tab(param);
   $(".c-tab__title").css("height", "50px");
+  $(".contShowClass").css("height", "calc(100% - 50px)");
 
   $(".tabName").click(function () {});
   $(".backBtn").click(function () {

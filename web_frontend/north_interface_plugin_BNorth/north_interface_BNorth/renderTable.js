@@ -5,7 +5,7 @@ define(["jquery", "table"], function ($, Table) {
   const tableOption = {
     order: { startIndex: 1 },
     columns: [
-      { title: "系统名称", dataIndex: "name" },
+      { title: "接口名称", dataIndex: "name" },
       { title: "SC采集器IP", dataIndex: "SC_IP" },
       { title: "SC采集器端口", dataIndex: "SC_port" },
       { title: "通信状态", dataIndex: "status" },

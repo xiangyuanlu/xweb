@@ -155,7 +155,12 @@ body {
   font-size: 14px;
   list-style: none;
 }
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 
+}
 .loading-box {
   position: absolute;
   height: 46px;
@@ -262,6 +267,8 @@ body {
   position: relative;
   padding: 0 20px;
   overflow: hidden;
+  flex: 1;
+  padding-bottom: 20px;
 }
 .p-link-test-counter {
   font-size: 1.4rem;
@@ -323,7 +330,9 @@ button {
   margin-left: 5px;
   word-break: break-all;
 }
-
+.el-textarea, .el-textarea textarea {
+  height: 100%;
+}
 .el-textarea .el-textarea__inner {
   /* padding-bottom: 50px; */
   background-color: #f7ffde;

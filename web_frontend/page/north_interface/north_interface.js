@@ -788,7 +788,10 @@ require([
       formMountedFun: function formMountedFun(formRef, data) {
         // id = getQueryString("id");
         // ip = getQueryString("ip");
-
+        $('.north_main .tab-right').on("input", "input", function (e) {
+          vm.disabledButton = false;
+          vm.uploadFaildFlag = false;
+        });
         document
           .querySelectorAll(".el-select-dropdown__item")
           .forEach((item) => {
@@ -1242,7 +1245,7 @@ require([
    */
   window.setFrameSrc = function setFrameSrc(data, index) {
     vm.$nextTick(() => {
-      $('.north_main iframe').src = $('.north_main iframe').src;
+      $('.north_main  iframe')[0].src = $('.north_main  iframe')[0].src;
     })
   }
 

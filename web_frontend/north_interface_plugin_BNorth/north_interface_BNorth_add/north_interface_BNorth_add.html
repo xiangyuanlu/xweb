@@ -23,7 +23,7 @@
                         </span>
                     </span>
                 </div>
-                <vue-form :key="watchTabListCurrent" ref="vueForm" v-model="currentFormData"  @on-form-mounted="formMountedFun" :schema="tabList.list[tabList.current]?.schema" :form-props="formProps" :form-footer="{show: false}" :custom-rule="currentCustomRule"></vue-form>
+                <vue-form :key="watchTabListCurrent" ref="vueForm" v-model="currentFormData"  @on-form-mounted="formMountedFun" :schema="tabList.list[tabList.current]?.schema" :form-props="formProps" :form-footer="{show: false}" ></vue-form>
             </div>
             <div class="p-detail" v-show="showDetailErrorBox">
                 <div class="p-detail-box">

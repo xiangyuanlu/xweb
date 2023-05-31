@@ -831,6 +831,7 @@ input[type="checkbox"] {
 .genFromComponent {
     height: calc(100% - 50px);
     overflow-y: auto;
+    padding-bottom: 10px;
 }
 .tab-right-Main_title {
   font-weight: bold;

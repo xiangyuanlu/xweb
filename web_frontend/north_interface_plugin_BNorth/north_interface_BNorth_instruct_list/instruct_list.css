@@ -1,13 +1,12 @@
 body {
   font-size: 14px;
   overflow: auto;
-  padding: 20px;
+  padding-top: 20px;
 }
 [v-cloak] {
   display: none !important;
 }
 #app {
-  padding: 0 20px;
   height: 100%;
   overflow: hidden;
   min-width: 1028px;
@@ -246,7 +245,7 @@ input[type="number"] {
   display: none;
 }
 .el-form .el-form-item {
-  border-bottom: 1px solid #bac1c3;
+  /* border-bottom: 1px solid #bac1c3; */
   height: 57px;
   display: flex;
   align-items: center;

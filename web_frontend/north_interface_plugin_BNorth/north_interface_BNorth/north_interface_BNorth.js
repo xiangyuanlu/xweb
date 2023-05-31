@@ -67,11 +67,11 @@ require([
               },
               dataSource: vm.tableDataSource,
             });
-            // if (this.interfaceList.list[0]?.ID) {
-            //   this.interfaceList.list.forEach((i, index) => {
-            //     this.updateItemStatus(i.ID, index);
-            //   });
-            // }
+            if (this.interfaceList.list[0]?.ID) {
+              this.interfaceList.list.forEach((i, index) => {
+                this.updateItemStatus(i.ID, index);
+              });
+            }
           })
           .catch((err) => {
             window.parent.getCatch(err);

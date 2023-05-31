@@ -623,11 +623,18 @@ require([
             });
           });
       },
-      confirmSave: function confirmSave() {
+      confirmSave: async function confirmSave() {
         if (vm.disabledButtonStyle) {
           return;
         }
         if ($(".formItemErrorBox").length > 0) {
+          simpleDialog.error('校验失败');
+          return;
+        }
+        let validateRes;
+        validateRes = await this.validateCurrentForm();
+        if (!validateRes) {
+          simpleDialog.error('校验失败');
           return;
         }
         if (vm.uploadFaildFlag) {
@@ -742,6 +749,38 @@ require([
         window.location.href =
           "../north_interface_BNorth/north_interface_BNorth.html";
       },
+      validateCurrentForm: async function validateCurrentForm() {
+        return new Promise(async function (res, rej) {
+          let validateResult;
+          validateResult = await vm.$refs.vueForm.$$uiFormRef.validate();
+          fn(vm.tabList.list[vm.tabList.current].schema);
+          res(validateResult);
+          function fn(schema) { // 检查必填项的辅助函数
+            if (!schema) return;
+            if (schema.required?.length > 0) {
+              if (
+                schema.required.some(
+                  (key) =>
+                    vm.currentFormData[key] === "" ||
+                    vm.currentFormData[key] === undefined
+                )
+              ) {
+                validateResult = false;
+                return;
+              }
+            }
+            const schemaProps = schema.properties || schema.items;
+            for (let prop in schemaProps) {
+              if (
+                schemaProps[prop].type === "object" ||
+                schemaProps[prop].type === "array"
+              ) {
+                fn(schemaProps[prop]);
+              }
+            }
+          }
+        });
+      },
     },
     computed: {
       watchTabListCurrent: function () {
@@ -780,38 +819,31 @@ require([
       );
       currentTabItemTemp.list.forEach((item) => {
         for (let key in item.schema.properties) {
-          if (
-            item.schema.properties[key]["ui:widget"] === "schemaButton"
-          ) {
+          if (item.schema.properties[key]["ui:widget"] === "schemaButton") {
             item.schema.properties[key]["ui:widget"] = schemaButton;
           } else if (
             item.schema.properties[key]["ui:widget"]?.match(/^schema/)
           ) {
             item.schema.properties[key]["ui:widget"] =
-              schemaComponents[
-                item.schema.properties[key]["ui:widget"]
-              ];
+              schemaComponents[item.schema.properties[key]["ui:widget"]];
           }
           if (item.schema.properties[key].properties) {
             for (let k in item.schema.properties[key].properties) {
               if (
-                item.schema.properties[key].properties[k][
-                  "ui:widget"
-                ] === "schemaButton"
+                item.schema.properties[key].properties[k]["ui:widget"] ===
+                "schemaButton"
               ) {
                 item.schema.properties[key].properties[k][
                   "ui:widget"
                 ] = schemaButton;
               } else if (
-                item.schema.properties[key].properties[k][
-                  "ui:widget"
-                ]?.match(/^schema/)
+                item.schema.properties[key].properties[k]["ui:widget"]?.match(
+                  /^schema/
+                )
               ) {
                 item.schema.properties[key].properties[k]["ui:widget"] =
                   schemaComponents[
-                    item.schema.properties[key].properties[k][
-                      "ui:widget"
-                    ]
+                    item.schema.properties[key].properties[k]["ui:widget"]
                   ];
               }
             }
@@ -858,6 +890,12 @@ require([
               vm.uploadFaildFlag = false;
             });
           });
+      });
+      window.parent.$(".tab-left-list").hide();
+      window.parent.$(".iframe_wrapper").css("height", "100%");
+      window.addEventListener("beforeunload", function () {
+        window.parent.$(".tab-left-list").show();
+        window.parent.$(".iframe_wrapper").css("height", "calc(100% - 51px)");
       });
     },
   });

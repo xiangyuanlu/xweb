@@ -11,10 +11,12 @@ body {
   min-width: 1028px;
   min-height: 300px;
   opacity: 1; }
+.north_main .iframe_wrapper {
+  width: 100%;
+  height: calc(100% - 51px);}
 .north_main iframe {
   width: 100%;
-  height: calc(100% - 51px);
-}
+  height: 100%;}
 .north_main-transition {
   opacity: 1;
   transition: opacity .5s ease; }
