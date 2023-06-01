@@ -7,6 +7,7 @@ using namespace std;
 /*---------------------------------File-------------------------------------*/
 class File {
  public:
+  static bool CheckNullOrEmpty(const string &file_path);
   static bool Exist(const string &file_path);
   static bool Delete(const string &file_path);
   static bool Rename(const string &src, const string &target);

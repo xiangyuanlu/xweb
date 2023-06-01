@@ -15,12 +15,12 @@
 #include "common/json_config.h"
 #include "common/log.h"
 #include "common/system.h"
+#include "configuration/default_config.h"
 #include "passthrough/passthrough.h"
 #include "template/loadManage.h"
 #include "upgrade/config_upgrade.h"
 #include "version.h"
 #include "xweb_server.h"
-
 using namespace std;
 using namespace xbrother;
 
@@ -150,6 +150,16 @@ int main(int argc, char **argv) {
   CmdbManager::Instance()->InitDb(globalCfg["dir_cmdb"]);
   CmdbManager::Instance()->SetXboardAddr(globalCfg["addr_xboard"]);
   CmdbManager::Instance()->SetXnorthAddr(globalCfg["addr_xnorth"]);
+  //检查配置文件
+  if (File::CheckNullOrEmpty(globalCfg["file_com_io"])) {
+    File::Write(globalCfg["file_com_io"], ComIoSelect);
+  }
+  if (File::CheckNullOrEmpty(globalCfg["file_passthrough"])) {
+    File::Write(globalCfg["file_passthrough"], ConfigPassthrough);
+  }
+  if (File::CheckNullOrEmpty("/xbrother/app/xtemplate/sync_time.sh")) {
+    File::Write("/xbrother/app/xtemplate/sync_time.sh", SyncTime);
+  }
 
   //初始化端口透传
   string path;

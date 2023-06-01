@@ -114,7 +114,7 @@ class CmdbManager {
 
   bool DeleteDevices(const std::vector<string> &vctDeviceId);
 
-  bool UpdateDevices(const string &req_content, string &err_msg);
+  bool UpdateDevices(const string &req_content, string &err_msg, bool push_resource = true);
 
   bool UpdateDevicesStatus(const std::vector<string> &vctResourceId, int is_collect);
 
@@ -149,6 +149,7 @@ class CmdbManager {
   bool RefreshXnorth();
 
   bool WriteDeviceAndSpot(const S_Device &device, int &msgsize, std::string token = "");
+  bool ApplyParamsToDevices();
 
   /*测点相关*/
   bool GetDeviceReadSpotList(const string &resourceId, string &path);

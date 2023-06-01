@@ -701,25 +701,24 @@ void setSysTimeHandler(const handy::HttpConnPtr &con) {
 
 void getNetworkInfoHandler(const handy::HttpConnPtr &con) {
   NetManager netManager;
-  // search /etc/network/interfaces
   netManager.SearchNetConfig();
-  vector<S_NetConfig> vctNetConfig = netManager.GetNetConfigs();
+  auto vctNetConfig = netManager.GetNetConfigs();
   CJsonObject respObj, dataObj;
   dataObj.AddEmptySubArray("interfaces");
   for (auto &config : vctNetConfig) {
-    if (config.m_sIp.size() == 0) {
+    if (config.second.ip_.size() == 0) {
       continue;
     }
     CJsonObject infObj;
-    infObj.Set("interface_id", config.m_sInterfaceId);
-    infObj.Set("hardname", config.m_sHardname);
-    infObj.Set("dhcp", config.m_sDhcp);
-    infObj.Set("gateway", config.m_sGateway);
-    infObj.Set("ip", config.m_sIp);
-    infObj.Set("mac", config.m_sHwaddr);
-    infObj.Set("mask", config.m_sNetmask);
-    infObj.Set("dns1", config.m_sDns1);
-    infObj.Set("dns2", config.m_sDns2);
+    infObj.Set("interface_id", config.second.interface_name_);
+    infObj.Set("hardname", config.second.hardware_name_);
+    infObj.Set("dhcp", config.second.dhcp_);
+    infObj.Set("gateway", config.second.gateway_);
+    infObj.Set("ip", config.second.ip_);
+    infObj.Set("mac", config.second.mac_addr_);
+    infObj.Set("mask", config.second.netmask_);
+    infObj.Set("dns1", config.second.dns1_);
+    infObj.Set("dns2", config.second.dns2_);
 
     dataObj["interfaces"].Add(infObj);
   }
@@ -735,7 +734,7 @@ void setNetworkInfoHandler(const handy::HttpConnPtr &con) {
   CJsonObject reqContentParser(content);
 
   //解析请求数据中的每个字段
-  S_NetConfig netConfig;
+  NetConfig netConfig;
   auto parseNetConfig = [&](const string &key, string &output) {
     if (!reqContentParser["interfaces"][0].Get(key, output)) {
       Errorf("setNetworkInfoHandler, not found %s", key.c_str());
@@ -752,49 +751,36 @@ void setNetworkInfoHandler(const handy::HttpConnPtr &con) {
     status = -1;
   }
 
-  //校验是否两个interface的IP相同
+  if (!parseNetConfig("interface_id", netConfig.interface_name_)) {
+    return;
+  }
+  if (!parseNetConfig("dhcp", netConfig.dhcp_)) {
+    return;
+  }
+  if (!parseNetConfig("ip", netConfig.ip_)) {
+    return;
+  }
+  if (!parseNetConfig("mask", netConfig.netmask_)) {
+    return;
+  }
+  if (!parseNetConfig("gateway", netConfig.gateway_)) {
+    return;
+  }
   NetManager netManager;
   int cur_status = netManager.GetBondStatus();
-  netManager.SearchNetConfig();
-  vector<S_NetConfig> vctNetConfig = netManager.GetNetConfigs();
-  for (auto &config : vctNetConfig) {
-    if (config.m_sIp.size() == 0) {
-      continue;
-    }
-    string tmpInterface, tmpIp;
-    parseNetConfig("interface_id", tmpInterface);
-    parseNetConfig("ip", tmpIp);
-    if (tmpInterface == config.m_sInterfaceId) {
-      continue;
-    }
-    if (tmpIp == config.m_sIp && status == cur_status) {
-      Errorf("%s same ip: %s", __FUNCTION__, tmpIp.c_str());
-      respObj.SetFail(-97, "不可将两个端口设置为同一IP");
-      con.getResponse().body = Slice(respObj.ToString());
-      return;
-    }
-  }
-  if (!parseNetConfig("interface_id", netConfig.m_sInterfaceId)) {
-    return;
-  }
-  if (!parseNetConfig("dhcp", netConfig.m_sDhcp)) {
-    return;
-  }
-  if (!parseNetConfig("ip", netConfig.m_sIp)) {
-    return;
-  }
-  if (!parseNetConfig("mask", netConfig.m_sNetmask)) {
-    return;
-  }
-  if (!parseNetConfig("gateway", netConfig.m_sGateway)) {
-    return;
+  int res = 0;
+  if (status > -1 && status != cur_status) {
+    res = netManager.SetBond(netConfig, status);
+  } else {
+    //set single ethr param
+    res = netManager.SetNetConfig(netConfig, status);
   }
 
   //将获取到的配置值写进系统
   string text = "";
   string result = "";
   // NetManager netManager;
-  result = netManager.SetNetConfig(netConfig, status) ? "成功" : "失败";
+  result = res == 0 ? "成功" : "失败";
   if (status != cur_status) {
     if (status == 1) {
       text = "打开IP Bonding";
@@ -807,11 +793,38 @@ void setNetworkInfoHandler(const handy::HttpConnPtr &con) {
     text = "更改网络";
   }
 
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "网络", getClientIp(con),
-                                text, result, netConfig.m_sInterfaceId);
-  respObj.SetSucceed();
-  con.getResponse().body = Slice(respObj.ToString());
-  return;
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "网络", getClientIp(con), text, result, netConfig.interface_name_);
+  if (res == 0) {
+    respObj.SetSucceed();
+    con.getResponse().body = Slice(respObj.ToString());
+    return;
+  }
+  switch (res) {
+    case -1:
+      Errorf("%s set bond param error", __FUNCTION__);
+      respObj.SetFail(-96, "无法找到eth1或者eth0，无法进行bond");
+      con.getResponse().body = Slice(respObj.ToString());
+      break;
+    case -2:
+      Errorf("%s set bond param error", __FUNCTION__);
+      respObj.SetFail(-97, "bond页面状态和实际状态不同步");
+      con.getResponse().body = Slice(respObj.ToString());
+      break;
+    case -3:
+      Errorf("%s parse eth:%s failed", __FUNCTION__, netConfig.interface_name_.c_str());
+      respObj.SetFail(-98, "无法找到此网卡");
+      con.getResponse().body = Slice(respObj.ToString());
+      break;
+      break;
+    case -4:
+      Errorf("%s same ip: %s", __FUNCTION__, netConfig.ip_.c_str());
+      respObj.SetFail(-99, "不可将两个端口设置为同一IP");
+      con.getResponse().body = Slice(respObj.ToString());
+      break;
+
+    default:
+      break;
+  }
 }
 
 void getHardwareConfigHandler(const handy::HttpConnPtr &con) {

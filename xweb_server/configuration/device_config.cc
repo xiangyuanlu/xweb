@@ -11,6 +11,52 @@
 
 using namespace xbrother;
 using namespace handy;
+
+void applyDeviceHandler(const handy::HttpConnPtr &con) {
+  CJsonObject respObj;
+  string content = con.getRequest().getBody().toString();
+  CJsonObject obj(content);
+  string rescIds = "";
+  CJsonObject devJson;
+  devJson.AddEmptySubArray(XwebLabel::DEVICES);
+  for (int i = 0; i < obj[XwebLabel::DEVICES].GetArraySize(); i++) {
+    //日志RID信息
+    std::string tmp;
+    obj[XwebLabel::DEVICES][i].Get(XwebLabel::RESOURCE_ID, tmp);
+    rescIds += tmp + " ";
+    //对比数值
+    S_Device dev;
+    CmdbManager::Instance()->GetDeviceByResourceId(tmp, dev);
+
+    int limit_interval;
+    std::string transfer_param;
+    std::string statu_rules;
+
+    obj[XwebLabel::DEVICES][i].Get(XwebLabel::LIMIT_INTERVAL, limit_interval);
+    obj[XwebLabel::DEVICES][i].Get(XwebLabel::TRANSFER, transfer_param);
+    obj[XwebLabel::DEVICES][i].Get(XwebLabel::STATUS_RULE, statu_rules);
+    transfer_param = String::Replace(transfer_param, "com=COM", "com=/dev/ttyS");
+    if (limit_interval == dev.m_iLimitInterval && transfer_param == dev.m_sTransfer && statu_rules == dev.m_sStatusRule) continue;
+    devJson[XwebLabel::DEVICES].Add(obj[XwebLabel::DEVICES][i]);
+  }
+  content = String::Replace(devJson.ToString(), "com=COM", "com=/dev/ttyS");
+
+  string msg;
+
+  if (devJson[XwebLabel::DEVICES].GetArraySize() > 0 && !CmdbManager::Instance()->UpdateDevices(content, msg, false)) {
+    respObj.SetFail(-99, msg);
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备",
+                                  "批量应用参数",
+                                  getClientIp(con), rescIds, "失败");
+  } else {
+    respObj.SetSucceed();
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备",
+                                  "批量应用参数",
+                                  getClientIp(con), rescIds, "成功");
+  }
+  con.getResponse().body = Slice(respObj.ToString());
+  malloc_trim(0);
+}
 // /api/v3/project/device/device_id
 void defaultDeviceIDHandler(const handy::HttpConnPtr &con) {
   int idSize = 1;

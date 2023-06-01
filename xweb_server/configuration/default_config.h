@@ -688,3 +688,459 @@ const std::string schemaDefault = R"(
 }
 
 )";
+
+const std::string ComIoSelect = R"(
+    {
+        "AI1": "0",
+        "AI2": "0",
+        "AI3": "0",
+        "AI4": "0",
+        "COM1": "1",
+        "COM2": "1"
+    }   
+)";
+
+const std::string ConfigSysCom = R"(
+    {
+    "data": {
+        "/dev/ttyS1": "COM1",
+        "/dev/ttyS2": "COM2",
+        "/dev/ttyS3": "COM3",
+        "/dev/ttyS4": "COM4",
+        "/dev/ttyS5": "COM5",
+        "/dev/ttyS6": "COM6",
+        "/dev/ttyS7": "COM7",
+        "/dev/ttyS8": "COM8",
+        "/dev/ttyS9": "COM9",
+        "/dev/ttyS10": "COM10"
+    },
+    "error_code": "00",
+    "error_msg": "Succeed"
+}
+)";
+const std::string ConfigPassthrough = R"(
+{
+	"data": [
+		{
+			"com": "ttyS1",
+			"port": 21001,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS2",
+			"port": 21002,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS3",
+			"port": 21003,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS4",
+			"port": 21004,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS5",
+			"port": 21005,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS6",
+			"port": 21006,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS7",
+			"port": 21007,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS8",
+			"port": 21008,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS9",
+			"port": 21009,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS10",
+			"port": 21010,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS11",
+			"port": 21011,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS12",
+			"port": 21012,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS13",
+			"port": 21013,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS14",
+			"port": 21014,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS15",
+			"port": 21015,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS16",
+			"port": 21016,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS17",
+			"port": 21017,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS18",
+			"port": 21018,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS19",
+			"port": 21019,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS20",
+			"port": 21020,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS21",
+			"port": 21021,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS22",
+			"port": 21022,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS23",
+			"port": 21023,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS24",
+			"port": 21024,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS25",
+			"port": 21025,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS26",
+			"port": 21026,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS27",
+			"port": 21027,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS28",
+			"port": 21028,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS29",
+			"port": 21029,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS30",
+			"port": 21030,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS31",
+			"port": 21031,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS32",
+			"port": 21032,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS33",
+			"port": 21033,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		},
+		{
+			"com": "ttyS34",
+			"port": 21034,
+			"count": 5,
+			"baudrate": 9600,
+			"databits": 8,
+			"stopbits": 1,
+			"timeout": 1000,
+			"flow_control": "None",
+			"parity": "None",
+			"enabled": 0
+		}
+	],
+	"error_code": "00",
+	"error_msg": "Succeed"
+}
+)";
+const std::string SyncTime = R"(
+#!/bin/sh
+
+NTP_SERVER=
+LAST_UPDATE=
+UPDATE_STATUS=0
+AUTO_UPDATE=0
+/usr/bin/ntpdate -b $NTP_SERVER && hwclock -uw
+
+)";

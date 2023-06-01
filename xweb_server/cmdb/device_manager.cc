@@ -1114,7 +1114,8 @@ bool CmdbManager::WriteDeviceAndSpot(const S_Device &device, int &msgsize, std::
 bool CmdbManager::UpdateTransfer(const S_Device &reqDevice, S_Device &oldDevice) {
   map<string, string> mapReqTransfer, mapOldTransfer;
   String::ToMap(reqDevice.m_sTransfer, mapReqTransfer);
-  enum TypeUpdate { Update_none, Update_group };
+  enum TypeUpdate { Update_none,
+                    Update_group };
   TypeUpdate type = Update_none;
 
   do {
@@ -1202,7 +1203,8 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice, S_Device &oldDevice)
  * step3: 读取出device的attribute，将request中的attribute相关字段更新入device
  * step4: 更新数据库
  */
-bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
+bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg, bool push_resource) {
+  Errorf("UpdateDevices");
   CJsonObject reqParser(req_content);
   int array_size = reqParser["devices"].GetArraySize();
   if (array_size == 0) {
@@ -1385,8 +1387,12 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg) {
     writeXnorthShm(msgToXbroker);
     google::protobuf::ShutdownProtobufLibrary();
   };
-  thread t1(fn);
-  t1.detach();
+  if (push_resource) {
+    thread t1(fn);
+    t1.detach();
+  } else {
+    Errorf("apply devices");
+  }
 
   malloc_trim(0);
   return true;
@@ -1839,17 +1845,28 @@ bool CmdbManager::GetSpotStatus(const string &resourceId, const string &contentB
     string value;
     string spot_id;
     int status;
+    uint64 data_time;
+    int quality;
+    uint64 substitute_time;
+    std::string substitute_value;
 
     parser[XwebLabel::DATA][XwebLabel::SPOTS][i].Get(XwebLabel::TIME, time);
     parser[XwebLabel::DATA][XwebLabel::SPOTS][i].Get(XwebLabel::VALUE, value);
     parser[XwebLabel::DATA][XwebLabel::SPOTS][i].Get(XwebLabel::RESOURCE_ID, spot_id);
     parser[XwebLabel::DATA][XwebLabel::SPOTS][i].Get(XwebLabel::STATUS, status);
-
+    parser[XwebLabel::DATA][XwebLabel::SPOTS][i].Get("time_ms", data_time);
+    parser[XwebLabel::DATA][XwebLabel::SPOTS][i].Get("quality", quality);
+    parser[XwebLabel::DATA][XwebLabel::SPOTS][i].Get("substitute_time", substitute_time);
+    parser[XwebLabel::DATA][XwebLabel::SPOTS][i].Get("substitute_value", substitute_value);
     CJsonObject obj;
     obj.Set(XwebLabel::TIMESTAMP, time);
     obj.Set(XwebLabel::REAL_VALUE, value);
     obj.Set(XwebLabel::STATUS, status);
     obj.Set(XwebLabel::RESOURCE_ID, spot_id);
+    obj.Set("time_ms", data_time);
+    obj.Set("quality", quality);
+    obj.Set("substitute_time", substitute_time);
+    obj.Set("substitute_value", substitute_value);
 
     string value_type;
     //根据0_101_1，获取到的id 1，查找对应测点spot_id 1_1_2
