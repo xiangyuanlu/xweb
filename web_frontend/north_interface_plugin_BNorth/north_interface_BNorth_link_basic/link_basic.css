@@ -508,3 +508,6 @@ select:disabled {
   .fieldGroupWrap_title {
   margin: 0;
 }
+button {
+  font-size: 14px;
+}

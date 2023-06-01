@@ -18,6 +18,9 @@ header span {
     color: #333;
     font-weight: 700;
 }
+button{
+  font-size: 14px;
+}
 .p-tab-box {
   width: 100%;
   height: calc(100% - 50px);

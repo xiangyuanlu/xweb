@@ -18,454 +18,300 @@ require([
       window.parent.parent.allConfigJson.current
     ];
   Vue.use(ELEMENT);
+
+  const headerButton = {
+    data() {
+      return {
+        type: "button",
+      };
+    },
+    props: ["props", "value"],
+    template: `
+        <span style="margin-left: 4px">
+          <button @click="clickHandler" :style="isDisabled">
+          <input
+            v-if="isUpload"
+            type="file"
+            name="uploadFile"
+            hidden
+            :accept="acceptFileSuffix"
+            ref="upload_file"
+            @change="fileChange"
+          />
+          <span>{{props.text}}</span>
+          </button>
+        </span>
+        `,
+    computed: {
+      acceptFileSuffix: function () {
+        return this.props.importAction.fileSuffix.join(",") || "";
+      },
+      iconPath: function iconPath() {
+        const basePath = "../../images/shortcut/";
+        return (
+          basePath +
+          (this.props.type === "download" ? "download.png" : "upload.png")
+        );
+      },
+      isUpload: function isUpload() {
+        return this.props.type === "upload";
+      },
+      isDisabled: function isDisabled() {
+        // 配置了availableBeforeCreate为true才可在创建北向前使用
+        if (
+          (!this.isUpload && this.props.exportAction?.availableBeforeCreate) ||
+          (this.isUpload && this.props.importAction?.availableBeforeCreate)
+        ) {
+          return this.buttonStyle;
+        } else {
+          return store.state.interfaceListId
+            ? this.buttonStyle
+            : "cursor: not-allowed;" + this.buttonStyle;
+        }
+      },
+      // 上传按钮旁边的下载文件功能
+      exportDisabled: function exportDisabled() {
+        if (this.props.exportAction?.availableBeforeCreate) {
+          return false;
+        } else {
+          if (
+            !store.state.interfaceListId ||
+            this.props.exportAction.primaryName === this.value ||
+            (!store.state.disabledButtonStyle && store.state.changeFileFlag)
+          ) {
+            return true;
+          } else {
+            return false;
+          }
+        }
+      },
+      buttonStyle: function buttonStyle() {
+        let s = [];
+        for (let i in this.props.buttonStyle) {
+          s.push(i + ":" + this.props.buttonStyle[i]);
+        }
+        return s.join(";");
+      },
+      textStyle: function textStyle() {
+        let s = [];
+        for (let i in this.props.textStyle) {
+          s.push(i + ":" + this.props.textStyle[i]);
+        }
+        return s.join(";");
+      },
+    },
+    methods: {
+      clickHandler: function clickHandler() {
+        if (this.props.type === "download") {
+          this.downloadFile();
+        } else {
+          this.uploadFile();
+        }
+      },
+      downloadFile: function downloadFile() {
+        if (this.exportDisabled) {
+          return;
+        }
+        if (
+          this.props.exportAction.availableBeforeCreate ||
+          vm.interfaceList.list[0].id
+        ) {
+          let _this = this;
+          let schemaUrlParams = "?";
+          if (_this.props.exportAction.param_const) {
+            Object.keys(_this.props.exportAction.param_const).forEach((key) => {
+              const keyVal =
+                key + "=" + _this.props.exportAction.param_const[key] + "&";
+              schemaUrlParams += keyVal;
+            });
+          }
+          if (_this.props.exportAction.param_variable) {
+            Object.keys(_this.props.exportAction.param_variable).forEach(
+              (key) => {
+                const keyVal =
+                  key +
+                  "=" +
+                  vm.currentFormData[
+                    _this.props.exportAction.param_variable[key]
+                  ] +
+                  "&";
+                schemaUrlParams += keyVal;
+              }
+            );
+          }
+          if (
+            typeof this.props.exportAction.withProcess === "boolean" &&
+            this.props.exportAction.withProcess
+          ) {
+            getStatus(
+              _this.props.exportAction.url +
+                ":progress" +
+                schemaUrlParams.slice(0, -1)
+            ).then(function (data) {
+              if (data) {
+                //下载点表文件
+                vm.progressError = false;
+                var url =
+                  _this.props.exportAction.url + schemaUrlParams.slice(0, -1);
+                var xhr = new XMLHttpRequest();
+                xhr.open("GET", url, true);
+                xhr.responseType = "blob";
+                xhr.onload = function () {
+                  if (this.readyState === 4) {
+                    if (this.status === 200) {
+                      const blob = this.response;
+                      const blobUrl = window.URL.createObjectURL(blob);
+                      const filename = _this.props.exportAction.fileName;
+                      const a = document.createElement("a");
+                      a.href = blobUrl;
+                      a.style.display = "none";
+                      a.setAttribute("download", filename);
+                      document.body.appendChild(a);
+                      a.click();
+                      a.remove();
+                      window.URL.revokeObjectURL(blobUrl);
+                    } else {
+                      vm.progressError = true;
+                      simpleDialog.error("下载失败" + this.status);
+                    }
+                  }
+                };
+                xhr.send();
+              }
+            });
+          } else {
+            vm.progressError = false;
+            var url =
+              _this.props.exportAction.url + schemaUrlParams.slice(0, -1);
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", url, true);
+            xhr.responseType = "blob";
+            xhr.onload = function () {
+              if (this.readyState === 4) {
+                if (this.status === 200) {
+                  const blob = this.response;
+                  const blobUrl = window.URL.createObjectURL(blob);
+                  const filename = _this.props.exportAction.fileName;
+                  const a = document.createElement("a");
+                  a.href = blobUrl;
+                  a.style.display = "none";
+                  a.setAttribute("download", filename);
+                  document.body.appendChild(a);
+                  a.click();
+                  a.remove();
+                  window.URL.revokeObjectURL(blobUrl);
+                } else {
+                  vm.progressError = true;
+                  simpleDialog.error("下载失败" + this.status);
+                }
+              }
+            };
+            xhr.send();
+          }
+        }
+      },
+      uploadFile: function uploadFile() {
+        if (
+          this.props.importAction.availableBeforeCreate ||
+          vm.interfaceList.list[0].id
+        ) {
+          this.$refs.upload_file.click();
+          this.$refs.upload_file.value = null;
+        }
+      },
+      fileChange: function fileChange(e) {
+        const fileName = e.target.files[0].name;
+        let reg = new RegExp(
+          "(" + this.props.importAction.fileSuffix.join("|") + ")" + "$",
+          "i"
+        );
+        if (!reg.test(fileName)) {
+          simpleDialog.error("文件类型错误");
+          return;
+        }
+        let _this = this;
+        let schemaUrlParams = "?";
+        if (_this.props.importAction.param_const) {
+          Object.keys(_this.props.importAction.param_const).forEach((key) => {
+            const keyVal =
+              key + "=" + _this.props.importAction.param_const[key] + "&";
+            schemaUrlParams += keyVal;
+          });
+        }
+        if (_this.props.importAction.param_variable) {
+          Object.keys(_this.props.importAction.param_variable).forEach(
+            (key) => {
+              const keyVal =
+                key +
+                "=" +
+                vm.currentFormData[
+                  _this.props.importAction.param_variable[key]
+                ] +
+                "&";
+              schemaUrlParams += keyVal;
+            }
+          );
+        }
+        vm.loadingInstance.init();
+        var reader = new FileReader();
+        reader.readAsArrayBuffer(e.target.files[0]);
+        reader.onloadend = function (e) {
+          $.ajax({
+            url: _this.props.importAction.url + schemaUrlParams.slice(0, -1),
+            type: "post",
+            contentType: "application/octet-stream",
+            data: e.target.result,
+            async: true,
+            processData: false,
+            success: function success(data) {
+              if (data.error_code === "00") {
+                vm.changeFileFlag = true;
+                simpleDialog.success("上传成功");
+                vm.uploadFaildFlag = false;
+                _this.$emit("input", {key: _this.props.related, value: fileName + "\u200d"});
+              } else {
+                simpleDialog.error(data.error_msg);
+                vm.uploadFaildFlag = true;
+              }
+              vm.loadingInstance.stopLoading();
+            },
+            error: function error(error) {
+              vm.loadingInstance.stopLoading();
+              simpleDialog.error("上传失败");
+              vm.uploadFaildFlag = true;
+            },
+          });
+        };
+      },
+    },
+  };
+  const store = new Vuex.Store({
+    state: {
+      interfaceListId: window.parent.urlParams.id,
+      disabledButtonStyle: false,
+      changeFileFlag: false,
+    },
+    mutations: {
+      changeId(state, val) {
+        state.interfaceListId = val;
+      },
+      changeDisabledButton(state, val) {
+        state.disabledButtonStyle = val;
+      },
+      changeFileFlag(state, val) {
+        state.changeFileFlag = val;
+      },
+    },
+    getters: {
+      interfaceListId: (state) => state.interfaceListId,
+    },
+  });
   let vm = new Vue({
+    components: { headerButton },
     el: "#app",
     data: {
       currentFormData: {},
       schema: {},
-      //   schema: {
-      //     "type": "object",
-      //     "properties": {
-      //         "basics_info": {
-      //             "title": "基础信息",
-      //             "type": "object",
-      //             "required": [],
-      //             "properties": {
-      //                 "name": {
-      //                     "title": "系统名称",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 },
-      //                 "SU_ID": {
-      //                     "title": "SUID",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 },
-      //                 "manufacturer": {
-      //                     "title": "制造商名称",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 },
-      //                 "hardwareModel": {
-      //                     "title": "硬件型号",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 },
-      //                 "hardwareVersion": {
-      //                     "title": "硬件版本号",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 },
-      //                 "softwareVersion": {
-      //                     "title": "软件版本号",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 }
-      //             }
-      //         },
-      //         "sc_info": {
-      //             "title": "SC信息",
-      //             "type": "object",
-      //             "required": [],
-      //             "properties": {
-      //                 "registerName": {
-      //                     "title": "注册用户名",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 },
-      //                 "registerPassword": {
-      //                     "title": "注册密码",
-      //                     "type": "string",
-      //                     "default": "",
-      //                     "ui:options": {
-      //                         "autocomplete": "new-password"
-      //                     },
-      //                     "ui:widget": schemaComponents.schemaPasswordInput
-      //                 },
-      //                 "registerIP": {
-      //                     "title": "SC注册机IP",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 },
-      //                 "registerPort": {
-      //                     "title": "SC注册机端口",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 },
-      //                 "SC_IP": {
-      //                     "title": "SC采集机IP",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 },
-      //                 "SC_port": {
-      //                     "title": "SC采集机端口",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 },
-      //                 "SC_address": {
-      //                     "title": "SC webservice服务路径",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 }
-      //             },
-      //             "ui:order": ["registerName", "registerPassword", "registerIP", "registerPort", "SC_IP", "SC_port", "SC_address"]
-      //         },
-      //         "su_info": {
-      //             "title": "SU信息",
-      //             "type": "object",
-      //             "required": [],
-      //             "properties": {
-      //                 "SU_IP": {
-      //                     "title": "SU_IP",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 },
-      //                 "SU_port": {
-      //                     "title": "SU端口",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 },
-      //                 "SU_address": {
-      //                     "title": "SU webservice服务路径",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 }
-      //             }
-      //         },
-      //         "FTP_info": {
-      //             "title": "FTP信息",
-      //             "type": "object",
-      //             "required": [],
-      //             "properties": {
-      //                 "FTP_port": {
-      //                     "title": "FTP服务端口",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 },
-      //                 "FTP_user": {
-      //                     "title": "FTP服务用户名",
-      //                     "type": "string",
-      //                     "default": ""
-      //                 },
-      //                 "FTP_password": {
-      //                     "title": "FTP服务密码",
-      //                     "type": "string",
-      //                     "default": "",
-      //                     "ui:widget": schemaComponents.schemaPasswordInput
-      //                 }
-      //             }
-      //         },
-      //         "access_info": {
-      //             "title": "访问控制",
-      //             "type": "object",
-      //             "required": [],
-      //             "properties": {
-      //                 "whiteList": {
-      //                     "title": "白名单",
-      //                     "type": "string",
-      //                     "default": "0.0.0.0",
-      //                     "ui:options": {
-      //                         "width": "100%",
-      //                         "type": "textarea",
-      //                         "resize": "none",
-      //                         "autosize": true,
-      //                         "fieldClass": {
-      //                             "fullWidthTextArea": true
-      //                         }
-      //                     }
-      //                 }
-      //             }
-      //         },
-      //         "SC_webservice_info": {
-      //             "title": "SC webservice服务",
-      //             "type": "object",
-      //             "properties": {
-      //                 "requestSC": {
-      //                     "title": "Request报文模板",
-      //                     "type": "string",
-      //                     "default": "",
-      //                     "ui:options": {
-      //                         "width": "100%",
-      //                         "type": "textarea",
-      //                         "resize": "none",
-      //                         "autosize": true,
-      //                         "fieldClass": {
-      //                             "fullWidthTextArea": true
-      //                         }
-      //                     }
-      //                 },
-      //                 "SCresponse": {
-      //                     "title": "Response报文模板",
-      //                     "type": "string",
-      //                     "default": "",
-      //                     "ui:options": {
-      //                         "width": "100%",
-      //                         "type": "textarea",
-      //                         "resize": "none",
-      //                         "autosize": true,
-      //                         "fieldClass": {
-      //                             "fullWidthTextArea": true
-      //                         }
-      //                     }
-      //                 }
-      //             }
-      //         },
-      //         "SU_webservice_info": {
-      //             "title": "SU webservice服务",
-      //             "type": "object",
-      //             "properties": {
-      //                 "requestSU": {
-      //                     "title": "",
-      //                     "type": "string",
-      //                     "default": "",
-      //                     "ui:options": {
-      //                         "width": "100%",
-      //                         "type": "textarea",
-      //                         "resize": "none",
-      //                         "autosize": true,
-      //                         "fieldClass": {
-      //                             "fullWidthTextArea": true
-      //                         }
-      //                     }
-      //                 },
-      //                 "SUResponse": {
-      //                     "title": "",
-      //                     "type": "string",
-      //                     "default": "",
-      //                     "ui:options": {
-      //                         "width": "100%",
-      //                         "type": "textarea",
-      //                         "resize": "none",
-      //                         "autosize": true,
-      //                         "fieldClass": {
-      //                             "fullWidthTextArea": true
-      //                         }
-      //                     }
-      //                 }
-      //             }
-      //         }
-      //     }
-      // },
-      // schema: {
-      //   "type": "object",
-      //   "properties": {
-      //     "service_protocol": {
-      //       "title": "服务协议",
-      //       "type": "object",
-      //       "required": [],
-      //       "properties": {
-      //         "protocol_type": {
-      //           "title": "接口名称",
-      //           "type": "string",
-      //           "enum": ["0", "1"],
-      //           "enumNames": ["广东电信", "湖南电信"],
-      //           "default": "0",
-      //           "ui:options": {
-      //             "disabled": true
-      //           }
-      //         }
-      //       },
-      //     },
-      //     "sc_info": {
-      //       "title": "SC信息",
-      //       "type": "object",
-      //       "required": [],
-      //       "properties": {
-      //         "ip": {
-      //           "title": "SC注册机IP",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:emptyValue": "",
-      //         },
-      //         "port": {
-      //           "title": "SC注册机端口",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:emptyValue": "",
-      //         },
-      //         "name": {
-      //           "title": "SC注册机用户名",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:emptyValue": "",
-      //         },
-      //         "password": {
-      //           "title": "SC注册机密码",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:options": {
-      //               "autocomplete": "new-password"
-      //           },
-      //           "ui:widget": schemaComponents.schemaPasswordInput,
-      //           "ui:emptyValue": "",
-      //         },
-      //         "collector_ip": {
-      //           "title": "SC采集机IP",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:emptyValue": "",
-      //         },
-      //         "collector_port": {
-      //           "title": "SC采集机端口",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:emptyValue": "",
-      //         },
-      //         "requestAddr_suffix": {
-      //           "title": "SC请求地址后缀",
-      //           "type": "string",
-      //           "default": "service/SCservice",
-      //           "ui:emptyValue": "",
-      //         }
-      //       },
-      //       "ui:order": ["ip", "port", "name", "password", "collector_ip", "collector_port", "requestAddr_suffix"]
-      //     },
-      //     "su_info": {
-      //       "title": "SU信息",
-      //       "type": "object",
-      //       "required": [],
-      //       "properties": {
-      //         "id": {
-      //           "title": "SUID",
-      //           "type": "string",
-      //           "default": "column",
-      //           "ui:emptyValue": "",
-      //         },
-      //         "FSU_IP": {
-      //           "title": "FSU_IP",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:emptyValue": "",
-      //         },
-      //         "FSU_PORT": {
-      //           "title": "FSU端口",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:emptyValue": "",
-      //         },
-      //         "FSU_MANUFACTURER_NAME": {
-      //           "title": "FSU的制造商名称",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:emptyValue": "",
-      //         },
-      //         "FSU_MODE": {
-      //           "title": "FSU的型号",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:emptyValue": "",
-      //         },
-      //         "FSU_HARDWARE_VERSION": {
-      //           "title": "FSU的硬件版本号",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:emptyValue": "",
-      //         },
-      //         "FSU_softWARE_VERSION": {
-      //           "title": "FSU的软件版本号",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:emptyValue": "",
-      //         },
-      //         "FSU_requestAddr_suffix": {
-      //           "title": "FSU请求地址后缀",
-      //           "type": "string",
-      //           "default": "service/FSUservice",
-      //           "ui:emptyValue": "",
-      //         }
-      //       }
-      //     },
-      //     "FTP_info": {
-      //       "title": "FTP信息",
-      //       "type": "object",
-      //       "required": [],
-      //       "properties": {
-      //         "ip": {
-      //           "title": "FTP服务器IP",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:emptyValue": "",
-      //         },
-      //         "username": {
-      //           "title": "FTP用户名称",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:emptyValue": "",
-      //         },
-      //         "password": {
-      //           "title": "FTP服务器密码",
-      //           "type": "string",
-      //           "default": "",
-      //           "ui:widget": schemaComponents.schemaPasswordInput,
-      //           "ui:emptyValue": "",
-      //         }
-      //       }
-      //     },
-      //     "access_control_list": {
-      //       "title": "访问控制名单",
-      //       "type": "object",
-      //       "required": [],
-      //       "properties": {
-      //         "white_list": {
-      //           "title": "白名单",
-      //           "type": "string",
-      //           "default": "0.0.0.0",
-      //           "ui:emptyValue": "",
-      //           "ui:options": {
-      //             "readonly": true,
-      //             "width": "100%",
-      //             "type": "textarea",
-      //             "resize": "none",
-      //             "autosize": true,
-      //             "fieldClass": {
-      //               "fullWidthTextArea": true
-      //             }
-      //           }
-      //         }
-      //       },
-      //     },
-      //     "SC_WSDL": {
-      //       "title": "SC的WSDL文件",
-      //       "type": "object",
-      //       "properties": {
-      //         "SC_WSDL": {
-      //           "title": "",
-      //           "type": "string",
-      //           "default": "<soapenv:Envelope xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:scs=\"http://SCService.chinatelecom.com\">\n  <soapenv:Header/>\n  <soapenv:Body>\n    <scs:invoke soapenv:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\">\n      <xmlData xsi:type=\"soapenc:string\" xmlns:soapenc=\"http://schemas.xmlsoap.org/soap/encoding/\">?</xmlData>\n    </scs:invoke>\n </soapenv:Body>\n</soapenv:Envelope>",
-      //           "ui:options": {
-      //             "width": "100%",
-      //             "type": "textarea",
-      //             "resize": "none",
-      //             "autosize": true,
-      //             "fieldClass": {
-      //               "fullWidthTextArea": true
-      //             }
-      //           }
-      //         }
-      //       }
-      //     },
-      //     "SU_WSDL": {
-      //       "title": "SU的WSDL文件",
-      //       "type": "object",
-      //       "properties": {
-      //         "SC_WSDL": {
-      //           "title": "",
-      //           "type": "string",
-      //           "default": "<soapenv:Envelope xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:scs=\"http://SCService.chinatelecom.com\">\n  <soapenv:Header/>\n  <soapenv:Body>\n    <scs:invoke soapenv:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\">\n      <xmlData xsi:type=\"soapenc:string\" xmlns:soapenc=\"http://schemas.xmlsoap.org/soap/encoding/\">?</xmlData>\n    </scs:invoke>\n </soapenv:Body>\n</soapenv:Envelope>",
-      //           "ui:options": {
-      //             "width": "100%",
-      //             "type": "textarea",
-      //             "resize": "none",
-      //             "autosize": true,
-      //             "fieldClass": {
-      //               "fullWidthTextArea": true
-      //             }
-      //           }
-      //         }
-      //       }
-      //     }
-      //   }
-      // },
       formProps: {
         labelPosition: "right",
         labelWidth: "148px",
@@ -479,10 +325,29 @@ require([
       interfaceOptionObj: {},
       uploadFaildFlag: false,
       formKey: 0,
+      interfaceList: {
+        list: [{id: window.parent.urlParams.id}]
+      },
+      headerConfig: [],
+      headerConfigData: {}
     },
     computed: {
       disabledButtonStyle() {
         return false;
+      },
+      interfaceListId: function () {
+        return window.parent.urlParams.id;
+      }
+    },
+    watch: {
+      interfaceListId: function (val) {
+        store.dispatch("changeId", val);
+      },
+      disabledButtonStyle: function (val) {
+        store.dispatch("changeDisabledButton", val);
+      },
+      changeFileFlag: function (val) {
+        store.dispatch("changeFileFlag", val);
       },
     },
     methods: {
@@ -630,7 +495,8 @@ require([
             async: true,
             timeout: 3000,
             contentType: "*/*;charset=UTF-8",
-            success: function (res) {
+            success: function (data) {
+              const { header, schema: res } = data;
               for (let key in res.properties) {
                 if (res.properties[key]["ui:widget"] === "schemaButton") {
                   res.properties[key]["ui:widget"] = schemaButton;
@@ -660,7 +526,7 @@ require([
                   }
                 }
               }
-              resolve(res);
+              resolve({header, res});
             },
             error: function () {
               simpleDialog.error("获取连接信息失败");
@@ -795,11 +661,16 @@ require([
           });
         };
       },
+      bindingHeaderValue(data) {
+        const {key, value} = data;
+        this.$set(this.headerConfigData, key, value);
+      }
     },
     mounted() {
       let _this = this;
-      this.getLinkBasic().then((data) => {
-        _this.schema = data;
+      this.getLinkBasic().then(({header, res}) => {
+        _this.headerConfig = header;
+        _this.schema = res;
         _this.getLinkBasicData(window.parent.urlParams.id);
       });
       this.$nextTick(function () {
@@ -974,6 +845,9 @@ require([
         paramOptionObj[key] = Number(paramOptionObj[key]);
       }
     });
+    Object.keys(vm.headerConfigData).forEach((key) => {
+      paramOptionObj[key] = vm.headerConfigData[key];
+    })
     var snmpObj = {
       target: param?.target || "", // 无关参数，后端设计
       id: window.parent.urlParams.id,

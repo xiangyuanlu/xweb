@@ -13,8 +13,9 @@
 <body>
 <div class="link-add-basic_box" id="app" v-cloak>
     <div class="p-btn-box">
-        <button @click="exportConfigTable">导出配置表</button>
-        <button @click="importConfigTable"><input type="file" ref="uploadConfigFile" accept=".csv" hidden @change="fileChange"/>导入配置表</button>
+        <header-button v-for="(item, index) in headerConfig" :key="index" :props="item" @input="bindingHeaderValue"></header-button>
+        <!-- <button @click="exportConfigTable">导出配置表</button> -->
+        <!-- <button @click="importConfigTable"><input type="file" ref="uploadConfigFile" accept=".csv" hidden @change="fileChange"/>导入配置表</button> -->
         <button class="p-link-add-save" :disabled="disabledButton" :class="disabledButton?'disable-btn':'enable-btn'"  @click="completeEvent">保存</button>
     </div>
     <form id="linkInfo">
@@ -24,6 +25,7 @@
     </form>
 </div>
 <script src="../../js/plugin/vue2/vue.min.js"></script>
+<script src="../../js/plugin/vuex.js"></script>
 <script src="../../js/plugin/elementUi/elementUi.js"></script>
 <script src="../../js/plugin/vueJsonSchemaForm/vueJsonSchemaForm.umd.min.js"></script>
 <script src="../../js/plugin/require/require.js"></script>
