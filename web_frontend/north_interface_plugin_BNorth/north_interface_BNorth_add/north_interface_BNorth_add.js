@@ -896,10 +896,10 @@ require([
             });
           });
       });
-      window.parent.$(".tab-left-list").hide();
+      window.parent.$(".tab-left-list").css("display", "none");
       window.parent.$(".iframe_wrapper").css("height", "100%");
       window.addEventListener("beforeunload", function () {
-        window.parent.$(".tab-left-list").show();
+        window.parent.$(".tab-left-list").css("display", "");
         window.parent.$(".iframe_wrapper").css("height", "calc(100% - 51px)");
       });
     },

@@ -30,11 +30,17 @@ require([
       },
     },
     created() {},
-    mounted() {
-      oTable = renderTable(this.$refs.table);
+    async mounted() {
+      oTable = await renderTable(this.$refs.table);
       window.oTable = oTable;
-      this.getTableData();
       let _this = this;
+      if (oTable) {
+        this.getTableData().then(() => {
+          fn();
+        }).catch((err) => {
+          console.log(err);
+        })
+      }
       function fn() {
         _this.timer = setTimeout(function () {
           if (_this.interfaceList.list[0]?.ID) {
@@ -43,39 +49,42 @@ require([
             });
           }
           fn();
-        }, 10 * 1000);
+        }, 5 * 6000);
       }
-      fn();
     },
     unmounted() {
       this.timer && clearTimeout(this.timer);
     },
     methods: {
       getTableData() {
-        window.parent
-          .getInterface()
-          .then((res) => {
-            this.interfaceList.list = res;
-            this.tableDataSource = res.map((item) => {
-              const payloaObj = JSON.parse(item.payload);
-              const optionObj = JSON.parse(payloaObj.option);
-              return { name: payloaObj.name, id: payloaObj.id, ...optionObj };
-            });
-            oTable.update({
-              order: {
-                startIndex: 1,
-              },
-              dataSource: vm.tableDataSource,
-            });
-            if (this.interfaceList.list[0]?.ID) {
-              this.interfaceList.list.forEach((i, index) => {
-                this.updateItemStatus(i.ID, index);
+        return new Promise((resolve,reject) => {
+          window.parent
+            .getInterface()
+            .then((res) => {
+              this.interfaceList.list = res;
+              this.tableDataSource = res.map((item) => {
+                const payloaObj = JSON.parse(item.payload);
+                const optionObj = JSON.parse(payloaObj.option);
+                return { name: payloaObj.name, id: payloaObj.id, ...optionObj };
               });
-            }
-          })
-          .catch((err) => {
-            window.parent.getCatch(err);
-          });
+              oTable.update({
+                order: {
+                  startIndex: 1,
+                },
+                dataSource: vm.tableDataSource,
+              });
+              if (this.interfaceList.list[0]?.ID) {
+                this.interfaceList.list.forEach((i, index) => {
+                  this.updateItemStatus(i.ID, index);
+                });
+              }
+              resolve();
+            })
+            .catch((err) => {
+              window.parent.getCatch(err);
+              reject(err);
+            });
+        })
       },
       confirmSave() {},
       addNewBInterface() {
@@ -105,7 +114,7 @@ require([
               contentType: "*/*;charset=UTF-8",
               async: true,
               processData: false,
-              success: function success(data) {
+              success: async function success(data) {
                 if (data && data.error_code == "00") {
                   const progressUrl =
                     currentNorthConfig.progressURI +
@@ -136,7 +145,7 @@ require([
                   }
                 }
                 vm.loadingInstance.stopLoading();
-                vm.getTableData();
+                await vm.getTableData();
               },
               error: function error(error) {
                 vm.loadingInstance.stopLoading();
