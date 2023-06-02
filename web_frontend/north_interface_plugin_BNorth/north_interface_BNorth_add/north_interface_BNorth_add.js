@@ -642,6 +642,7 @@ require([
           console.log(error);
         }
         if (vm.uploadFaildFlag) {
+          simpleDialog.error('有文件上传失败，请重新上传文件');
           return;
         }
         if (vm.info.ID) {

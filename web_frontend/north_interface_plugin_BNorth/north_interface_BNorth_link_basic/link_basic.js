@@ -678,6 +678,10 @@ require([
           vm.disabledButton = false;
           vm.uploadFaildFlag = false;
         });
+        $("#app").on("input", "textarea", function (e) {
+          vm.disabledButton = false;
+          vm.uploadFaildFlag = false;
+        });
         document
           .querySelectorAll(".el-select-dropdown__item")
           .forEach((item) => {
