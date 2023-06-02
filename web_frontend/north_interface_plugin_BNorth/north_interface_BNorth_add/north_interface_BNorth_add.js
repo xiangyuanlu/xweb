@@ -628,14 +628,18 @@ require([
           return;
         }
         if ($(".formItemErrorBox").length > 0) {
-          simpleDialog.error('校验失败');
+          simpleDialog.error("校验失败");
           return;
         }
         let validateRes;
-        validateRes = await this.validateCurrentForm();
-        if (!validateRes) {
-          simpleDialog.error('校验失败');
-          return;
+        try {
+          validateRes = await this.validateCurrentForm();
+          if (!validateRes) {
+            simpleDialog.error("校验失败");
+            return;
+          }
+        } catch (error) {
+          console.log(error);
         }
         if (vm.uploadFaildFlag) {
           return;
@@ -755,7 +759,8 @@ require([
           validateResult = await vm.$refs.vueForm.$$uiFormRef.validate();
           fn(vm.tabList.list[vm.tabList.current].schema);
           res(validateResult);
-          function fn(schema) { // 检查必填项的辅助函数
+          function fn(schema) {
+            // 检查必填项的辅助函数
             if (!schema) return;
             if (schema.required?.length > 0) {
               if (

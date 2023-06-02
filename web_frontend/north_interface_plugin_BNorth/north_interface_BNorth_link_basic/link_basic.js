@@ -71,7 +71,7 @@ require([
       },
       // 上传按钮旁边的下载文件功能
       exportDisabled: function exportDisabled() {
-        if (this.props.exportAction?.availableBeforeCreate) {
+        if (this.props.exportAction?.availableBeforeCreate || !this.props.related) {
           return false;
         } else {
           if (
