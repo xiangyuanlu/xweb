@@ -49,7 +49,7 @@ require([
             });
           }
           fn();
-        }, 5 * 6000);
+        }, 5 * 60000);
       }
     },
     unmounted() {
@@ -114,7 +114,7 @@ require([
               contentType: "*/*;charset=UTF-8",
               async: true,
               processData: false,
-              success: async function success(data) {
+              success: function success(data) {
                 if (data && data.error_code == "00") {
                   const progressUrl =
                     currentNorthConfig.progressURI +
@@ -145,7 +145,7 @@ require([
                   }
                 }
                 vm.loadingInstance.stopLoading();
-                await vm.getTableData();
+                Promise.resolve(vm.getTableData());
               },
               error: function error(error) {
                 vm.loadingInstance.stopLoading();
