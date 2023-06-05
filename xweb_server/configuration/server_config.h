@@ -48,6 +48,8 @@ void passThroughHandler(const handy::HttpConnPtr &con);
 
 /*------------------------------------device
  * configuration------------------------------------*/
+
+void applyDeviceHandler(const handy::HttpConnPtr &con);
 void defaultDeviceIDHandler(
     const handy::HttpConnPtr &con);  //获取即将新增设备的默认设备编码
 void newDeviceHandler(const handy::HttpConnPtr &con);
@@ -58,7 +60,7 @@ void getDeviceListFromXboardHandler(const handy::HttpConnPtr &con);
 
 void getDeviceInfoHandler(const handy::HttpConnPtr &con);  //获取设备信息
 
-void getDevicesStatusHandler(const handy::HttpConnPtr &con);  //获取设备当前状态
+void getDevicesStatusHandler(const handy::HttpConnPtr &con);     //获取设备当前状态
 void updateDevicesStatusHandler(const handy::HttpConnPtr &con);  //更新设备状态
 
 void getDeviceListFromXboardHandler(const handy::HttpConnPtr &con);
@@ -96,12 +98,12 @@ void groupHandler(const handy::HttpConnPtr &con);
 void driverDeleteHandler(const handy::HttpConnPtr &con);
 
 //协议文件描述管理
-void protocolListHandler(const handy::HttpConnPtr &con);  //获取协议列表
+void protocolListHandler(const handy::HttpConnPtr &con);    //获取协议列表
 void protocolImportHandler(const handy::HttpConnPtr &con);  //导入协议描述文件
 void protocolDeleteHandler(const handy::HttpConnPtr &con);  //删除协议描述文件
 
 //采集组件管理
-void pluginListHandler(const handy::HttpConnPtr &con);  //获取采集组件列表
+void pluginListHandler(const handy::HttpConnPtr &con);    //获取采集组件列表
 void pluginImportHandler(const handy::HttpConnPtr &con);  //导入采集组件
 void pluginDeleteHandler(const handy::HttpConnPtr &con);  //删除拓展代理
 

@@ -2,6 +2,7 @@ define({
     'root' : {
         'netParams': '网络参数',
         'ipbonding': 'IP Bonding',
+        'ipbondingTip': 'IP Bonding仅对LAN1和LAN2生效',
         'open': '打开',
         'close': '关闭',
         'netset': '网络配置',
@@ -45,6 +46,7 @@ define({
     'en-us' : {
         'netParams': 'Network Param',
         'ipbonding': 'IP Bonding',
+        'ipbondingTip': 'Ip Bonding is only effctive for LAN1 and LAN2',
         'open': 'OPEN',
         'close': 'CLOSE',
         'netset': 'Network config',

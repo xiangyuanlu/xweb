@@ -1,12 +1,16 @@
 <!DOCTYPE html>
+<meta http-equiv="Cache-Control" content="no-cache">
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="../../css/common/normalize.css">
     <link rel="stylesheet" href="../../css/common/common.css">
-    <link rel="stylesheet" href="equip_add.css">
     <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
     <!--<link rel="stylesheet" href="loading.css">-->
+    <script>
+        const STATIC_VERSION = new Date().getTime();
+        document.write(`<link rel="stylesheet" href="equip_add.css?v=${STATIC_VERSION}">`);
+    </script>
     <title>equip_add</title>
 </head>
 <body>
@@ -56,66 +60,14 @@
             <div class="p-unique_right">
                 <form id="linkInfo" :key="linkInfoKey">
                     <div v-for="(item, formIndex) in schemaArrs" class="formDiv" :key="formIndex">
-                        <vue-form  @on-form-mounted="formMountedFun"  :ref="'form'+formIndex" v-model="deviceInfo.list[deviceInfo.current].formData" :schema="item.schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
-                        <!-- <div v-for="(item, index) in formItemData" v-show="formIndex === deviceInfo.current">
-                            <vue-form  @on-form-mounted="formMountedFun"  :ref="'form'+index" v-model="item.formData" :schema="item.schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
-                        </div> -->
+                        <vue-form  @on-form-mounted="formMountedFun"  :ref="'form'+formIndex" v-model="currentDeviceInfo.formData" :schema="item.schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
                     </div>
-                    <!-- <p class="p-base-header">{{ i18n.baseInfo}}</p>
-                    <div class="p-base-item">
-                        <span class="p-base-title">{{i18n.boardType}}<span class="colon">:</span></span>
-                        <input type="text" v-model="driverTemplateInfo.device_type" class="p-base-input" disabled :title="driverTemplateInfo.device_type">
-                    </div>
-                    <div class="p-base-item">
-                        <span class="p-base-title">{{i18n.deviceDesc}}<span class="colon">:</span></span>
-                        <input type="text" v-model="driverTemplateInfo.desc" class="p-base-input" disabled :title="driverTemplateInfo.desc">
-                    </div>
-                    <div class="p-base-item">
-                        <span class="p-base-title"><i class="not-null">* </i>{{i18n.deviceName}}<span class="colon">:</span></span>
-                        <input type="text" v-model="currentInfo.name" class="p-base-input validate[required,maxSize[128],custom[normal]]" maxlength="128">
-                    </div>
-                    <div class="p-base-item">
-                        <span class="p-base-title"><i class="not-null">* </i>{{i18n.deviceId}}<span class="colon">:</span></span>
-                        <input type="text" v-model="currentInfo.device_id" class="p-base-input validate[required,maxSize[64],custom[tszf]]">
-                    </div>
-                    <div class="p-base-item">
-                        <span class="p-base-title"><i class="not-null">* </i>{{i18n.cjjg}}<span class="colon">:</span></span>
-                        <input type="number" v-model="currentInfo.limit_interval"  class="p-base-input validate[required, custom[onlyNumber]]">
-                    </div>
-                    <p class="p-base-header" v-if="showProtocol">{{ i18n.protoParam}}</p>
-                    <div class="protocol-param" v-if="showProtocol">
-
-                    </div>
-                    <p class="p-base-header">{{i18n.connectParam}}</p>
-                    <div class="p-base-item">
-                        <span class="p-base-title"><i class="not-null">* </i>{{i18n.txfs}}<span class="colon">:</span></span>
-                        <select v-model="connectMethod.current" filterable  class="p-base-input validate[required]" id="deviceNumber" @change="changeConnectMethod">
-                            <Option v-for="item in connectMethod.list" :value="item.id" :key="item.id">{{ item.title }}</Option>
-                        </select>
-                    </div>
-                    <div class="connect_param">
-
-                    </div> -->
-                    <!--<p class="p-base-header">{{i18n.txztlj}}</p>-->
-                    <!--<div class="p-base-item">-->
-                    <!--<span class="p-base-title">{{i18n.lxyccs}}</span>-->
-                    <!--</div>-->
-                    <!--<div class="p-base-item">-->
-                    <!--<span class="p-base-title">{{i18n.gzmc}}</span>-->
-                    <!--</div>-->
-                    <!--<div class="p-base-item">-->
-                    <!--<span class="p-base-title">{{i18n.gzdj}}</span>-->
-                    <!--<select name="" id="alarmLevel">-->
-                    <!--<option :value="level.level" v-for="level in alarmLevel">{{level.name}}</option>-->
-                    <!--</select>-->
-                    <!--</div>-->
                     <div class="p-base-item p-base-smart" v-show="showSmartButton">
                         <span class="p-base-title">{{i18n.capacityAdd}}</span>
                         <button id="smartFill" @click="smartFillEvent" type="button">{{i18n.smartFill}}</button>
                         <i class="fa fa-question-circle-o fa-2x prompt-tips" :title="i18n.capacityAddExplain"></i>
                     </div>
                 </form>
-
             </div>
         </div>
     </div>
@@ -129,6 +81,8 @@
 <script src="../../js/plugin/elementUi/elementUi.js"></script>
 <script src="../../js/plugin/vueJsonSchemaForm/vueJsonSchemaForm.umd.min.js"></script>
 <script src="../../js/plugin/require/require.js"></script>
-<script src="equip_add_schema.js"></script>
+<script>
+    document.write(`<script src="equip_add_schema.js?v=${STATIC_VERSION}"><\/script>`);
+</script>
 </body>
 </html>

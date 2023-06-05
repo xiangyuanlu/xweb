@@ -121,10 +121,60 @@ require([
                         }//自定义该列每行数据显示逻辑，默认显示数据文本
                     },
                     {
+                        title: i18n.quality,
+                        dataIndex: 'quality',
+                        width: '25%',
+                        render: function(text, index, record){
+                            var _text = "-";
+                            switch (text) {
+                                case 0:
+                                    _text = i18n.goodValue;
+                                    break;
+                                case 1:
+                                    _text = i18n.invaild;
+                                    break;
+                                case 2:
+                                    _text = i18n.oldData;
+                                    break;
+                                case 3:
+                                    _text = i18n.outOfRang;
+                                    break;
+                                case 4:
+                                    _text = i18n.inconsist;
+                                    break;
+                                default:
+                                    break;
+                                }
+                                return _text;
+                        }
+                    },
+                    {
                         title: i18n.sjsj,
                         dataIndex: 'time',
                         width: '25%',//当标题th的宽度
-                        render: this.dataTime//自定义该列每行数据显示逻辑，默认显示数据文本
+                        render: (text) => this.dataTime(text, true)//自定义该列每行数据显示逻辑，默认显示数据文本
+                    },
+                    {
+                        title: i18n.collectTime,
+                        dataIndex: 'collect_time',
+                        width: '25%',
+                        render: (text) =>  this.dataTime(text, false)
+                    },
+                    {
+                        title: i18n.substituteValue,
+                        dataIndex: 'substitute_value',
+                        width: '25%'
+                    },
+                    {
+                        title: i18n.substituteTime,
+                        dataIndex: 'substitute_time',
+                        width: '25%',
+                        render: (text, index, record) => {
+                            if (record.substitute_time === -1 || record.substitute_value === '-') {
+                                return '-'
+                            }
+                            return this.dataTime(record.substitute_time, false);
+                        }
                     },
                     {
                         title: i18n.operation,
@@ -327,6 +377,10 @@ require([
                                     mapper: item.mapper,
                                     spot_type: item.spot_type,
                                     value_type: item.value_type,
+                                    quality: '-',
+                                    collect_time: '-',
+                                    substitute_value: '-',
+                                    substitute_time: '-'
                                 };
                                 _this.dataList.push(spot);
                             }
@@ -381,8 +435,12 @@ require([
                             });
                             if (_index > -1) {
                                 _this.dataList[_index].value = j.real_value;
-                                _this.dataList[_index].time = j.timestamp;
+                                _this.dataList[_index].time = j.time_ms / 1000;
                                 _this.dataList[_index].status = j.status;
+                                _this.dataList[_index].quality = j.quality;
+                                _this.dataList[_index].collect_time = j.timestamp;
+                                _this.dataList[_index].substitute_value = j.substitute_value;
+                                _this.dataList[_index].substitute_time = j.substitute_time;
                             }
                         });
                         _this.tableInstance.update({dataSource: _this.dataList});
@@ -390,6 +448,8 @@ require([
                         _this.dataList.forEach(function(i){
                             i.value = i18n.getDataFailed;
                             i.time = "-";
+                            i.collect_time = "-";
+                            i.substitute_time = "-";
                         });
                         _this.tableInstance.update({dataSource: _this.dataList});
                     }
@@ -397,33 +457,28 @@ require([
                     _this.dataList.forEach(function(i){
                         i.value = i18n.getDataFailed;
                         i.time = "-";
+                        i.collect_time = "-";
+                        i.substitute_time = "-";
                     });
                     _this.tableInstance.update({dataSource: _this.dataList});
                 });
             },
             // 时间格式转换
-            dataTime: function dataTime(text) {
+            dataTime: function dataTime(text, ms_show) {
                 var returnText = '-';
-                if (text == "-") {
+                if (text == "-" || isNaN(text)) {
                     return returnText;
                 }
                 var d = new Date(text * 1000);
                 var y = d.getFullYear();
                 var M = d.getMonth() + 1;
                 var D = d.getDate();
-                var h = d.getHours();
-                var m = d.getMinutes();
-                var s = d.getSeconds();
-                if (h < 10) {
-                    h = "0" + h;
-                }
-                if (m < 10) {
-                    m = "0" + m;
-                }
-                if (s < 10) {
-                    s = "0" + s;
-                }
-                returnText = y + "-" + M + "-" + D + " " + h + ":" + m + ":" + s;
+                var h = d.getHours().toString().padStart(2, '0');
+                var m = d.getMinutes().toString().padStart(2, '0');
+                var s = d.getSeconds().toString().padStart(2, '0');
+                var ms = d.getMilliseconds().toString().padStart(2, '0');
+                ms = ms_show ? "." + ms : "";
+                returnText = y + "-" + M + "-" + D + " " + h + ":" + m + ":" + s + ms;
                 return returnText;
             },
             // 查询url中的数据接口

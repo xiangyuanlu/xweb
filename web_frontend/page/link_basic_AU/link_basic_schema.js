@@ -21,6 +21,7 @@ require([
   var UPDATE_DEVICE_URL = "/api/v3/project/device/update"; // 修改设备信息
   var GET_INFO_URL = "/api/v3/driver/info?device_type="; // 获取驱动模板信息
   var TEST_URL = "/api/v3/project/device/test?resource_id="; // 测试连接
+  var APPLY_DEVICE_URL = "/api/v3/project/device/apply"; // 批量应用到其他连接
 
   Vue.use(ELEMENT);
   var vm = new Vue({
@@ -112,6 +113,13 @@ require([
     watch: {
       watchProtocol: function(newVal,oldVal) {
         window.parent.togglePrivateDevice(newVal && newVal === "virtual");
+      },
+      maskFlag: function() {
+        if (!this.maskFlag) {
+          this.sameType = false;
+          this.sameTransfer = false;
+          this.filterConditionChange();
+        }
       }
     },
     methods: {
@@ -122,34 +130,6 @@ require([
         // );
       // },
       formMountedFun: function formMountedFun(formRef, data) {
-        for(let key in vm.protocolObj) {
-          if(data.formData.hasOwnProperty(key)) {
-            data.formData[key] = vm.protocolObj[key];
-          }
-        }
-        for (let key in vm.driverTemplateInfo) {
-          if (data.formData.hasOwnProperty(key)) {
-            data.formData[key] = vm.driverTemplateInfo[key];
-          }
-        }
-        if (data.formData.hasOwnProperty('name')) {
-          data.formData.name = vm.currentInfo.name;
-          data.formData.device_id = vm.currentInfo.device_id;
-        }
-        if (data.formData.transfer_items) {
-          for (let key in vm.transferObj) {
-            if (data.formData.transfer_items.hasOwnProperty(key)) {
-              data.formData.transfer_items[key] = vm.transferObj[key];
-            }
-          }
-        }
-        if (data.formData.rule_items) {
-          for (let key in vm.statusRuleObj) {
-            if (data.formData.rule_items.hasOwnProperty(key)) {
-              data.formData.rule_items[key] = vm.statusRuleObj[key];
-            }
-          }
-        }
         if (data.formData.protocol) {
           this.initProtocol = true;
         }
@@ -235,31 +215,87 @@ require([
                 );
                 if (transferSchema) {
                   let temp;
-                  // 交换schemal第一个和想要回显的transfer
+                  // 交换schema第一个和想要回显的transfer
                   const beFirstTransferIndex = transferSchema.schema.properties.transfer_items.anyOf.findIndex(
                     (item) =>
                       item.properties.transfer.const ===
                       _this6.transferObj.transfer
                   );
-                  for (let key in transferSchema.schema.properties
-                    .transfer_items.anyOf[beFirstTransferIndex].properties) {
+                  if (beFirstTransferIndex > -1) {
+                    for (let key in transferSchema.schema.properties
+                      .transfer_items.anyOf[beFirstTransferIndex].properties) {
+                      transferSchema.schema.properties.transfer_items.anyOf[
+                        beFirstTransferIndex
+                      ].properties[key].default = _this6.transferObj[key];
+                    }
+                    temp =
+                      transferSchema.schema.properties.transfer_items.anyOf[0];
+                    transferSchema.schema.properties.transfer_items.anyOf[0] =
+                      transferSchema.schema.properties.transfer_items.anyOf[
+                        beFirstTransferIndex
+                      ];
                     transferSchema.schema.properties.transfer_items.anyOf[
                       beFirstTransferIndex
-                    ].properties[key].default = _this6.transferObj[key];
+                    ] = temp;
                   }
-                  temp =
-                    transferSchema.schema.properties.transfer_items.anyOf[0];
-                  transferSchema.schema.properties.transfer_items.anyOf[0] =
-                    transferSchema.schema.properties.transfer_items.anyOf[
-                      beFirstTransferIndex
-                    ];
-                  transferSchema.schema.properties.transfer_items.anyOf[
-                    beFirstTransferIndex
-                  ] = temp;
                 }
+
+                const ruleSchema = _this6.schemaArr.find(
+                  (item) => item?.schema?.properties?.rule_items
+                );
+                if (ruleSchema) {
+                  let temp;
+                  let selection = ruleSchema.schema.properties.rule_items.oneOf??ruleSchema.schema.properties.rule_items.anyOf;
+                  // 交换schema第一个和想要回显的status_rule
+                  const beFirstRuleIndex = selection.findIndex((item) =>
+                      item.properties.status_rule.const === _this6.statusRuleObj.status_rule
+                  );
+                  if (beFirstRuleIndex > -1) {
+                    for (let key in selection[beFirstRuleIndex].properties) {
+                      selection[beFirstRuleIndex].properties[key].default = _this6.statusRuleObj[key];
+                    }
+                    temp = selection[0];
+                    selection[0] = selection[beFirstRuleIndex];
+                    selection[beFirstRuleIndex] = temp;
+                  }
+                }
+
                 _this6.schemaArr.forEach(function (item) {
                   item.formData = {};
                 });
+                // 处理回显
+                for(let key in vm.protocolObj) {
+                  for (let i = 0;i< _this6.schemaArr.length;i++) {
+                    let findFlag = findSchemaKeyToAssign(_this6.schemaArr[i].schema.properties, key, _this6.schemaArr[i].formData, vm.protocolObj[key]);
+                    if (findFlag || foundSet.has(key)) {
+                      break;
+                    };
+                  }
+                }
+                for(let key in vm.driverTemplateInfo) {
+                  for (let i = 0;i< _this6.schemaArr.length;i++) {
+                    let findFlag = findSchemaKeyToAssign(_this6.schemaArr[i].schema.properties, key, _this6.schemaArr[i].formData, vm.driverTemplateInfo[key]);
+                    if (findFlag || foundSet.has(key)) {
+                      break;
+                    };
+                  }
+                }
+                for(let key in vm.transferObj) {
+                  for (let i = 0;i< _this6.schemaArr.length;i++) {
+                    let findFlag = findSchemaKeyToAssign(_this6.schemaArr[i].schema.properties, key, _this6.schemaArr[i].formData, vm.transferObj[key]);
+                    if (findFlag || foundSet.has(key)) {
+                      break;
+                    };
+                  }
+                }
+                for(let key in vm.statusRuleObj) {
+                  for (let i = 0;i< _this6.schemaArr.length;i++) {
+                    let findFlag = findSchemaKeyToAssign(_this6.schemaArr[i].schema.properties, key, _this6.schemaArr[i].formData, vm.statusRuleObj[key]);
+                    if (findFlag || foundSet.has(key)) {
+                      break;
+                    };
+                  }
+                }
               }
             } else {
               simpleDialog.error(json.error_msg);
@@ -432,7 +468,11 @@ require([
         let res = "";
         if (typeof obj === "object") {
           for (let key in obj) {
-            res += key + "=" + obj[key] + ";";
+            if (typeof obj[key] === "object") {
+              res += vm.getStringFromObj(obj[key]) + ";";
+            } else {
+              res += key + "=" + obj[key] + ";";
+            }
           }
           res = res.substring(0, res.length - 1);
         }
@@ -514,10 +554,11 @@ require([
         }
         parent && parent.parent && parent.parent.loading.init();
         ajaxService
-          .post(UPDATE_DEVICE_URL, param)
+          .post(APPLY_DEVICE_URL, param)
           .then(function (json) {
             if (json.error_code === "00") {
               simpleDialog.success(i18n.applySuccess);
+              _self.maskFlag = false;
             } else {
               simpleDialog.error(json.error_msg);
             }
@@ -527,7 +568,7 @@ require([
             simpleDialog.error(i18n.applyFail);
             parent && parent.parent && parent.parent.loading.stopLoading();
           });
-      }            
+      } 
     },
   });
   function formatData(arr) {
@@ -537,6 +578,47 @@ require([
       resultList[_arr[0]] = _arr[1];
     });
     return resultList;
+  }
+
+  let schemaPropTypesArr = ['oneOf', 'anyOf', 'allOf'];
+  let foundSet = new Set(); // 存储已经找到且赋值完毕的key
+  /**
+   * @description 找到schema里的key然后把要回显的数据赋值到绑定的数据结构中
+   * @param {Object} properties schema的properties
+   * @param {string} key 要回显赋值的key
+   * @param {Object} formData 双向绑定的数据
+   * @param {*} value 值
+   * @returns 返回true即为找到了key并赋值
+   */
+  function findSchemaKeyToAssign(properties, key, formData, value) {
+    if (!properties) return;
+    for(let prop in properties) {
+      if (properties.hasOwnProperty(prop)) {
+        schemaPropTypesArr.forEach(type => {
+          let res = properties[prop][type];
+          if (res) {
+            !foundSet.has(prop) && (formData[prop] = {});
+            for (let i = 0;i < properties[prop][type].length; i++) {
+              findSchemaKeyToAssign(properties[prop][type][i].properties, key, formData[prop], value);
+            }
+          } 
+        })
+        if (properties[prop].type === 'object') {
+          !foundSet.has(prop) && (formData[prop] = {});
+          findSchemaKeyToAssign(properties[prop].properties, key, formData[prop], value);
+        } else if (properties[prop].type === 'array') {
+          !foundSet.has(prop) && (formData[prop] = []);
+          findSchemaKeyToAssign(properties[prop].properties, key, formData[prop], value);
+        } else if (prop === 'name' || prop === 'device_id') {
+          prop === 'name' && (formData[prop] = vm.currentInfo.name);
+          prop === 'device_id' && (formData[prop] = vm.currentInfo.device_id);
+        } else if (key === prop) {
+          formData[prop] = value;
+          foundSet.add(prop);
+          return true;
+        }
+      }
+    }
   }
   window.checkLeaveSafety = window.parent.parent.checkLeaveSafety;
   window.vm = vm;

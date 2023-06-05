@@ -23,6 +23,14 @@ bool File::Exist(const string &file_path) {
   return access(file_path.c_str(), F_OK) == 0;
 }
 
+bool File::CheckNullOrEmpty(const string &file_path) {
+  struct stat statBuf;
+  if (stat(file_path.c_str(), &statBuf) != 0 || statBuf.st_size == 0) {
+    return true;
+  }
+  return false;
+}
+
 int File::Size(const string &filepath) {
   ifstream in(filepath, ios::in | ios::binary);
   int l = in.tellg();

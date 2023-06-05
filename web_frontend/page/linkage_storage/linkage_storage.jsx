@@ -277,6 +277,8 @@ require([
                         success: (response) => {
                             if (response && '00' == response.error_code) {
                                 resolve()
+                            } else {
+                                reject('')
                             }
                         },
                         error: error => { reject(error && error.error_msg ? error.error_msg : '') }
@@ -725,6 +727,8 @@ require([
                 this.currentElement.key = this.checkedTreeNode.resource_id;
                 this.currentElement.title = this.checkedTreeNode.name;
                 this.currentElement.node = Object.assign({}, this.checkedTreeNode);
+                this.currentElement.options = [] // 选项初始化
+                this.currentElement.value = '' // 赋值初始化
 
                 // 当前选择的有mapper时 需要进行赋值上 options上
                 if (this.checkedTreeNode.mapper) {
