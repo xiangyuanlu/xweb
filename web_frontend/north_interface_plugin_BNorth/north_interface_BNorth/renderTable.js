@@ -53,8 +53,8 @@ define(["jquery", "table", "simple_dialog"], function ($, Table, simpleDialog) {
             reject(res?.error_msg || "请求失败");
           }
         },
-        error: function () {
-          reject(res?.error_msg || "请求失败");
+        error: function (err) {
+          reject(err?.error_msg || "请求失败");
         },
       });
     });
