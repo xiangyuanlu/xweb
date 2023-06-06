@@ -293,9 +293,10 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
         northsArray.Get("name", currNorthName);
         if (temp == currNorthName) {
           northsArray.Delete(j);
+          break;
         }
-        northsArray.Add(descObj);
       }
+      northsArray.Add(descObj);
       northsObj.SaveFile(globalCfg["file_norths"]);
     }
   }
