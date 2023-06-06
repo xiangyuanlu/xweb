@@ -324,11 +324,11 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
                                 "成功");
   // 6--修改了动态库，xboard需要重启
   Warnf("north config update, restart xboard");
-  // if (!RestartXboard()) {
-  //   errMsg += "导入成功，但重启采集失败\n建议在后台手动重启并清除浏览器缓存";
-  // } else {
-  //   errMsg += "导入成功,建议在采集自动重启后清除缓存";
-  // }
+  if (!RestartXboard()) {
+    errMsg += "导入成功，但重启采集失败\n建议在后台手动重启并清除浏览器缓存";
+  } else {
+    errMsg += "导入成功,建议在采集自动重启后清除缓存";
+  }
 
   respObj.Set("error_code", "00");
   respObj.Set("error_msg", errMsg);
