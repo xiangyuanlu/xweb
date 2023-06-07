@@ -373,10 +373,14 @@ require([
           .post(UPDATE_DEVICE_URL, param)
           .then(function (json) {
             if (json.error_code === "00") {
+              simpleDialog.success(i18n.saveSuccess);
               _this8.saveDisabled = true;
               _this8.currentInfo.ci_type = 2;
-              parent.parent.vm.addLinkTreeNode(_this8.currentInfo);
-
+              if (parent && parent.parent) {
+                parent.parent.disabledOpenWindow = true;
+                parent.parent.vm.linktree.refreshLinkTree();
+                parent.parent.vm.updateLinkTreeNode(_this8.currentInfo, true);
+              }
               $(
                 window.parent.parent.document.querySelector(
                   ".c-alertBox__option-remove"

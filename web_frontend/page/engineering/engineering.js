@@ -240,6 +240,15 @@ require([
                     }, 2000);
                 }
             },
+            updateLinkTreeNode: function (nodeData, autoSelected) {
+                var linkTree = this.$refs.linktree;
+                if (autoSelected) {
+                    //选择项为更新连接参数
+                    setTimeout(function () {
+                        linkTree.selectNode(nodeData.resource_id);
+                    }, 1000);
+                }
+            },
             addBoardCallback: function (data) {
                 this.$refs.linktree.addBoardCallback(data);
             },

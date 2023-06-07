@@ -108,26 +108,31 @@ require([
                         width: '25%',
                         render: function(text, index, record){
                             var _text = "-";
+                            var _bgColor = "";
                             switch (text) {
                                 case 0:
                                     _text = i18n.goodValue;
                                     break;
                                 case 1:
                                     _text = i18n.invaild;
+                                    _bgColor = "#FFFF80";
                                     break;
                                 case 2:
                                     _text = i18n.oldData;
+                                    _bgColor = "#FFFF80";
                                     break;
                                 case 3:
                                     _text = i18n.outOfRang;
+                                    _bgColor = "#FFFF80";
                                     break;
                                 case 4:
                                     _text = i18n.inconsist;
+                                    _bgColor = "#FFFF80";
                                     break;
                                 default:
                                     break;
                                 }
-                                return _text;
+                                return _bgColor ? `<div style="background-color: ${_bgColor};line-height: 4;cursor: default;" title="${_text}">${_text}</div>` : _text;
                         }
                     },
                     {
@@ -161,7 +166,7 @@ require([
                     {
                         title: i18n.operation,
                         dataIndex: 'spot_type',
-                        width: '20%',//当标题th的宽度
+                        width: "30%",//当标题th的宽度
                         render: function render(text, index, record) {
                             if (["1","2"].indexOf(record.spot_type) > -1) {
                                 return '-';
