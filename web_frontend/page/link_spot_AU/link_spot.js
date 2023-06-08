@@ -333,9 +333,7 @@ require([
             });
             // 滚动时实时获取可视区对应的数据
             $("#link-edit-spot-table .c-table__tbody").scroll(function(){
-                if(_this.isCollect == 1){
-                    _this.throttle(_this.updateCurrentData);
-                }
+                _this.throttle(_this.updateCurrentData);
             })
         },
         computed: {},
@@ -373,18 +371,20 @@ require([
                             }
                         }
                         _this.tableInstance.update({dataSource: _this.dataList});
-                        if(_this.isCollect == 1){
-                            _this.updateCurrentData(); // 请求一次当前值
-                            if (_this.intervalInstance) {
-                                _this.intervalInstance = null;
-                            }
+                        _this.updateCurrentData(); // 请求一次当前值
+                        if (_this.intervalInstance) {
+                            _this.intervalInstance = null;
+                        }
+                        function fn() {
                             // 定时器去更新数据
-                            _this.intervalInstance = setInterval(function () {
+                            _this.intervalInstance = setTimeout(function () {
                                 if(!_this.isControlling){
                                     _this.updateCurrentData();
                                 }
+                                fn();
                             }, 10000);
                         }
+                        fn();
                         //页码处理
                         _this.spotTotalCount = data ? data.length : 0;
                         // Panigition(document.querySelector('#spot-panigition'), Math.ceil(_this.spotTotalCount / _this.pageSize), _this.changeData);
