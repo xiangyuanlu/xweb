@@ -274,7 +274,6 @@ const std::string schemaDefault = R"(
                                     "pattern": "^([1-9]\\d?|100)$",
                                     "type": "string",
                                     "title": "参数值(次) ",
-                                    "description": "参数值",
                                     "default": "5",
                                     "err:pattern": "必须为一个整数，且在1~100之间",
                                     "err:options": {
@@ -299,7 +298,6 @@ const std::string schemaDefault = R"(
                                     "pattern": "^([1-9]\\d?|100)$",
                                     "type": "string",
                                     "title": "参数值(次) ",
-                                    "description": "参数值",
                                     "default": "5",
                                     "err:pattern": "必须为一个整数，且在1~100之间",
                                     "err:options": {
@@ -324,7 +322,6 @@ const std::string schemaDefault = R"(
                                     "pattern": "^([1-9]\\d?|100)$",
                                     "type": "string",
                                     "title": "参数值(%) ",
-                                    "description": "参数值",
                                     "default": "5",
                                     "err:pattern": "必须为一个整数，且在1~100之间",
                                     "err:options": {
@@ -368,12 +365,11 @@ const std::string schemaDefault = R"(
                     }
                 },
                 "port": {
-                    "pattern": "^([0-9]|[1-9]\\d{1,3}|[1-5]\\d{4}|6[0-4]\\d{4}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])$",
+                    "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
                     "type": "string",
                     "title": "端口",
-                    "description": "设备端口",
                     "default": "",
-                    "err:pattern": "必须为0到65535之间的数字",
+                    "err:pattern": "必须为1到65535之间的数字",
                     "err:options": {
                         "required": "不能为空"
                     }
@@ -563,10 +559,9 @@ const std::string schemaDefault = R"(
                     }
                 },
                 "port": {
-                    "pattern": "^([1-5]\\d{0,4}|[7-9]\\d{0,3}|[6][0-5]?[0-5]?[0-3]?[0-5]?)$",
+                    "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
                     "type": "string",
                     "title": "端口",
-                    "description": "设备端口",
                     "default": "102",
                     "err:pattern": "必须为1到65535之间的数字",
                     "err:options": {
@@ -620,10 +615,9 @@ const std::string schemaDefault = R"(
                     }
                 },
                 "port": {
-                    "pattern": "^([1-5]\\d{0,4}|[7-9]\\d{0,3}|[6][0-5]?[0-5]?[0-3]?[0-5]?)$",
+                    "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
                     "type": "string",
                     "title": "端口",
-                    "description": "设备端口",
                     "default": "161",
                     "err:pattern": "必须为1到65535之间的数字",
                     "err:options": {
@@ -659,10 +653,9 @@ const std::string schemaDefault = R"(
                     "ui:hidden": true
                 },
                 "port": {
-                    "pattern": "^([1-5]\\d{0,4}|[7-9]\\d{0,3}|[6][0-5]?[0-5]?[0-3]?[0-5]?)$",
+                    "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
                     "type": "string",
                     "title": "端口",
-                    "description": "设备端口",
                     "default": "162",
                     "err:pattern": "必须为1到65535之间的数字",
                     "err:options": {
