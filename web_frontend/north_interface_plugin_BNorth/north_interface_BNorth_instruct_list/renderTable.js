@@ -23,6 +23,7 @@ define(["jquery", "table"], function ($, Table) {
         }
       },
     ],
+    noDataText: "暂无数据"
   };
 
   function renderTable(oTable) {

@@ -3,7 +3,6 @@
 define(["jquery", "table", "simple_dialog"], function ($, Table, simpleDialog) {
   let curIndex = 0;
   let tableOption = {
-    order: { startIndex: 1 },
     columns: [
       // { title: "接口名称", dataIndex: "name" },
       // { title: "SC采集器IP", dataIndex: "SC_IP" },
@@ -30,6 +29,7 @@ define(["jquery", "table", "simple_dialog"], function ($, Table, simpleDialog) {
         },
       },
     ],
+    noDataText: "暂无数据",
   };
   /**
    * 获取表格列
@@ -38,7 +38,7 @@ define(["jquery", "table", "simple_dialog"], function ($, Table, simpleDialog) {
     return new Promise((resolve, reject) => {
       $.ajax({
         url:
-          "/api/v2/configs/xbroker/xnorth/advanced?protocol=" + 
+          "/api/v2/configs/xbroker/xnorth/advanced?protocol=" +
           window.parent.allConfigJson.list[window.parent.allConfigJson.current]
             .schema.properties.protocol.default +
           "&action=columnSchema",
@@ -65,17 +65,17 @@ define(["jquery", "table", "simple_dialog"], function ($, Table, simpleDialog) {
    * @returns 表格实例
    */
   async function renderTable(oTable) {
-      try {
-        const tableColumns = await getTableColumns();
-        if (tableColumns.length < 2) {
-          return;
-        }
-        tableOption.columns = tableColumns;
-        const instance = Table(oTable, tableOption);
-        return instance;
-      } catch (error) {
-        simpleDialog.error(error);
+    try {
+      const tableColumns = await getTableColumns();
+      if (tableColumns.length < 2) {
+        return;
       }
+      tableOption.columns = tableColumns;
+      const instance = Table(oTable, tableOption);
+      return instance;
+    } catch (error) {
+      simpleDialog.error(error);
+    }
   }
 
   return renderTable;

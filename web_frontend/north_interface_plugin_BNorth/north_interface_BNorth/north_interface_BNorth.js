@@ -35,18 +35,14 @@ require([
       window.oTable = oTable;
       let _this = this;
       if (oTable) {
-        this.getTableData().then(() => {
+        this.getTableData().done(() => {
           fn();
-        }).catch((err) => {
-          console.log(err);
-        })
+        });
       }
       function fn() {
         _this.timer = setTimeout(function () {
-          if (_this.interfaceList.list[0]?.ID) {
-            _this.interfaceList.list.forEach(function (i, index) {
-              _this.updateItemStatus(i.ID, index);
-            });
+          if (_this.tableDataSource.length) {
+            _this.getTableData();
           }
           fn();
         }, 5 * 60000);
@@ -57,34 +53,37 @@ require([
     },
     methods: {
       getTableData() {
-        return new Promise((resolve,reject) => {
-          window.parent
-            .getInterface()
-            .then((res) => {
-              this.interfaceList.list = res;
-              this.tableDataSource = res.map((item) => {
-                const payloaObj = JSON.parse(item.payload);
-                const optionObj = JSON.parse(payloaObj.option);
-                return { name: payloaObj.name, id: payloaObj.id, ...optionObj };
+        let _this = this;
+        return $.ajax({
+          url:
+            "/api/v2/configs/xbroker/xnorth/advanced?protocol=" +
+            window.parent.allConfigJson.list[
+              window.parent.allConfigJson.current
+            ].schema.properties.protocol.default +
+            "&action=clientList",
+          type: "POST",
+          async: true,
+          timeout: 3000,
+          contentType: "*/*;charset=UTF-8",
+          success: function (res) {
+            if (res.error_code === "00") {
+              _this.tableDataSource = res.clientList.map((v) => {
+                return {
+                  id: v.id,
+                  ...v.option,
+                };
               });
               oTable.update({
-                order: {
-                  startIndex: 1,
-                },
-                dataSource: vm.tableDataSource,
+                dataSource: _this.tableDataSource,
               });
-              if (this.interfaceList.list[0]?.ID) {
-                this.interfaceList.list.forEach((i, index) => {
-                  this.updateItemStatus(i.ID, index);
-                });
-              }
-              resolve();
-            })
-            .catch((err) => {
-              window.parent.getCatch(err);
-              reject(err);
-            });
-        })
+            } else {
+              simpleDialog.error(res.error_msg);
+            }
+          },
+          error: function (err) {
+            simpleDialog.error(err?.error_msg || "请求出错");
+          },
+        });
       },
       confirmSave() {},
       addNewBInterface() {
@@ -119,8 +118,7 @@ require([
                   const progressUrl =
                     currentNorthConfig.progressURI +
                     "?protocol=" +
-                    currentNorthConfig.schema.properties.protocol
-                      .default +
+                    currentNorthConfig.schema.properties.protocol.default +
                     "&option=delete";
                   if (deleteProgress) {
                     window.parent.vm.getStatus(progressUrl).then((ok) => {

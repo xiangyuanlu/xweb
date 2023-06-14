@@ -22,7 +22,7 @@
     </div>
     <form id="linkInfo">
         <div class="formDiv">
-            <vue-form @on-form-mounted="formMountedFun" v-model="currentFormData" :schema="schema" :form-props="formProps" :form-footer="{show: false}" :key="formKey"></vue-form>
+            <vue-form ref="vueForm" @on-form-mounted="formMountedFun" v-model="currentFormData" :schema="schema" :form-props="formProps" :form-footer="{show: false}" :key="formKey"></vue-form>
         </div>
     </form>
 </div>
@@ -31,6 +31,6 @@
 <script src="../../js/plugin/elementUi/elementUi.js"></script>
 <script src="../../js/plugin/vueJsonSchemaForm/vueJsonSchemaForm.umd.min.js"></script>
 <script src="../../js/plugin/require/require.js"></script>
-<script src="link_basic.js?v=1.0.0"></script>
+<script src="link_basic.js?v=1.0.1"></script>
 </body>
 </html>

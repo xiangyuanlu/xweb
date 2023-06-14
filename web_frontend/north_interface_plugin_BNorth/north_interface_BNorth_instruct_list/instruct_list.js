@@ -27,77 +27,6 @@ require([
       currentFormData: {},
       instructArr: [],
       editIndex: 0,
-      // schemaArr: {
-      //   properties: {
-      //     su_order: {
-      //       title: "su告警序号",
-      //       type: "string",
-      //       default: "",
-      //     },
-      //     su_id: {
-      //       title: "SUID",
-      //       type: "string",
-      //       default: "",
-      //     },
-      //     device_id: {
-      //       title: "设备编码",
-      //       type: "string",
-      //       default: "",
-      //     },
-      //     monitor_point_id: {
-      //       title: "监控点ID",
-      //       type: "string",
-      //       default: "",
-      //     },
-      //     alarm_start_time: {
-      //       title: "告警开始时间",
-      //       type: "string",
-      //       default: "",
-      //       "ui:widget": "DateTimePickerWidget",
-      //       "ui:options": {
-      //         style: {
-      //           width: "100%",
-      //         },
-      //       },
-      //       "value-format": "yyyy-MM-dd HH-mm-ss"
-      //     },
-      //     alarm_end_time: {
-      //       title: "告警结束时间",
-      //       type: "string",
-      //       default: "",
-      //       "ui:widget": "DateTimePickerWidget",
-      //       "ui:options": {
-      //         style: {
-      //           width: "100%",
-      //         },
-      //       },
-      //     },
-      //     alarm_trigger_value: {
-      //       title: "告警触发值",
-      //       type: "string",
-      //       default: "420",
-      //     },
-      //     alarm_level: {
-      //       title: "告警级别",
-      //       type: "string",
-      //       enum: ["0", "1", "2", "3", "4"],
-      //       enumNames: ["0", "1", "2", "3", "4"],
-      //       default: "1",
-      //     },
-      //     alarm_flag: {
-      //       title: "告警标志",
-      //       type: "string",
-      //       enum: ["0", "1"],
-      //       enumNames: ["0", "1"],
-      //       default: "0",
-      //     },
-      //     alarm_time_text: {
-      //       title: "告警时间标准文本",
-      //       type: "string",
-      //       default: "线电压Uab过高（420V）",
-      //     },
-      //   },
-      // },
       formProps: {
         labelPosition: "right",
         labelWidth: "148px",
@@ -138,7 +67,22 @@ require([
         this.showDialog = false;
         this.disabledButton = true;
       },
-      confirmEdit() {
+      async confirmEdit() {
+        let _this = this;
+        let validateRes;
+        if ($(".formItemErrorBox").length > 0) {
+          simpleDialog.error("校验失败");
+          return;
+        }
+        try {
+          validateRes = await this.validateCurrentForm(_this.instructArr[_this.editIndex].schema);
+          if (!validateRes) {
+            simpleDialog.error("校验失败");
+            return;
+          }
+        } catch (error) {
+          console.log(error);
+        }
         this.setCurrentInstructData(this.instructArr[this.editIndex].PK_Type);
       },
       getTableData() {
@@ -264,6 +208,39 @@ require([
           error: function () {
             simpleDialog.error("修改失败");
           },
+        });
+      },
+      validateCurrentForm: async function validateCurrentForm(curSchema) {
+        return new Promise(async function (res, rej) {
+          let validateResult;
+          validateResult = await vm.$refs.vueForm.$$uiFormRef.validate();
+          fn(curSchema);
+          res(validateResult);
+          function fn(schema) {
+            // 检查必填项的辅助函数
+            if (!schema) return;
+            if (schema.required?.length > 0) {
+              if (
+                schema.required.some(
+                  (key) =>
+                    vm.currentFormData[key] === "" ||
+                    vm.currentFormData[key] === undefined
+                )
+              ) {
+                validateResult = false;
+                return;
+              }
+            }
+            const schemaProps = schema.properties || schema.items;
+            for (let prop in schemaProps) {
+              if (
+                schemaProps[prop].type === "object" ||
+                schemaProps[prop].type === "array"
+              ) {
+                fn(schemaProps[prop]);
+              }
+            }
+          }
         });
       },
     },

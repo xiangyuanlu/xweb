@@ -370,7 +370,22 @@ require([
           });
         $(".genFromComponent .genFormIcon-qs").attr("tabindex", "-1");
       },
-      completeEvent() {
+      async completeEvent() {
+        let _this = this;
+        let validateRes;
+        if ($(".formItemErrorBox").length > 0) {
+          simpleDialog.error("校验失败");
+          return;
+        }
+        try {
+          validateRes = await this.validateCurrentForm(_this.schema);
+          if (!validateRes) {
+            simpleDialog.error("校验失败");
+            return;
+          }
+        } catch (error) {
+          console.log(error);
+        }
         const updateProgress = currentNorthConfig?.progressAction?.includes(
           "update"
         );
@@ -664,7 +679,40 @@ require([
       bindingHeaderValue(data) {
         const {key, value} = data;
         this.$set(this.headerConfigData, key, value);
-      }
+      },
+      async validateCurrentForm(curSchema) {
+        return new Promise(async function (res, rej) {
+          let validateResult;
+          validateResult = await vm.$refs.vueForm.$$uiFormRef.validate();
+          fn(curSchema);
+          res(validateResult);
+          function fn(schema) {
+            // 检查必填项的辅助函数
+            if (!schema) return;
+            if (schema.required?.length > 0) {
+              if (
+                schema.required.some(
+                  (key) =>
+                    vm.currentFormData[key] === "" ||
+                    vm.currentFormData[key] === undefined
+                )
+              ) {
+                validateResult = false;
+                return;
+              }
+            }
+            const schemaProps = schema.properties || schema.items;
+            for (let prop in schemaProps) {
+              if (
+                schemaProps[prop].type === "object" ||
+                schemaProps[prop].type === "array"
+              ) {
+                fn(schemaProps[prop]);
+              }
+            }
+          }
+        });
+      },
     },
     mounted() {
       let _this = this;
