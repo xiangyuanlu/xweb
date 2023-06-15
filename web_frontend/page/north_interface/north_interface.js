@@ -1133,11 +1133,11 @@ require([
       },
       openNorthDetail: function openNorthDetail(north) {
         AlertDialog.confirmBox({
-          title: '详情',
+          title: vars.detailes,
           detail: `<ul  style="width: fit-content;height: 100%;line-height: 100px;text-align: left;margin: 0 auto;display: flex;flex-direction: column;justify-content: center;">
-                    <li style="height: 20px;line-height: 1;">北向名称：${north.title}</li>
-                    <li style="height: 20px;line-height: 1;">协议：${north.protocolName}</li>
-                    <li style="height: 20px;line-height: 1;">版本：${north.version}</li>
+                    <li style="height: 20px;line-height: 1;">${vars.northName}：${north.title}</li>
+                    <li style="height: 20px;line-height: 1;">${vars.protocol}：${north.protocolName}</li>
+                    <li style="height: 20px;line-height: 1;">${vars.version}：${north.version}</li>
                   </ul>`,
           confirm: vars.confirm,
         })

@@ -282,7 +282,9 @@ body {
 }
 
 button {
+  width: auto;
   font-size: 14px;
+  min-width: 100px;
 }
 
 .disable-btn {

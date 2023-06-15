@@ -946,6 +946,9 @@ button.save {
       border: 1px solid #c9c9c9;
       border-radius: 4px; }
   .dialog-upload {
+    display: flex;
+    justify-content: center;
+    align-items: center;
     height: 100px;
     line-height: 100px; }
     .dialog-upload button {

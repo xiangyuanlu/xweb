@@ -1,6 +1,7 @@
 "use strict";
 
 require([
+  "i18n!north_interface_plugin_BNorth/north_interface_BNorth_instruct_list/nls/vars",
   "jquery",
   "simple_dialog",
   "alert_dialog",
@@ -9,6 +10,7 @@ require([
   "renderTable.js",
   "../schema_components/index.js",
 ], function (
+  vars,
   $,
   simpleDialog,
   alertDialog,
@@ -22,6 +24,7 @@ require([
   let vm = new Vue({
     el: "#app",
     data: {
+      i18n: vars,
       keywords: "",
       showDialog: false,
       currentFormData: {},
@@ -71,13 +74,13 @@ require([
         let _this = this;
         let validateRes;
         if ($(".formItemErrorBox").length > 0) {
-          simpleDialog.error("校验失败");
+          simpleDialog.error(vars.validateFailed);
           return;
         }
         try {
           validateRes = await this.validateCurrentForm(_this.instructArr[_this.editIndex].schema);
           if (!validateRes) {
-            simpleDialog.error("校验失败");
+            simpleDialog.error(vars.validateFailed);
             return;
           }
         } catch (error) {
@@ -143,7 +146,7 @@ require([
               resolve(res);
             },
             error: function () {
-              simpleDialog.error("获取指令列表失败");
+              simpleDialog.error(vars.getInstructsListFailed);
             },
           });
         });
@@ -175,7 +178,7 @@ require([
             }
           },
           error: function () {
-            simpleDialog.error("获取指令信息失败");
+            simpleDialog.error(vars.getInstructsParamsFailed);
           },
         });
       },
@@ -199,14 +202,14 @@ require([
           data: JSON.stringify(params),
           success: function (res) {
             if (res.error_code === "00") {
-              simpleDialog.success("修改成功");
+              simpleDialog.success(vars.modifiedSuccess);
               _this.closeDialog();
             } else {
-              simpleDialog.error("修改失败");
+              simpleDialog.error(vars.modefiedFailed);
             }
           },
           error: function () {
-            simpleDialog.error("修改失败");
+            simpleDialog.error(modefiedFailed);
           },
         });
       },

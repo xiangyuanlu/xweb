@@ -18,10 +18,10 @@
             <div class="tab-right">
                 <div class="tab-right-Main_title" :style="tabList.list[tabList.current]?.leftModel === 'list'?'':{textAlign: 'right'}">
                     <span class="tab-right-title tab-right-title-active">
-                        <p>新增B接口</p>
+                        <p>{{ i18n.addBInterface }}</p>
                         <span class="tab-right-title-btns">
-                            <button :class="[disabledButtonStyle ? 'disabledSign':'']" @click="confirmSave()">提交</button>
-                            <button @click="backHandler">返回</button>
+                            <button :class="[disabledButtonStyle ? 'disabledSign':'']" @click="confirmSave()">{{ i18n.submit }}</button>
+                            <button @click="backHandler">{{ i18n.return }}</button>
                         </span>
                     </span>
                 </div>

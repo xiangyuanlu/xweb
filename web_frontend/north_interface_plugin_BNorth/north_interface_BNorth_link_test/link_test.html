@@ -15,15 +15,15 @@
     <div id="app" v-cloak>
         <div class="p-btn-box">
             <div class="instructs-box">
-                <span>指令</span>
+                <span>{{ i18n.instructs }}</span>
                 <el-select v-model="selectInstruct" size="small">
                     <el-option v-for="item in instructs" :key="item.value" :label="item.label" :value="item.value"></el-option>
                 </el-select>
             </div>
             <div class="btns">
-                <button class="btn-active" data-status="1" @click="debug">{{debugStart ? '停止调试': '启动调试'}}</button>
-                <button @click="exportDebugInfo">导出调试信息</button>
-                <button @click="clearDebugInfo">清空调试信息</button>
+                <button class="btn-active" data-status="1" @click="debug">{{debugStart ? i18n.stopDebug: i18n.startDebug}}</button>
+                <button @click="exportDebugInfo">{{ i18n.exportDebugInfo }}</button>
+                <button @click="clearDebugInfo">{{ i18n.clearDebugInfo }}</button>
             </div>
         </div>
         <div class="debug-info-box">

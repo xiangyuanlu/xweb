@@ -18,7 +18,7 @@
         <header-button v-for="(item, index) in headerConfig" :key="index" :props="item" @input="bindingHeaderValue"></header-button>
         <!-- <button @click="exportConfigTable">导出配置表</button> -->
         <!-- <button @click="importConfigTable"><input type="file" ref="uploadConfigFile" accept=".csv" hidden @change="fileChange"/>导入配置表</button> -->
-        <button class="p-link-add-save" :disabled="disabledButton" :class="disabledButton?'disable-btn':'enable-btn'"  @click="completeEvent">保存</button>
+        <button class="p-link-add-save" :disabled="disabledButton" :class="disabledButton?'disable-btn':'enable-btn'"  @click="completeEvent">{{ i18n.save }}</button>
     </div>
     <form id="linkInfo">
         <div class="formDiv">

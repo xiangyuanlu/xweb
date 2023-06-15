@@ -1,7 +1,7 @@
 require([
   "jquery",
   "tab",
-  "i18n!page/link_edit_AU/nls/vars",
+  "i18n!north_interface_plugin_BNorth/north_interface_BNorth_link_edit/nls/vars",
   "vue",
   "alert_dialog",
   "simple_dialog",
@@ -24,17 +24,18 @@ require([
     window.parent.$('.tab-left-list').css("display", "");
     window.parent.$('.iframe_wrapper').css('height', 'calc(100% - 51px)')
   });
+  $(".backBtn").text(vars.return)
   //创建tab
   var param = {
     tabNames: [
-      "连接信息",
-      "调试连接",
+      vars.linkInfo,
+      vars.debugLink,
       // "实时值",
       // "数据抓包",
       // "存储配置",
       // "告警记录",
       // "接口统计",
-      "指令列表",
+      vars.instructList,
     ],
     tabContent: [
       {
@@ -76,6 +77,7 @@ require([
   };
   new tab(param);
   $(".c-tab__title").css("height", "50px");
+  $(".c-tab__title .tabName").css("width", "auto");
   $(".contShowClass").css("height", "calc(100% - 50px)");
 
   $(".tabName").click(function () {});

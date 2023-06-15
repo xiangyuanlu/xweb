@@ -7,7 +7,8 @@ require([
   "ajax_service",
   "loading",
   "renderTable.js",
-], function ($, simpleDialog, alertDialog, ajax, loading, renderTable) {
+  "i18n!north_interface_plugin_BNorth/north_interface_BNorth/nls/vars"
+], function ($, simpleDialog, alertDialog, ajax, loading, renderTable, vars) {
   Vue.use(ELEMENT);
   const ITEM_URL = "/api/v2/configs/xbroker/xnorth/";
   const currentNorthConfig =
@@ -16,6 +17,7 @@ require([
   let vm = new Vue({
     el: "#north_main",
     data: {
+      i18n: vars,
       loadingInstance: new loading(),
       interfaceList: {
         current: 0,
@@ -81,7 +83,7 @@ require([
             }
           },
           error: function (err) {
-            simpleDialog.error(err?.error_msg || "请求出错");
+            simpleDialog.error(err?.error_msg || vars.requestError);
           },
         });
       },
@@ -96,10 +98,10 @@ require([
       },
       deleteBInterface(id, index) {
         alertDialog.confirmBox({
-          title: "提示",
-          detail: "确认要删除该B接口吗？",
-          confirm: "确认",
-          cancel: "取消",
+          title: vars.tip,
+          detail: vars.confirmText,
+          confirm: vars.confirm,
+          cancel: vars.cancel,
           confirmFn: function confirmFn() {
             const deleteProgress = currentNorthConfig?.progressAction?.includes(
               "delete"
@@ -126,7 +128,7 @@ require([
                         simpleDialog.showBox({
                           boxType: "ok",
                           time: 3000,
-                          text: "删除成功",
+                          text: vars.deleteSuccess,
                         });
                         removeAlertDialog();
                         vm.interfaceList.list.splice(index, 1);
@@ -136,7 +138,7 @@ require([
                     simpleDialog.showBox({
                       boxType: "ok",
                       time: 3000,
-                      text: "删除成功",
+                      text: vars.deleteFailed,
                     });
                     removeAlertDialog();
                     vm.interfaceList.list.splice(index, 1);
@@ -150,7 +152,7 @@ require([
                 simpleDialog.showBox({
                   boxType: "error",
                   time: 2000,
-                  text: "删除失败",
+                  text: vars.deleteFailed,
                 });
               },
             });

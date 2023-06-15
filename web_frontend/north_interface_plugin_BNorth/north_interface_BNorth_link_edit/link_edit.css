@@ -50,7 +50,9 @@ div.c-tab__title {
   height: 50px;
   border-bottom: 1px solid #a7b9c7;
 }
-
+div.c-tab__title .tabName {
+  min-width: 120px;
+}
 .contShowClass {
   border-top: none;
 }
@@ -70,6 +72,7 @@ div.skin-allline_c-tab__title-item {
   font-size: 14px;
   line-height: 45px;
   color: #3e424f;
+  padding: 0 10px;
 }
 
 .pointButton button {

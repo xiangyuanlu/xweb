@@ -22,7 +22,7 @@
                 <template>
                     <div class="dialog-box">
                         <div class="dialog-header">
-                            <span>编辑指令</span>
+                            <span>{{ i18n.editIntruct }}</span>
                             <b @click="closeDialog"></b>
                         </div>
                         <div class="dialog-content">
@@ -34,10 +34,10 @@
                         </div>
                         <div class="dialog-footer">
                             <button class="btn-primary" @click="confirmEdit" :class="[disabledConfirmButtonStyle ? 'disabledSign':'']">
-                                确认
+                                {{ i18n.Confirm }}
                             </button>
                             <button class="btn-cancel" @click="closeDialog">
-                                取消
+                                {{ i18n.Cancel }}
                             </button>
                         </div>
                     </div>

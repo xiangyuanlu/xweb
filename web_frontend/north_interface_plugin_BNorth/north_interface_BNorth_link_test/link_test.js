@@ -1,4 +1,8 @@
-require(["jquery", "simple_dialog"], function ($, simpleDialog) {
+require([
+  "i18n!north_interface_plugin_BNorth/north_interface_BNorth_link_test/nls/vars",
+  "jquery",
+  "simple_dialog",
+], function (vars, $, simpleDialog) {
   Vue.use(ELEMENT);
   Vue.component("loading", {
     template:
@@ -17,6 +21,7 @@ require(["jquery", "simple_dialog"], function ($, simpleDialog) {
   window.vm = new Vue({
     el: "#app",
     data: {
+      i18n: vars,
       instructs: [],
       selectInstruct: "",
       curDebugInstruct: "",
@@ -59,7 +64,7 @@ require(["jquery", "simple_dialog"], function ($, simpleDialog) {
             _this.debugInterval = res.debugInterval;
           },
           error: function () {
-            simpleDialog.error("获取指令列表失败");
+            simpleDialog.error(vars.getInstructsListFailed);
           },
         });
       },
@@ -86,7 +91,7 @@ require(["jquery", "simple_dialog"], function ($, simpleDialog) {
                   _this.isLoading = true;
                   const res = await _this.debugApi(param);
                   _this.isLoading = false;
-                  _this.debugInfo += res + '\n\n';
+                  _this.debugInfo += res + "\n\n";
                   requestAnimationFrame(() => {
                     // textArea.scrollTop = textArea.scrollHeight;
                     textArea.scroll({
@@ -100,14 +105,14 @@ require(["jquery", "simple_dialog"], function ($, simpleDialog) {
                   }, _this.debugInterval * 1000);
                 } catch (error) {
                   _this.isLoading = false;
-                  simpleDialog.error(error?.error_msg || "调试失败");
+                  simpleDialog.error(error?.error_msg || vars.debugFailed);
                   _this.debugStart = false;
                 }
               }
               _this.curInstructArgs && fn();
             })
             .catch((error) => {
-              simpleDialog.error(error?.error_msg || "获取指令参数失败");
+              simpleDialog.error(error?.error_msg || vars.getInstructsParamsFailed);
               this.debugStart = false;
             });
         } else {
@@ -165,7 +170,7 @@ require(["jquery", "simple_dialog"], function ($, simpleDialog) {
               }
             },
             error: function () {
-              simpleDialog.error("获取指令信息失败");
+              simpleDialog.error(vars.getInstructsParamsFailed);
               reject();
             },
           });

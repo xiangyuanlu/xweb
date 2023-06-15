@@ -1,6 +1,11 @@
 "use strict";
 
-define(["jquery", "table", "simple_dialog"], function ($, Table, simpleDialog) {
+define([
+  "jquery",
+  "table",
+  "simple_dialog",
+  "i18n!north_interface_plugin_BNorth/north_interface_BNorth/nls/vars",
+], function ($, Table, simpleDialog, vars) {
   let curIndex = 0;
   let tableOption = {
     columns: [
@@ -12,11 +17,11 @@ define(["jquery", "table", "simple_dialog"], function ($, Table, simpleDialog) {
       // { title: "SU制造商", dataIndex: "manufacturer" },
       // { title: "SU型号", dataIndex: "hardwareModel" },
       {
-        title: "操作",
+        title: vars.operation,
         dataIndex: "",
         render: function (text) {
-          const str = `<a href="javascript:void(0)" data-index=${curIndex} data-type="view">查看</a>
-                             <a href="javascript:void(0)" data-index=${curIndex} data-type="delete">删除</a>`;
+          const str = `<a href="javascript:void(0)" data-index=${curIndex} data-type="view">${vars.view}</a>
+                             <a href="javascript:void(0)" data-index=${curIndex} data-type="delete">${vars.delete}</a>`;
           curIndex++;
           return str;
         },
@@ -29,7 +34,7 @@ define(["jquery", "table", "simple_dialog"], function ($, Table, simpleDialog) {
         },
       },
     ],
-    noDataText: "暂无数据",
+    noDataText: vars.noDataText,
   };
   /**
    * 获取表格列
@@ -50,11 +55,11 @@ define(["jquery", "table", "simple_dialog"], function ($, Table, simpleDialog) {
           if (res?.error_code === "00") {
             resolve(res.data.concat(tableOption.columns));
           } else {
-            reject(res?.error_msg || "请求失败");
+            reject(res?.error_msg || vars.requestError);
           }
         },
         error: function (err) {
-          reject(err?.error_msg || "请求失败");
+          reject(err?.error_msg || vars.requestError);
         },
       });
     });

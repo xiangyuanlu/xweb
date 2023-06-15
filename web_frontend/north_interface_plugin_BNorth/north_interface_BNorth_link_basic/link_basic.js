@@ -1,21 +1,22 @@
 "use strict";
 
 require([
+  "i18n!north_interface_plugin_BNorth/north_interface_BNorth_link_basic/nls/vars",
   "jquery",
   "simple_dialog",
   "alert_dialog",
   "ajax_service",
   "loading",
   "../schema_components/index.js",
-], function ($, simpleDialog, alertDialog, ajax, loading, schemaComponents) {
+], function (vars, $, simpleDialog, alertDialog, ajax, loading, schemaComponents) {
   const ITEM_URL = "/api/v2/configs/xbroker/xnorth/";
   const NEW_URL = "/api/v2/configs/xbroker/xnorth"; // 新建或者修改北向的url
   const EXPORT_URL = "/api/v3/xboard/export?app=xnorth&protocol="; // 导出配置表
   const UPLOAD_URL = "/api/v3/xboard/import?app=xnorth&protocol="; // 上传配置表
 
   const currentNorthConfig =
-    window.parent.parent.allConfigJson.list[
-      window.parent.parent.allConfigJson.current
+    window.parent.parent.allConfigJson?.list[
+      window.parent.parent.allConfigJson?.current
     ];
   Vue.use(ELEMENT);
 
@@ -172,7 +173,7 @@ require([
                       window.URL.revokeObjectURL(blobUrl);
                     } else {
                       vm.progressError = true;
-                      simpleDialog.error("下载失败" + this.status);
+                      simpleDialog.error(vars.downloadFailed + this.status);
                     }
                   }
                 };
@@ -202,7 +203,7 @@ require([
                   window.URL.revokeObjectURL(blobUrl);
                 } else {
                   vm.progressError = true;
-                  simpleDialog.error("下载失败" + this.status);
+                  simpleDialog.error(vars.downloadFailed + this.status);
                 }
               }
             };
@@ -226,7 +227,7 @@ require([
           "i"
         );
         if (!reg.test(fileName)) {
-          simpleDialog.error("文件类型错误");
+          simpleDialog.error(vars.fileTypeError);
           return;
         }
         let _this = this;
@@ -266,7 +267,7 @@ require([
             success: function success(data) {
               if (data.error_code === "00") {
                 vm.changeFileFlag = true;
-                simpleDialog.success("上传成功");
+                simpleDialog.success(vars.uploadSuccess);
                 vm.uploadFaildFlag = false;
                 _this.$emit("input", {key: _this.props.related, value: fileName + "\u200d"});
               } else {
@@ -277,7 +278,7 @@ require([
             },
             error: function error(error) {
               vm.loadingInstance.stopLoading();
-              simpleDialog.error("上传失败");
+              simpleDialog.error(vars.uploadFailed);
               vm.uploadFaildFlag = true;
             },
           });
@@ -310,6 +311,7 @@ require([
     components: { headerButton },
     el: "#app",
     data: {
+      i18n: vars,
       currentFormData: {},
       schema: {},
       formProps: {
@@ -374,13 +376,13 @@ require([
         let _this = this;
         let validateRes;
         if ($(".formItemErrorBox").length > 0) {
-          simpleDialog.error("校验失败");
+          simpleDialog.error(vars.validateFailed);
           return;
         }
         try {
           validateRes = await this.validateCurrentForm(_this.schema);
           if (!validateRes) {
-            simpleDialog.error("校验失败");
+            simpleDialog.error(vars.validateFailed);
             return;
           }
         } catch (error) {
@@ -435,7 +437,7 @@ require([
                         optionObj[dataKey]
                       );
                     }
-                    simpleDialog.success("保存成功");
+                    simpleDialog.success(vars.saveSuccess);
                     $(".interface-param button").attr("style", "");
                     vm.disabledButton = true;
                     vm.changeFileFlag = false;
@@ -443,7 +445,7 @@ require([
                     simpleDialog.showBox({
                       boxType: "error",
                       time: 2000,
-                      text: "保存失败：" + data.error_msg,
+                      text: vars.saveFailed + "：" + data.error_msg,
                     });
                     vm.disabledButton = false;
                   }
@@ -469,7 +471,7 @@ require([
                     optionObj[dataKey]
                   );
                 }
-                simpleDialog.success("保存成功");
+                simpleDialog.success(vars.saveSuccess);
                 $(".interface-param button").attr("style", "");
                 vm.disabledButton = true;
                 vm.changeFileFlag = false;
@@ -479,7 +481,7 @@ require([
               simpleDialog.showBox({
                 boxType: "error",
                 time: 2000,
-                text: "保存失败：" + data.error_msg,
+                text: vars.saveFailed + "：" + data.error_msg,
               });
               vm.disabledButton = false;
             }
@@ -491,7 +493,7 @@ require([
             simpleDialog.showBox({
               boxType: "error",
               time: 2000,
-              text: "保存失败",
+              text: vars.saveFailed,
             });
           },
         });
@@ -544,7 +546,7 @@ require([
               resolve({header, res});
             },
             error: function () {
-              simpleDialog.error("获取连接信息失败");
+              simpleDialog.error(vars.obtainLinkInfoFailed);
             },
           });
         });
@@ -594,7 +596,7 @@ require([
             simpleDialog.showBox({
               boxType: "error",
               time: 2000,
-              text: "获取失败",
+              text: vars.requestError,
             });
           },
         });
@@ -625,7 +627,7 @@ require([
               window.URL.revokeObjectURL(blobUrl);
             } else {
               vm.progressError = true;
-              simpleDialog.error("下载失败" + this.status);
+              simpleDialog.error(vars.downloadFailed + this.status);
             }
           }
         };
@@ -640,7 +642,7 @@ require([
         this.interfaceInfo.uploadFile = e.target.files[0];
         const fileName = e.target.files[0].name;
         if (!/\.csv$/i.test(fileName)) {
-          simpleDialog.error("文件类型错误");
+          simpleDialog.error(vars.fileTypeError);
           return;
         }
         const reader = new FileReader();
@@ -660,7 +662,7 @@ require([
             processData: false,
             success: function success(data) {
               if (data.error_code === "00") {
-                simpleDialog.success("上传成功");
+                simpleDialog.success(vars.uploadSuccess);
                 vm.uploadFaildFlag = false;
               } else {
                 simpleDialog.error(data.error_msg);
@@ -670,7 +672,7 @@ require([
             },
             error: function error(error) {
               vm.loadingInstance.stopLoading();
-              simpleDialog.error("上传失败");
+              simpleDialog.error(vars.uploadFailed);
               vm.uploadFaildFlag = true;
             },
           });

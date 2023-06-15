@@ -1,7 +1,7 @@
 "use strict";
 
 require([
-  "i18n!page/north_interface/nls/vars",
+  "i18n!north_interface_plugin_BNorth/north_interface_BNorth_add/nls/vars",
   "jquery",
   "simple_dialog",
   "alert_dialog",
@@ -184,7 +184,7 @@ require([
                       window.URL.revokeObjectURL(blobUrl);
                     } else {
                       vm.progressError = true;
-                      simpleDialog.error("下载失败" + this.status);
+                      simpleDialog.error(vars.downloadFailed + this.status);
                     }
                   }
                 };
@@ -214,7 +214,7 @@ require([
                   window.URL.revokeObjectURL(blobUrl);
                 } else {
                   vm.progressError = true;
-                  simpleDialog.error("下载失败" + this.status);
+                  simpleDialog.error(vars.downloadFailed + this.status);
                 }
               }
             };
@@ -238,7 +238,7 @@ require([
           "i"
         );
         if (!reg.test(fileName)) {
-          simpleDialog.error("文件类型错误");
+          simpleDialog.error(vars.fileTypeError);
           return;
         }
         let _this = this;
@@ -278,7 +278,7 @@ require([
             success: function success(data) {
               if (data.error_code === "00") {
                 vm.changeFileFlag = true;
-                simpleDialog.success("上传成功");
+                simpleDialog.success(vars.uploadSuccess);
                 vm.uploadFaildFlag = false;
                 _this.$emit("input", fileName + "\u200d");
               } else {
@@ -289,7 +289,7 @@ require([
             },
             error: function error(error) {
               vm.loadingInstance.stopLoading();
-              simpleDialog.error("上传失败");
+              simpleDialog.error(vars.uploadSuccess);
               vm.uploadFaildFlag = true;
             },
           });
@@ -628,21 +628,21 @@ require([
           return;
         }
         if ($(".formItemErrorBox").length > 0) {
-          simpleDialog.error("校验失败");
+          simpleDialog.error(vars.validateFailed);
           return;
         }
         let validateRes;
         try {
           validateRes = await this.validateCurrentForm();
           if (!validateRes) {
-            simpleDialog.error("校验失败");
+            simpleDialog.error(vars.validateFailed);
             return;
           }
         } catch (error) {
           console.log(error);
         }
         if (vm.uploadFaildFlag) {
-          simpleDialog.error('有文件上传失败，请重新上传文件');
+          simpleDialog.error(vars.fileUploadFailedTip);
           return;
         }
         if (vm.info.ID) {

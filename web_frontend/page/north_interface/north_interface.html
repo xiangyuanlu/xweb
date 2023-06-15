@@ -135,7 +135,7 @@
                     <!-- <iframe :src="frameSrc"></iframe> -->
                     <div class="tab-right-Main_title" :style="tabList.list[tabList.current]?.leftModel === 'list'?'':{textAlign: 'right'}">
                         <span class="tab-right-title tab-right-title-active">
-                            <p v-if="tabList.list[tabList.current]?.leftModel === 'list'">连接参数</p>
+                            <p v-if="tabList.list[tabList.current]?.leftModel === 'list'">{{ i18n.linkParam }}</p>
                             <button v-else :class="[disabledButtonStyle ? 'disabledSign':'']" @click="confirmSave()">保存</button>
                         </span>
                     </div>
@@ -171,16 +171,16 @@
             <div class="dialog-background" v-if="isUpload">
                 <div class="dialog-box" style="width: 585px;height: 215px">
                     <div class="dialog-header">
-                        <span>上传插件包</span>
+                        <span>{{ i18n.uploadPluginPackage }}</span>
                         <b @click="closeUploadDialog"></b>
                     </div>
                     <div class="dialog-content">
                         <div class="dialog-upload">
-                                <span>
-                                    <span class="dialog-required">*</span>插件包：
+                                <span style="white-space: nowrap;">
+                                    <span class="dialog-required">*</span>{{ i18n.pluginPackage }}：
                                 </span>
                             <input type="text" class="dialog-upload-name" readonly v-model="fileName" :title="fileName">
-                            <button onclick="$('#uploadFile').click()">浏览</button>
+                            <button onclick="$('#uploadFile').click()">{{ i18n.browse }}</button>
                             <form id="form1" method="post" enctype="multipart/form-data">
                                 <input type="file" id="uploadFile" name="upload_file" accept=".tar"
                                     @change="changeFile($event)"/>
