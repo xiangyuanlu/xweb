@@ -36,6 +36,7 @@ require([
         labelSuffix: "",
       }, // 表单的初始化样式属性
       disabledButton: true,
+      formKey: 0
     },
     computed: {
       disabledConfirmButtonStyle: function () {
@@ -78,13 +79,10 @@ require([
           return;
         }
         try {
-          validateRes = await this.validateCurrentForm(_this.instructArr[_this.editIndex].schema);
-          if (!validateRes) {
-            simpleDialog.error(vars.validateFailed);
-            return;
-          }
+          await this.$refs.vueForm.$$uiFormRef.validate();
         } catch (error) {
-          console.log(error);
+          simpleDialog.error(vars.validateFailed);
+          return;
         }
         this.setCurrentInstructData(this.instructArr[this.editIndex].PK_Type);
       },
@@ -175,6 +173,7 @@ require([
                   res.args[key]
                 );
               }
+              _this.formKey++;
             }
           },
           error: function () {
@@ -211,39 +210,6 @@ require([
           error: function () {
             simpleDialog.error(modefiedFailed);
           },
-        });
-      },
-      validateCurrentForm: async function validateCurrentForm(curSchema) {
-        return new Promise(async function (res, rej) {
-          let validateResult;
-          validateResult = await vm.$refs.vueForm.$$uiFormRef.validate();
-          fn(curSchema);
-          res(validateResult);
-          function fn(schema) {
-            // 检查必填项的辅助函数
-            if (!schema) return;
-            if (schema.required?.length > 0) {
-              if (
-                schema.required.some(
-                  (key) =>
-                    vm.currentFormData[key] === "" ||
-                    vm.currentFormData[key] === undefined
-                )
-              ) {
-                validateResult = false;
-                return;
-              }
-            }
-            const schemaProps = schema.properties || schema.items;
-            for (let prop in schemaProps) {
-              if (
-                schemaProps[prop].type === "object" ||
-                schemaProps[prop].type === "array"
-              ) {
-                fn(schemaProps[prop]);
-              }
-            }
-          }
         });
       },
     },

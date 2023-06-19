@@ -138,7 +138,7 @@ require([
                     simpleDialog.showBox({
                       boxType: "ok",
                       time: 3000,
-                      text: vars.deleteFailed,
+                      text: vars.deleteSuccess,
                     });
                     removeAlertDialog();
                     vm.interfaceList.list.splice(index, 1);

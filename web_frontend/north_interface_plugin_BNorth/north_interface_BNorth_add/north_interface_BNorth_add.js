@@ -631,15 +631,11 @@ require([
           simpleDialog.error(vars.validateFailed);
           return;
         }
-        let validateRes;
         try {
-          validateRes = await this.validateCurrentForm();
-          if (!validateRes) {
-            simpleDialog.error(vars.validateFailed);
-            return;
-          }
+          await this.$refs.vueForm.$$uiFormRef.validate();
         } catch (error) {
-          console.log(error);
+          simpleDialog.error(vars.validateFailed);
+          return;
         }
         if (vm.uploadFaildFlag) {
           simpleDialog.error(vars.fileUploadFailedTip);
@@ -753,39 +749,6 @@ require([
       backHandler: function backHandler() {
         window.location.href =
           "../north_interface_BNorth/north_interface_BNorth.html";
-      },
-      validateCurrentForm: async function validateCurrentForm() {
-        return new Promise(async function (res, rej) {
-          let validateResult;
-          validateResult = await vm.$refs.vueForm.$$uiFormRef.validate();
-          fn(vm.tabList.list[vm.tabList.current].schema);
-          res(validateResult);
-          function fn(schema) {
-            // 检查必填项的辅助函数
-            if (!schema) return;
-            if (schema.required?.length > 0) {
-              if (
-                schema.required.some(
-                  (key) =>
-                    vm.currentFormData[key] === "" ||
-                    vm.currentFormData[key] === undefined
-                )
-              ) {
-                validateResult = false;
-                return;
-              }
-            }
-            const schemaProps = schema.properties || schema.items;
-            for (let prop in schemaProps) {
-              if (
-                schemaProps[prop].type === "object" ||
-                schemaProps[prop].type === "array"
-              ) {
-                fn(schemaProps[prop]);
-              }
-            }
-          }
-        });
       },
     },
     computed: {

@@ -23,14 +23,14 @@ define([], function () {
     },
     methods: {
       changeType(e) {
-        this.$nextTick(() => {
-          this.inputType = this.inputType === "password" ? "text" : "password";
-          // this.$refs.input1.focus(); // 无效？？
-        });
+        this.inputType = this.inputType === "password" ? "text" : "password";
+        setTimeout(() =>{
+          this.$refs.input1.focus();
+        }, 0);
       },
     },
     mounted() {
-        this.inputVal = this.value;
+        this.inputVal = this.value || "";
     },
   };
   return schemaPasswordInput;
