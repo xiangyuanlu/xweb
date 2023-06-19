@@ -49,7 +49,7 @@ define([
           "&action=columnSchema",
         type: "POST",
         async: true,
-        timeout: 3000,
+        timeout: 0,
         contentType: "*/*;charset=UTF-8",
         success: function (res) {
           if (res?.error_code === "00") {
