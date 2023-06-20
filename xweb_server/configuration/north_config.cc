@@ -286,7 +286,8 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   {
     CJsonObject descObj, northsObj;
     std::string descPath = tempDir + "desc.json";
-    if (descObj.ParseFile(descPath) && descObj.Get("name", temp) && northsObj.ParseFile(globalCfg["file_norths"])) {
+    auto fileNorths = globalCfg["file_norths"];
+    if (descObj.ParseFile(descPath) && descObj.Get("name", temp) && northsObj.ParseFile(fileNorths)) {
       auto& northsArray = northsObj["norths"];
       std::string currNorthName;
       for (int j = 0; j < northsArray.GetArraySize(); j++) {
@@ -297,7 +298,8 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
         }
       }
       northsArray.Add(descObj);
-      northsObj.SaveFile(globalCfg["file_norths"]);
+      northsObj.SaveFile(fileNorths);
+      Warnf("update %s to %s success", descPath, fileNorths);
     }
   }
 
@@ -310,12 +312,20 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
   }
   //必须移动的：安装文件、UI文件
   Shell::ExecCmdWithoutResult("mv " + mainfestPath + " " + UIFile + " " + protocolNorthDir);
-  //没有才移动的
+  //必须移动的配置文件:latest下的配置文件
+  temp = tempDir + "latest";
+  if (access(temp.c_str(), F_OK) == F_OK) {
+    temp = "mv -f " + temp + "/* " + protocolNorthDir;
+    Warnf("execute cmd: %s", temp);
+    Shell::ExecCmdWithoutResult(temp);
+  }
+  //没有才移动的:configs指定的配置文件
   temp = "mv -n ";
   for (const string& configFile : configFiles) {
     temp += configFile + " ";
   }
   temp += protocolNorthDir;
+  Warnf("execute cmd: %s", temp);
   Shell::ExecCmdWithoutResult(temp);
   // 6--执行清理指令
   if (withCommand && commandsObj.Get("clean", temp)) system(temp.c_str());
