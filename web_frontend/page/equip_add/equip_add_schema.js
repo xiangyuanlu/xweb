@@ -439,6 +439,7 @@ require([
         var param = {
           devices: devices,
         };
+        parent.loading.init();
         ajaxService
           .post(NEW_DEVICE_URL, param, 20000)
           .then(function (json) {
@@ -452,8 +453,10 @@ require([
               simpleDialog.error(json.error_msg);
               _this8.isSaving = false;
             }
+            parent.loading.stopLoading();
           })
           ["catch"](function (err) {
+            parent.loading.stopLoading();
             simpleDialog.error(i18n.cjsb);
             _this8.isSaving = false;
           });

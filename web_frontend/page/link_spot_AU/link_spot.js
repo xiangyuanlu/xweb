@@ -126,26 +126,31 @@ require([
                         width: '25%',
                         render: function(text, index, record){
                             var _text = "-";
+                            var _bgColor = "";
                             switch (text) {
                                 case 0:
                                     _text = i18n.goodValue;
                                     break;
                                 case 1:
                                     _text = i18n.invaild;
+                                    _bgColor = "#FFFF80";
                                     break;
                                 case 2:
                                     _text = i18n.oldData;
+                                    _bgColor = "#FFFF80";
                                     break;
                                 case 3:
                                     _text = i18n.outOfRang;
+                                    _bgColor = "#FFFF80";
                                     break;
                                 case 4:
                                     _text = i18n.inconsist;
+                                    _bgColor = "#FFFF80";
                                     break;
                                 default:
                                     break;
                                 }
-                                return _text;
+                                return _bgColor ? `<div style="background-color: ${_bgColor};line-height: 4;cursor: default;" title="${_text}">${_text}</div>` : _text;
                         }
                     },
                     {
@@ -179,7 +184,7 @@ require([
                     {
                         title: i18n.operation,
                         dataIndex: 'spot_type',
-                        width: '20%',//当标题th的宽度
+                        width: "30%",//当标题th的宽度
                         render: function render(text, index, record) {
                             if (["1","2"].indexOf(record.spot_type) > -1) {
                                 return '-';
@@ -346,9 +351,7 @@ require([
             });
             // 滚动时实时获取可视区对应的数据
             $("#link-edit-spot-table .c-table__tbody").scroll(function(){
-                if(_this.isCollect == 1){
-                    _this.throttle(_this.updateCurrentData);
-                }
+                _this.throttle(_this.updateCurrentData);
             })
         },
         computed: {},
@@ -386,18 +389,20 @@ require([
                             }
                         }
                         _this.tableInstance.update({dataSource: _this.dataList});
-                        if(_this.isCollect == 1){
-                            _this.updateCurrentData(); // 请求一次当前值
-                            if (_this.intervalInstance) {
-                                _this.intervalInstance = null;
-                            }
+                        _this.updateCurrentData(); // 请求一次当前值
+                        if (_this.intervalInstance) {
+                            _this.intervalInstance = null;
+                        }
+                        function fn() {
                             // 定时器去更新数据
-                            _this.intervalInstance = setInterval(function () {
+                            _this.intervalInstance = setTimeout(function () {
                                 if(!_this.isControlling){
                                     _this.updateCurrentData();
                                 }
+                                fn();
                             }, 10000);
                         }
+                        fn();
                         //页码处理
                         _this.spotTotalCount = data ? data.length : 0;
                         // Panigition(document.querySelector('#spot-panigition'), Math.ceil(_this.spotTotalCount / _this.pageSize), _this.changeData);
