@@ -1329,6 +1329,9 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
 #else
     strCmd = "ntpdate -b " + ntpInfo.time_server + " && hwclock -w";
 #endif
+    if (System::GetMachineType() == "RBC02-PRO") {
+      strCmd = "ntpdate -b -u 3883 " + ntpInfo.time_server + " && hwclock -uw";
+    }
     Shell::ExecCmdWithResultNoEndl(strCmd, strResult);
     if (strResult.find("step time server") != string::npos) {
       bSyncSuccess = true;

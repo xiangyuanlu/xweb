@@ -55,20 +55,38 @@ void NetManager::SearchNetConfig() {
   std::string result;
   std::string cmd = "cat /etc/network/interfaces |grep -v '-'|grep -v 'slaves'";
   Shell::ExecCmdWithResultOriginal(cmd, result);
-  //将interface根据\n\n进行切割
+  //将interface根据\n进行切割
   //Errorf("%s", result.c_str());
-  vector<string> vctResult = String::Split(result, "auto ");
-  std::string gatewayConfig = "";
+  std::string gatewayEth = "";
   std::string gateway = "";
-  for (auto &result : vctResult) {
-    if (result.find("gateway") != std::string::npos) {
-      gatewayConfig = result;
-      vector<std::string> res = String::Split(gatewayConfig, "gateway ");
-      res = String::Split(res.back(), "\n");
-      gateway = res.front();
+  vector<string> vctResult = String::Split(result, "\n");
+  for (const auto &line : vctResult) {
+    if (String::StartWith(line, "auto")) {
+      gatewayEth = String::Strip(line, "auto ");
+    }
+
+    if (String::StartWith(line, "gateway")) {
+      gateway = String::Strip(line, "gateway ");
+      Infof("gateway:%s", gateway.c_str());
+      break;
     }
   }
-  //Errorf("gateway:%s", gateway.c_str());
+
+  // std::string gatewayConfig = "";
+  // std::string gateway = "";
+  // for (auto &result : vctResult) {
+  //   auto str = String::Strip(result, "#gateway");
+  //   if (str.find("gateway") != std::string::npos) {
+  //     gatewayConfig = str;
+  //     vector<std::string> vec = String::Split(gatewayConfig, "gateway ");
+  //     if (!vec.empty()) {
+  //       auto res = String::Strip(vec.back(), "\n");
+  //       if (!res.empty())
+  //         gateway = res;
+  //       Infof("gateway:%s", gateway.c_str());
+  //     }
+  //   }
+  // }
 
   struct if_nameindex *if_ni, *if_ni_temp;
   if_ni = if_nameindex();
@@ -113,7 +131,7 @@ void NetManager::SearchNetConfig() {
     }
     //默认网关
 
-    if (auto pos = gatewayConfig.find(net_config.interface_name_); pos != std::string::npos && gatewayConfig.substr(pos + net_config.interface_name_.size(), 1) == "\n") {
+    if (!gateway.empty() && gatewayEth == net_config.interface_name_) {
       net_config.gateway_ = gateway;
     }
     net_config.dhcp_ = "0";
@@ -232,8 +250,8 @@ int NetManager::SetNetConfig(NetConfig &net_config, int status) {
 
 int NetManager::GetBondStatus() {
   string res = "";
-  Shell::ExecCmdWithResultOriginal("ip r s | grep default", res);
-  return res.find("bond") != string::npos ? 1 : 0;
+  Shell::ExecCmdWithResultOriginal("cat /proc/net/bonding/bond0 | grep \"MII Status\" ", res);
+  return res.find("up") != string::npos ? 1 : 0;
 }
 
 int NetManager::WriteInterfacesFile(std::string interface_id, std::string gateway) {
