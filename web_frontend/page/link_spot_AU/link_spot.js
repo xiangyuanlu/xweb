@@ -140,7 +140,7 @@ require([
                                     _bgColor = "#FFFF80";
                                     break;
                                 case 3:
-                                    _text = i18n.outOfRang;
+                                    _text = i18n.outOfRange;
                                     _bgColor = "#FFFF80";
                                     break;
                                 case 4:
