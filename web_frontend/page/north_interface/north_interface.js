@@ -690,123 +690,7 @@ require([
             timeout: 3000,
             contentType: "*/*;charset=UTF-8",
             success: function success(json) {
-              // for(let i = 0;i<4;i++) {
-              //   json.norths.push({
-              //     "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: \"target\",\n validator(value, rootFormData) {\n if (!/^((25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))\\.){3}(25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))(?:[]|\\:([0-9]|[1-9]\\d{1,3}|[1-5]\\d{4}|6[0-5]{2}[0-3][0-5]))?$/.test(value)) {\n return \"请输入有效ip\";\n }\n },\n },\n {\n rule: \"name\",\n validator(value, rootFormData) {\n if (value.length > 32) {\n return \"字符长度不能超过32位\";\n } else if (/[~`!@$%\\^&*=+{}\\[\\]:;\"\"<>,\\?|\\/\\\\]+$/.test(value)) {\n return \"不能包含特殊字符\"\n }\n },\n },\n {\n rule: \"guid\",\n validator(value, rootFormData) {\n if (value.length > 64) {\n return \"字符长度不能超过64位\";\n }\n },\n }\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n \"[object RegExp]\" &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
-              //     "title": "其它list北向" + i,
-              //     "detail": true,
-              //     "northName": "otherListNorth" + i,
-              //     "heatbeat": true,
-              //     "leftModel": "list",
-              //     "protocolName": "otherListProtocol" + i,
-              //     "version": "未知版本" + i,
-              //     "schema": {
-              //         "properties": {
-              //             "protocol": {
-              //                 "type": "string",
-              //                 "default": "otherListProtocol" + i,
-              //                 "ui:hidden": true
-              //             },
-              //             "continueTimeObj": {
-              //                 "properties": {
-              //                     "breakPoint": {
-              //                         "default": false,
-              //                         "type": "boolean",
-              //                         "ui:options": {
-              //                             "label": "开启",
-              //                             "width": "15%"
-              //                         },
-              //                         "ui:widget": "el-checkbox"
-              //                     },
-              //                     "continueTime": {
-              //                         "default": 3,
-              //                         "enum": [0.500000, 1, 3, 5, 7],
-              //                         "enumNames": ["12小时", "1天", "3天", "5天", "7天"],
-              //                         "title": "续传时间",
-              //                         "type": "number",
-              //                         "ui:options": {
-              //                             "width": "85%"
-              //                         },
-              //                         "ui:widget": "SelectWidget"
-              //                     }
-              //                 },
-              //                 "title": "断点续传：",
-              //                 "type": "object",
-              //                 "ui:order": ["breakPoint", "continueTime"]
-              //             },
-              //             "guid": {
-              //                 "title": "系统标识",
-              //                 "type": "string",
-              //                 "default": "",
-              //                 "ui:options": {
-              //                     "placeholder": "请输入系统标识，不填则自动生成"
-              //                 }
-              //             },
-              //             "isStandard": {
-              //                 "default": true,
-              //                 "title": "标准协议",
-              //                 "type": "boolean",
-              //                 "ui:options": {
-              //                     "label": "开启"
-              //                 },
-              //                 "ui:widget": "el-checkbox"
-              //             },
-              //             "name": {
-              //                 "err:options": {
-              //                     "required": "不能为空"
-              //                 },
-              //                 "title": "系统名称",
-              //                 "type": "string",
-              //                 "default": "",
-              //                 "ui:options": {
-              //                     "placeholder": "请输入系统名称"
-              //                 }
-              //             },
-              //             "pushIntervalObj": {
-              //                 "properties": {
-              //                     "pushInterval": {
-              //                         "default": 15,
-              //                         "enum": [5, 10, 15, 20],
-              //                         "enumNames": ["5分钟", "10分钟", "15分钟", "20分钟"],
-              //                         "title": "推送间隔",
-              //                         "type": "number",
-              //                         "ui:options": {
-              //                             "width": "85%"
-              //                         },
-              //                         "ui:widget": "SelectWidget"
-              //                     },
-              //                     "timingPush": {
-              //                         "default": false,
-              //                         "type": "boolean",
-              //                         "ui:options": {
-              //                             "label": "开启",
-              //                             "width": "15%"
-              //                         },
-              //                         "ui:widget": "el-checkbox"
-              //                     }
-              //                 },
-              //                 "title": "定时推送：",
-              //                 "type": "object",
-              //                 "ui:order": ["timingPush", "pushInterval"]
-              //             },
-              //             "target": {
-              //                 "err:options": {
-              //                     "required": "不能为空"
-              //                 },
-              //                 "title": "北向地址",
-              //                 "type": "string",
-              //                 "default": "",
-              //                 "ui:options": {
-              //                     "placeholder": "请输入上层地址（IP：端口），如：192.168.1.10:9001"
-              //                 }
-              //             }
-              //         },
-              //         "required": ["target", "name"],
-              //         "type": "object",
-              //         "ui:order": ["protocol", "target", "name", "guid", "continueTimeObj", "pushIntervalObj", "isStandard"]
-              //     }
-              //   });
-              // }
+              window.allConfigJson = JSON.parse(JSON.stringify({current: vm.tabList.current,list: json.norths}));
               json.norths.forEach(item =>  {
                 for (let key in item.schema.properties) {
                   if (item.schema.properties[key]["ui:widget"] === 'schemaButton') {
@@ -822,330 +706,6 @@ require([
                 }
               })
               resolve(json.norths);
-            //   var jsonStr = {
-            //     "norths": [{
-            //         "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: \"target\",\n validator(value, rootFormData) {\n if (!/^((25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))\\.){3}(25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))(?:[]|\\:([1-9]|[1-9]\\d|[1-9]\\d{2}|[1-9]\\d{3}|[1-5]\\d{4}|6[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))?$/.test(value)) {\n return \"请输入有效ip\";\n }\n },\n },\n {\n rule: \"name\",\n validator(value, rootFormData) {\n if (value.length > 32) {\n return \"字符长度不能超过32位\";\n } else if (/[~`!@$%\\^&*=+{}\\[\\]:;\"\"<>,\\?|\\/\\\\]+$/.test(value)) {\n return \"不能包含特殊字符\"\n }\n },\n },\n {\n rule: \"guid\",\n validator(value, rootFormData) {\n if (value.length > 64) {\n return \"字符长度不能超过64位\";\n }\n },\n }\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n \"[object RegExp]\" &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
-            //         "title": "标准北向",
-            //         "detail": false,
-            //         "northName": "MqttNorth",
-            //         "heatbeat": true,
-            //         "leftModel": "list",
-            //         "protocolName": "mqttProtocol",
-            //         "schema": {
-            //             "properties": {
-            //                 "protocol": {
-            //                     "type": "string",
-            //                     "default": "mqtt",
-            //                     "ui:hidden": true
-            //                 },
-            //                 "continueTimeObj": {
-            //                     "properties": {
-            //                         "breakPoint": {
-            //                             "default": false,
-            //                             "type": "boolean",
-            //                             "ui:options": {
-            //                                 "label": "开启",
-            //                                 "width": "15%"
-            //                             },
-            //                             "ui:widget": "el-checkbox"
-            //                         },
-            //                         "continueTime": {
-            //                             "default": 3,
-            //                             "enum": [0.500000, 1, 3, 5, 7],
-            //                             "enumNames": ["12小时", "1天", "3天", "5天", "7天"],
-            //                             "title": "续传时间",
-            //                             "type": "number",
-            //                             "ui:options": {
-            //                                 "width": "85%"
-            //                             },
-            //                             "ui:widget": "SelectWidget"
-            //                         }
-            //                     },
-            //                     "title": "断点续传：",
-            //                     "type": "object",
-            //                     "ui:order": ["breakPoint", "continueTime"]
-            //                 },
-            //                 "guid": {
-            //                     "title": "系统标识",
-            //                     "type": "string",
-            //                     "default": "",
-            //                     "ui:options": {
-            //                         "placeholder": "请输入系统标识，不填则自动生成"
-            //                     }
-            //                 },
-            //                 "isStandard": {
-            //                     "default": true,
-            //                     "title": "标准协议",
-            //                     "type": "boolean",
-            //                     "ui:options": {
-            //                         "label": "开启"
-            //                     },
-            //                     "ui:widget": "el-checkbox"
-            //                 },
-            //                 "name": {
-            //                     "err:options": {
-            //                         "required": "不能为空"
-            //                     },
-            //                     "title": "系统名称",
-            //                     "type": "string",
-            //                     "default": "",
-            //                     "ui:options": {
-            //                         "placeholder": "请输入系统名称"
-            //                     }
-            //                 },
-            //                 "pushIntervalObj": {
-            //                     "properties": {
-            //                         "pushInterval": {
-            //                             "default": 15,
-            //                             "enum": [5, 10, 15, 20],
-            //                             "enumNames": ["5分钟", "10分钟", "15分钟", "20分钟"],
-            //                             "title": "推送间隔",
-            //                             "type": "number",
-            //                             "ui:options": {
-            //                                 "width": "85%"
-            //                             },
-            //                             "ui:widget": "SelectWidget"
-            //                         },
-            //                         "timingPush": {
-            //                             "default": false,
-            //                             "type": "boolean",
-            //                             "ui:options": {
-            //                                 "label": "开启",
-            //                                 "width": "15%"
-            //                             },
-            //                             "ui:widget": "el-checkbox"
-            //                         }
-            //                     },
-            //                     "title": "定时推送：",
-            //                     "type": "object",
-            //                     "ui:order": ["timingPush", "pushInterval"]
-            //                 },
-            //                 "target": {
-            //                     "err:options": {
-            //                         "required": "不能为空"
-            //                     },
-            //                     "title": "北向地址",
-            //                     "type": "string",
-            //                     "default": "",
-            //                     "ui:options": {
-            //                         "placeholder": "请输入上层地址（IP：端口），如：192.168.1.10:9001"
-            //                     }
-            //                 }
-            //             },
-            //             "required": ["target", "name"],
-            //             "type": "object",
-            //             "ui:order": ["protocol", "target", "name", "guid", "continueTimeObj", "pushIntervalObj", "isStandard"]
-            //         }
-            //     }, {
-            //         "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: \"name\",\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return \"不能为空字符\";\n } else if (value.length > 32) {\n return \"字符长度不能超过32位\";\n }\n },\n },\n {\n rule: \"port\",\n validator(value, rootFormData) {\n if (\n Number(value) < 1 ||\n Number(value) > 65535 ||\n /\\D+/.test(value)\n ) {\n return \"请输入1~65535之间的有效端口\";\n }\n },\n },\n {\n rule: \"readCommunityKey\",\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return \"不能为空字符\";\n }else if (value.length > 32) {\n return \"字符长度不能超过32位\";\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return \"不能为中文\";\n } else if (/\\S[\\s]+\\S/g.test(value)) {\n return \"字符中间不能有空格\";\n } else if (/((?![\\s\\w、`~!@#$%\\^\\&\\*\\(\\)-_=+\\|\\[\\{\\}\\];:'\",<.>/?]).)+/.test(value)) {\n return \"不能包含特殊字符\";\n }\n },\n },\n {\n rule: \"writeCommunityKey\",\n validator(value, rootFormData) {\n if (/^[ ]+$/.test(value)) {\n return \"不能为空字符\";\n }else if (value.length > 32) {\n return \"字符长度不能超过32位\";\n } else if (/[\\u4e00-\\u9fa5]+/.test(value)) {\n return \"不能为中文\";\n } else if (/\\S[\\s]+\\S/g.test(value)) {\n return \"字符中间不能有空格\";\n }else if (/((?![\\s\\w、`~!@#$%\\^\\&\\*\\(\\)-_=+\\|\\[\\{\\}\\];:'\",<.>/?]).)+/.test(value)) {\n return \"不能包含特殊字符\";\n }\n },\n },\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n \"[object RegExp]\" &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
-            //         "leftModel": "toggle",
-            //         "progressURI": "/api/v2/configs/xbroker/xnorth:progress",
-            //         "progressAction": ["start"],
-            //         "protocolName": "snmpProtocol",
-            //         "schema": {
-            //             "properties": {
-            //                 "name": {
-            //                     "default": "",
-            //                     "err:options": {
-            //                         "required": "不能为空"
-            //                     },
-            //                     "title": "系统名称",
-            //                     "type": "string",
-            //                     "ui:options": {
-            //                         "placeholder": "请输入系统名称"
-            //                     }
-            //                 },
-            //                 "oidRule": {
-            //                     "default": 1,
-            //                     "enum": [1, -1],
-            //                     "enumNames": ["默认OID", "自定义OID"],
-            //                     "title": "OID规则",
-            //                     "type": "number",
-            //                     "ui:widget": "RadioWidget"
-            //                 },
-            //                 "port": {
-            //                     "default": 161,
-            //                     "err:options": {
-            //                         "required": "不能为空"
-            //                     },
-            //                     "title": "SNMP端口",
-            //                     "type": "number",
-            //                     "ui:options": {
-            //                         "placeholder": "（1~65535）"
-            //                     }
-            //                 },
-            //                 "protocol": {
-            //                     "default": "snmpV2",
-            //                     "enum": ["snmpV1", "snmpV2"],
-            //                     "enumNames": ["v1", "v2c"],
-            //                     "err:options": {
-            //                         "required": "不能为空"
-            //                     },
-            //                     "title": "SNMP版本",
-            //                     "type": "string"
-            //                 },
-            //                 "readCommunityKey": {
-            //                     "default": "public",
-            //                     "err:options": {
-            //                         "required": "不能为空"
-            //                     },
-            //                     "title": "读团体名",
-            //                     "type": "string"
-            //                 },
-            //                 "writeCommunityKey": {
-            //                     "default": "private",
-            //                     "err:options": {
-            //                         "required": "不能为空"
-            //                     },
-            //                     "title": "写团体名",
-            //                     "type": "string"
-            //                 },
-            //                 "downloadButton": {
-            //                     "title": "点表文件下载",
-            //                     "type": "string",
-            //                     "ui:widget": schemaButton,
-            //                     "ui:props": {
-            //                         "type": "download",
-            //                         "text": "下载",
-            //                         "exportAction": {
-            //                           "fileName": "metric_map.xlsx",
-            //                           "url": "/api/v3/xboard/export",
-            //                           "method": "get",
-            //                           "param_const": {
-            //                               "app": "xnorth"
-            //                           },
-            //                           "param_variable": {
-            //                             "protocol": "protocol",
-            //                             "option": "oidRule"
-            //                           },
-            //                           "withProcess": true
-            //                         },
-            //                     },
-            //                     "ui:hidden": "{{rootFormData.oidRule === -1}}"
-            //                 },
-            //                 "uploadTable": {
-            //                     "title": "点表文件上传",
-            //                     "default": "请先上传点表",
-            //                     "ui:widget": schemaButton,
-            //                     "type": "string",
-            //                     "ui:options": {
-            //                       "style": {
-            //                         "width": "100%"
-            //                       }
-            //                     },
-            //                     "ui:props": {
-            //                       "type": "upload",
-            //                       "text": "上传上传",
-            //                       "importAction": {
-            //                         "fileSuffix": [".xlsx",".xls"],
-            //                         "url": "/api/v3/xboard/import",
-            //                         "method": "post",
-            //                         "param_const": {
-            //                             "app": "xnorth",
-            //                         },
-            //                         "param_variable": {
-            //                           "protocol": "protocol",
-            //                         },
-            //                       },
-            //                       "exportAction": {
-            //                         "primaryUploadText": "请先上传点表",
-            //                         "url": "/api/v3/xboard/export",
-            //                         "param_const": {
-            //                           "app": "xnorth"
-            //                         },
-            //                         "param_variable": {
-            //                           "protocol": "protocol",
-            //                           "option": "oidRule"
-            //                         },
-            //                       },
-            //                       "textStyle": {
-            //                         "display": "inline-flex",
-            //                         "height": "100%",
-            //                         "align-items": "center",
-            //                         "justify-content": "center",
-            //                         "border-radius": "5px",
-            //                         "margin-left": "5px",
-            //                         "padding": "10px",
-            //                         "background": "#EFF5F9"
-            //                       },
-            //                     },
-            //                     "type": "string",
-            //                     "ui:hidden": "{{rootFormData.oidRule === 1}}"
-            //                 },
-            //                 // "test": {
-            //                 //   "default": "清锋侠快上传点表",
-            //                 //   "ui:widget": schemaButton,
-            //                 //   "type": "string",
-            //                 //   "ui:props": {
-            //                 //     "type": "upload",
-            //                 //     "text": "上传test",
-            //                 //     "fileSuffix": [".xlsx",".xls"],
-            //                 //     "url": "/api/v3/xboard/import",
-            //                 //     "method": "post",
-            //                 //     "param_const": {
-            //                 //         "app": "xnorth",
-            //                 //         "protocol": "snmp"
-            //                 //     },
-            //                 //     "textStyle": {
-            //                 //       "margin-left": "5px",
-            //                 //       "background": "rgba(240,240,240,0.8)"
-            //                 //     }
-            //                 //   },
-            //                 //   "title": "测试测试"
-            //                 // }
-            //                   // "properties": {
-            //                   //   "uploadButton": {
-            //                   //       "type": "string",
-            //                   //       "ui:options": {
-            //                   //         "fieldStyle": {
-            //                   //           "width": "200px"
-            //                   //         } 
-            //                   //       },
-            //                   //       "ui:widget": schemaButton,
-            //                   //       "ui:props": {
-            //                   //           "type": "upload",
-            //                   //           "text": "上传上传上传上传",
-            //                   //           "fileSuffix": [".xlsx",".xls"],
-            //                   //           "url": "/api/v3/xboard/import",
-            //                   //           "method": "post",
-            //                   //           "param_const": {
-            //                   //               "app": "xnorth",
-            //                   //               "protocol": "snmp"
-            //                   //           },
-            //                   //           "buttonStyle": {
-            //                   //             "width": "200px",
-            //                   //             "color": "#ccc"
-            //                   //           }
-            //                   //       }
-            //                   //   },
-            //                   //   "uploadFileName": {
-            //                   //     "default": "请先上传点表",
-            //                   //     "type": "string",
-            //                   //     "ui:options": {
-            //                   //       "readonly": true,
-            //                   //       "fieldStyle": {
-            //                   //         "flex": "7"
-            //                   //       },
-            //                   //       "class": {
-            //                   //         "noBorder": true
-            //                   //       }
-            //                   //     }
-            //                   //   }
-            //                   // },
-                              
-            //                   // "ui:order": ["uploadButton","uploadFileName"]
-            //             },
-            //             "required": ["name", "protocol", "port", "readCommunityKey", "writeCommunityKey"],
-            //             "type": "object",
-            //             "ui:order": ["name", "protocol", "port", "readCommunityKey", "writeCommunityKey", "oidRule", "downloadButton", "uploadTable", "test"]
-            //         },
-            //         "northName": "SnmpNorth",
-            //         "title": "SNMP北向",
-            //         "detail": true,
-            //         "version": "1.0.6"
-            //     }]
-            // };
-            //   resolve(jsonStr.norths);
             },
             error: function error(error) {
               simpleDialog.error("获取config失败");
@@ -1228,7 +788,10 @@ require([
       formMountedFun: function formMountedFun(formRef, data) {
         // id = getQueryString("id");
         // ip = getQueryString("ip");
-
+        $('.north_main .tab-right').on("input", "input", function (e) {
+          vm.disabledButton = false;
+          vm.uploadFaildFlag = false;
+        });
         document
           .querySelectorAll(".el-select-dropdown__item")
           .forEach((item) => {
@@ -1570,11 +1133,11 @@ require([
       },
       openNorthDetail: function openNorthDetail(north) {
         AlertDialog.confirmBox({
-          title: '详情',
+          title: vars.detailes,
           detail: `<ul  style="width: fit-content;height: 100%;line-height: 100px;text-align: left;margin: 0 auto;display: flex;flex-direction: column;justify-content: center;">
-                    <li style="height: 20px;line-height: 1;">北向名称：${north.title}</li>
-                    <li style="height: 20px;line-height: 1;">协议：${north.protocolName}</li>
-                    <li style="height: 20px;line-height: 1;">版本：${north.version}</li>
+                    <li style="height: 20px;line-height: 1;">${vars.northName}：${north.title}</li>
+                    <li style="height: 20px;line-height: 1;">${vars.protocol}：${north.protocolName}</li>
+                    <li style="height: 20px;line-height: 1;">${vars.version}：${north.version}</li>
                   </ul>`,
           confirm: vars.confirm,
         })
@@ -1592,6 +1155,9 @@ require([
       },
       interfaceListId: function() {
         return this.interfaceList.list;
+      },
+      otherNorthInterfaceSrc: function() {
+        return "../../" + this.tabList.list[this.tabList.current].pagePath;
       }
     },
     watch: {
@@ -1599,6 +1165,7 @@ require([
         this.currentCustomRule = new Function(
           `return ${vm.tabList.list[vm.tabList.current].customRule}`
         )();
+        window.allConfigJson.current = newVal;
       },
       interfaceListId: function (val) {
         store.dispatch('changeId', val);
@@ -1676,16 +1243,17 @@ require([
    * 设置frame的目标地址
    * @param data
    */
-  function setFrameSrc(data, index) {
-    vm.interfaceList.list = vm.formatJson(data);
-    vm.interfaceList.current = index;
+  window.setFrameSrc = function setFrameSrc(data, index) {
+    vm.$nextTick(() => {
+      $('.north_main  iframe')[0].src = $('.north_main  iframe')[0].src;
+    })
   }
 
   /**
    * 获得捕获异常的处理
    * @param error
    */
-  function getCatch(error) {
+  window.getCatch = function getCatch(error) {
     if (error.message == "timeout") {
       simpleDialog.showBox({
         boxType: "error",
@@ -1702,7 +1270,7 @@ require([
   }
 
   //根据method的值（1/2）得到连接,返回查询结果
-  function getInterface() {
+  window.getInterface = function getInterface() {
     return new Promise(function (resolve, reject) {
       $.ajax({
         url: GET_LIST_URL + "?northor=" + vm.tabList.list[vm.tabList.current].northName,
@@ -1730,7 +1298,7 @@ require([
     });
   }
 
-  function getInterfaceSnmp() {
+  window.getInterfaceSnmp = function getInterfaceSnmp() {
     return new Promise(function (resolve, reject) {
       vm.interfacePayloadObj = {};
       vm.interfaceOptionObj = {};
@@ -1794,7 +1362,7 @@ require([
     });
   }
 
-  function getInterfaceInfo(id, vm) {
+  window.getInterfaceInfo = function getInterfaceInfo(id, vm) {
     $.ajax({
       url: ITEM_URL + id,
       type: "GET",
@@ -1863,7 +1431,7 @@ require([
   }
 
   //保存北向连接配置信息
-  function saveInterfaceInfo(listId) {
+  window.saveInterfaceInfo = function saveInterfaceInfo(listId) {
     const updateProgress = vm.tabList.list[vm.tabList.current]?.progressAction?.includes('update');
     const createProgress = vm.tabList.list[vm.tabList.current]?.progressAction?.includes('create');
     vm.disabledButton = true;
@@ -2239,7 +1807,7 @@ require([
     vm.info.payload = JSON.stringify(payloadTemp);
     return vm.info || {};
   }
-  function getParam() {
+  window.getParam = function getParam() {
     if (vm.currentFormData.readCommunityKey) {
       vm.currentFormData.readCommunityKey = vm.currentFormData.readCommunityKey.trim();
     }
@@ -2320,7 +1888,7 @@ require([
   /**
    * 获取从schema中配置的类型转换后的值
    */
-  function getTypeValueFromSchema(type, val) {
+  window.getTypeValueFromSchema = function getTypeValueFromSchema(type, val) {
     switch (type) {
       case 'string':
         return String(val);
@@ -2333,7 +1901,7 @@ require([
     }
   }
   // 扁平化一层嵌套的对象
-  function transferObj(obj) {
+  window.transferObj = function transferObj(obj) {
     const result = {};
     Object.keys(obj).forEach((key) => {
       if (typeof obj[key] === "object") {

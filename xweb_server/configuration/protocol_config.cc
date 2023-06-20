@@ -38,9 +38,7 @@ void protocolListHandler(const handy::HttpConnPtr &con) {
     return;
   }
   int lenArr = obj["protocols"].GetArraySize();
-  int index = (page.number - 1) * page.size;
-  for (int i = index; i < lenArr; i++) {
-    if ((i - index) >= page.size) break;
+  for (int i = 0; i < lenArr; i++) {
     CJsonObject tmpObj;
     obj["protocols"].Get(i, tmpObj);
     dataObj[XwebLabel::PROTOCOLS].Add(tmpObj);
@@ -103,6 +101,7 @@ void protocolImportHandler(const handy::HttpConnPtr &con) {
     if (fileName.empty()) {
       continue;
     }
+
     // tar包?
     bool withCfg = false;
     //文件名后缀
@@ -275,6 +274,11 @@ void protocolDeleteHandler(const handy::HttpConnPtr &con) {
   const string protocolDir = globalCfg["dir_protocol"] + "/" + protoName;
   if (File::Exist(protocolDir)) {
     Shell::ExecCmdWithoutResult("rm -r " + protocolDir);
+  }
+  //如果有lua文件，一并删除
+  const string luaFilePath = globalCfg["dir_protocol"] + "/" + protoName;
+  if (File::Exist(luaFilePath)) {
+    Shell::ExecCmdWithoutResult("rm " + luaFilePath);
   }
   oplog = oplog + " " + protoName + ".json";
   OpLog::Instance()->WriteOpLog("admin", "工程配置->协议描述文件管理", "删除",

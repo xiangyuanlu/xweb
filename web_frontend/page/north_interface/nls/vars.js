@@ -59,7 +59,14 @@ define({
         close:"关闭",
         halfDay:"12小时",
         day:"天",
-        minute: '分'
+        minute: '分',
+        uploadPluginPackage: '上传插件包',
+        pluginPackage: '插件包',
+        browse: '浏览',
+        detailes: '详情',
+        northName: '北向名称',
+        protocol: '协议',
+        linkParam: '连接参数'
     },
     'en-us': {
         "addNew" : "Add a new",
@@ -120,6 +127,13 @@ define({
         "close" : "Close",
         halfDay:"12Hour",
         day:"Day",
-        minute: "Minute"
+        minute: "Minute",
+        uploadPluginPackage: 'Upload plugin package',
+        pluginPackage: 'Plugin Package',
+        browse: 'Browse',
+        detailes: 'Details',
+        northName: 'North Name',
+        protocol: 'Protocol',
+        linkParam: 'Connection Parameters'
     }
 });

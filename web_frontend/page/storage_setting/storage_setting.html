@@ -53,6 +53,18 @@
             </div>
         </div>
     </div>
+    <div class="p-header">{{ i18n.maxEventSetting }}</div>
+    <div class="p-link-capture nbt">
+        <div class="capture-item nbb">
+            <div class="item-label">{{ i18n.maxEvent }}</div>
+            <div class="item-content">
+                <select v-model="max_event">
+                    <option v-for="item in max_event_arr" :value="item"> {{item}}</option>
+                </select>
+                {{ i18n.strip }}
+            </div>
+        </div>
+    </div>
 </div>
 <script src="../../path.config.js"></script>
 <script src="../../js/plugin/require/require.js"></script>

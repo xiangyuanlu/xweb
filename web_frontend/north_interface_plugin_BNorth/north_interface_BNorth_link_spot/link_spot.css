@@ -1,0 +1,29 @@
+body {
+  font-size: 14px;
+  overflow: auto;
+  padding: 20px;
+}
+[v-cloak] {
+  display: none !important;
+}
+#north_main {
+  /* border: 1px solid #a7b9c7; */
+  display: flex;
+  background-color: #fff;
+  height: 100%;
+  overflow: hidden;
+  min-width: 1028px;
+  min-height: 300px;
+  /* padding: 20px; */
+  opacity: 1;
+}
+#north_main .area {
+    padding: 20px;
+    border: 1px solid #a7b9c7;
+}
+#north_main .area.left {
+    flex-basis: 20%;
+}
+#north_main .area.right {
+    flex-basis: 80%;
+}

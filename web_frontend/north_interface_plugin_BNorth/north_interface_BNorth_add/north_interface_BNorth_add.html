@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
+    <link href="north_interface_BNorth_add.css?v=1.0.0" rel="stylesheet" type="text/css"/>
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
+    <script src="../../path.config.js"></script>
+    <title>north_interface_BNorth_add</title>
+</head>
+<body>
+    <transition appear appear-class="north_main" appear-active-class="north_main-enter">
+        <div class="north_main" v-cloak>
+            <div class="tab-right">
+                <div class="tab-right-Main_title" :style="tabList.list[tabList.current]?.leftModel === 'list'?'':{textAlign: 'right'}">
+                    <span class="tab-right-title tab-right-title-active">
+                        <p>{{ i18n.addBInterface }}</p>
+                        <span class="tab-right-title-btns">
+                            <button :class="[disabledButtonStyle ? 'disabledSign':'']" @click="confirmSave()">{{ i18n.submit }}</button>
+                            <button @click="backHandler">{{ i18n.return }}</button>
+                        </span>
+                    </span>
+                </div>
+                <vue-form :key="watchTabListCurrent" ref="vueForm" v-model="currentFormData"  @on-form-mounted="formMountedFun" :schema="tabList.list[tabList.current]?.schema" :form-props="formProps" :form-footer="{show: false}" ></vue-form>
+            </div>
+            <div class="p-detail" v-show="showDetailErrorBox">
+                <div class="p-detail-box">
+                    <div class="p-detail-title">
+                        <i class="fa fa-close fa-2x p-detail-close" @click="closeMoreBox"></i>
+                    </div>
+                    <div class="p-detail-content">
+                        <div class="p-detail-main">{{contentTitle}}</div>
+                        <p class="p-detail-tab" @click="showDetailError"> <i class="fa p-detail-tips" :class="showMore?'fa-caret-up':'fa-caret-down'"></i>详细信息</p>
+                        <div class="p-detail-more" v-show="showMore">
+                            {{contentDetail}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- 上传弹窗 -->
+            <div class="dialog-background" v-if="isUpload">
+                <div class="dialog-box" style="width: 585px;height: 215px">
+                    <div class="dialog-header">
+                        <span>上传插件包</span>
+                        <b @click="closeUploadDialog"></b>
+                    </div>
+                    <div class="dialog-content">
+                        <div class="dialog-upload">
+                                <span>
+                                    <span class="dialog-required">*</span>插件包：
+                                </span>
+                            <input type="text" class="dialog-upload-name" readonly v-model="fileName" :title="fileName">
+                            <button onclick="$('#uploadFile').click()">浏览</button>
+                            <form id="form1" method="post" enctype="multipart/form-data">
+                                <input type="file" id="uploadFile" name="upload_file" accept=".tar"
+                                    @change="changeFile($event)"/>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="dialog-footer">
+                        <button class="btn-primary" @click="upgradeConfirm" :class="[disabledUploadConfirmButtonStyle ? 'disabledSign':'']">
+                            {{i18n.confirm}}
+                        </button>
+                        <button class="btn-cancel" @click="closeUploadDialog">
+                            {{i18n.cancel}}
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!--进度条-->
+            <div id="showProcessDetail" style="display: none;">
+                <div class="progress-br-boxs" >
+                    <div class="detail-box">
+                    <div class="detail-msg">{{progressMsg}}<span class="msg-dots">
+                        <li>.</li>
+                        <li>.</li>
+                        <li>.</li>
+                    </span></div>
+                    <div class="extraInfo" style="margin-top: 90px;text-align: center;display: none;">{{extraInfo}}</div>
+                    <!--进度条-->
+                    <div class="detail-bar" style="margin-top: 90px">
+                        <div class="progress-br">
+                            <div class="progress-br-bar progress-animation" style="width: 0%">
+                                <div class="progress-br-value">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="progress-br-background"></div>
+        </div>
+    </transition>
+<script src="../../js/plugin/vue2/vue.min.js"></script>
+<script src="../../js/plugin/vuex.js"></script>
+<script src="../../js/plugin/elementUi/elementUi.js"></script>
+<script src="../../js/plugin/vueJsonSchemaForm/vueJsonSchemaForm.umd.min.js"></script>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="north_interface_BNorth_add.js?v=1.0.0"></script>
+</body>
+</html>

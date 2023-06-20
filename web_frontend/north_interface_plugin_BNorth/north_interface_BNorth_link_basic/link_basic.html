@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<html lang="en" class="link_add">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="link_basic.css?v=1.0.0">
+    <link rel="stylesheet" href="../../js/component/checkbox/checkbox.css">
+    <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
+    <title>link_basic</title>
+</head>
+<body>
+<div class="link-add-basic_box" id="app" v-cloak>
+    <div class="p-btn-box">
+        <header-button v-for="(item, index) in headerConfig" :key="index" :props="item" @input="bindingHeaderValue"></header-button>
+        <!-- <button @click="exportConfigTable">导出配置表</button> -->
+        <!-- <button @click="importConfigTable"><input type="file" ref="uploadConfigFile" accept=".csv" hidden @change="fileChange"/>导入配置表</button> -->
+        <button class="p-link-add-save" :disabled="disabledButton" :class="disabledButton?'disable-btn':'enable-btn'"  @click="completeEvent">{{ i18n.save }}</button>
+    </div>
+    <form id="linkInfo">
+        <div class="formDiv">
+            <vue-form ref="vueForm" @on-form-mounted="formMountedFun" v-model="currentFormData" :schema="schema" :form-props="formProps" :form-footer="{show: false}" :key="formKey"></vue-form>
+        </div>
+    </form>
+</div>
+<script src="../../js/plugin/vue2/vue.min.js"></script>
+<script src="../../js/plugin/vuex.js"></script>
+<script src="../../js/plugin/elementUi/elementUi.js"></script>
+<script src="../../js/plugin/vueJsonSchemaForm/vueJsonSchemaForm.umd.min.js"></script>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="link_basic.js?v=1.0.1"></script>
+</body>
+</html>

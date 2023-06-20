@@ -1,0 +1,58 @@
+body {
+  font-size: 14px;
+  overflow: auto;
+  padding: 20px;
+}
+[v-cloak] {
+  display: none !important;
+}
+#app {
+  height: 100%;
+  overflow: hidden;
+  min-width: 1028px;
+  min-height: 300px;
+}
+.content-container {
+  border: 1px solid gray;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+  border-collapse: collapse;
+  border-spacing: 0px;
+  margin-bottom: 20px;
+}
+.content-container tr td {
+  border: 1px solid gray;
+  padding: 5px;
+  position: relative;
+}
+.content-container tr td:first-child {
+    width: 30%;
+}
+.saveHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.content-container .el-card {
+  display: inline-block;
+  width: 80%;
+  box-shadow: rgba(0, 0, 0, 0.35) 5px 5px 5px;
+  border: 1px solid rgb(215, 215, 215);
+}
+.content-container .el-card .el-card__header {
+  text-align: right;
+  padding: 5px 5px 0 0;
+}
+.el-card .el-card__body {
+    padding: 0 10px 10px;
+}
+.el-card .el-card__body .content {
+    white-space: break-spaces;
+}
+td .fa {
+  font-size: 20px;
+  color: #aaa;
+  cursor: pointer;
+  float: right;
+}

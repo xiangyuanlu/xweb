@@ -88,7 +88,8 @@ void newDeviceHandler(const handy::HttpConnPtr &con) {
   dataObj.AddEmptySubArray(XwebLabel::DEVICES);
 
   string msg;
-  bool err = CmdbManager::Instance()->NewDevices(content, dataObj[XwebLabel::DEVICES], msg);
+  bool err = CmdbManager::Instance()->NewDevices(
+      content, dataObj[XwebLabel::DEVICES], msg);
 
   string firstDeviceRscId;
   dataObj[XwebLabel::DEVICES][0].Get(XwebLabel::RESOURCE_ID, firstDeviceRscId);
@@ -100,13 +101,15 @@ void newDeviceHandler(const handy::HttpConnPtr &con) {
   if (!err) {
     Errorf("newDeviceHandler fail");
     respObj.SetFail(-99, msg);
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "新增设备", getClientIp(con), "", "失败");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "新增设备",
+                                  getClientIp(con), "", "失败");
     con.getResponse().body = Slice(respObj.ToString());
     return;
   }
 
   respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
-  OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "新增设备", getClientIp(con), logString, "成功");
+  OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "新增设备",
+                                getClientIp(con), logString, "成功");
   con.getResponse().body = Slice(respObj.ToString());
   malloc_trim(0);
 }
@@ -133,10 +136,12 @@ void deleteDeviceHandler(const handy::HttpConnPtr &con) {
   if (!CmdbManager::Instance()->DeleteDevices(vctResourceId)) {
     Errorf("deleteDeviceHandler fail");
     respObj.SetFail();
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "删除设备", getClientIp(con), logString, "失败");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "删除设备",
+                                  getClientIp(con), logString, "失败");
   } else {
     respObj.SetSucceed();
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "删除设备", getClientIp(con), logString, "成功");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "删除设备",
+                                  getClientIp(con), logString, "成功");
   }
   con.getResponse().body = Slice(respObj.ToString());
   malloc_trim(0);
@@ -158,12 +163,16 @@ void updateDeviceHandler(const handy::HttpConnPtr &con) {
   if (!CmdbManager::Instance()->UpdateDevices(content, msg)) {
     respObj.SetFail(-99, msg);
     OpLog::Instance()->WriteOpLog("admin", "设备管理->设备",
-                                  (content.find("virtual") == string::npos) ? "更改设备参数" : "设置虚拟设备",
+                                  (content.find("virtual") == string::npos)
+                                      ? "更改设备参数"
+                                      : "设置虚拟设备",
                                   getClientIp(con), rescIds, "失败");
   } else {
     respObj.SetSucceed();
     OpLog::Instance()->WriteOpLog("admin", "设备管理->设备",
-                                  (content.find("virtual") == string::npos) ? "更改设备参数" : "设置虚拟设备",
+                                  (content.find("virtual") == string::npos)
+                                      ? "更改设备参数"
+                                      : "设置虚拟设备",
                                   getClientIp(con), rescIds, "成功");
   }
   con.getResponse().body = Slice(respObj.ToString());
@@ -206,7 +215,8 @@ void getDeviceListHandler(const handy::HttpConnPtr &con) {
     deviceObj.Set(XwebLabel::NAME, device.m_sName);
     deviceObj.Set(XwebLabel::DEVICE_TYPE, device.m_sDeviceType);
     deviceObj.Set(XwebLabel::PROTOCOL, device.m_sProtocol);
-    deviceObj.Set(XwebLabel::TRANSFER, String::Replace(device.m_sTransfer, "/dev/ttyS", "COM"));
+    deviceObj.Set(XwebLabel::TRANSFER,
+                  String::Replace(device.m_sTransfer, "/dev/ttyS", "COM"));
     deviceObj.Set(XwebLabel::STATUS_RULE, device.m_sStatusRule);
 
     respObj[XwebLabel::DATA][XwebLabel::DEVICES].Add(deviceObj);
@@ -231,7 +241,8 @@ void getDeviceInfoHandler(const handy::HttpConnPtr &con) {
   std::vector<string> vctResourceId;
   vctResourceId.push_back(resource_id);
   std::list<S_Device> devices;
-  if (!CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId, devices)) {
+  if (!CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId,
+                                                          devices)) {
     Errorf("getDeviceInfoHandler GetDeviceListByResourceId fail");
     respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
@@ -273,7 +284,8 @@ void getDevicesStatusHandler(const handy::HttpConnPtr &con) {
 
   CJsonObject respObj;
   std::list<S_Device> devices;
-  if (!CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId, devices)) {
+  if (!CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId,
+                                                          devices)) {
     Errorf("getDevicesStatusHandler GetDeviceListByResourceId fail");
     respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
@@ -334,12 +346,15 @@ void updateDevicesStatusHandler(const handy::HttpConnPtr &con) {
     return;
   }
 
-  if (!CmdbManager::Instance()->UpdateDevicesStatus(vctResourceId, is_collect)) {
+  if (!CmdbManager::Instance()->UpdateDevicesStatus(vctResourceId,
+                                                    is_collect)) {
     Errorf("UpdateDevicesStatus fail");
     respObj.SetFail();
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态", getClientIp(con), rescIds, "失败", "");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",
+                                  getClientIp(con), rescIds, "失败", "");
   } else {
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态", getClientIp(con), rescIds, "成功", "");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",
+                                  getClientIp(con), rescIds, "成功", "");
     respObj.SetSucceed();
   }
   con.getResponse().body = Slice(respObj.ToString());
@@ -355,7 +370,8 @@ void getDeviceSpotListInfoHandler(const handy::HttpConnPtr &con) {
   respObj.AddEmptySubArray(XwebLabel::DATA);
 
   string device_type;
-  if (!CmdbManager::Instance()->FindDeviceTypeByResourceId(resource_id, device_type)) {
+  if (!CmdbManager::Instance()->FindDeviceTypeByResourceId(resource_id,
+                                                           device_type)) {
     Errorf("getDeviceSpotListInfoHandler cannot find device type");
     respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
@@ -368,7 +384,8 @@ void getDeviceSpotListInfoHandler(const handy::HttpConnPtr &con) {
   if (access(path.c_str(), F_OK) != 0) {
     auto x = loadManage::load(device_type);
     if (!x) {
-      Errorf("getDeviceSpotListInfoHandler cannot find device json file:%s", path.c_str());
+      Errorf("getDeviceSpotListInfoHandler cannot find device json file:%s",
+             path.c_str());
       respObj.SetFail();
       con.getResponse().body = Slice(respObj.ToString());
       return;
@@ -378,7 +395,8 @@ void getDeviceSpotListInfoHandler(const handy::HttpConnPtr &con) {
 
     int readSpotCnt = 0;
     auto cmdb = CmdbManager::Instance();
-    if (!cmdb->UpdateDriverSpotsToJsonFile(info[XwebLabel::BOARD_TYPE], x, readSpotCnt)) {
+    if (!cmdb->UpdateDriverSpotsToJsonFile(info[XwebLabel::BOARD_TYPE], x,
+                                           readSpotCnt)) {
       Errorf("getDeviceSpotListInfoHandler UpdateDriverSpots fail");
       respObj.SetFail();
       resp.body = Slice(respObj.ToString());
@@ -428,7 +446,8 @@ void getDeviceSpotListInfoHandler(const handy::HttpConnPtr &con) {
 
       rapidjson::Value resourceId;
       char buffer[128];
-      int len = sprintf(buffer, "%s%s%s", resource_id.c_str(), "_", spot["id"].GetString());
+      int len = sprintf(buffer, "%s%s%s", resource_id.c_str(), "_",
+                        spot["id"].GetString());
       resourceId.SetString(buffer, len, d.GetAllocator());
 
       spot.AddMember("resource_id", resourceId, d.GetAllocator());
@@ -479,7 +498,8 @@ void getDeviceSpotListStatusHandler(const handy::HttpConnPtr &con) {
   }
 
   respObj.AddEmptySubArray(XwebLabel::DATA);
-  if (!CmdbManager::Instance()->GetDeviceSpotsStatus(resource_id, respObj[XwebLabel::DATA])) {
+  if (!CmdbManager::Instance()->GetDeviceSpotsStatus(
+          resource_id, respObj[XwebLabel::DATA])) {
     respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
     Errorf("getDeviceSpotListStatusHandler Fail");
@@ -523,7 +543,8 @@ void getDeviceSpotStatusHandler(const handy::HttpConnPtr &con) {
   //先读取设备下所有测点状态
   CJsonObject spotStatusArray;
   spotStatusArray.AddEmptySubArray("spot_status");
-  if (!CmdbManager::Instance()->GetDeviceSpotsStatus(resource_id, spotStatusArray["spot_status"])) {
+  if (!CmdbManager::Instance()->GetDeviceSpotsStatus(
+          resource_id, spotStatusArray["spot_status"])) {
     Errorf("getDeviceSpotStatusHandlercannot get spot status");
     respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
@@ -602,7 +623,8 @@ void getDeviceInfoFromXboardHandler(const handy::HttpConnPtr &con) {
   std::vector<string> vctResourceId;
   vctResourceId.push_back(resource_id);
   std::list<S_Device> devices;
-  if (!CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId, devices)) {
+  if (!CmdbManager::Instance()->GetDeviceListByResourceId(vctResourceId,
+                                                          devices)) {
     Errorf("getDeviceInfoFromXboardHandler GetDeviceListByResourceId fail");
     respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
@@ -642,7 +664,8 @@ void spotCtrlHandler(const handy::HttpConnPtr &con) {
   parser.Get(XwebLabel::VALUE, value);
 
   string err_code, err_msg;
-  CmdbManager::Instance()->ControlSpotStatus(resource_id, value, err_code, err_msg);
+  CmdbManager::Instance()->ControlSpotStatus(resource_id, value, err_code,
+                                             err_msg);
   if (err_code == "00") {
     respObj.SetSucceed();
   } else {
@@ -727,7 +750,8 @@ void spotCountHandler(const handy::HttpConnPtr &con) {
   }
   map<string, int> readSpotCnts;
   int spotCnt = 0;
-  CmdbManager::Instance()->GetReadSpotCntByDeviceTypeFromDriverTable(readSpotCnts);
+  CmdbManager::Instance()->GetReadSpotCntByDeviceTypeFromDriverTable(
+      readSpotCnts);
   for (auto &device : devices) {
     if (readSpotCnts.count(device.m_sDeviceType) > 0) {
       spotCnt += readSpotCnts[device.m_sDeviceType];
@@ -755,7 +779,8 @@ void getSpotStatusValuesHandler(const handy::HttpConnPtr &con) {
   // post to xboard
   respObj.AddEmptySubArray(XwebLabel::DATA);
 
-  if (!CmdbManager::Instance()->GetSpotStatus(resourceId, content, respObj[XwebLabel::DATA])) {
+  if (!CmdbManager::Instance()->GetSpotStatus(resourceId, content,
+                                              respObj[XwebLabel::DATA])) {
     respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
     return;
@@ -774,7 +799,8 @@ void getSpotStatusValuesHandler(const handy::HttpConnPtr &con) {
 //[POST] /api/v3/project/xnorth/refresh
 void xnorthRefreshHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
-  OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接", "更新", getClientIp(con), "刷新连接", "成功", "");
+  OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接", "更新",
+                                getClientIp(con), "刷新连接", "成功", "");
   respObj.SetSucceed();
   con.getResponse().body = Slice(respObj.ToString());
 }
@@ -833,8 +859,10 @@ void newWebGetDeviceList(const handy::HttpConnPtr &con) {
     deviceObj.Set("display_name", device.m_sName);
     deviceObj.Set("template_name", device.m_sDeviceType);
     deviceObj.Set("alp_config", mapStrToJsonStr(device.m_sProtocol));
-    deviceObj.Set("tlp_config", mapStrToJsonStr(String::Replace(device.m_sTransfer, "/dev/ttyS", "COM")));
-    deviceObj.Set("alp_additional_options", mapStrToJsonStr(device.m_sStatusRule));
+    deviceObj.Set("tlp_config", mapStrToJsonStr(String::Replace(
+                                    device.m_sTransfer, "/dev/ttyS", "COM")));
+    deviceObj.Set("alp_additional_options",
+                  mapStrToJsonStr(device.m_sStatusRule));
 
     respObj["collectors"].Add(deviceObj);
   }
@@ -868,10 +896,13 @@ void newWebUpdateDevice(const handy::HttpConnPtr &con) {
   oldJsonDev.Set(XwebLabel::LIMIT_INTERVAL, alpJson["limit_interval"]);
   oldJsonDev.Set(XwebLabel::NAME, newJson["display_name"]);
   oldJsonDev.Set(XwebLabel::DEVICE_TYPE, newJson["template_name"]);
-  oldJsonDev.Set(XwebLabel::PROTOCOL, jsonStrToMapStr(newJson["alp_config"].ToString()));
+  oldJsonDev.Set(XwebLabel::PROTOCOL,
+                 jsonStrToMapStr(newJson["alp_config"].ToString()));
 
-  oldJsonDev.Set(XwebLabel::TRANSFER, jsonStrToMapStr(newJson["tlp_config"].ToString()));
-  oldJsonDev.Set(XwebLabel::STATUS_RULE, jsonStrToMapStr(newJson["alp_additional_options"].ToString()));
+  oldJsonDev.Set(XwebLabel::TRANSFER,
+                 jsonStrToMapStr(newJson["tlp_config"].ToString()));
+  oldJsonDev.Set(XwebLabel::STATUS_RULE,
+                 jsonStrToMapStr(newJson["alp_additional_options"].ToString()));
   oldJson.Add(oldJsonDev);
 
   auto oldContent = oldJson.ToString();
@@ -887,13 +918,17 @@ void newWebUpdateDevice(const handy::HttpConnPtr &con) {
   if (!CmdbManager::Instance()->UpdateDevices(oldContent, msg)) {
     respObj.SetFail(-99, msg);
     OpLog::Instance()->WriteOpLog("admin", "设备管理->设备",
-                                  (content.find("virtual") == string::npos) ? "更改设备参数" : "设置虚拟设备",
+                                  (content.find("virtual") == string::npos)
+                                      ? "更改设备参数"
+                                      : "设置虚拟设备",
                                   getClientIp(con), rescIds, "失败");
   } else {
     respObj = newJson;
 
     OpLog::Instance()->WriteOpLog("admin", "设备管理->设备",
-                                  (content.find("virtual") == string::npos) ? "更改设备参数" : "设置虚拟设备",
+                                  (content.find("virtual") == string::npos)
+                                      ? "更改设备参数"
+                                      : "设置虚拟设备",
                                   getClientIp(con), rescIds, "成功");
   }
   con.getResponse().body = Slice(respObj.ToString());
@@ -920,10 +955,12 @@ void newWebDeleteDevice(const handy::HttpConnPtr &con) {
     Errorf("deleteDeviceHandler fail");
     // TODO: SET FAILED
     respObj.SetFail();
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "删除设备", getClientIp(con), logString, "失败");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "删除设备",
+                                  getClientIp(con), logString, "失败");
   } else {
     // respObj.SetSucceed();
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "删除设备", getClientIp(con), logString, "成功");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "删除设备",
+                                  getClientIp(con), logString, "成功");
   }
   con.getResponse().body = Slice(respObj.ToString());
   malloc_trim(0);
@@ -946,8 +983,11 @@ void newWebGetDevice(const handy::HttpConnPtr &con, std::string res_id) {
   deviceObj.Set("display_name", devices.front().m_sName);
   deviceObj.Set("template_name", devices.front().m_sDeviceType);
   deviceObj.Set("alp_config", mapStrToJsonStr(devices.front().m_sProtocol));
-  deviceObj.Set("tlp_config", mapStrToJsonStr(String::Replace(devices.front().m_sTransfer, "/dev/ttyS", "COM")));
-  deviceObj.Set("alp_additional_options", mapStrToJsonStr(devices.front().m_sStatusRule));
+  deviceObj.Set("tlp_config",
+                mapStrToJsonStr(String::Replace(devices.front().m_sTransfer,
+                                                "/dev/ttyS", "COM")));
+  deviceObj.Set("alp_additional_options",
+                mapStrToJsonStr(devices.front().m_sStatusRule));
   respObj = deviceObj;
 
   con.getResponse().body = Slice(respObj.ToString());
@@ -965,9 +1005,11 @@ void newWebDeviceEnable(const handy::HttpConnPtr &con, std::string res_id) {
   if (!CmdbManager::Instance()->UpdateDevicesStatus({res_id}, 1)) {
     Errorf("UpdateDevicesStatus fail");
     // respObj.SetFail();
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态", getClientIp(con), rescIds, "失败", "");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",
+                                  getClientIp(con), rescIds, "失败", "");
   } else {
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态", getClientIp(con), rescIds, "成功", "");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",
+                                  getClientIp(con), rescIds, "成功", "");
   }
   newWebGetDevice(con, res_id);
   return;
@@ -985,9 +1027,11 @@ void newWebDeviceDisable(const handy::HttpConnPtr &con, std::string res_id) {
   if (!CmdbManager::Instance()->UpdateDevicesStatus({res_id}, 0)) {
     Errorf("UpdateDevicesStatus fail");
     // respObj.SetFail();
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态", getClientIp(con), rescIds, "失败", "");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",
+                                  getClientIp(con), rescIds, "失败", "");
   } else {
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态", getClientIp(con), rescIds, "成功", "");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",
+                                  getClientIp(con), rescIds, "成功", "");
   }
   newWebGetDevice(con, res_id);
   return;
@@ -1007,10 +1051,14 @@ void newWebBatchCreateDevice(const handy::HttpConnPtr &con) {
     oldJsonDev.Set(XwebLabel::LIMIT_INTERVAL, alpJson["limit_interval"]);
     oldJsonDev.Set(XwebLabel::NAME, newJson[i]["display_name"]);
     oldJsonDev.Set(XwebLabel::DEVICE_TYPE, newJson[i]["template_name"]);
-    oldJsonDev.Set(XwebLabel::PROTOCOL, jsonStrToMapStr(newJson[i]["alp_config"].ToString()));
+    oldJsonDev.Set(XwebLabel::PROTOCOL,
+                   jsonStrToMapStr(newJson[i]["alp_config"].ToString()));
 
-    oldJsonDev.Set(XwebLabel::TRANSFER, jsonStrToMapStr(newJson[i]["tlp_config"].ToString()));
-    oldJsonDev.Set(XwebLabel::STATUS_RULE, jsonStrToMapStr(newJson[i]["alp_additional_options"].ToString()));
+    oldJsonDev.Set(XwebLabel::TRANSFER,
+                   jsonStrToMapStr(newJson[i]["tlp_config"].ToString()));
+    oldJsonDev.Set(
+        XwebLabel::STATUS_RULE,
+        jsonStrToMapStr(newJson[i]["alp_additional_options"].ToString()));
     oldJson.Add(oldJsonDev);
   }
   auto oldContent = oldJson.ToString();
@@ -1020,7 +1068,8 @@ void newWebBatchCreateDevice(const handy::HttpConnPtr &con) {
   dataObj.AddEmptySubArray(XwebLabel::DEVICES);
   string msg;
   //通过旧的json格式调用cmdb
-  bool err = CmdbManager::Instance()->NewDevices(oldContent, dataObj[XwebLabel::DEVICES], msg);
+  bool err = CmdbManager::Instance()->NewDevices(
+      oldContent, dataObj[XwebLabel::DEVICES], msg);
 
   string firstDeviceRscId;
   dataObj[XwebLabel::DEVICES][0].Get(XwebLabel::RESOURCE_ID, firstDeviceRscId);
@@ -1033,7 +1082,8 @@ void newWebBatchCreateDevice(const handy::HttpConnPtr &con) {
     Errorf("newDeviceHandler fail");
     // TODO：define new web errmsg format
     respObj.SetFail(-99, msg);
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "新增设备", getClientIp(con), "", "失败");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "新增设备",
+                                  getClientIp(con), "", "失败");
     con.getResponse().body = Slice(respObj.ToString());
     return;
   }
@@ -1043,15 +1093,18 @@ void newWebBatchCreateDevice(const handy::HttpConnPtr &con) {
     deviceObj.Set("name", dataObj[XwebLabel::DEVICES][i]["resource_id"]);
     deviceObj.Set("state", "ENABLE");
     deviceObj.Set("display_name", newJson[i]["display_name"].ToString());
-    deviceObj.Set("template_name", dataObj[XwebLabel::DEVICES][i]["device_type"]);
+    deviceObj.Set("template_name",
+                  dataObj[XwebLabel::DEVICES][i]["device_type"]);
     deviceObj.Set("alp_config", newJson[i]["alp_config"].ToString());
     deviceObj.Set("tlp_config", newJson[i]["tlp_config"].ToString());
-    deviceObj.Set("alp_additional_options", newJson[i]["alpAdditionalOptions"].ToString());
+    deviceObj.Set("alp_additional_options",
+                  newJson[i]["alpAdditionalOptions"].ToString());
 
     respObj["collectors"].Add(deviceObj);
   }
 
-  OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "新增设备", getClientIp(con), logString, "成功");
+  OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "新增设备",
+                                getClientIp(con), logString, "成功");
   con.getResponse().body = Slice(respObj.ToString());
   malloc_trim(0);
 }
@@ -1071,10 +1124,14 @@ void newWebBatchUpdateDevice(const handy::HttpConnPtr &con) {
     oldJsonDev.Set(XwebLabel::LIMIT_INTERVAL, alpJson["limit_interval"]);
     oldJsonDev.Set(XwebLabel::NAME, newJson[i]["display_name"]);
     oldJsonDev.Set(XwebLabel::DEVICE_TYPE, newJson[i]["template_name"]);
-    oldJsonDev.Set(XwebLabel::PROTOCOL, jsonStrToMapStr(newJson[i]["alp_config"].ToString()));
+    oldJsonDev.Set(XwebLabel::PROTOCOL,
+                   jsonStrToMapStr(newJson[i]["alp_config"].ToString()));
 
-    oldJsonDev.Set(XwebLabel::TRANSFER, jsonStrToMapStr(newJson[i]["tlp_config"].ToString()));
-    oldJsonDev.Set(XwebLabel::STATUS_RULE, jsonStrToMapStr(newJson[i]["alp_additional_options"].ToString()));
+    oldJsonDev.Set(XwebLabel::TRANSFER,
+                   jsonStrToMapStr(newJson[i]["tlp_config"].ToString()));
+    oldJsonDev.Set(
+        XwebLabel::STATUS_RULE,
+        jsonStrToMapStr(newJson[i]["alp_additional_options"].ToString()));
     oldJson.Add(oldJsonDev);
   }
   auto oldContent = oldJson.ToString();
@@ -1090,7 +1147,9 @@ void newWebBatchUpdateDevice(const handy::HttpConnPtr &con) {
   if (!CmdbManager::Instance()->UpdateDevices(oldContent, msg)) {
     respObj.SetFail(-99, msg);
     OpLog::Instance()->WriteOpLog("admin", "设备管理->设备",
-                                  (content.find("virtual") == string::npos) ? "更改设备参数" : "设置虚拟设备",
+                                  (content.find("virtual") == string::npos)
+                                      ? "更改设备参数"
+                                      : "设置虚拟设备",
                                   getClientIp(con), rescIds, "失败");
   } else {
     respObj.AddEmptySubArray("collectors");
@@ -1098,12 +1157,16 @@ void newWebBatchUpdateDevice(const handy::HttpConnPtr &con) {
       respObj["collectors"].Add(newJson[i]);
     }
     OpLog::Instance()->WriteOpLog("admin", "设备管理->设备",
-                                  (content.find("virtual") == string::npos) ? "更改设备参数" : "设置虚拟设备",
+                                  (content.find("virtual") == string::npos)
+                                      ? "更改设备参数"
+                                      : "设置虚拟设备",
                                   getClientIp(con), rescIds, "成功");
   }
   con.getResponse().body = Slice(respObj.ToString());
 }
-void newWebBatchDeleteDevice(const handy::HttpConnPtr &con) { newWebDeleteDevice(con); }
+void newWebBatchDeleteDevice(const handy::HttpConnPtr &con) {
+  newWebDeleteDevice(con);
+}
 void newWebBatchDeviceEnable(const handy::HttpConnPtr &con) {
   CJsonObject bodyJson;
 
@@ -1126,9 +1189,11 @@ void newWebBatchDeviceEnable(const handy::HttpConnPtr &con) {
   if (!CmdbManager::Instance()->UpdateDevicesStatus({id_vec}, 1)) {
     Errorf("UpdateDevicesStatus fail");
     // respObj.SetFail();
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态", getClientIp(con), rescIds, "失败", "");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",
+                                  getClientIp(con), rescIds, "失败", "");
   } else {
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态", getClientIp(con), rescIds, "成功", "");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",
+                                  getClientIp(con), rescIds, "成功", "");
   }
   CJsonObject respObj;
   std::list<S_Device> devices;
@@ -1148,8 +1213,10 @@ void newWebBatchDeviceEnable(const handy::HttpConnPtr &con) {
     deviceObj.Set("display_name", device.m_sName);
     deviceObj.Set("template_name", device.m_sDeviceType);
     deviceObj.Set("alp_config", mapStrToJsonStr(device.m_sProtocol));
-    deviceObj.Set("tlp_config", mapStrToJsonStr(String::Replace(device.m_sTransfer, "/dev/ttyS", "COM")));
-    deviceObj.Set("alp_additional_options", mapStrToJsonStr(device.m_sStatusRule));
+    deviceObj.Set("tlp_config", mapStrToJsonStr(String::Replace(
+                                    device.m_sTransfer, "/dev/ttyS", "COM")));
+    deviceObj.Set("alp_additional_options",
+                  mapStrToJsonStr(device.m_sStatusRule));
 
     respObj["collectors"].Add(deviceObj);
   }
@@ -1177,9 +1244,11 @@ void newWebBatchDeviceDisable(const handy::HttpConnPtr &con) {
   if (!CmdbManager::Instance()->UpdateDevicesStatus({id_vec}, 0)) {
     Errorf("UpdateDevicesStatus fail");
     // respObj.SetFail();
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态", getClientIp(con), rescIds, "失败", "");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",
+                                  getClientIp(con), rescIds, "失败", "");
   } else {
-    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态", getClientIp(con), rescIds, "成功", "");
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",
+                                  getClientIp(con), rescIds, "成功", "");
   }
   CJsonObject respObj;
   std::list<S_Device> devices;
@@ -1199,8 +1268,10 @@ void newWebBatchDeviceDisable(const handy::HttpConnPtr &con) {
     deviceObj.Set("display_name", device.m_sName);
     deviceObj.Set("template_name", device.m_sDeviceType);
     deviceObj.Set("alp_config", mapStrToJsonStr(device.m_sProtocol));
-    deviceObj.Set("tlp_config", mapStrToJsonStr(String::Replace(device.m_sTransfer, "/dev/ttyS", "COM")));
-    deviceObj.Set("alp_additional_options", mapStrToJsonStr(device.m_sStatusRule));
+    deviceObj.Set("tlp_config", mapStrToJsonStr(String::Replace(
+                                    device.m_sTransfer, "/dev/ttyS", "COM")));
+    deviceObj.Set("alp_additional_options",
+                  mapStrToJsonStr(device.m_sStatusRule));
 
     respObj["collectors"].Add(deviceObj);
   }

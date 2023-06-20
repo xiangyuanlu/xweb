@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<html lang="en" class="link_test">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="link_test.css?v=1.0.0">
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
+    <script src="../../path.config.js"></script>
+    <title>north_interface_B_link_test</title>
+</head>
+<body class="p-link-test">
+    <div id="app" v-cloak>
+        <div class="p-btn-box">
+            <div class="instructs-box">
+                <span>{{ i18n.instructs }}</span>
+                <el-select v-model="selectInstruct" size="small">
+                    <el-option v-for="item in instructs" :key="item.value" :label="item.label" :value="item.value"></el-option>
+                </el-select>
+            </div>
+            <div class="btns">
+                <button class="btn-active" data-status="1" @click="debug">{{debugStart ? i18n.stopDebug: i18n.startDebug}}</button>
+                <button @click="exportDebugInfo">{{ i18n.exportDebugInfo }}</button>
+                <button @click="clearDebugInfo">{{ i18n.clearDebugInfo }}</button>
+            </div>
+        </div>
+        <div class="debug-info-box">
+            <el-input type="textarea" v-model="debugInfo" resize="none" :rows="20" ref="debugInfoRef"></el-input>
+            <li class="loading-box">
+                <loading :show.sync="isLoading"></loading>
+            </li>
+        </div>
+    </div>
+    <script src="../../js/plugin/vue2/vue.min.js"></script>
+<script src="../../js/plugin/elementUi/elementUi.js"></script>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="link_test.js?v=1.0.0"></script>
+</body>
+</html>
