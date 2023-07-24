@@ -551,7 +551,10 @@ require(['jquery',
                         return open ? !!this.status : !this.status
                     }
                 }
-            }
+            },
+            disableIPBonding() {
+                return this.interfaces.length === 1
+            } 
         },
         created () {
             this.getInfo();

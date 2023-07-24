@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" class="link_test">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="../../css/common/normalize.css" />
+    <link rel="stylesheet" href="../../css/common/common.css" />
+    <link
+      rel="stylesheet"
+      href="../../css/component/font-awesome/css/font-awesome.min.css"
+    />
+    <link rel="stylesheet" href="static_route.css" />
+    <title>static_route</title>
+  </head>
+  <body>
+    <div id="app" v-cloak>
+      <div class="p-header">
+        {{ i18n.staticRoute}}
+        <button type="button" @click="save" :disabled="btnDisabled">
+          {{ i18n.save }}
+        </button>
+      </div>
+      <div class="row">
+        <div class="row-header">
+            <div class="col">{{ i18n.target }}</div>
+            <div class="col">{{ i18n.netMask }}</div>
+            <div class="col">{{ i18n.gateway }}</div>
+            <div class="col">{{ i18n.netInterface }}</div>
+            <div class="col">{{ i18n.operation }}</div>
+        </div>
+      </div>
+      <form class="row-container" ref="rowContainer">
+        <div class="row" v-for="(route, index) in routes" :data-index="index">
+            <div class="row-box">
+                <div class="col">
+                  <input
+                    type="text"
+                    v-model="route.target"
+                    class="validate[required,custom[ip],custom[notZeroIp]]"
+                    data-prompt-position="bottomRight:-50,-5"
+                  />
+                </div>
+                <div class="col">
+                  <input
+                    type="text"
+                    v-model="route.netmask"
+                    class="validate[required,custom[ip],custom[mask]]"
+                    data-prompt-position="bottomRight:-50,-5"
+                  />
+                </div>
+                <div class="col">
+                  <input
+                    type="text"
+                    :ref="'viaRef' + index"
+                    v-model="route.via"
+                    :data-interface="route.interface"
+                    :class="!route.via && !route.interface ? 'validate[custom[viaOrInterface],custom[ip]]' : 'validate[custom[ip]]'"
+                    data-prompt-position="bottomRight:-50,-5"
+                  />
+                </div>
+                <div class="col">
+                    <input
+                      :ref="'interfaceRef' + index"
+                      v-model="route.interface"
+                      type="text"
+                      :data-via="route.via"
+                      class="'validate[custom[viaOrInterface]]'"
+                      data-prompt-position="bottomRight:-50,5"
+                      hidden
+                    />
+                  <select v-model="route.interface">
+                    <option
+                      v-for="lan in lans"
+                      :value="lan.value"
+                      :label="lan.label"
+                    ></option>
+                  </select>
+                </div>
+                <div class="col">
+                  <span
+                    class="opt"
+                    v-if="index === routes.length - 1 && index < 31"
+                    @click="addRoute"
+                    ><i class="fa fa-plus-circle"></i
+                  ></span>
+                  <span
+                    class="opt"
+                    @click="delRoute(index)"
+                    v-if="!(index === 0 && routes.length === 1 && defaultEmptyStatus)"
+                    ><i class="fa fa-minus-circle"></i
+                  ></span>
+                </div>
+            </div>
+        </div>
+      </form>
+    </div>
+    <script src="../../path.config.js"></script>
+    <script src="../../js/plugin/require/require.js"></script>
+    <script src="static_route.js"></script>
+  </body>
+</html>
