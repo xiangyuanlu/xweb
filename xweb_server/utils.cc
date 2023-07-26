@@ -6,13 +6,13 @@
 #include <time.h>
 #include <uuid/uuid.h>
 using namespace handy;
-string getXwebVersion() { return "1.0.0"; }
+std::string getXwebVersion() { return "1.0.0"; }
 
-string getXconfigVersion() { return "1.0.0"; }
+std::string getXconfigVersion() { return "1.0.0"; }
 
-string getXboardVersion() { return "1.0.0"; }
+std::string getXboardVersion() { return "1.0.0"; }
 
-string getXnorthVersion() { return "1.0.0"; }
+std::string getXnorthVersion() { return "1.0.0"; }
 
 bool RestartXboard() {
   if (0 != system("killall -9 xboard.v2") &&
@@ -23,13 +23,13 @@ bool RestartXboard() {
   return true;
 }
 
-bool SupportVersion(const string &targetVersion) {
+bool SupportVersion(const std::string &targetVersion) {
 #if defined(__x86_64)
   return true;
 #else
   // TODO 错误和异常应该支持还是不支持？
   try {
-    string currVersion = getenv("AU_VERSION");
+    std::string currVersion = getenv("AU_VERSION");
     if (currVersion.empty()) {
       Errorf("can not found AU_VERSION in env variable");
       return false;
@@ -50,7 +50,7 @@ void getUpgradeLogInfo(S_UpgradeLog &upgradeLog) {
   return;
 }
 
-string getClientIp(const HttpConnPtr &con) {
+std::string getClientIp(const HttpConnPtr &con) {
   return String::Split(con->str(), ":")[0];
 }
 
@@ -60,8 +60,8 @@ bool savePostFile(const HttpConnPtr &con) {
   resp.clear();
   if (req.method == "POST") {  // 处理文件上传
     auto contentType = req.getHeader("content-type");
-    string::size_type idx = contentType.find("boundary=");
-    string boundary = contentType.substr((int)idx + strlen("boundary="));
+    std::string::size_type idx = contentType.find("boundary=");
+    std::string boundary = contentType.substr((int)idx + strlen("boundary="));
 
     MultiPartParser multiPartParser(boundary);
     multiPartParser.Bind(req.getBody().toString());
@@ -76,7 +76,7 @@ bool savePostFile(const HttpConnPtr &con) {
 }
 
 void setResponse(const HttpConnPtr &con, HTTPStatus status,
-                 const string &errString) {
+                 const std::string &errString) {
   switch (status) {
     case HTTP_OK:  // 200
       con.getResponse().setStatus(status, "ok");
@@ -126,7 +126,7 @@ void setResponse(const HttpConnPtr &con, HTTPStatus status,
   return;
 }
 
-void parseAddr(const string &addr, string &host, unsigned int &port) {
+void parseAddr(const std::string &addr, std::string &host, unsigned int &port) {
   auto vs = String::Split(addr, ":");
   if (vs.size() == 1) {
     host = "127.0.0.1";
@@ -139,7 +139,7 @@ void parseAddr(const string &addr, string &host, unsigned int &port) {
   }
 }
 
-void genUUID(string &guid) {
+void genUUID(std::string &guid) {
   guid.clear();
   uuid_t uu;
   int i;

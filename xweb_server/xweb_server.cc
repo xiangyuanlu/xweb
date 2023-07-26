@@ -259,6 +259,8 @@ int XWebServer::ServerBind(int port) {
   server.onGet("/api/v2/system/network_addr", authDecorate(getNetworkInfoHandler));
   server.onPost("/api/v2/system/network_addr", authDecorate(setNetworkInfoHandler));
 
+  server.onPost("/api/v2/system/network_route", authDecorate(setNetworkRouteHandler));
+  server.onGet("/api/v2/system/network_route", authDecorate(getNetworkRouteHandler));
   server.onGet("/api/v2/system/mode", authDecorate(getHardwareConfigHandler));
   server.onPut("/api/v2/system/mode", authDecorate(setHardwareConfigHandler));
 

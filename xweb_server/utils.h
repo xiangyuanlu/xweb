@@ -25,20 +25,24 @@
 
 // using namespace handy;
 // using namespace xbrother;
-using namespace std;
 
 #define MAX_COM_RECV_LEN 100
 
-enum CMDB_DELETED { DELETED_NO = 0, DELETED_YES };
+enum CMDB_DELETED { DELETED_NO = 0,
+                    DELETED_YES };
 
 enum COLLECT_STATUS {
   COLLECT_STOPPED = 0,
   COLLECT_COLLECTING = 1,
 };
 
-enum HTTP_METHOD { HTTP_GET, HTTP_POST, HTTP_DELETE, HTTP_PUT };
+enum HTTP_METHOD { HTTP_GET,
+                   HTTP_POST,
+                   HTTP_DELETE,
+                   HTTP_PUT };
 
-enum E_DRIVER_DELETE { DRIVER_NOT_DELETE, DRIVER_DELETE };
+enum E_DRIVER_DELETE { DRIVER_NOT_DELETE,
+                       DRIVER_DELETE };
 
 enum HTTPStatus {
   HTTP_CONTINUE = 100,
@@ -110,13 +114,13 @@ enum HTTPStatus {
 };
 
 struct S_UpgradeLog {
-  string time;
-  string from_version;
-  string to_version;
+  std::string time;
+  std::string from_version;
+  std::string to_version;
 };
 
 struct S_NtpInfo {
-  string time_server;
+  std::string time_server;
   bool auto_update;
   bool now_update;
 };
@@ -202,26 +206,26 @@ class XwebLabel {
   constexpr static const char *PATH = "path";
 };
 
-string getXwebVersion();
-string getXconfigVersion();
-string getXboardVersion();
-string getXnorthVersion();
+std::string getXwebVersion();
+std::string getXconfigVersion();
+std::string getXboardVersion();
+std::string getXnorthVersion();
 
 //使用killall或kill指令重启xboard.v2
 bool RestartXboard();
 
 //只检查targetVersion是否比当前AU02版本低22-12-19
-bool SupportVersion(const string &targetVersion);
+bool SupportVersion(const std::string &targetVersion);
 
 void getUpgradeLogInfo(S_UpgradeLog &upgradeLog);
 
-string getLocalIp();
-string getClientIp(const handy::HttpConnPtr &con);
+std::string getLocalIp();
+std::string getClientIp(const handy::HttpConnPtr &con);
 
 bool savePostFile(const handy::HttpConnPtr &con);
 void setResponse(const handy::HttpConnPtr &con, HTTPStatus status,
-                 const string &errString = "");
-void parseAddr(const string &addr, string &host, unsigned int &port);
-void genUUID(string &guid);
+                 const std::string &errString = "");
+void parseAddr(const std::string &addr, std::string &host, unsigned int &port);
+void genUUID(std::string &guid);
 
 #endif

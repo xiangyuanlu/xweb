@@ -2,18 +2,36 @@
 #define XWEB_NET_MANAGE
 
 #include "utils.h"
-
 class NetConfig {
  public:
-  string interface_name_;
-  string hardware_name_;
-  string dhcp_;
-  string gateway_;
-  string ip_;
-  string mac_addr_;
-  string netmask_;
-  string dns1_;
-  string dns2_;
+  std::string interface_name_;
+  std::string hardware_name_;
+  std::string dhcp_;
+  std::string gateway_;
+  std::string ip_;
+  std::string mac_addr_;
+  std::string netmask_;
+  std::string dns1_;
+  std::string dns2_;
+};
+
+class RouteConfig {
+ public:
+  bool operator==(const RouteConfig &other) const {
+    return (target_ == other.target_ && netmask_ == other.netmask_ && interface_ == other.interface_ && via_ == other.via_);
+  }
+  bool operator!=(const RouteConfig &other) const {
+    return !this->operator==(other);
+  }
+  void Print() const {
+    Errorf("\ntarget_:%s\ninterface_:%s\nvia_:%s\nnetmask_:%s", target_.c_str(), interface_.c_str(), via_.c_str(), netmask_.c_str());
+  }
+
+ public:
+  std::string target_;
+  std::string netmask_;
+  std::string interface_;
+  std::string via_;
 };
 
 const std::string S30bond = R"(
@@ -30,31 +48,32 @@ auto lo
 iface lo inet loopback
 )";
 const std::string EthConfigSingle = R"(
-auto {ethr}
-iface {ethr} inet static
-address {ip}
-netmask {netmask}
-{gateway}
-allow-hotplug {ethr}
+auto $0
+iface $0 inet static
+address $1
+netmask $2
+allow-hotplug $0
+$3
+
 )";
 const std::string BondConfig = R"(
 auto bond0
 iface bond0 inet static
-address {ip}
-netmask {netmask}
-{gateway}
-hwaddress bond0 {mac}
+address $0
+netmask $1
+$2
+hwaddress bond0 $3
 )";
 const std::string BondConfig4Pro = R"(
 auto bond0
 iface bond0 inet static
-address {ip}
-netmask {netmask}
-{gateway}
+address $0
+netmask $1
+$2
 bond-slaves eth0 eth1
 bond-mode active-backup
 bond-miimon 100
-pre-up ifconfig bond0 hw ether {mac}
+pre-up ifconfig bond0 hw ether $3
 post-up /sbin/ethtool -s eth1 speed 100 duplex full autoneg off
 )";
 
@@ -65,20 +84,29 @@ class NetManager {
   NetManager(const NetManager &) = delete;
   NetManager &operator=(const NetManager &) = delete;
 
-  //bool SearchInterface(const string &interfaceId, NetConfig &net_config);
   void SearchNetConfig();
 
   std::map<std::string, NetConfig> GetNetConfigs();
   int SetNetConfig(NetConfig &net_config, int status = -1);
   int SetBond(NetConfig &net_config, int status = -1);
   int GetBondStatus();
-  //bool SetBondStatus(int status);
-  int WriteInterfacesFile(std::string interface_id, std::string gateway = "");
-  int WriteBondFile();
+
+  std::unordered_map<std::string, RouteConfig> GetRoutes();
+  int SetRoutes(const std::vector<RouteConfig> &routeCfgs, std::vector<std::tuple<string, string>> &errList);
 
  private:
-  std::map<std::string, NetConfig> netconfig_map_;        //eth0:config
-  std::map<std::string, std::string> hardware_name_map_;  //name reflection
+  void SerchRouteConfig();
+  void DelRoutendWriteFile(const RouteConfig &routeCfg);
+  int AddRouteAndWriteFile(const RouteConfig &routeCfg, std::vector<std::tuple<string, string>> &errList);
+
+  int WriteInterfacesFile(std::string interface_id, std::string gateway = "");
+
+ private:
+  std::map<std::string, NetConfig> netconfig_map_;  //eth0:config
+
+  std::unordered_map<std::string, std::string> hardware_name_map_;  //name reflection    dev to lan
+
+  std::unordered_map<std::string, RouteConfig> routeconfigs_;  //route config
 };
 
 #endif

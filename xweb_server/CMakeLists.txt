@@ -15,6 +15,7 @@ set(XBOX_PATH ${MODULE_PATH}/pkg/xbox)
 include(handy)
 include(cinatra)
 include(asio)
+include(abseil)
 
 set(libprotobuf protobuf::libprotobuf)
 
@@ -133,6 +134,7 @@ atomic
 cinatra
 asio
 ${common_lib}
+absl::strings
 )
 
 set(EXECUTABLE_OUTPUT_PATH "${CMAKE_CURRENT_LIST_DIR}/../dist")

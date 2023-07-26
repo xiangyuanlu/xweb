@@ -827,10 +827,65 @@ void setNetworkInfoHandler(const handy::HttpConnPtr &con) {
   }
 }
 
+void setNetworkRouteHandler(const handy::HttpConnPtr &con) {
+  string content = con.getRequest().getBody().toString();
+  CJsonObject respObj;
+  CJsonObject reqContentParser(content);
+  NetManager netMgr;
+
+  std::vector<RouteConfig> routeCfgs;
+  std::vector<std::tuple<string, string>> errList;
+
+  for (size_t i = 0; i < reqContentParser["routes"].GetArraySize(); i++) {
+    RouteConfig routeCfg;
+    reqContentParser["routes"][i].Get("target", routeCfg.target_);
+    if (routeCfg.target_.empty()) continue;
+
+    reqContentParser["routes"][i].Get("netmask", routeCfg.netmask_);
+    reqContentParser["routes"][i].Get("via", routeCfg.via_);
+    reqContentParser["routes"][i].Get("interface", routeCfg.interface_);
+    routeCfgs.push_back(routeCfg);
+  }
+
+  auto failedCount = netMgr.SetRoutes(routeCfgs, errList);
+  if (failedCount > 0) {
+    respObj.Set("failed_count", failedCount);
+    respObj.AddEmptySubArray("failed_list");
+    for (const auto &err : errList) {
+      CJsonObject errJs;
+      errJs.Set("target", std::get<0>(err));
+      errJs.Set("err_msg", std::get<1>(err));
+      respObj["failed_list"].Add(errJs);
+    }
+    con.getResponse()
+        .setStatus(400, "ip-route(s) set failed");
+    con.getResponse().body = Slice(respObj.ToString());
+    return;
+  }
+  respObj.SetSucceed();
+  con.getResponse().body = Slice(respObj.ToString());
+}
+void getNetworkRouteHandler(const handy::HttpConnPtr &con) {
+  CJsonObject respObj;
+  NetManager netMgr;
+
+  auto configs = netMgr.GetRoutes();
+  respObj.AddEmptySubArray("routes");
+  for (const auto &config : configs) {
+    CJsonObject routeJs;
+    routeJs.Set("target", config.second.target_);
+    routeJs.Set("netmask", config.second.netmask_);
+    routeJs.Set("interface", config.second.interface_);
+    routeJs.Set("via", config.second.via_);
+    respObj["routes"].Add(routeJs);
+  }
+  respObj.SetSucceed();
+  con.getResponse().body = Slice(respObj.ToString());
+}
 void getHardwareConfigHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   CJsonObject dataObj;
-  if (File::Exist("/dev/i2c-2")) {
+  if (System::GetMachineType() == "RBC02-PHX" || System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FSU-AGO1") {
     //彩虹C02凤凰端子
     dataObj.AddEmptySubArray("com");
 
@@ -1122,6 +1177,8 @@ void versionHandler(const handy::HttpConnPtr &con) {
     hardware = "彩虹C02-PHX";
   } else if (System::GetMachineType() == "RBC02-PRO") {
     hardware = "彩虹C02-PRO";
+  } else if (System::GetMachineType() == "FSU-AGO1") {
+    hardware = "FSU-AGO1";
   } else {
     Errorf("wrong hardware info");
   }
@@ -1162,6 +1219,8 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
     hardware = "彩虹A02";
   } else if (type == "RBC02-PHX") {
     hardware = "彩虹C02-PHX";
+  } else if (type == "FSU-AGO1") {
+    hardware = "FSU-AGO1";
   } else {
     Errorf("wrong hardware info");
   }

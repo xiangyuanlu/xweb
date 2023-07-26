@@ -29,6 +29,8 @@ float FormatBlockSize(const string &src, const string &unit) {
 string System::GetMachineType() {
   if (File::Exist("/dev/fb0")) {
     return "XBM";
+  } else if (File::Exist("/dev/i2c-1") && !File::Exist("/dev/i2c-0")) {
+    return "FSU-AGO1";
   } else if (File::Exist("/dev/i2c-5")) {
     return "RBC02-PRO";
   } else if (File::Exist("/dev/i2c-2")) {
@@ -69,6 +71,13 @@ void System::SetSystemFile() {
         "/xbrother/app/xweb/config/menu/navmenu.js");
     Shell::ExecCmdWithoutResult(
         "sed -i \"s/HARDWARE=.*,AU/HARDWARE=rainbowC02-PRO,AU/g\" "
+        "/xbrother/app/syswatch/config.ini");
+  } else if (GetMachineType() == "FSU-AGO1") {
+    Shell::ExecCmdWithoutResult(
+        "cp /xbrother/app/xweb/config/menu/navmenu_C02.js "
+        "/xbrother/app/xweb/config/menu/navmenu.js");
+    Shell::ExecCmdWithoutResult(
+        "sed -i \"s/HARDWARE=.*,AU/HARDWARE=FSU-AGO1,AU/g\" "
         "/xbrother/app/syswatch/config.ini");
   }
 }

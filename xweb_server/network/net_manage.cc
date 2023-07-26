@@ -1,5 +1,8 @@
 #include "net_manage.h"
 
+#include <absl/strings/str_replace.h>
+#include <absl/strings/str_split.h>
+#include <absl/strings/substitute.h>
 #include <arpa/inet.h>
 #include <fcntl.h>
 #include <net/if.h>
@@ -59,34 +62,21 @@ void NetManager::SearchNetConfig() {
   //Errorf("%s", result.c_str());
   std::string gatewayEth = "";
   std::string gateway = "";
-  vector<string> vctResult = String::Split(result, "\n");
-  for (const auto &line : vctResult) {
-    if (String::StartWith(line, "auto")) {
-      gatewayEth = String::Strip(line, "auto ");
+
+  std::vector<std::string> vctResult = absl::StrSplit(result, absl::ByAnyChar("\n"));
+  for (auto line : vctResult) {
+    if (absl::StartsWith(line, "auto")) {
+      absl::StrReplaceAll({{"auto ", ""}}, &line);
+      gatewayEth = line;
     }
 
-    if (String::StartWith(line, "gateway")) {
-      gateway = String::Strip(line, "gateway ");
+    if (absl::StartsWith(line, "gateway")) {
+      absl::StrReplaceAll({{"gateway ", ""}}, &line);
+      gateway = line;
       Infof("gateway:%s", gateway.c_str());
       break;
     }
   }
-
-  // std::string gatewayConfig = "";
-  // std::string gateway = "";
-  // for (auto &result : vctResult) {
-  //   auto str = String::Strip(result, "#gateway");
-  //   if (str.find("gateway") != std::string::npos) {
-  //     gatewayConfig = str;
-  //     vector<std::string> vec = String::Split(gatewayConfig, "gateway ");
-  //     if (!vec.empty()) {
-  //       auto res = String::Strip(vec.back(), "\n");
-  //       if (!res.empty())
-  //         gateway = res;
-  //       Infof("gateway:%s", gateway.c_str());
-  //     }
-  //   }
-  // }
 
   struct if_nameindex *if_ni, *if_ni_temp;
   if_ni = if_nameindex();
@@ -150,7 +140,7 @@ int NetManager::SetBond(NetConfig &net_config, int status) {
   SearchNetConfig();
   if (status == 0 && net_config.interface_name_ == "eth") {
     //关闭bond模式
-    string temp = "";
+    std::string temp = "";
     Shell::ExecCmdWithResultNoEndl(
         "cat /proc/net/bonding/bond0 | grep \"Currently Active Slave\" | awk "
         "-F ' ' '{print $4}'",
@@ -271,10 +261,11 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
         bond_cfg = BondConfig;
       }
 
-      bond_cfg = String::Replace(bond_cfg, "{ip}", cfg.second.ip_);
-      bond_cfg = String::Replace(bond_cfg, "{netmask}", cfg.second.netmask_);
-      bond_cfg = String::Replace(bond_cfg, "{gateway}", "gateway " + cfg.second.gateway_);
-      bond_cfg = String::Replace(bond_cfg, "{mac}", cfg.second.mac_addr_);
+      //bond_cfg = String::Replace(bond_cfg, "{ip}", cfg.second.ip_);
+      bond_cfg = absl::Substitute(bond_cfg, cfg.second.ip_, cfg.second.netmask_, cfg.second.gateway_, cfg.second.mac_addr_);
+      // bond_cfg = String::Replace(bond_cfg, "{netmask}", cfg.second.netmask_);
+      // bond_cfg = String::Replace(bond_cfg, "{gateway}", "gateway " + cfg.second.gateway_);
+      // bond_cfg = String::Replace(bond_cfg, "{mac}", cfg.second.mac_addr_);
 
       content += bond_cfg;
       has_set_gateway = true;
@@ -282,23 +273,27 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
     }
 
     std::string ethr_cfg = EthConfigSingle;
-    ethr_cfg = String::Replace(ethr_cfg, "{ethr}", cfg.second.interface_name_);
-    ethr_cfg = String::Replace(ethr_cfg, "{ip}", cfg.second.ip_);
-    ethr_cfg = String::Replace(ethr_cfg, "{netmask}", cfg.second.netmask_);
+    // ethr_cfg = String::Replace(ethr_cfg, "{ethr}", cfg.second.interface_name_);
+    // ethr_cfg = String::Replace(ethr_cfg, "{ip}", cfg.second.ip_);
+    // ethr_cfg = String::Replace(ethr_cfg, "{netmask}", cfg.second.netmask_);
 
     if (has_set_gateway) {
       //bond状态下修改eth*参数   只有bond可以配网关
-      ethr_cfg = String::Strip(ethr_cfg, "{gateway}");
+      //  absl::StrReplaceAll({"{gateway}", ""}, &ethr_cfg);
+      ethr_cfg = absl::Substitute(ethr_cfg, cfg.second.interface_name_, cfg.second.ip_, cfg.second.netmask_, "");
     } else if (cfg.second.interface_name_ == interface_id && gateway.size() > 7) {
       //非bond状态下修改eth*网关,只能存在一个默认网关
-      ethr_cfg = String::Replace(ethr_cfg, "{gateway}", "gateway " + gateway);
+      //  ethr_cfg = String::Replace(ethr_cfg, "{gateway}", "gateway " + gateway);
+      ethr_cfg = absl::Substitute(ethr_cfg, cfg.second.interface_name_, cfg.second.ip_, cfg.second.netmask_, "gateway " + gateway);
       has_set_gateway = true;
-    } else if (gateway.size() < 7 && !has_set_gateway && cfg.second.gateway_.size() >= 7) {
+    } else if (gateway.size() < 7 && cfg.second.gateway_.size() >= 7) {
       //非bond状态下修改eth*参数,网关使用原来的设置
-      ethr_cfg = String::Replace(ethr_cfg, "{gateway}", "gateway " + cfg.second.gateway_);
+      //  ethr_cfg = String::Replace(ethr_cfg, "{gateway}", "gateway " + cfg.second.gateway_);
+      ethr_cfg = absl::Substitute(ethr_cfg, cfg.second.interface_name_, cfg.second.ip_, cfg.second.netmask_, "gateway " + cfg.second.gateway_);
       has_set_gateway = true;
     } else {
-      ethr_cfg = String::Strip(ethr_cfg, "{gateway}");
+      ethr_cfg = absl::Substitute(ethr_cfg, cfg.second.interface_name_, cfg.second.ip_, cfg.second.netmask_, "");
+      //ethr_cfg = String::Strip(ethr_cfg, "{gateway}");
     }
 
     content += ethr_cfg;
@@ -314,4 +309,134 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
   rebootThread.detach();
 
   return 0;
+}
+
+void NetManager::SerchRouteConfig() {
+  SearchNetConfig();
+  std::string route = "";
+  Shell::ExecCmdWithResultOriginal("ip r", route);
+
+  std::vector<std::string_view> cfgs = absl::StrSplit(route, absl::ByAnyChar("\n\r"), absl::SkipEmpty());
+
+  for (const auto &cfg : cfgs) {
+    if (cfg.find("default") != std::string_view::npos) continue;
+    bool inside = false;
+
+    for (const auto &net : netconfig_map_) {
+      if (net.second.ip_.size() > 7 && cfg.find(net.second.ip_) != std::string_view::npos) inside = true;
+    }
+    if (inside) continue;
+
+    std::vector<std::string_view>
+        params = absl::StrSplit(cfg, absl::ByAnyChar(" "), absl::SkipEmpty());
+    if (params.empty()) continue;
+
+    RouteConfig r_cfg;
+    for (size_t i = 0; i < params.size(); i++) {
+      if (i == 0) {
+        if (auto pos = params[0].find("/"); pos != std::string_view::npos) {
+          r_cfg.target_ = params[0].substr(0, pos);
+          int m = std::stoi((std::string)params[0].substr(pos + 1));
+          uint32_t mask = htonl(~((1 << (32 - m)) - 1));
+          struct in_addr addr;
+          addr.s_addr = mask;
+          r_cfg.netmask_ = std::string(inet_ntoa(addr));
+        } else {
+          r_cfg.target_ = params[0];
+          r_cfg.netmask_ = "255.255.255.255";
+        }
+      }
+      if (params[i] == "dev" && i + 1 < params.size()) {
+        r_cfg.interface_ = params[i + 1];
+      }
+
+      if (params[i] == "via" && i + 1 < params.size()) {
+        r_cfg.via_ = params[i + 1];
+      }
+    }
+
+    if (!r_cfg.interface_.empty() && !r_cfg.target_.empty()) routeconfigs_.emplace(r_cfg.target_, r_cfg);
+  }
+}
+int NetManager::SetRoutes(const std::vector<RouteConfig> &routeCfgs, std::vector<std::tuple<string, string>> &errList) {
+  int failedCount = 0;
+  SerchRouteConfig();
+  auto routes = routeconfigs_;
+  for (const auto &routeCfg : routeCfgs) {
+    routeCfg.Print();
+    if (auto it = routeconfigs_.find(routeCfg.target_); it != routeconfigs_.end()) {
+      if (routeCfg != it->second) {
+        DelRoutendWriteFile(it->second);
+        failedCount += AddRouteAndWriteFile(routeCfg, errList);
+      }
+    } else {
+      failedCount += AddRouteAndWriteFile(routeCfg, errList);
+    }
+    if (auto it = routes.find(routeCfg.target_); it != routes.end()) routes.erase(routeCfg.target_);
+  }
+  if (!routes.empty()) {
+    for (const auto &route : routes) {
+      DelRoutendWriteFile(route.second);
+    }
+  }
+
+  return failedCount;
+}
+int NetManager::AddRouteAndWriteFile(const RouteConfig &routeCfg, std::vector<std::tuple<string, string>> &errList) {
+  std::string cmd, result = "";
+  cmd += "ip route add " + routeCfg.target_;
+  if (!routeCfg.netmask_.empty()) {
+    cmd += "/" + routeCfg.netmask_;
+  }
+  if (!routeCfg.via_.empty()) {
+    cmd += " via " + routeCfg.via_;
+  }
+  if (!routeCfg.interface_.empty()) {
+    cmd += " dev " + routeCfg.interface_;
+  }
+  cmd += " 2>&1";
+  Shell::ExecCmdWithResultOriginal(cmd, result);
+  if (!result.empty()) {
+    std::tuple<std::string, string> errMsg(routeCfg.target_, result);
+    errList.push_back(errMsg);
+    return 1;
+  }
+  std::string cmd2 = "cat /etc/init.d/S51setroute";
+  Shell::ExecCmdWithResultOriginal(cmd2, result);
+  if (result.find("#!") == std::string::npos) {
+    cmd2 = "echo \"#!/bin/bash\" > /etc/init.d/S51setroute;echo " + cmd + " >> /etc/init.d/S51setroute;chmod 777 /etc/init.d/S51setroute";
+    Shell::ExecCmdWithoutResult(cmd2);
+
+  } else {
+    cmd2 = "echo " + cmd + " >> /etc/init.d/S51setroute";
+    Shell::ExecCmdWithoutResult(cmd2);
+  }
+  return 0;
+}
+void NetManager::DelRoutendWriteFile(const RouteConfig &routeCfg) {
+  std::string cmd, result = "";
+  cmd += "ip route del " + routeCfg.target_;
+  if (!routeCfg.netmask_.empty()) {
+    cmd += "/" + routeCfg.netmask_;
+  }
+  if (!routeCfg.via_.empty()) {
+    cmd += " via " + routeCfg.via_;
+  }
+  if (!routeCfg.interface_.empty()) {
+    cmd += " dev " + routeCfg.interface_;
+  }
+
+  Shell::ExecCmdWithResultOriginal(cmd, result);
+  if (!result.empty()) {
+    cmd = "ip route del " + routeCfg.target_;
+    Shell::ExecCmdWithoutResult(cmd);
+  }
+  //delete content in /etc/init.d/
+  cmd = "sed -i '/" + routeCfg.target_ + "/d' /etc/init.d/S51setroute";
+  Shell::ExecCmdWithoutResult(cmd);
+}
+
+std::unordered_map<std::string, RouteConfig> NetManager::GetRoutes() {
+  SerchRouteConfig();
+  return routeconfigs_;
 }

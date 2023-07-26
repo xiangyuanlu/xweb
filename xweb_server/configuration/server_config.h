@@ -29,7 +29,8 @@ void syncSysTimeHandler(const handy::HttpConnPtr &con);
 
 void getNetworkInfoHandler(const handy::HttpConnPtr &con);
 void setNetworkInfoHandler(const handy::HttpConnPtr &con);
-
+void setNetworkRouteHandler(const handy::HttpConnPtr &con);
+void getNetworkRouteHandler(const handy::HttpConnPtr &con);
 void getHardwareConfigHandler(const handy::HttpConnPtr &con);
 void setHardwareConfigHandler(const handy::HttpConnPtr &con);
 
