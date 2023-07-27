@@ -114,13 +114,11 @@ void NetManager::SearchNetConfig() {
       snprintf(mac_str, sizeof(mac_str), "%02x:%02x:%02x:%02x:%02x:%02x", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
       net_config.mac_addr_ = mac_str;
     }
-    // Errorf("name:%s   ip:%s", if_ni_temp->if_name, net_config.ip_.c_str());
     //子网掩码
     if (ioctl(sockfd, SIOCGIFNETMASK, &ifr) >= 0) {
       net_config.netmask_ = inet_ntoa(((struct sockaddr_in *)&ifr.ifr_netmask)->sin_addr);
     }
     //默认网关
-
     if (!gateway.empty() && gatewayEth == net_config.interface_name_) {
       net_config.gateway_ = gateway;
     }
@@ -261,39 +259,26 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
         bond_cfg = BondConfig;
       }
 
-      //bond_cfg = String::Replace(bond_cfg, "{ip}", cfg.second.ip_);
-      bond_cfg = absl::Substitute(bond_cfg, cfg.second.ip_, cfg.second.netmask_, cfg.second.gateway_, cfg.second.mac_addr_);
-      // bond_cfg = String::Replace(bond_cfg, "{netmask}", cfg.second.netmask_);
-      // bond_cfg = String::Replace(bond_cfg, "{gateway}", "gateway " + cfg.second.gateway_);
-      // bond_cfg = String::Replace(bond_cfg, "{mac}", cfg.second.mac_addr_);
-
+      bond_cfg = absl::Substitute(bond_cfg, cfg.second.ip_, cfg.second.netmask_, "gateway " + cfg.second.gateway_, cfg.second.mac_addr_);
       content += bond_cfg;
       has_set_gateway = true;
       continue;
     }
 
     std::string ethr_cfg = EthConfigSingle;
-    // ethr_cfg = String::Replace(ethr_cfg, "{ethr}", cfg.second.interface_name_);
-    // ethr_cfg = String::Replace(ethr_cfg, "{ip}", cfg.second.ip_);
-    // ethr_cfg = String::Replace(ethr_cfg, "{netmask}", cfg.second.netmask_);
-
     if (has_set_gateway) {
       //bond状态下修改eth*参数   只有bond可以配网关
-      //  absl::StrReplaceAll({"{gateway}", ""}, &ethr_cfg);
       ethr_cfg = absl::Substitute(ethr_cfg, cfg.second.interface_name_, cfg.second.ip_, cfg.second.netmask_, "");
     } else if (cfg.second.interface_name_ == interface_id && gateway.size() > 7) {
       //非bond状态下修改eth*网关,只能存在一个默认网关
-      //  ethr_cfg = String::Replace(ethr_cfg, "{gateway}", "gateway " + gateway);
       ethr_cfg = absl::Substitute(ethr_cfg, cfg.second.interface_name_, cfg.second.ip_, cfg.second.netmask_, "gateway " + gateway);
       has_set_gateway = true;
     } else if (gateway.size() < 7 && cfg.second.gateway_.size() >= 7) {
       //非bond状态下修改eth*参数,网关使用原来的设置
-      //  ethr_cfg = String::Replace(ethr_cfg, "{gateway}", "gateway " + cfg.second.gateway_);
       ethr_cfg = absl::Substitute(ethr_cfg, cfg.second.interface_name_, cfg.second.ip_, cfg.second.netmask_, "gateway " + cfg.second.gateway_);
       has_set_gateway = true;
     } else {
       ethr_cfg = absl::Substitute(ethr_cfg, cfg.second.interface_name_, cfg.second.ip_, cfg.second.netmask_, "");
-      //ethr_cfg = String::Strip(ethr_cfg, "{gateway}");
     }
 
     content += ethr_cfg;
@@ -319,6 +304,7 @@ void NetManager::SerchRouteConfig() {
   std::vector<std::string_view> cfgs = absl::StrSplit(route, absl::ByAnyChar("\n\r"), absl::SkipEmpty());
 
   for (const auto &cfg : cfgs) {
+    //跳过系统自带路由
     if (cfg.find("default") != std::string_view::npos) continue;
     bool inside = false;
 
@@ -334,7 +320,9 @@ void NetManager::SerchRouteConfig() {
     RouteConfig r_cfg;
     for (size_t i = 0; i < params.size(); i++) {
       if (i == 0) {
+        //解析target
         if (auto pos = params[0].find("/"); pos != std::string_view::npos) {
+          //ip、mask
           r_cfg.target_ = params[0].substr(0, pos);
           int m = std::stoi((std::string)params[0].substr(pos + 1));
           uint32_t mask = htonl(~((1 << (32 - m)) - 1));
@@ -347,10 +335,12 @@ void NetManager::SerchRouteConfig() {
         }
       }
       if (params[i] == "dev" && i + 1 < params.size()) {
+        //ether device
         r_cfg.interface_ = params[i + 1];
       }
 
       if (params[i] == "via" && i + 1 < params.size()) {
+        //跳转ip
         r_cfg.via_ = params[i + 1];
       }
     }
@@ -365,16 +355,20 @@ int NetManager::SetRoutes(const std::vector<RouteConfig> &routeCfgs, std::vector
   for (const auto &routeCfg : routeCfgs) {
     routeCfg.Print();
     if (auto it = routeconfigs_.find(routeCfg.target_); it != routeconfigs_.end()) {
+      //已添加了的路由，可能修改参数，先删除再添加
       if (routeCfg != it->second) {
         DelRoutendWriteFile(it->second);
         failedCount += AddRouteAndWriteFile(routeCfg, errList);
       }
     } else {
+      //未添加过的直接添加
       failedCount += AddRouteAndWriteFile(routeCfg, errList);
     }
+
     if (auto it = routes.find(routeCfg.target_); it != routes.end()) routes.erase(routeCfg.target_);
   }
   if (!routes.empty()) {
+    //已添加的但在请求中没有找到的路由代表页面已删除
     for (const auto &route : routes) {
       DelRoutendWriteFile(route.second);
     }
