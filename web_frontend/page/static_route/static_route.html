@@ -50,21 +50,19 @@
                 <div class="col">
                   <input
                     type="text"
-                    :ref="'viaRef' + index"
                     v-model="route.via"
-                    :data-interface="route.interface"
-                    :class="!route.via && !route.interface ? 'validate[custom[viaOrInterface],custom[ip]]' : 'validate[custom[ip]]'"
+                    :class="'validate[groupRequired[viaOrInterface' + index + '],custom[ip]]'"
                     data-prompt-position="bottomRight:-50,-5"
+                    :data-errormessage-value-missing="i18n.validateViaOrInterface"
                   />
                 </div>
                 <div class="col">
                     <input
-                      :ref="'interfaceRef' + index"
                       v-model="route.interface"
                       type="text"
-                      :data-via="route.via"
-                      class="'validate[custom[viaOrInterface]]'"
+                      :class="'validate[groupRequired[viaOrInterface' + index +']]'"
                       data-prompt-position="bottomRight:-50,5"
+                      :data-errormessage-value-missing="i18n.validateViaOrInterface"
                       hidden
                     />
                   <select v-model="route.interface">

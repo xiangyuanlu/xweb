@@ -20,6 +20,7 @@ require([
   var ROUTE_URL = "/api/v2/system/network_route";
   var ROUTE_URL_DEL = "/api/v2/system/network_route_del";
   var NETWORK_URL = "/api/v2/system/network_addr";
+  var fieldTimers = [];
 
   window.vm = new Vue({
     el: "#app",
@@ -49,6 +50,14 @@ require([
     mounted() {
       this.initValidation();
       this.init();
+      // 源码的fadeOut会导致暂时修改display导致点击校验框让其消失后一小段时间校验框出不来
+      $(document).off("click", ".formError");
+      $(document).on("click", ".formError", function () {
+        $(this).fadeTo(150, 0, function () {
+          $(this).closest(".formErrorOuter").remove();
+          $(this).css("pointerEvents", "none");
+        });
+      });
     },
     methods: {
       /* 初始化校验*/
@@ -58,48 +67,53 @@ require([
           alertText: i18n.validateIp,
         };
         $.validationEngineLanguage.allRules["notZeroIp"] = {
-          regex: /^(?!0\.0\.0\.0$)(\d+\.)+\d+$/,
+          func: function (field, rules, i, options) {
+            return field.val() !== "0.0.0.0";
+          },
           alertText: i18n.validateNoZeroIp,
         };
         $.validationEngineLanguage.allRules["mask"] = {
           regex: /^(254|252|248|240|224|192|128|0)\.0\.0\.0|255\.(254|252|248|240|224|192|128|0)\.0\.0|255\.255\.(254|252|248|240|224|192|128|0)\.0|255\.255\.255\.(254|252|248|240|224|192|128|0)$/,
           alertText: i18n.validateMask,
         };
-        $.validationEngineLanguage.allRules["viaOrInterface"] = {
-          func: function func(field, rules, i, options) {
-            const value = field.val();
-            let result = true;
-            rules.push("required");
-            if (!/^[\S]+$/.test(value)) {
-              result = false;
-              if (field.attr("data-interface") !== undefined) {
-                /^[\S]+$/.test(field.attr("data-interface")) && (result = true);
-              } else if (field.attr("data-via") !== undefined) {
-                /^[\S]+$/.test(field.attr("data-via")) && (result = true);
-              }
-            }
-            if (result) {
-              rules.pop("required");
-            }
-            return result;
-          },
-          alertText: i18n.validateViaOrInterface,
-        };
 
         $(".row-container").validationEngine({
           validationEventTrigger: "keyup blur change",
           scroll: true,
           focusFirstField: false,
-          autoPositionUpdate: true,
           promptPosition: "centerRight",
           validateNonVisibleFields: true,
+          onFieldFailure: function (field) {
+            $("." + field.attr("id") + "formError").css(
+              "pointerEvents",
+              "auto"
+            );
+            const curTimerIndex = fieldTimers.findIndex(
+              (v) => v.id === field.attr("id")
+            );
+            if (curTimerIndex > -1) {
+              clearTimeout(fieldTimers[curTimerIndex].timer);
+              fieldTimers.splice(curTimerIndex, 1);
+            }
+            const fieldTimer = setTimeout(() => {
+              $("." + field.attr("id") + "formError").fadeTo(
+                300,
+                0,
+                function () {
+                  $(this).css("pointerEvents", "none");
+                  $(this).closest(".formErrorOuter").remove();
+                }
+              );
+            }, 5000);
+            fieldTimers.push({ id: field.attr("id"), timer: fieldTimer });
+          },
         });
       },
       save() {
         if (!this.defaultEmptyStatus) {
-            if (!$(".row-container").validationEngine("validate")) {
-              return;
-            }
+          if (!$(".row-container").validationEngine("validate")) {
+            return;
+          }
         }
         this.loadingInstance.init();
         let params = {
@@ -203,6 +217,9 @@ require([
         });
       },
       addRoute() {
+        if (!$(".row-container").validationEngine("validate")) {
+          return;
+        }
         let rowContainer = this.$refs.rowContainer;
         this.routes.push({
           target: "",
@@ -237,3 +254,8 @@ require([
     },
   });
 });
+function validateMaskIp(field, rules, i, option) {
+  if (field.val() === "1") {
+    return "xxx";
+  }
+}
