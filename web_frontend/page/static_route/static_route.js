@@ -63,7 +63,8 @@ require([
       /* 初始化校验*/
       initValidation() {
         $.validationEngineLanguage.allRules["ip"] = {
-          regex: /^((25[0-5]|2[0-4]\d|((1\d{2})|([1-9]?\d)))\.){3}(25[0-5]|2[0-4]\d|((1\d{2})|([1-9]?\d)))$/,
+          regex:
+            /^((25[0-5]|2[0-4]\d|((1\d{2})|([1-9]?\d)))\.){3}(25[0-5]|2[0-4]\d|((1\d{2})|([1-9]?\d)))$/,
           alertText: i18n.validateIp,
         };
         $.validationEngineLanguage.allRules["notZeroIp"] = {
@@ -73,7 +74,8 @@ require([
           alertText: i18n.validateNoZeroIp,
         };
         $.validationEngineLanguage.allRules["mask"] = {
-          regex: /^(254|252|248|240|224|192|128|0)\.0\.0\.0|255\.(254|252|248|240|224|192|128|0)\.0\.0|255\.255\.(254|252|248|240|224|192|128|0)\.0|255\.255\.255\.(254|252|248|240|224|192|128|0)$/,
+          regex:
+            /^((25[0-5]|2[0-4]\d|((1\d{2})|([1-9]?\d)))\.){3}(25[0-5]|2[0-4]\d|((1\d{2})|([1-9]?\d)))$/,
           alertText: i18n.validateMask,
         };
 
