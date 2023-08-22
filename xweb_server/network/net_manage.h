@@ -92,12 +92,12 @@ class NetManager {
   int GetBondStatus();
 
   std::unordered_map<std::string, RouteConfig> GetRoutes();
-  int SetRoutes(const std::vector<RouteConfig> &routeCfgs, std::vector<std::tuple<string, string>> &errList);
+  int SetRoutes(const std::vector<RouteConfig> &routeCfgs, std::vector<std::tuple<string, string>> &errList,const handy::HttpConnPtr &con);
 
  private:
   void SerchRouteConfig();
-  void DelRoutendWriteFile(const RouteConfig &routeCfg);
-  int AddRouteAndWriteFile(const RouteConfig &routeCfg, std::vector<std::tuple<string, string>> &errList);
+  void DelRoutendWriteFile(const RouteConfig &routeCfg,const handy::HttpConnPtr &con);
+  int AddRouteAndWriteFile(const RouteConfig &routeCfg, std::vector<std::tuple<string, string>> &errList,const handy::HttpConnPtr &con);
 
   int WriteInterfacesFile(std::string interface_id, std::string gateway = "");
 

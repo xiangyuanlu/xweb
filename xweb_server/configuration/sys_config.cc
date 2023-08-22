@@ -432,6 +432,8 @@ void backupExportHandler(const handy::HttpConnPtr &con) {
   Shell::ExecCmdWithoutResult(
       "cp /xbrother/data/oplog.db /xbrother/app/xtemplate");
   Shell::ExecCmdWithoutResult(
+      "if [ -f /etc/init.d/S51setroute ] ; then cp /etc/init.d/S51setroute /xbrother/app/xtemplate; fi");
+  Shell::ExecCmdWithoutResult(
       "cd  /xbrother/app/xtemplate && tar -zcvf backup_" + strExpDate + ".tgz" +
       " --exclude=./plugins --exclude=agents.json --exclude=backup_" +
       strExpDate + ".tgz" + " ./");
@@ -548,6 +550,9 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
   // xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
   Shell::ExecCmdWithoutResult(
       "mv /xbrother/app/xtemplate/oplog.db /xbrother/data/ ");
+  Shell::ExecCmdWithoutResult(
+      "if [ -f /xbrother/app/xtemplate/S51setroute ]; then mv /xbrother/app/xtemplate/S51setroute /etc/init.d/S51setroute;fi");
+
   respObj.Set("error_code", "00");
   string errMsg = "还原成功，系统即将重启，请稍后重新登录";
   if (!deletedNorths.empty()) {
@@ -847,7 +852,7 @@ void setNetworkRouteHandler(const handy::HttpConnPtr &con) {
     routeCfgs.push_back(routeCfg);
   }
 
-  auto failedCount = netMgr.SetRoutes(routeCfgs, errList);
+  auto failedCount = netMgr.SetRoutes(routeCfgs, errList,con);
   if (failedCount > 0) {
     respObj.Set("failed_count", failedCount);
     respObj.AddEmptySubArray("failed_list");

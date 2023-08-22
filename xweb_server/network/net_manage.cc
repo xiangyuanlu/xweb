@@ -12,6 +12,8 @@
 
 #include <fstream>
 
+#include "oplog/op_log_manage.h"
+
 NetManager::NetManager() {
   hardware_name_map_["bond0"] = "bond0";
   hardware_name_map_["eth0"] = "LAN1";
@@ -348,7 +350,8 @@ void NetManager::SerchRouteConfig() {
     if (!r_cfg.interface_.empty() && !r_cfg.target_.empty()) routeconfigs_.emplace(r_cfg.target_, r_cfg);
   }
 }
-int NetManager::SetRoutes(const std::vector<RouteConfig> &routeCfgs, std::vector<std::tuple<string, string>> &errList) {
+
+int NetManager::SetRoutes(const std::vector<RouteConfig> &routeCfgs, std::vector<std::tuple<string, string>> &errList,const handy::HttpConnPtr &con) {
   int failedCount = 0;
   SerchRouteConfig();
   auto routes = routeconfigs_;
@@ -357,12 +360,12 @@ int NetManager::SetRoutes(const std::vector<RouteConfig> &routeCfgs, std::vector
     if (auto it = routeconfigs_.find(routeCfg.target_); it != routeconfigs_.end()) {
       //已添加了的路由，可能修改参数，先删除再添加
       if (routeCfg != it->second) {
-        DelRoutendWriteFile(it->second);
-        failedCount += AddRouteAndWriteFile(routeCfg, errList);
+        DelRoutendWriteFile(it->second,con);
+        failedCount += AddRouteAndWriteFile(routeCfg, errList,con);
       }
     } else {
       //未添加过的直接添加
-      failedCount += AddRouteAndWriteFile(routeCfg, errList);
+      failedCount += AddRouteAndWriteFile(routeCfg, errList,con);
     }
 
     if (auto it = routes.find(routeCfg.target_); it != routes.end()) routes.erase(routeCfg.target_);
@@ -370,13 +373,14 @@ int NetManager::SetRoutes(const std::vector<RouteConfig> &routeCfgs, std::vector
   if (!routes.empty()) {
     //已添加的但在请求中没有找到的路由代表页面已删除
     for (const auto &route : routes) {
-      DelRoutendWriteFile(route.second);
+      DelRoutendWriteFile(route.second,con);
     }
   }
 
   return failedCount;
 }
-int NetManager::AddRouteAndWriteFile(const RouteConfig &routeCfg, std::vector<std::tuple<string, string>> &errList) {
+
+int NetManager::AddRouteAndWriteFile(const RouteConfig &routeCfg, std::vector<std::tuple<string, string>> &errList,const handy::HttpConnPtr &con) {
   std::string cmd, result = "";
   cmd += "ip route add " + routeCfg.target_;
   if (!routeCfg.netmask_.empty()) {
@@ -393,6 +397,8 @@ int NetManager::AddRouteAndWriteFile(const RouteConfig &routeCfg, std::vector<st
   if (!result.empty()) {
     std::tuple<std::string, string> errMsg(routeCfg.target_, result);
     errList.push_back(errMsg);
+    OpLog::Instance()->WriteOpLog("admin", "系统管理", "设置", getClientIp(con),
+                                "路由", "失败", cmd);
     return 1;
   }
   std::string cmd2 = "cat /etc/init.d/S51setroute";
@@ -405,9 +411,11 @@ int NetManager::AddRouteAndWriteFile(const RouteConfig &routeCfg, std::vector<st
     cmd2 = "echo " + cmd + " >> /etc/init.d/S51setroute";
     Shell::ExecCmdWithoutResult(cmd2);
   }
+  OpLog::Instance()->WriteOpLog("admin", "系统管理", "设置", getClientIp(con),
+                                "路由", "成功", cmd);
   return 0;
 }
-void NetManager::DelRoutendWriteFile(const RouteConfig &routeCfg) {
+void NetManager::DelRoutendWriteFile(const RouteConfig &routeCfg,const handy::HttpConnPtr &con) {
   std::string cmd, result = "";
   cmd += "ip route del " + routeCfg.target_;
   if (!routeCfg.netmask_.empty()) {
@@ -425,9 +433,14 @@ void NetManager::DelRoutendWriteFile(const RouteConfig &routeCfg) {
     cmd = "ip route del " + routeCfg.target_;
     Shell::ExecCmdWithoutResult(cmd);
   }
+
+  OpLog::Instance()->WriteOpLog("admin", "系统管理", "删除", getClientIp(con),
+                                "路由", "成功", cmd);
+
   //delete content in /etc/init.d/
   cmd = "sed -i '/" + routeCfg.target_ + "/d' /etc/init.d/S51setroute";
   Shell::ExecCmdWithoutResult(cmd);
+
 }
 
 std::unordered_map<std::string, RouteConfig> NetManager::GetRoutes() {
