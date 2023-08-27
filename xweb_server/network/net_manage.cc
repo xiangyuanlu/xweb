@@ -298,6 +298,16 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
   return 0;
 }
 
+void NetManager::InitRouteConfigOnStartUp() {
+  //配置自启动路由参数
+  if (System::GetMachineType() == "RBC02-PRO") {
+    if (File::Exist("/etc/init.d/S51setroute")) {
+      Shell::ExecCmdWithoutResult("sh /etc/init.d/S51setroute");
+      return;
+    }
+  }
+}
+
 void NetManager::SerchRouteConfig() {
   SearchNetConfig();
   std::string route = "";
@@ -415,6 +425,7 @@ int NetManager::AddRouteAndWriteFile(const RouteConfig &routeCfg, std::vector<st
                                 "路由", "成功", cmd);
   return 0;
 }
+
 void NetManager::DelRoutendWriteFile(const RouteConfig &routeCfg,const handy::HttpConnPtr &con) {
   std::string cmd, result = "";
   cmd += "ip route del " + routeCfg.target_;

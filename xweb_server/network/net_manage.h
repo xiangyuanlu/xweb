@@ -93,6 +93,7 @@ class NetManager {
 
   std::unordered_map<std::string, RouteConfig> GetRoutes();
   int SetRoutes(const std::vector<RouteConfig> &routeCfgs, std::vector<std::tuple<string, string>> &errList,const handy::HttpConnPtr &con);
+  void InitRouteConfigOnStartUp(); 
 
  private:
   void SerchRouteConfig();

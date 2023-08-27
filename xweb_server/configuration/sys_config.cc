@@ -13,6 +13,9 @@
 #include "oplog/op_log_manage.h"
 #include "passthrough/passthrough.h"
 #include "server_config.h"
+
+#define DISABLE_SN
+
 using namespace handy;
 void snHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj, contentObj;
@@ -280,7 +283,8 @@ void recvUpgradeFileHandler(const handy::HttpConnPtr &con) {
 
   //检查系统是否有足够内存
   string res;
-  if (System::GetMachineType() == "RBC02-PRO") {
+  if (System::GetMachineType() == "RBC02-PRO" || 
+      System::GetMachineType() == "FSU-AGO1"   ) {
     Shell::ExecCmdWithResultOriginal("free | grep Mem | awk '{print $4}'", res);
   } else {
     Shell::ExecCmdWithResultOriginal(
@@ -832,6 +836,11 @@ void setNetworkInfoHandler(const handy::HttpConnPtr &con) {
   }
 }
 
+void setRouteOnStartUp(){
+  NetManager netMgr;
+  netMgr.InitRouteConfigOnStartUp();
+}
+
 void setNetworkRouteHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
   CJsonObject respObj;
@@ -1210,7 +1219,7 @@ string formatBlockSize(const string &src, const string &sUnit) {
 
 void systemInformationHandler(const handy::HttpConnPtr &con) {
   CJsonObject data;
-  string sn;
+  string sn="";
   GetSN(sn);
   data.Set(XwebLabel::SN, sn);
 

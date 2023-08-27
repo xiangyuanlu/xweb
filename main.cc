@@ -150,6 +150,7 @@ int main(int argc, char **argv) {
   CmdbManager::Instance()->InitDb(globalCfg["dir_cmdb"]);
   CmdbManager::Instance()->SetXboardAddr(globalCfg["addr_xboard"]);
   CmdbManager::Instance()->SetXnorthAddr(globalCfg["addr_xnorth"]);
+
   //检查配置文件
   if (File::CheckNullOrEmpty(globalCfg["file_com_io"])) {
     File::Write(globalCfg["file_com_io"], ComIoSelect);
@@ -180,6 +181,11 @@ int main(int argc, char **argv) {
   ComIoManager::GetInstance()->Bind(globalCfg["file_com_io"]);
 
   AuthManager::Instance()->Init(globalCfg["file_auth"]);
+
+  // 静态路由开机初始化
+  // only for RBC02-PRO , other in system startup
+  setRouteOnStartUp();
+
   MultiBase base(15);
 
   int xwebPort = 80;
