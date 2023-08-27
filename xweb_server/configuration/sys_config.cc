@@ -14,8 +14,6 @@
 #include "passthrough/passthrough.h"
 #include "server_config.h"
 
-#define DISABLE_SN
-
 using namespace handy;
 void snHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj, contentObj;
