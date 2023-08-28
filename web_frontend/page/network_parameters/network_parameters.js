@@ -539,7 +539,8 @@ require(['jquery',
                     1: i18n.auto
                 },
                 nextStatus: 0,
-                isToggleIPBonding: false // 是通过打开/关闭IPBonding打开的弹框
+                isToggleIPBonding: false, // 是通过打开/关闭IPBonding打开的弹框
+                showIpbonding: true
             }
         },
         computed: {
@@ -558,6 +559,8 @@ require(['jquery',
         },
         created () {
             this.getInfo();
+            this.getHardware();
+            this.showIpbonding = this.getHardware() !== 'FSU-AGO1';
         },
         methods: {
             getInfo: function getInfo(status, isUpdate) {
@@ -615,6 +618,20 @@ require(['jquery',
                     return value && value.length > 0 ? value : '-';
                 }
                 return this.method[value];
+            },
+            getHardware() {
+                var hardware = '';
+                var url = "/api/v2/system/info/version";
+                $.ajax({
+                    type: 'GET',
+                    url: url,
+                    async: false,
+                    success: function success(data) {
+                        hardware = data.data.hardware || '';
+                    },
+                    error: function error() {}
+                });
+                return hardware;
             }
         }
     });
