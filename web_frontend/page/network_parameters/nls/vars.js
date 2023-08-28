@@ -41,7 +41,8 @@ define({
         'fwqsjtbcg' : '服务器时间同步成功！',
         'fwqsjtbsb' : '服务器时间同步失败！',
         'portname'  : '端口名称',
-        operate: '操作'
+        operate: '操作',
+        isEqualIPAddress: '网关需与IP地址是同一网段'
     },
     'en-us' : {
         'netParams': 'Network Param',
@@ -85,6 +86,7 @@ define({
         'fwqsjtbcg': 'Server sync success!',
         'fwqsjtbsb': 'Server sync failed!',
         'portname': 'Port name',
-        operate: 'operate'
+        operate: 'operate',
+        isEqualIPAddress: 'Gateway needs be in the same network segment as the ip'
     }
 });

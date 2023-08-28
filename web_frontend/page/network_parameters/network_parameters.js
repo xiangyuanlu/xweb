@@ -423,6 +423,10 @@ require(['jquery',
                                 simpleDialog.warning(i18n.ipWarn);
                                 return;
                             }
+                            if (!self.isEqualIPAddress(self._ip, self._geteway, self._mask)) {
+                                simpleDialog.error(i18n.isEqualIPAddress);
+                                return;
+                            }
                             $.ajax({
                                 url: ctx + "/api/v2/system/network_addr",
                                 type: "POST",
@@ -522,6 +526,35 @@ require(['jquery',
                     result = '0' + result;
                 }
                 return result;
+            },
+            /**
+            * [isEqualIPAddress 判断两个IP地址是否在同一个网段]
+            * @param {[String]} addr1 [地址一]
+            * @param {[String]} addr2 [地址二]
+            * @param {[String]} mask [子网掩码]
+            * @return {Boolean} [true or false]
+            */
+            isEqualIPAddress (addr1,addr2,mask){
+                if(!addr1 || !addr2 || !mask){
+                    // 各参数不能为空
+                    return false;
+                }
+                let res1 = [],
+                    res2 = [];
+                let _addr1 = addr1.split(".");
+                let _addr2 = addr2.split(".");
+                let _mask = mask.split(".");
+                for(let i = 0; i < _addr1.length; i++){
+                    res1.push(parseInt(_addr1[i]) & parseInt(_mask[i]));
+                    res2.push(parseInt(_addr2[i]) & parseInt(_mask[i]));
+                }
+                if(res1.join(".") === res2.join(".")){
+                    // 在同一个网段
+                    return true;
+                }else{
+                    // 不在同一个网段
+                    return false;
+                }
             }
         }
     });
@@ -559,7 +592,6 @@ require(['jquery',
         },
         created () {
             this.getInfo();
-            this.getHardware();
             this.showIpbonding = this.getHardware() !== 'FSU-AGO1';
         },
         methods: {
