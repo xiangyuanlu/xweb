@@ -300,7 +300,8 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
 
 void NetManager::InitRouteConfigOnStartUp() {
   //配置自启动路由参数
-  if (System::GetMachineType() == "RBC02-PRO") {
+  if ( System::GetMachineType() == "RBC02-PRO" 
+             || System::GetMachineType() == "RBC02") {
     if (File::Exist("/etc/init.d/S51setroute")) {
       Shell::ExecCmdWithoutResult("sh /etc/init.d/S51setroute");
       return;
@@ -363,10 +364,22 @@ void NetManager::SerchRouteConfig() {
 
 int NetManager::SetRoutes(const std::vector<RouteConfig> &routeCfgs, std::vector<std::tuple<string, string>> &errList,const handy::HttpConnPtr &con) {
   int failedCount = 0;
+  SearchNetConfig();
   SerchRouteConfig();
   auto routes = routeconfigs_;
   for (const auto &routeCfg : routeCfgs) {
     routeCfg.Print();
+
+    for (const auto &net : netconfig_map_) {
+      //路由 为 已有IP地址
+      if (net.second.ip_.size() > 7 && routeCfg.via_.find(net.second.ip_) != std::string_view::npos) {
+        failedCount++;
+        errList.push_back(std::tuple<std::string, string>(routeCfg.target_, "网关为设备IP地址："+net.second.ip_));
+        OpLog::Instance()->WriteOpLog("admin", "系统管理", "设置", getClientIp(con), "路由:"+routeCfg.target_, "失败", "");
+        continue;
+      }
+    }
+
     if (auto it = routeconfigs_.find(routeCfg.target_); it != routeconfigs_.end()) {
       //已添加了的路由，可能修改参数，先删除再添加
       if (routeCfg != it->second) {
@@ -380,6 +393,7 @@ int NetManager::SetRoutes(const std::vector<RouteConfig> &routeCfgs, std::vector
 
     if (auto it = routes.find(routeCfg.target_); it != routes.end()) routes.erase(routeCfg.target_);
   }
+
   if (!routes.empty()) {
     //已添加的但在请求中没有找到的路由代表页面已删除
     for (const auto &route : routes) {

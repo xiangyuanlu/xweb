@@ -183,7 +183,7 @@ int main(int argc, char **argv) {
   AuthManager::Instance()->Init(globalCfg["file_auth"]);
 
   // 静态路由开机初始化
-  // only for RBC02-PRO , other in system startup
+  // only for RBC02 and RBC02-PRO , other in system startup
   setRouteOnStartUp();
 
   MultiBase base(15);
