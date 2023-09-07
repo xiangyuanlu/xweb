@@ -471,7 +471,7 @@ require([
             // 时间格式转换
             dataTime: function dataTime(text, ms_show) {
                 var returnText = '-';
-                if (text == "-" || isNaN(text)) {
+                if (text == 0 || isNaN(text)) {
                     return returnText;
                 }
                 var d = new Date(text * 1000);

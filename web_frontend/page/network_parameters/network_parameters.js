@@ -423,9 +423,11 @@ require(['jquery',
                                 simpleDialog.warning(i18n.ipWarn);
                                 return;
                             }
-                            if (!self.isEqualIPAddress(self._ip, self._geteway, self._mask)) {
-                                simpleDialog.error(i18n.isEqualIPAddress);
-                                return;
+                            if (!_gatewayFlag) { // 网关要么不填，填的话就必须同一个网段
+                                if (!self.isEqualIPAddress(self._ip, self._geteway, self._mask)) {
+                                    simpleDialog.error(i18n.isEqualIPAddress);
+                                    return;
+                                }
                             }
                             $.ajax({
                                 url: ctx + "/api/v2/system/network_addr",
@@ -592,7 +594,7 @@ require(['jquery',
         },
         created () {
             this.getInfo();
-            this.showIpbonding = this.getHardware() !== 'FSU-AGO1';
+            this.showIpbonding = !/AGO/gi.test(this.getHardware());
         },
         methods: {
             getInfo: function getInfo(status, isUpdate) {
