@@ -202,7 +202,7 @@ const std::string schemaDefault = R"(
                     "pattern": "^[\u4e00-\u9fa5\\w\\s\\.,\\(\\)#\\$\\*-]+$",
                     "type": "string",
                     "title": "设备编码",
-                    "default": "",
+                    "default": "X_DEBUG",
                     "err:pattern": "不能含有特殊字符",
                     "err:options": {
                         "required": "不能为空"
