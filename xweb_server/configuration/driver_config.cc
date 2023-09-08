@@ -235,7 +235,8 @@ void driverInfoHandler(const HttpConnPtr &con) {
       {"DoubleTcpTransfer", "double_tcp_schema"},
       {"VirtualTransfer", "virtual_schema"},
       {"UdpTransfer", "udp_schema"},
-      {"UdpServerTransfer", "udp_server_schema"}};
+      {"UdpServerTransfer", "udp_server_schema"},
+      {"IEC104Transfer", "iec104_tcp_schema"}};
 
   std::string pPath =
       globalCfg["dir_protocol"] + "/" + drv.m_sProtocol + "/alp-driver.json";

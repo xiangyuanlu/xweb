@@ -1196,6 +1196,12 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
       oldDevice.m_sTransfer = reqDevice.m_sTransfer;
       break;
     }
+    //新增ieec104冗余组tcp，iec104采集使用
+    if (mapReqTransfer["transfer"] == "IEC104Transfer") {
+      Errorf("new transfer is IEC104Transfer, write direct");
+      oldDevice.m_sTransfer = reqDevice.m_sTransfer;
+      break;
+    }
     //新请求不是tcp, 也不是Com，认为是异常，直接返回
     if (mapReqTransfer["transfer"] != "ComTransfer") {
       Errorf("req transfer wrong: %s", mapReqTransfer["transfer"].c_str());
