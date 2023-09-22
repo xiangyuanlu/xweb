@@ -1190,7 +1190,7 @@ void versionHandler(const handy::HttpConnPtr &con) {
   } else if (System::GetMachineType() == "RBC02-PRO") {
     hardware = "彩虹C02-PRO";
   } else if (System::GetMachineType() == "FSU-AGO1") {
-    hardware = "彩虹C02-AGO1";
+    hardware = "彩虹C02-FSUO1";
   } else {
     Errorf("wrong hardware info");
   }
@@ -1232,7 +1232,7 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
   } else if (type == "RBC02-PHX") {
     hardware = "彩虹C02-PHX";
   } else if (type == "FSU-AGO1") {
-    hardware = "彩虹C02-AGO1";
+    hardware = "彩虹C02-FSUO1";
   } else {
     Errorf("wrong hardware info");
   }
