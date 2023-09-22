@@ -282,7 +282,7 @@ void recvUpgradeFileHandler(const handy::HttpConnPtr &con) {
   //检查系统是否有足够内存
   string res;
   if (System::GetMachineType() == "RBC02-PRO" || 
-      System::GetMachineType() == "FSU-AGO1"   ) {
+      System::GetMachineType() == "FSU-FSU01"   ) {
     Shell::ExecCmdWithResultOriginal("free | grep Mem | awk '{print $4}'", res);
   } else {
     Shell::ExecCmdWithResultOriginal(
@@ -897,7 +897,7 @@ void getNetworkRouteHandler(const handy::HttpConnPtr &con) {
 void getHardwareConfigHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   CJsonObject dataObj;
-  if (System::GetMachineType() == "RBC02-PHX" || System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FSU-AGO1") {
+  if (System::GetMachineType() == "RBC02-PHX" || System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FSU-FSU01") {
     //彩虹C02凤凰端子
     dataObj.AddEmptySubArray("com");
 
@@ -1189,8 +1189,8 @@ void versionHandler(const handy::HttpConnPtr &con) {
     hardware = "彩虹C02-PHX";
   } else if (System::GetMachineType() == "RBC02-PRO") {
     hardware = "彩虹C02-PRO";
-  } else if (System::GetMachineType() == "FSU-AGO1") {
-    hardware = "彩虹C02-FSUO1";
+  } else if (System::GetMachineType() == "FSU-FSU01") {
+    hardware = "彩虹C02-FSU01";
   } else {
     Errorf("wrong hardware info");
   }
@@ -1231,8 +1231,8 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
     hardware = "彩虹A02";
   } else if (type == "RBC02-PHX") {
     hardware = "彩虹C02-PHX";
-  } else if (type == "FSU-AGO1") {
-    hardware = "彩虹C02-FSUO1";
+  } else if (type == "FSU-FSU01") {
+    hardware = "彩虹C02-FSU01";
   } else {
     Errorf("wrong hardware info");
   }

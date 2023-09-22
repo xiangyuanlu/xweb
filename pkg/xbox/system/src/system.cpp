@@ -30,7 +30,7 @@ string System::GetMachineType() {
   if (File::Exist("/dev/fb0")) {
     return "XBM";
   } else if (File::Exist("/dev/i2c-1") && !File::Exist("/dev/i2c-0")) {
-    return "FSU-AGO1";
+    return "FSU-FSU01";
   } else if (File::Exist("/dev/i2c-5")) {
     return "RBC02-PRO";
   } else if (File::Exist("/dev/i2c-2")) {
@@ -72,12 +72,12 @@ void System::SetSystemFile() {
     Shell::ExecCmdWithoutResult(
         "sed -i \"s/HARDWARE=.*,AU/HARDWARE=rainbowC02-PRO,AU/g\" "
         "/xbrother/app/syswatch/config.ini");
-  } else if (GetMachineType() == "FSU-AGO1") {
+  } else if (GetMachineType() == "FSU-FSU01") {
     Shell::ExecCmdWithoutResult(
         "cp /xbrother/app/xweb/config/menu/navmenu_C02.js "
         "/xbrother/app/xweb/config/menu/navmenu.js");
     Shell::ExecCmdWithoutResult(
-        "sed -i \"s/HARDWARE=.*,AU/HARDWARE=FSU-AGO1,AU/g\" "
+        "sed -i \"s/HARDWARE=.*,AU/HARDWARE=FSU-FSU01,AU/g\" "
         "/xbrother/app/syswatch/config.ini");
   }
 }
