@@ -39,23 +39,37 @@ bool AuthManager::Init(const string &authFile) {
   for (int i = 0; i < usersObj.GetArraySize(); i++) {
     string account;
     string password;
-    usersObj[i].Get("account", account);
-    usersObj[i].Get("password", password);
-    //增加解码
+    usersObj[i].Get("account", account);//获取16进制下的加密字符串
+    usersObj[i].Get("password", password); //获取16进制下的加密字符串
+    /////增加解码
     //公钥
-    bitset<64> g_key;
-    bitset<48> g_subKeys[16];
-    string publickey ="";
-    bitset<64> gg(publickey);  //存储密钥比特流
-    g_key = gg;
-    Des_SetKey(g_key,g_subKeys);  //设置密码
-    //临时对明文容错处理--前端修改后删除
+    //test
+    account ="9ff4dddedf44d83e780b20b336d636e2";
+    password="ded7247cabf870a4e0cba93cf8f769cb";
+    uint8_t key[17] = "gongjikeji201909";//约定公钥
+    uint8_t iv[17] = "0000000000000000";//约定初始向量
+
+    //临时对明文容错处理--前端修改后删除if
     if (account != "admin") {
-      string encrycode_account = account;
-      string encrycode_password = password;
-      account = remove(Des_Run(encrycode_account, -1,g_subKeys));
-      password = remove(Des_Run(encrycode_password, -1,g_subKeys));
+      uint8_t *blocks = NULL;
+      hexStringToUint8Array(account, blocks);//加密账号
+      int block_num = account.length()/32;//获取数据块数量
+      aesDecryptCBC(blocks, key, block_num, iv);
+      std::string dataString(reinterpret_cast<const char*>(blocks),account.length());
+      account=dataString;//获取解码并去除填充后的账号
+      cout<<"ac"<<account<<endl;///test
+      free(blocks);
+
+      uint8_t *blocks = NULL;
+      hexStringToUint8Array(password, blocks);//密码
+      int block_num = password.length()/32;//获取数据块数量
+      aesDecryptCBC(blocks, key, block_num, iv);
+      std::string dataString(reinterpret_cast<const char*>(blocks),password.length());
+      password=dataString;//获取解码并去除填充后的密码
+      free(blocks);
+      cout<<"pass"<<password<<endl;///test
     }
+    ///////
     m_mAccountMap[account] = password;
   }
 
