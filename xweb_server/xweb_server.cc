@@ -617,6 +617,12 @@ void XWebServer::onDefault() {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
     resp.clear();
+    
+    auto url = std::string(req.uri);
+    if (url.find("..") != std::string::npos) {
+      return;
+    }
+
     auto auth = AuthManager::Instance();
     auto err = auth->CheckAuth(getClientIp(con), req.headers["cookie"]);
     try {
