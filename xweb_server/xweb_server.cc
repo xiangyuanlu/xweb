@@ -388,6 +388,11 @@ int XWebServer::ServerBind(int port) {
   streamRedirectToXboard("/api/v3/xboard/export:progress", globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v3/xboard/import", globalCfg.at("addr_xboard"));
 
+  //取代服务
+  streamRedirectToXboard("/api/v3/xboard/substitute/update", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/xboard/substitute/enable", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/xboard/substitute/disable", globalCfg.at("addr_xboard"));
+
   onDefault();
   return ret;
 }
@@ -560,7 +565,7 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req, 
   int vSize = vctUri.size();
   if (req.uri.find("/task/command") != string::npos || req.uri.find("driver") != string::npos ||
       req.uri.find("/device/private") != string::npos || req.uri.find("strategy") != string::npos ||
-      req.uri.find("xtsdb") != string::npos || req.uri.find("event") != string::npos) {
+      req.uri.find("xtsdb") != string::npos || req.uri.find("event") != string::npos || req.uri.find("substitute") != string::npos ) {
     if (vSize >= 2) {
       uri = "/" + vctUri[vctUri.size() - 2] + "/" + vctUri[vctUri.size() - 1];
     }
@@ -597,6 +602,12 @@ void XWebServer::onDefault() {
     auto auth = AuthManager::Instance();
     //该校验没有使用到，谁需要用了再加上22-12-20
     // auto err = auth->CheckAuth(getClientIp(con), req.headers["cookie"]);
+
+    if( req.uri.find("..") != string::npos ) {
+      resp.setNotFound();
+      con.sendResponse();
+    }
+
     try {
       //处理重定向，不修改uri
       for (auto r : m_mapStreamRedirect) {
