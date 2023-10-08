@@ -620,6 +620,8 @@ void XWebServer::onDefault() {
     
     auto url = std::string(req.uri);
     if (url.find("..") != std::string::npos) {
+      resp.setNotFound();
+      con.sendResponse();
       return;
     }
 
