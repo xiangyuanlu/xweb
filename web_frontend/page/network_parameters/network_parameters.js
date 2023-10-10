@@ -2,8 +2,9 @@ require(['jquery',
     'vue2',
     'i18n!page/network_parameters/nls/vars',
     'simple_dialog',
+    "alert_dialog",
     'ajax_service',
-], function ($, Vue, i18n, simpleDialog, ajax) {
+], function ($, Vue, i18n, simpleDialog, AlertDialog, ajax) {
     var GET_INFO = '/api/v2/system/network_addr';
 
     /**
@@ -588,9 +589,6 @@ require(['jquery',
                     }
                 }
             },
-            disableIPBonding() {
-                return this.interfaces.length === 1
-            } 
         },
         created () {
             this.getInfo();
@@ -629,12 +627,28 @@ require(['jquery',
                 var _self = this;
                 let status = Number(e.target.value);
                 if (status === _self.status) return;
-                let cInterface = JSON.parse(JSON.stringify(_self.interfaces[0]));
-                cInterface.interface_id = status ? 'bond0' : 'eth';
-                _self.currentInterface = cInterface;
-                _self.isToggleIPBonding = true;
-                _self.showEditBox = true;
-                this.nextStatus = this.status ? 0 : 1;
+                if (status === 0) {
+                    $("input[name='ipbonding'][value='"+ _self.status + "']").get(0).checked = true;
+                    AlertDialog.confirmBox({
+                        title: i18n.confirm,
+                        detail: i18n.confirmDetailText,
+                        confirm: i18n.confirm,
+                        cancel: i18n.cancel,
+                        confirmFn: function() {
+                            startChange();
+                        }
+                    })
+                } else {
+                    startChange();
+                }
+                function startChange() {
+                    let cInterface = JSON.parse(JSON.stringify(_self.interfaces[0]));
+                    cInterface.interface_id = status ? 'bond0' : 'eth';
+                    _self.currentInterface = cInterface;
+                    _self.isToggleIPBonding = true;
+                    _self.showEditBox = true;
+                    _self.nextStatus = _self.status ? 0 : 1;
+                }
             },
             editItem: function editItem(index) {
                 this.showEditBox = true;
