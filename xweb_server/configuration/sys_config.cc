@@ -5,6 +5,7 @@
 #include <iostream>
 #include <thread>
 
+#include "aes_encrypt_decrypt.h"
 #include "auth/auth_manager.h"
 #include "cmdb/cmdb_manager.h"
 #include "com_io/com_io_manage.h"
@@ -12,7 +13,6 @@
 #include "network/net_manage.h"
 #include "oplog/op_log_manage.h"
 #include "passthrough/passthrough.h"
-#include "server_config.h"
 
 using namespace handy;
 void snHandler(const handy::HttpConnPtr &con) {
@@ -44,8 +44,7 @@ void snHandler(const handy::HttpConnPtr &con) {
     memcpy(c_key_path, s_tempkeyname.c_str(), s_tempkeyname.size());
     memcpy(c_key_path + strlen(c_key_path), s_fix.c_str(), s_fix.size());
     memcpy(c_key_path_bk, s_tempkeyname.c_str(), s_tempkeyname.size());
-    memcpy(c_key_path_bk + strlen(c_key_path_bk), s_fix_bk.c_str(),
-           s_fix_bk.size());
+    memcpy(c_key_path_bk + strlen(c_key_path_bk), s_fix_bk.c_str(), s_fix_bk.size());
     string s_key = c_key_path;
     string s_key_bk = c_key_path_bk;
     //----------------------------------------------------------------------------------------------
@@ -86,8 +85,7 @@ void licenseUploadHandler(const handy::HttpConnPtr &con) {
     string tempkeyname = "";
     for (int i = 0; i < multiPartParser.PartCount(); i++) {
       PartParser *parser = multiPartParser.GetPartParser(i);
-      File::Write(globalCfg["dir_license"] + "/" + parser->FileName(),
-                  parser->Content());
+      File::Write(globalCfg["dir_license"] + "/" + parser->FileName(), parser->Content());
       if (parser->FileName().size() > 0) {
         tempkeyname = parser->FileName();
       }
@@ -98,13 +96,10 @@ void licenseUploadHandler(const handy::HttpConnPtr &con) {
     Shell::ExecCmdWithoutResult("cp " + key_path + " " + key_bk_path);
     Shell::ExecCmdWithoutResult("sync");
     if (File::Size(key_path) == 0 || !File::Exist(key_path)) {
-      Errorf("license upload fail size:%d, %s", File::Size(key_path),
-             key_path.c_str());
+      Errorf("license upload fail size:%d, %s", File::Size(key_path), key_path.c_str());
       respObj.SetFail();
       con.getResponse().body = Slice(respObj.ToString());
-      OpLog::Instance()->WriteOpLog("admin", "系统配置", "更新",
-                                    getClientIp(con), "上传授权文件", "失败",
-                                    "");
+      OpLog::Instance()->WriteOpLog("admin", "系统配置", "更新", getClientIp(con), "上传授权文件", "失败", "");
 
       return;
     }
@@ -112,15 +107,33 @@ void licenseUploadHandler(const handy::HttpConnPtr &con) {
 
   respObj.SetSucceed();
   con.getResponse().body = Slice(respObj.ToString());
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "更新", getClientIp(con),
-                                "上传授权文件", "成功", "");
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "更新", getClientIp(con), "上传授权文件", "成功", "");
 }
 
 void loginHandler(const handy::HttpConnPtr &con) {
-  string content = con.getRequest().getBody().toString();
+  string text = con.getRequest().getBody().toString();
+  if (text.empty()) return;
+  string content;
   CJsonObject respObj;
+  CJsonObject reqTextParser(text);
+  if (!reqTextParser.Get("text", content)) {
+    Errorf("loginHandler, not found text");
+    setResponse(con, HTTP_BAD_REQUEST, "text null");
+    respObj.SetFail();
+    con.getResponse().body = Slice(respObj.ToString());
 
-  CJsonObject reqContentParser(content);
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "登录", getClientIp(con), "系统登录失败: 用户名为空", "失败",
+                                  "");
+    return;
+  }
+
+  std::string strAesSrc, strAesDest;
+  encrypt_decrypt_util::AESEncryptDecrypt aes;
+  aes.BaseDataDecode(content, strAesSrc);
+  aes.DecryptData(strAesSrc, strAesDest);
+
+  // CJsonObject respObj;
+  CJsonObject reqContentParser(strAesDest);
   string account;
   if (!reqContentParser.Get("account", account)) {
     Errorf("loginHandler, not found account");
@@ -128,8 +141,8 @@ void loginHandler(const handy::HttpConnPtr &con) {
     respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
 
-    OpLog::Instance()->WriteOpLog("admin", "系统配置", "登录", getClientIp(con),
-                                  "系统登录失败: 用户名为空", "失败", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "登录", getClientIp(con), "系统登录失败: 用户名为空", "失败",
+                                  "");
     return;
   }
 
@@ -139,8 +152,7 @@ void loginHandler(const handy::HttpConnPtr &con) {
     setResponse(con, HTTP_BAD_REQUEST, "password null");
     respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
-    OpLog::Instance()->WriteOpLog("admin", "系统配置", "登录", getClientIp(con),
-                                  "系统登录失败: 密码为空", "失败", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "登录", getClientIp(con), "系统登录失败: 密码为空", "失败", "");
     return;
   }
 
@@ -150,8 +162,7 @@ void loginHandler(const handy::HttpConnPtr &con) {
   if (!err) {
     respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
-    OpLog::Instance()->WriteOpLog("admin", "系统配置", "登录", getClientIp(con),
-                                  "系统登录失败", "失败", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "登录", getClientIp(con), "系统登录失败", "失败", "");
     return;
   }
 
@@ -165,8 +176,7 @@ void loginHandler(const handy::HttpConnPtr &con) {
   respObj.SetSucceed();
   con.getResponse().body = Slice(respObj.ToString());
 
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "登录", getClientIp(con),
-                                "系统登录", "成功", "");
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "登录", getClientIp(con), "系统登录", "成功", "");
 }
 
 void logoutHandler(const handy::HttpConnPtr &con) {
@@ -180,16 +190,14 @@ void logoutHandler(const handy::HttpConnPtr &con) {
     respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
 
-    OpLog::Instance()->WriteOpLog("admin", "系统配置", "注销", getClientIp(con),
-                                  "用户注销失败: 错误会话", "失败", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "注销", getClientIp(con), "用户注销失败: 错误会话", "失败", "");
     return;
   }
 
   respObj.SetSucceed();
   con.getResponse().body = Slice(respObj.ToString());
 
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "注销", getClientIp(con),
-                                "用户注销成功", "成功", "");
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "注销", getClientIp(con), "用户注销成功", "成功", "");
 }
 
 void changePasswordHandler(const handy::HttpConnPtr &con) {
@@ -204,20 +212,17 @@ void changePasswordHandler(const handy::HttpConnPtr &con) {
   reqContentParser.Get("new_password", newPassword);
 
   auto auth = AuthManager::Instance();
-  bool err =
-      auth->ChangePassword(req.headers["cookie"], oldPassword, newPassword);
+  bool err = auth->ChangePassword(req.headers["cookie"], oldPassword, newPassword);
   if (!err) {
     respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
-    OpLog::Instance()->WriteOpLog("admin", "系统配置", "修改", getClientIp(con),
-                                  "修改密码失败", "失败", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "修改", getClientIp(con), "修改密码失败", "失败", "");
     return;
   }
 
   respObj.SetSucceed();
   con.getResponse().body = Slice(respObj.ToString());
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "修改", getClientIp(con),
-                                "修改密码成功", "成功", "");
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "修改", getClientIp(con), "修改密码成功", "成功", "");
 }
 
 void whiteListHandler(const handy::HttpConnPtr &con) {
@@ -281,12 +286,10 @@ void recvUpgradeFileHandler(const handy::HttpConnPtr &con) {
 
   //检查系统是否有足够内存
   string res;
-  if (System::GetMachineType() == "RBC02-PRO" || 
-      System::GetMachineType() == "FSU-AGO1"   ) {
+  if (System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FSU-AGO1") {
     Shell::ExecCmdWithResultOriginal("free | grep Mem | awk '{print $4}'", res);
   } else {
-    Shell::ExecCmdWithResultOriginal(
-        "free | grep buffers/cache | awk '{print $4}'", res);
+    Shell::ExecCmdWithResultOriginal("free | grep buffers/cache | awk '{print $4}'", res);
   }
 
   int iRes = atoi(res.c_str());
@@ -338,8 +341,7 @@ void recvUpgradeFileHandler(const handy::HttpConnPtr &con) {
         Infof("part %d type:end", i);
         File::Merge("/xbrother/app/", "upgrade.tgz");
       } else {
-        Errorf("part_type: error %d, rm -rf /xbrother/app/upgrade.tgz-*",
-               parser->GetPartType());
+        Errorf("part_type: error %d, rm -rf /xbrother/app/upgrade.tgz-*", parser->GetPartType());
         Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/upgrade.tgz-*");
       }
     }
@@ -361,25 +363,20 @@ void upgradeHandler(const handy::HttpConnPtr &con) {
     File::Merge("/xbrother/app/", "upgrade.tgz");
   }
 
-  if (!File::Exist("/xbrother/app/upgrade.tgz") ||
-      !File::Exist("/xbrother/app/install.sh")) {
+  if (!File::Exist("/xbrother/app/upgrade.tgz") || !File::Exist("/xbrother/app/install.sh")) {
     Errorf("upgrade.tgz or install.sh not exist");
     respObj.SetFail();
     resp.body = Slice(respObj.ToString());
-    OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级",
-                                  getClientIp(con), "升级", "失败", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "失败", "");
     return;
   }
 
   //判断升级包是否合法
   Shell::ExecCmdWithoutResult("mkdir /xbrother/upgrade/");
   Infof("%s check upgrade file", __FUNCTION__);
-  Shell::ExecCmdWithoutResult(
-      "tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/upgrade/");
-  if (!File::Exist("/xbrother/upgrade/xweb/xweb") ||
-      !File::Exist("/xbrother/upgrade/xboard.v2/bin/xboard.v2") ||
-      !File::Exist("/xbrother/upgrade/syswatch/syswatch") ||
-      !File::Exist("/xbrother/app/upgrade.sh")) {
+  Shell::ExecCmdWithoutResult("tar -xzf /xbrother/app/upgrade.tgz -C /xbrother/upgrade/");
+  if (!File::Exist("/xbrother/upgrade/xweb/xweb") || !File::Exist("/xbrother/upgrade/xboard.v2/bin/xboard.v2") ||
+      !File::Exist("/xbrother/upgrade/syswatch/syswatch") || !File::Exist("/xbrother/app/upgrade.sh")) {
     Errorf("%s Update package error");
     CJsonObject respObj;
     respObj.Add("error_code", "-99");
@@ -388,21 +385,17 @@ void upgradeHandler(const handy::HttpConnPtr &con) {
     Shell::ExecCmdWithoutResult("rm -rf /xbrother/upgrade");
     Shell::ExecCmdWithoutResult("rm /xbrother/app/upgrade.tgz");
 
-    OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级",
-                                  getClientIp(con), "升级", "失败", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "失败", "");
     return;
   }
 
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级",
-                                getClientIp(con), "升级", "成功", "");
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统升级", getClientIp(con), "升级", "成功", "");
 
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/upgrade");
 
-  Shell::ExecCmdWithoutResult(
-      "cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
+  Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
-  Shell::ExecCmdWithoutResult(
-      "cp /xbrother/data/oplog.db /xbrother/app/xtemplate-bk");
+  Shell::ExecCmdWithoutResult("cp /xbrother/data/oplog.db /xbrother/app/xtemplate-bk");
   Errorf("%s start upgrade", __FUNCTION__);
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
@@ -426,26 +419,21 @@ void backupExportHandler(const handy::HttpConnPtr &con) {
 
   resp.clear();
   resp.headers["Content-Type"] = "application/octet-stream";
-  resp.headers["Content-Disposition"] =
-      "attachment; filename=backup_" + strExpDate + ".tgz";
+  resp.headers["Content-Disposition"] = "attachment; filename=backup_" + strExpDate + ".tgz";
   resp.setStatus(200, "OK");
 
   //不备份plugins目录，避免还原后使用的是旧的so
-  Shell::ExecCmdWithoutResult(
-      "cp /xbrother/data/oplog.db /xbrother/app/xtemplate");
+  Shell::ExecCmdWithoutResult("cp /xbrother/data/oplog.db /xbrother/app/xtemplate");
   Shell::ExecCmdWithoutResult(
       "if [ -f /etc/init.d/S51setroute ] ; then cp /etc/init.d/S51setroute /xbrother/app/xtemplate; fi");
-  Shell::ExecCmdWithoutResult(
-      "cd  /xbrother/app/xtemplate && tar -zcvf backup_" + strExpDate + ".tgz" +
-      " --exclude=./plugins --exclude=agents.json --exclude=backup_" +
-      strExpDate + ".tgz" + " ./");
+  Shell::ExecCmdWithoutResult("cd  /xbrother/app/xtemplate && tar -zcvf backup_" + strExpDate + ".tgz" +
+                              " --exclude=./plugins --exclude=agents.json --exclude=backup_" + strExpDate + ".tgz" +
+                              " ./");
 
   con.sendFile("/xbrother/app/xtemplate/backup_" + strExpDate + ".tgz");
-  Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup_" +
-                              strExpDate +
+  Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup_" + strExpDate +
                               ".tgz /xbrother/app/xtemplate/oplog.db");
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原",
-                                getClientIp(con), "备份导出", "成功", "");
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份导出", "成功", "");
 }
 
 void backupImportHandler(const handy::HttpConnPtr &con) {
@@ -471,8 +459,7 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
 
   //对上传的文件进行校验
   Shell::ExecCmdWithoutResult("mkdir -p /tmp/backup");
-  Shell::ExecCmdWithoutResult(
-      "tar -zxf /xbrother/app/xtemplate/backup.tgz -C /tmp/backup");
+  Shell::ExecCmdWithoutResult("tar -zxf /xbrother/app/xtemplate/backup.tgz -C /tmp/backup");
 
   CJsonObject respObj;
   if (!Dir::Exist("/tmp/backup/cmdb/cmdb.db")) {
@@ -481,8 +468,7 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
     Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup.tgz");
     respObj.SetFail(-98, "导入的备份文件有误");
     resp.body = Slice(respObj.ToString());
-    OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原",
-                                  getClientIp(con), "备份文件错误", "失败", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份文件错误", "失败", "");
     return;
   }
   //检查北向版本,只要版本不相同就不允许还原
@@ -501,36 +487,30 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
 
     for (int i = backupNorthSchema["norths"].GetArraySize() - 1; i >= 0; i--) {
       const CJsonObject &backupNorthObj = backupNorthSchema["norths"][i];
-      if (backupNorthObj.Get("northName", backupNorth) &&
-          (backupNorth != "MqttNorth") &&
+      if (backupNorthObj.Get("northName", backupNorth) && (backupNorth != "MqttNorth") &&
           backupNorthObj.Get("version", backupVersion)) {
         bool existSameNorth = false;
         //在已有的北向中检查该北向版本
         for (int j = currNorthCount; j >= 0; j--) {
           const CJsonObject &currNorthObj = currNorthSchema["norths"][j];
-          if (currNorthObj.Get("northName", currNorth) &&
-              (currNorth == backupNorth) &&
+          if (currNorthObj.Get("northName", currNorth) && (currNorth == backupNorth) &&
               currNorthObj.Get("version", currVersion)) {
             existSameNorth = true;
             break;
           }
         }
         if (existSameNorth) {
-          Warnf("current %s north version: %s, backup version: %s", backupNorth,
-                currVersion, backupVersion);
+          Warnf("current %s north version: %s, backup version: %s", backupNorth, currVersion, backupVersion);
           //当前系统也有该北向配置，只允许在版本相同时导入
           if (backupVersion != currVersion) {
             Shell::ExecCmdWithoutResult("rm -rf /tmp/backup");
-            Shell::ExecCmdWithoutResult(
-                "rm -rf /xbrother/app/xtemplate/backup.tgz");
-            std::string errorMsg = "已安装" + backupNorth + "北向版本" +
-                                   currVersion + "与备份版本" + backupVersion +
-                                   "冲突";
+            Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup.tgz");
+            std::string errorMsg =
+                "已安装" + backupNorth + "北向版本" + currVersion + "与备份版本" + backupVersion + "冲突";
             respObj.SetFail(-98, errorMsg);
             resp.body = Slice(respObj.ToString());
-            OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原",
-                                          getClientIp(con), "备份北向版本冲突",
-                                          "失败", "");
+            OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份北向版本冲突", "失败",
+                                          "");
             return;
           }
         } else {
@@ -546,14 +526,13 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
     }
   }
 
-  Shell::ExecCmdWithoutResult(
-      "tar -zxf /xbrother/app/xtemplate/backup.tgz -C /xbrother/app/xtemplate");
+  Shell::ExecCmdWithoutResult("tar -zxf /xbrother/app/xtemplate/backup.tgz -C /xbrother/app/xtemplate");
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup.tgz");
   // xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
+  Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate/oplog.db /xbrother/data/ ");
   Shell::ExecCmdWithoutResult(
-      "mv /xbrother/app/xtemplate/oplog.db /xbrother/data/ ");
-  Shell::ExecCmdWithoutResult(
-      "if [ -f /xbrother/app/xtemplate/S51setroute ]; then mv /xbrother/app/xtemplate/S51setroute /etc/init.d/S51setroute;fi");
+      "if [ -f /xbrother/app/xtemplate/S51setroute ]; then mv /xbrother/app/xtemplate/S51setroute "
+      "/etc/init.d/S51setroute;fi");
 
   respObj.Set("error_code", "00");
   string errMsg = "还原成功，系统即将重启，请稍后重新登录";
@@ -568,8 +547,7 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
   respObj.Set("error_msg", errMsg);
 
   resp.body = Slice(respObj.ToString());
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原",
-                                getClientIp(con), "导入备份", "成功", "");
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "导入备份", "成功", "");
 
   //等待超时再重启
   auto rebootHandler = [&]() {
@@ -599,8 +577,7 @@ void sysRebootHandler(const handy::HttpConnPtr &con) {
   dataObj.Set("commands_exec_result", "success");
   dataObj.Set("time_consuming", "60");
 
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "重启", getClientIp(con),
-                                "系统重启", "成功", "");
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "重启", getClientIp(con), "系统重启", "成功", "");
   respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
   con.getResponse().body = Slice(respObj.ToString());
 
@@ -700,8 +677,7 @@ void setSysTimeHandler(const handy::HttpConnPtr &con) {
   // Shell::ExecCmdWithoutResult(
   //     "killall xnorth");  //由于北向中使用了时间戳，修改时间后重启北向服务
   Time::SetSysTimeInfo(sysTimeInfo);
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "时间", getClientIp(con),
-                                "更改时间", "成功", "");
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "时间", getClientIp(con), "更改时间", "成功", "");
   respObj.SetSucceed();
   con.getResponse().body = Slice(respObj.ToString());
 }
@@ -779,7 +755,7 @@ void setNetworkInfoHandler(const handy::HttpConnPtr &con) {
   if (status > -1 && status != cur_status) {
     res = netManager.SetBond(netConfig, status);
   } else {
-    //set single ethr param
+    // set single ethr param
     res = netManager.SetNetConfig(netConfig, status);
   }
 
@@ -834,7 +810,7 @@ void setNetworkInfoHandler(const handy::HttpConnPtr &con) {
   }
 }
 
-void setRouteOnStartUp(){
+void setRouteOnStartUp() {
   NetManager netMgr;
   netMgr.InitRouteConfigOnStartUp();
 }
@@ -859,7 +835,7 @@ void setNetworkRouteHandler(const handy::HttpConnPtr &con) {
     routeCfgs.push_back(routeCfg);
   }
 
-  auto failedCount = netMgr.SetRoutes(routeCfgs, errList,con);
+  auto failedCount = netMgr.SetRoutes(routeCfgs, errList, con);
   if (failedCount > 0) {
     respObj.Set("failed_count", failedCount);
     respObj.AddEmptySubArray("failed_list");
@@ -869,8 +845,7 @@ void setNetworkRouteHandler(const handy::HttpConnPtr &con) {
       errJs.Set("err_msg", std::get<1>(err));
       respObj["failed_list"].Add(errJs);
     }
-    con.getResponse()
-        .setStatus(400, "ip-route(s) set failed");
+    con.getResponse().setStatus(400, "ip-route(s) set failed");
     con.getResponse().body = Slice(respObj.ToString());
     return;
   }
@@ -897,7 +872,8 @@ void getNetworkRouteHandler(const handy::HttpConnPtr &con) {
 void getHardwareConfigHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   CJsonObject dataObj;
-  if (System::GetMachineType() == "RBC02-PHX" || System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FSU-AGO1") {
+  if (System::GetMachineType() == "RBC02-PHX" || System::GetMachineType() == "RBC02-PRO" ||
+      System::GetMachineType() == "FSU-AGO1") {
     //彩虹C02凤凰端子
     dataObj.AddEmptySubArray("com");
 
@@ -984,8 +960,7 @@ void setHardwareConfigHandler(const handy::HttpConnPtr &con) {
   mapCom2Status["AI3"] = comIoManager->AiMode("AI3");
   mapCom2Status["AI4"] = comIoManager->AiMode("AI4");
 
-  auto parseValue = [&](const string &content, const string &ioType,
-                        string &ioName, string &mode) {
+  auto parseValue = [&](const string &content, const string &ioType, string &ioName, string &mode) {
     CJsonObject tempParser(content);
     if (!tempParser.Get(ioType, ioName)) {
       Errorf("setHardwareConfigHandler, not found com");
@@ -1050,8 +1025,7 @@ void setHardwareConfigHandler(const handy::HttpConnPtr &con) {
         return;
       }
       if (mapCom2Status[ai] != mode) {
-        change_log +=
-            ai + "更改为" + (mode == "0" ? "电压型" : "电流型") + "; ";
+        change_log += ai + "更改为" + (mode == "0" ? "电压型" : "电流型") + "; ";
         if (!comIoManager->WriteAiMode(ai, mode)) {
           Errorf("setHardwareConfigHandler, write io mode fail");
         }
@@ -1062,8 +1036,8 @@ void setHardwareConfigHandler(const handy::HttpConnPtr &con) {
   }
 
   if (change_log.size() > 0) {
-    OpLog::Instance()->WriteOpLog("admin", "系统配置", "硬件", getClientIp(con),
-                                  "更改端口模式: " + change_log, "成功", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "硬件", getClientIp(con), "更改端口模式: " + change_log, "成功",
+                                  "");
   }
 
   respObj.SetSucceed();
@@ -1073,8 +1047,7 @@ void setHardwareConfigHandler(const handy::HttpConnPtr &con) {
 void getComlistHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj, dataObj;
   string res;
-  Shell::ExecCmdWithResultOriginal("ls /dev/ttyS* | awk -F 'ttyS' '{print $2}'",
-                                   res);
+  Shell::ExecCmdWithResultOriginal("ls /dev/ttyS* | awk -F 'ttyS' '{print $2}'", res);
   vector<string> vRes = String::Split(res, "\n");
 
   //对向量进行排序，使前端下拉框列表按递增书序排列
@@ -1132,8 +1105,7 @@ void comMsgHandler(const handy::HttpConnPtr &con) {
   respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
   con.getResponse().body = Slice(respObj.ToString());
 
-  OpLog::Instance()->WriteOpLog("admin", "工程配置", "更新", getClientIp(con),
-                                "更新串口参数", "成功", content);
+  OpLog::Instance()->WriteOpLog("admin", "工程配置", "更新", getClientIp(con), "更新串口参数", "成功", content);
 }
 
 void getOperateRecord(const handy::HttpConnPtr &con) {
@@ -1217,7 +1189,7 @@ string formatBlockSize(const string &src, const string &sUnit) {
 
 void systemInformationHandler(const handy::HttpConnPtr &con) {
   CJsonObject data;
-  string sn="";
+  string sn = "";
   GetSN(sn);
   data.Set(XwebLabel::SN, sn);
 
@@ -1366,21 +1338,19 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
     }
 
     string autoUpdate = "0";
-    strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate +
-             "/g'  /xbrother/app/xtemplate/sync_time.sh";
+    strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate + "/g'  /xbrother/app/xtemplate/sync_time.sh";
     Shell::ExecCmdWithoutResult(strCmd);
 
     bSyncSuccess = true;
     strOperatorLog = "清空时间同步";
   } else {
-    strCmd = "sed -i -e 's/NTP_SERVER=.*/NTP_SERVER=" + ntpInfo.time_server +
-             "/g'  /xbrother/app/xtemplate/sync_time.sh";
+    strCmd =
+        "sed -i -e 's/NTP_SERVER=.*/NTP_SERVER=" + ntpInfo.time_server + "/g'  /xbrother/app/xtemplate/sync_time.sh";
     Shell::ExecCmdWithoutResult(strCmd);
     if (ntpInfo.auto_update) {
       //勾选自动同步 写入定时同步任务
       string autoUpdate = "1";
-      strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate +
-               "/g'  /xbrother/app/xtemplate/sync_time.sh";
+      strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate + "/g'  /xbrother/app/xtemplate/sync_time.sh";
       Shell::ExecCmdWithoutResult(strCmd);
 
       strCmd =
@@ -1417,20 +1387,17 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
           "/xbrother/app/xtemplate/sync_time.sh";
       Shell::ExecCmdWithoutResult(strCmd);
     }
-    strCmd =
-        "sed -i -e 's/LAST_UPDATE=.*/LAST_UPDATE=" + Time::GetSystemTime() +
-        "/g'  /xbrother/app/xtemplate/sync_time.sh";
+    strCmd = "sed -i -e 's/LAST_UPDATE=.*/LAST_UPDATE=" + Time::GetSystemTime() +
+             "/g'  /xbrother/app/xtemplate/sync_time.sh";
     Shell::ExecCmdWithoutResult(strCmd);
     strOperatorLog = "时间同步";
   }
   if (bSyncSuccess) {
-    OpLog::Instance()->WriteOpLog("admin", "系统配置", "时间", getClientIp(con),
-                                  strOperatorLog, "成功", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "时间", getClientIp(con), strOperatorLog, "成功", "");
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
   } else {
-    OpLog::Instance()->WriteOpLog("admin", "系统配置", "时间", getClientIp(con),
-                                  strOperatorLog, "失败", "");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "时间", getClientIp(con), strOperatorLog, "失败", "");
     respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
   }

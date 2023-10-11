@@ -106,6 +106,7 @@
                 "locale": "cpp",
                 "queue": "cpp",
                 "stack": "cpp",
-                "cuchar": "cpp"
+                "cuchar": "cpp",
+                "filesystem": "cpp"
         }
 }
