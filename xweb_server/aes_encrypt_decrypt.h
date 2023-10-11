@@ -14,6 +14,8 @@ class AESEncryptDecrypt : public EncryptDecrypt {
 
   bool BaseDataDecode(const std::string &src, std::string &dest) override;
 
+  bool Test(const std::string &src, std::string &dest);
+
  private:
   bool Base64Decode(const std::string &src, std::string &dest);
   bool Base64Decode2(const std::string &src, std::string &dest);

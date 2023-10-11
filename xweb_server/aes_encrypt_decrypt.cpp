@@ -133,6 +133,9 @@ bool AESEncryptDecrypt::Base64Decode(const std::string &src, std::string &dest) 
   //执行解码
   BIO_read(bio, &dest[0], decodedLen);
 
+  //去除填充
+  while (!dest.empty() && (dest.back() == '\0' || dest.back() == '=')) dest.pop_back();
+
   // std::cout << "Base64Decode dest:" << dest << std::endl;
 
   //释放资源
@@ -168,10 +171,44 @@ bool AESEncryptDecrypt::Base64Decode2(const std::string &src, std::string &dest)
   //执行解码
   BIO_read(mem, &dest[0], decodedLen);
 
+  //去除填充
+  while (!dest.empty() && (dest.back() == '\0' || dest.back() == '=')) dest.pop_back();
   // std::cout << "Base64Decode dest:" << dest << std::endl;
 
   BIO_free_all(mem);
 
+  return true;
+}
+
+bool AESEncryptDecrypt::Test(const std::string &src, std::string &dest) {
+  // shell命令：base64 -d aes.txt > bit.txt  aes.txt的内容=strBase64
+  std::string strBase64 = "1o/jKmeWIGTmqfE2RNWEw5DxmtuCV7FzVzLbZsxBZ3E52RMr6iYAoklzwS8lfY6HYBWVTHijeUxXFieY8xL+3g==";
+  std::ofstream file("/home/xbrother/test/hello/dist/bin/bit11.txt");
+  std::string strSrc, strDest;
+  Base64Decode(strBase64, strDest);
+  file << strDest;
+  file.close();
+
+  std::string shellOut, myOut;
+  // std::stringstream ss;
+  std::ifstream shellFile("/home/xbrother/test/hello/dist/bin/bit.txt");
+  std::ifstream myFile("/home/xbrother/test/hello/dist/bin/bit11.txt");
+  std::getline(shellFile, shellOut);
+  std::getline(myFile, myOut);
+  // shellFile >> shellOut;
+  // myFile >> myOut;
+  std::cout << "shellOut:" << shellOut << std::endl;
+  std::cout << "shell size:" << shellOut.length() << std::endl;
+  std::cout << "myOut:" << myOut << std::endl;
+  std::cout << "my size:" << myOut.length() << std::endl;
+
+  std::string shellDest, myDest;
+  DecryptData(shellOut, shellDest);
+  DecryptData(myOut, myDest);
+  std::cout << "shellDest:" << shellDest << std::endl;
+  std::cout << "shell dest size:" << shellDest.length() << std::endl;
+  std::cout << "myDest:" << myDest << std::endl;
+  std::cout << "my dest size:" << myDest.length() << std::endl;
   return true;
 }
 }  // namespace encrypt_decrypt_util
