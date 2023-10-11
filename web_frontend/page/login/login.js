@@ -1,6 +1,6 @@
 'use strict';
 
-require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars'], function ($, Vue, base64, i18n) {
+require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars', './util.js'], function ($, Vue, base64, i18n, Util) {
     /*var curTheme = document.cookie.match(/THEME=(.+)/);
      if (curTheme && curTheme.length > 1) {
      curTheme = curTheme[1].split(';')[0];
@@ -266,8 +266,14 @@ require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars'], function ($, Vu
                 }
 
                 var loginData = {
+                    "t": new Date().getTime(),
                     "account": $("#username").val(),
                     "password": $("#password").val()
+                };
+                let str = JSON.stringify(loginData);
+                let text = Util.AESEncrypto(str);
+                let param = {
+                    text,
                 };
                 var self = this;
                 $.ajax({
@@ -275,7 +281,7 @@ require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars'], function ($, Vu
                     url: "/api/v2/auth/sso/login",
                     dataType: "json",
                     async: false,
-                    data: JSON.stringify(loginData),
+                    data: JSON.stringify(param),
                     contentType: "application/json",
                     success: function success(json) {
                         if (json.error_code == "00") {

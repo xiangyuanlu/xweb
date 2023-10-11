@@ -60,7 +60,8 @@ var requirejs,require,define;(function(global){var req,s,head,baseElement,dataMa
             'iview/locale': isEnglish? '/js/plugin/iview/locale/en-US':'/js/plugin/iview/locale/zh-CN',
             'v-form': '/js/component/v-Form/v-form',
             'Panigition':"/js/component/panigition/panigition",
-            'md5': "js/plugin/md5.min"
+            'md5': "js/plugin/md5.min",
+            'crypto': "js/util/crypto-js",
         },
         shim: {
             'jquery': {
