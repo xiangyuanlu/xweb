@@ -49,6 +49,15 @@ iface lo inet loopback
 )";
 const std::string EthConfigSingle = R"(
 auto $0
+iface $0 inet static
+address $1
+netmask $2
+allow-hotplug $0
+$3
+
+)";
+const std::string EthConfigSingle4Pro = R"(
+auto $0
 allow-hotplug $0
 iface $0 inet static
 address $1

@@ -268,6 +268,9 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
     }
 
     std::string ethr_cfg = EthConfigSingle;
+    if (System::GetMachineType() == "RBC02-PRO") {
+      ethr_cfg = EthConfigSingle4Pro;
+    }
     if (has_set_gateway) {
       //bond状态下修改eth*参数   只有bond可以配网关
       ethr_cfg = absl::Substitute(ethr_cfg, cfg.second.interface_name_, cfg.second.ip_, cfg.second.netmask_, "");
