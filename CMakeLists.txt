@@ -6,6 +6,7 @@ SET(CMAKE_CXX_FLAGS_RELEASE "$ENV{CXXFLAGS} -s -O3 -Wall")
 
 set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
 
+include_directories("/home/xbrother/au02/xweb/third_party/src/handy/ssl/")
 include(TargetArch)
 target_architecture(output_var)
 if(output_var MATCHES "armv5")

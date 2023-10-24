@@ -17,12 +17,14 @@
 #include "common/system.h"
 #include "configuration/default_config.h"
 #include "passthrough/passthrough.h"
+#include "ssl-conn.h"
 #include "template/loadManage.h"
 #include "upgrade/config_upgrade.h"
 #include "version.h"
 #include "xweb_server.h"
 using namespace std;
 using namespace xbrother;
+using namespace handy;
 
 int g_argc = 0;
 char **g_argv;
@@ -188,7 +190,7 @@ int main(int argc, char **argv) {
 
   MultiBase base(15);
 
-  int xwebPort = 80;
+  int xwebPort = 443;
   int xcmdbPort = 6500;
   if (svrCfg.find("port") != svrCfg.end()) {
     xwebPort = atoi(svrCfg["port"].c_str());
@@ -196,6 +198,8 @@ int main(int argc, char **argv) {
   if (cmdbCfg.find("port") != cmdbCfg.end()) {
     xcmdbPort = atoi(cmdbCfg["port"].c_str());
   }
+  //设置SSL服务器证书与密钥
+  SSLConn::setSSLCertKey("server.pem", "server.pem");
 
   XWebServer xwebServer(&base);
   xwebServer.ServerBind(xwebPort);
