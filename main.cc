@@ -199,7 +199,8 @@ int main(int argc, char **argv) {
     xcmdbPort = atoi(cmdbCfg["port"].c_str());
   }
   //设置SSL服务器证书与密钥
-  SSLConn::setSSLCertKey("/au02/xweb/server.pem", "/au02/xweb/server.pem");
+  SSLConn::setSSLCertKey("/xbrother/app/server.pem",
+                         "/xbrother/app/server.pem");
 
   XWebServer xwebServer(&base);
   xwebServer.ServerBind(xwebPort);
