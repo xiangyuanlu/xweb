@@ -321,6 +321,7 @@ int XWebServer::ServerBind(int port) {
 
   streamRedirectToXboard("/api/v3/project/device/task", globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v3/project/device/task/command", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/project/device/local_storage", globalCfg.at("addr_xboard"));
 
   server.onGet("/api/v3/project/device/test",
                authDecorate(deviceConnectionTestHandler));  //获取设备信息
