@@ -1246,6 +1246,7 @@ require([
                 //     delete item.rule_items;
                 //     return item; 
                 // })
+                this.connectParams = deviceInfoListTemp.list[0].protocol + ';' + deviceInfoListTemp.list[0].transfer + 'limit_interval=' + deviceInfoListTemp.list[0].limit_interval;
                 let params = {
                     "board_type" : deviceInfoListTemp.list[0].device_type,
                     "transfer": deviceInfoListTemp.list[0].transfer,

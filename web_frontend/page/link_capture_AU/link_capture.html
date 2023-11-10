@@ -9,7 +9,6 @@
 </head>
 <body >
 <div id="app" v-cloak>
-
     <div class="p-link-capture">
         <i-form :model="pageModel"
                 ref="form"
@@ -17,6 +16,19 @@
                 label-position="left"
                 :label-width="0">
         <div class="capture-item nbb">
+            <div class="item-label"><span style="color: red;">*</span> {{i18n.storageLocation}} :</div>
+            <div class="item-content">
+                <Form-item :label="i18n.terminal" prop="mode">
+                    <i-select
+                            class="i-form-input"
+                            v-model="pageModel.mode"
+                            @on-change="changeMode">
+                            <i-option v-for="item in storageLocationOpts" :value="item.value">{{item.label}}</i-option>
+                    </i-select>
+                </Form-item>
+            </div>
+        </div>
+        <div v-if="pageModel.mode === 1" class="capture-item nbb">
             <div class="item-label"><span style="color: red;">*</span> {{i18n.address}} :</div>
             <div class="item-content">
                 <Form-item :label="i18n.terminal" prop="ip">
@@ -28,7 +40,7 @@
                 </Form-item>
             </div>
         </div>
-        <div class="capture-item nbb">
+        <div v-if="pageModel.mode === 1" class="capture-item nbb">
             <div class="item-label"><span style="color: red;">*</span> {{i18n.port}} :</div>
             <div class="item-content">
                 <Form-item :label="i18n.port" prop="port">
@@ -49,6 +61,22 @@
                             v-model="pageModel.duration"
                             :placeholder="i18n.inputTime"
                     ></i-input> <span style="margin-left: 10px;">{{i18n.hour}}</span>
+                </Form-item>
+            </div>
+        </div>
+        <div class="capture-item nbb">
+            <div class="item-label">{{i18n.onlyAbnormal}} :</div>
+            <div class="item-content">
+                <Form-item :label="i18n.onlyAbnormal" prop="only_abnormal">
+                    <Checkbox v-model="pageModel.only_abnormal" :true-value="1" :false-value="0"></Checkbox>开启
+                </Form-item>
+            </div>
+        </div>
+        <div v-if="pageModel.mode === 0" class="capture-item nbb">
+            <div class="item-label">{{i18n.loopCapture}} :</div>
+            <div class="item-content">
+                <Form-item :label="i18n.loopCapture" prop="recycle_capture">
+                    <Checkbox v-model="pageModel.recycle_capture" :true-value="1" :false-value="0"></Checkbox>开启
                 </Form-item>
             </div>
         </div>

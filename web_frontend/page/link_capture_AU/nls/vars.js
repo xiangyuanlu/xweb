@@ -26,7 +26,10 @@ define({
         all: '全部',
         stop: '停止',
         valid: '请完善抓包参数，方可操作。',
-        message: '错误信息:'
+        message: '错误信息:',
+        storageLocation: '存储位置',
+        onlyAbnormal: '仅抓异常包',
+        loopCapture: '循环抓包'
     },
     'en-us': {
         address: 'IP Address',
@@ -55,7 +58,9 @@ define({
         all: 'All',
         stop: 'Stop',
         valid: 'Please fulfill capture params then operate.',
-        message: 'Error message:'
-        
+        message: 'Error message:',
+        storageLocation: 'Storage Location',
+        onlyAbnormal: 'Only Catch Abnormal Packets',
+        loopCapture: 'Loop Packet Capture'
     }
 });
