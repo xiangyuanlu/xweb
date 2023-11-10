@@ -314,11 +314,11 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
                             _this6.pageModel.status = 0;
                         }
                     } else {
-                        simpleDialog.error((_this6.pageModel.status ? _this6.i18n.stopError : _this6.i18n.startError) + ' \n                            ' + _this6.i18n.message + ' ' + response.error_code + ' ~ ' + response.error_msg);
+                        simpleDialog.error((_this6.pageModel.status ? _this6.i18n.stopError : (_this6.i18n.startError + error.error_msg ?? '')) + ' \n                            ' + _this6.i18n.message + ' ' + response.error_code + ' ~ ' + response.error_msg);
                     }
                 })['catch'](function (error) {
                     if (!_this6.pageModel.status) {
-                        simpleDialog.error(_this6.i18n.startError);
+                        simpleDialog.error(_this6.i18n.startError + error.error_msg ?? '');
                     } else {
                         simpleDialog.error(_this6.i18n.stopError);
                     }
