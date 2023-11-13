@@ -119,10 +119,11 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
                     });
                 })
             },
-            changeMode: function changeMode(val) {
-                this.$refs.form.resetFields();
-                this.pageModel.mode = val;
-            },
+            // changeMode: function changeMode(val) {
+                // this.$refs.form.resetFields();
+                // this.pageModel.mode = val;
+                // this.ruleValidate = [];
+            // },
             // 初始化当前设备抓包参数
             initConfig: function initConfig() {
                 var _this = this;
@@ -283,6 +284,7 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
             handleStart: function handleStart() {
                 var _this6 = this;
 
+                this.$refs.form.validate();
                 if (!this.isValidParam) {
                     simpleDialog.error(this.i18n.valid);
                     return;
@@ -290,8 +292,8 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
                 this.selectedCommands = this.treeObj.getCheckedNodes(true);
                 var params = {
                     resource_id: this.resource_id,
-                    ip: this.pageModel.ip,
-                    port: this.pageModel.port,
+                    ip: this.pageModel.mode === 1 ? this.pageModel.ip : '127.0.0.1',
+                    port: this.pageModel.mode === 1 ?  this.pageModel.port : '8080',
                     duration: this.pageModel.duration,
                     // 过滤掉 root 根节点不是有效的测点
                     commands: this.selectedCommands.filter(function (node) {
@@ -314,11 +316,11 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
                             _this6.pageModel.status = 0;
                         }
                     } else {
-                        simpleDialog.error((_this6.pageModel.status ? _this6.i18n.stopError : (_this6.i18n.startError + error.error_msg ?? '')) + ' \n                            ' + _this6.i18n.message + ' ' + response.error_code + ' ~ ' + response.error_msg);
+                        simpleDialog.error((_this6.pageModel.status ? _this6.i18n.stopError : (_this6.i18n.startError + (error.error_msg ?? ''))) + ' \n                            ' + _this6.i18n.message + ' ' + response.error_code + ' ~ ' + response.error_msg);
                     }
                 })['catch'](function (error) {
                     if (!_this6.pageModel.status) {
-                        simpleDialog.error(_this6.i18n.startError + error.error_msg ?? '');
+                        simpleDialog.error(_this6.i18n.startError + (error.error_msg ?? ''));
                     } else {
                         simpleDialog.error(_this6.i18n.stopError);
                     }
@@ -371,7 +373,7 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
                 var portValid = this.pageModel.port && PORT_regx.test(this.pageModel.port);
                 var durationValid = this.pageModel.duration && DURATION_regx.test(this.pageModel.duration);
                 var commandsValid = this.selectedCommands.length != 0;
-                return ipValid && portValid && durationValid && commandsValid;
+                return this.pageModel.mode === 0 ? (durationValid && commandsValid) : (ipValid && portValid && durationValid && commandsValid);
             }
         }
     });
@@ -386,6 +388,7 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
             vm.$data.selectedCommands.splice(index, 1);
         }
     }
+    window.vm = vm;
 });
 
 //# sourceMappingURL=link_capture.js.map

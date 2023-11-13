@@ -14,15 +14,15 @@
                 ref="form"
                 :rules="ruleValidate"
                 label-position="left"
-                :label-width="0">
+                :label-width="0"
+                :key="pageModel.mode">
         <div class="capture-item nbb">
             <div class="item-label"><span style="color: red;">*</span> {{i18n.storageLocation}} :</div>
             <div class="item-content">
                 <Form-item :label="i18n.terminal" prop="mode">
                     <i-select
                             class="i-form-input"
-                            v-model="pageModel.mode"
-                            @on-change="changeMode">
+                            v-model="pageModel.mode">
                             <i-option v-for="item in storageLocationOpts" :value="item.value">{{item.label}}</i-option>
                     </i-select>
                 </Form-item>
