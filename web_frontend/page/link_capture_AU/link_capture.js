@@ -6,6 +6,7 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
     var CAPTURE_CONFIG_URL = '/api/v3/project/device/task'; // 获取抓包配置 get
     var CAPTURE_COMMAND_URL = '/api/v3/project/device/task/command'; // 获取抓包命令 tree get
     var CHECK_TFCARD_URL = '/api/v3/project/device/local_storage?resource_id='; // 获取采集器是否支持TF卡 用于初始化“存储位置”选项
+    var EXPORT_CAPTURE_URL = '/api/v2/driver/task/export?resource_id='; // 导出操作
 
     var IP_regx = /^(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$/;
     var PORT_regx = /^([0-9]|[1-9]\d|[1-9]\d{2}|[1-9]\d{3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/;
@@ -84,7 +85,9 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
                         value: 0,
                         label: '本机存储（依赖TF卡）'
                     },
-                ]
+                ],
+                showExportBtn: false,
+                taskMode: 0,
             };
         },
         watch: {
@@ -134,6 +137,7 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
                     _this.getCaptureConfig(_this.resource_id).then(function (response) {
                         // 使用当前  返回值中data 和 commands判断设备初始化有无设置抓包参数
                         if (response.data.ip !== '' && response.data.commands !== '') {
+                            _this.taskMode = response.data.mode;
                             _this.setPageModel(response.data);
                             _this.initCheckNode(response.data.commands);
                         }
@@ -308,12 +312,15 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
                 };
                 this.save(params).then(function (response) {
                     if (response && response.error_code === '00') {
+                        _this6.taskMode = _this6.pageModel.mode;
                         if (!_this6.pageModel.status) {
                             _this6.pageModel.status = 1;
                             simpleDialog.success(_this6.i18n.started);
+                            _this6.showExportBtn = false;
                         } else {
                             simpleDialog.success(_this6.i18n.toStop);
                             _this6.pageModel.status = 0;
+                            _this6.showExportBtn = true;
                         }
                     } else {
                         simpleDialog.error((_this6.pageModel.status ? _this6.i18n.stopError : (_this6.i18n.startError + (error.error_msg ?? ''))) + ' \n                            ' + _this6.i18n.message + ' ' + response.error_code + ' ~ ' + response.error_msg);
@@ -374,6 +381,26 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
                 var durationValid = this.pageModel.duration && DURATION_regx.test(this.pageModel.duration);
                 var commandsValid = this.selectedCommands.length != 0;
                 return this.pageModel.mode === 0 ? (durationValid && commandsValid) : (ipValid && portValid && durationValid && commandsValid);
+            },
+            exportDataCapture: function exportDataCapture() {
+                let _this = this;
+                $.ajax({
+                    url: EXPORT_CAPTURE_URL + _this.resource_id,
+                    type: "GET",
+                    contentType: "*/*;charset=UTF-8",
+                    async: true,
+                    processData: false,
+                    success: function (data) {
+                        if (data.error_code == "00") {
+                            window.open(data.data.filename);
+                        }else{
+                            simpleDialog.error(data.error_msg);
+                        }
+                    },
+                    error: function () {
+                        simpleDialog.error(_this.i18n.qqcc);
+                    }
+                })
             }
         }
     });

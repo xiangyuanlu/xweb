@@ -29,7 +29,9 @@ define({
         message: '错误信息:',
         storageLocation: '存储位置',
         onlyAbnormal: '仅抓异常包',
-        loopCapture: '循环抓包'
+        loopCapture: '循环抓包',
+        qqcc: '请求出错',
+        export: '导出'
     },
     'en-us': {
         address: 'IP Address',
@@ -61,6 +63,8 @@ define({
         message: 'Error message:',
         storageLocation: 'Storage Location',
         onlyAbnormal: 'Only Catch Abnormal Packets',
-        loopCapture: 'Loop Packet Capture'
+        loopCapture: 'Loop Packet Capture',
+        qqcc: 'Bad request',
+        export: 'Export'
     }
 });
