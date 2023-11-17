@@ -39,13 +39,31 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
             is_collect:1,
             showDeleteDeviceBtn : false,
             showSuspend: false,
-            suspend: 0
+            suspend: 0,
+            activeTabName: vars.ssz,
         },
         ready: function () {
             // if(resource_id && resource_id.indexOf("0_") == 0){
             //     this.getDataCaptrueStatus(resource_id);
             // }
             this.showDeleteDeviceBtn = Boolean(hasDelete) ;
+            window.addEventListener('message', (e) => {
+                if (vm.activeTabName === vars.sjzb) {
+                    const { status, showExportBtn } = JSON.parse(e.data);
+                    if (status === 1) {
+                        vm.showStartCaptureBtn = false;
+                        vm.showStopCaptureBtn = true;
+                    } else if (status === 0) {
+                        vm.showStartCaptureBtn = true;
+                        vm.showStopCaptureBtn = false;
+                    }
+                    vm.showExportBtn = showExportBtn;
+                } else {
+                    vm.showStartCaptureBtn = false;
+                    vm.showStopCaptureBtn = false;
+                    vm.showExportBtn = false;
+                }
+            });
         },
         methods: {
             getCItem: function (resource_id) {
@@ -115,148 +133,10 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
             //     });
             // },
             startDataCaptrue: function () {
-                // 获取采集状态
-                this.getCItem(resource_id);
-                if(this.is_collect == 1){
-                    simpleDialog.showBox({
-                        boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                        time: 2000,
-                        text: vars.tzcjzt
-                    });
-                    return;
-                }
-                if(this.dataCaptrueConfig.status == 2){
-                    alertDialog.confirmBox({
-                        title: vars.warning,
-                        detail: vars.startComfirm,
-                        confirm: vars.comfirm,
-                        cancel: vars.cancel,
-                        confirmFn: function () {
-                            restartDataCapture();
-                        },
-                        cancelFn: function () {
-
-                        }
-                    });
-                } else{
-                    restartDataCapture();
-                }
-                var _self = this;
-                function restartDataCapture() {
-                    var data = {
-                        resource_id:resource_id,
-                        file_size:"",
-                        commands:"",
-                        status:1
-                    };
-                    if(window.frames[0]){
-                        data.file_size = Number(window.frames[0].vm.selectFileSize);
-                        data.commands = window.frames[0].vm.tree.treeObj.getCheckedNodes().filter(function (item, index, array) {
-                            return item.id != "root";
-                        }).map(function (item, index, array) {
-                            return item.id.split('_')[1];
-                        }).toString();
-                    }
-                    if(!data.file_size || !data.commands){
-                        simpleDialog.showBox({
-                            boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                            time: 2000,
-                            text: vars.csbwz
-                        });
-                        return;
-                    }
-                    $.ajax({
-                        url: "/api/v2/driver/task",
-                        type: "POST",
-                        contentType: "*/*;charset=UTF-8",
-                        data: JSON.stringify(data),
-                        async: true,
-                        processData: false,
-                        success: function (data) {
-                            if (data.error_code == "00") {
-                                simpleDialog.showBox({
-                                    boxType: 'ok',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                                    time: 2000,
-                                    text: vars.qdcg
-                                });
-                                // 启动状态
-                                _self.showStartCaptureBtn = false;
-                                _self.showStopCaptureBtn = true;
-                                _self.showExportBtn = false;
-                            }else{
-                                simpleDialog.showBox({
-                                    boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                                    time: 2000,
-                                    text: data.error_msg
-                                });
-                            }
-                        },
-                        error: function (err) {
-                            simpleDialog.showBox({
-                                boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                                time: 2000,
-                                text: vars.qqcc
-                            });
-                        }
-                    });
-                }
+                window.frames[0]?.vm.handleStart();
             },
             stopDataCaptrue: function () {
-                var data = {
-                    resource_id:resource_id,
-                    file_size:"",
-                    commands:"",
-                    status:0
-                };
-                if(window.frames[0]){
-                    data.file_size = Number(window.frames[0].vm.selectFileSize);
-                    data.commands = window.frames[0].vm.tree.treeObj.getCheckedNodes().filter(function (item, index, array) {
-                        return item.id != "root";
-                    }).map(function (item, index, array) {
-                        return item.id.split('_')[1];
-                    }).toString();
-                }
-                if(!data.file_size || !data.commands){
-                    simpleDialog.showBox({
-                        boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                        time: 2000,
-                        text: vars.csbwz
-                    });
-                    return;
-                }
-                $.ajax({
-                    url: "/api/v2/driver/task",
-                    type: "POST",
-                    contentType: "*/*;charset=UTF-8",
-                    data: JSON.stringify(data),
-                    async: true,
-                    processData: false,
-                    success: function (data) {
-                        if (data.error_code == "00") {
-                            simpleDialog.showBox({
-                                boxType: 'ok',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                                time: 2000,
-                                text: vars.tzcg
-                            });
-                            vm.showStartCaptureBtn = true;
-                            vm.showStopCaptureBtn = false;
-                            vm.showExportBtn = true;
-                        }else{
-                            simpleDialog.showBox({
-                                boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                                time: 2000,
-                                text: data.error_msg
-                            });
-                        }
-                    },
-                    error: function (err) {
-                        simpleDialog.showBox({
-                            boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                            time: 2000,
-                            text: vars.qqcc
-                        });
-                    }
-                });
+                window.frames[0]?.vm.handleStart();
             },
             exportDataCaptrue: function () {
                 // 导出操作
@@ -414,6 +294,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
     new tab(param);
     $(".pointButton").appendTo($(".c-tab__title"));
     $(".c-tab__title").css("height","50px");
+    $(".contShowClass").css("height", "calc(100% - 50px)");
 
     $(".toTop").click(function(){
         parent.vm.prevLinkTreeNode(resource_id);
@@ -423,6 +304,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
         parent.vm.nextLinkTreeNode(resource_id);
     });
     $(".tabName").click(function () {
+        vm.activeTabName = $(this).text();
         vm.showExportBtn = false;
         vm.showStopCaptureBtn = false;
         vm.showStartCaptureBtn = false;

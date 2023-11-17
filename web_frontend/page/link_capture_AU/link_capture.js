@@ -99,6 +99,16 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
             },
             'selectedCommands': function selectedCommands() {
                 this.isValidParam = this.validParam();
+            },
+            'pageModel.status': {
+                handler: function handler(val) {
+                    window.parent.postMessage(JSON.stringify({status: val, showExportBtn: vm.canExport}), '*');
+                }
+            }
+        },
+        computed: {
+            canExport() {
+                return this.taskMode === 0 && this.showExportBtn;
             }
         },
         mounted: function mounted() {
@@ -141,7 +151,9 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
                             _this.setPageModel(response.data);
                             _this.initCheckNode(response.data.commands);
                         }
+                        window.parent.postMessage(JSON.stringify({status: vm.pageModel.status, showExportBtn: vm.canExport}), '*');
                     })['catch'](function () {
+                        window.parent.postMessage(JSON.stringify({status: vm.pageModel.status, showExportBtn: vm.canExport}), '*');
                         // simpleDialog.error(this.i18n.initParamError)
                     });
                 }).catch(function(error) {
