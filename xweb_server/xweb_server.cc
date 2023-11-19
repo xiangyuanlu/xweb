@@ -209,6 +209,9 @@ int XWebServer::ServerBind(int port) {
   // 代理驱动文件
   serverFile("/device_template/drivers/", globalCfg.at("dir_drivers"));
 
+  // 代理抓包数据
+  serverFile("/PacketCapture/", "/PacketCapture/");
+
   // index
   // server.onGet("/", htmlFileHandler("web_frontend/page/login/login.html"));
   redirect("/", "/page/login/login.html");
@@ -343,6 +346,7 @@ int XWebServer::ServerBind(int port) {
 
   streamRedirectToXboard("/api/v2/driver/setting", globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v2/driver/debug", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v2/driver/task/export", globalCfg.at("addr_xboard"));
 
   //协议描述文件管理 add by guanty
   server.onGet("/api/v3/protocol/list", authDecorate(protocolListHandler));
@@ -566,7 +570,8 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req, 
   int vSize = vctUri.size();
   if (req.uri.find("/task/command") != string::npos || req.uri.find("driver") != string::npos ||
       req.uri.find("/device/private") != string::npos || req.uri.find("strategy") != string::npos ||
-      req.uri.find("xtsdb") != string::npos || req.uri.find("event") != string::npos || req.uri.find("substitute") != string::npos ) {
+      req.uri.find("xtsdb") != string::npos || req.uri.find("event") != string::npos ||
+      req.uri.find("substitute") != string::npos) {
     if (vSize >= 2) {
       uri = "/" + vctUri[vctUri.size() - 2] + "/" + vctUri[vctUri.size() - 1];
     }
@@ -604,7 +609,7 @@ void XWebServer::onDefault() {
     //该校验没有使用到，谁需要用了再加上22-12-20
     // auto err = auth->CheckAuth(getClientIp(con), req.headers["cookie"]);
 
-    if( req.uri.find("..") != string::npos ) {
+    if (req.uri.find("..") != string::npos) {
       resp.setNotFound();
       con.sendResponse();
     }
@@ -836,15 +841,21 @@ void XWebServer::onDefault() {
       auto it = m_mapRouter.begin();
       for (; it != m_mapRouter.end(); it++) {
         string::size_type idx = req.uri.find(it->first);
-        if (idx != 0) {
+        if ((idx != 0) && ((it->first != "/PacketCapture/") || (req.uri.find("/PacketCapture/") == std::string::npos))) {
           continue;
         }
 
         //查询是否是文件请求
-        string filename = req.uri.substr(it->first.length());
-        string fpath = it->second + "/" + filename;
-        if (filename == "") {
-          fpath = it->second;
+        string filename;
+        string fpath;
+        if (req.uri.find("/PacketCapture/") != std::string::npos) {
+          fpath = req.uri;
+        } else {
+          filename = req.uri.substr(it->first.length());
+          fpath = it->second + "/" + filename;
+          if (filename == "") {
+            fpath = it->second;
+          }
         }
         if (!File::Exist(fpath)) {
           continue;
@@ -853,7 +864,11 @@ void XWebServer::onDefault() {
         if (!vec.empty() && vec.back() == "js") {
           resp.headers["Content-Type"] = "application/javascript";
         }
-        resp.headers["Cache-Control"] = "max-age=604800";
+        if (req.uri.find("/PacketCapture/") != std::string::npos) {
+          resp.headers["Cache-Control"] = "no-store";
+        } else {
+          resp.headers["Cache-Control"] = "max-age=604800";
+        }
         // 在执行resp.clear()之后，此处可直接使用con.sendFile
         con.sendFile(fpath);
         if (req.version == "HTTP/1.0") {
