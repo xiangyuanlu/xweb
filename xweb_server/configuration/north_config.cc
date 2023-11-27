@@ -21,6 +21,7 @@ void northConfigHandler(const handy::HttpConnPtr& con) {
       respObj.SetFail(-99, "找不到北向配置");
     }
   }
+
   //如果有需要动态配置默认值的(dynamicDefault为true)，请求xboard填充默认值
   // PS:该动态默认值请求不多，一台AU02最多一个需要动态默认参数的北向
   auto& northArray = respObj["norths"];
@@ -46,6 +47,12 @@ void northConfigHandler(const handy::HttpConnPtr& con) {
         }
       }
       cli->close();
+    }
+    //断点续传默认值由是否存在TF卡决定
+    std::string northName;
+    tempNorth.Get("northName", northName);
+    if (northName == "MqttNorth" && CheckTF()) {
+      tempNorth["schema"]["properties"]["continueTimeObj"]["properties"]["breakPoint"].Replace("default", true, true);
     }
   }
   con.getResponse().body = Slice(respObj.ToString());
@@ -401,4 +408,23 @@ void northConfigDeleteHandler(const handy::HttpConnPtr& con) {
   } while (0);
 
   resp.body = Slice(respObj.ToString());
+}
+
+bool CheckTF() {
+  FILE* pp = popen("cat /proc/mounts | grep \"/media/mmcblk\"", "r");
+  if (!pp) {
+    Errorf("SetOption openFile Failed");
+    return false;
+  } else {
+    char tmp[1024];
+    if (fgets(tmp, sizeof(tmp), pp) != NULL) {
+      Infof("CheckTF, TF Card:%s", tmp);
+    } else {
+      Infof("CheckTF, None TF Card ");
+      pclose(pp);
+      return false;
+    }
+  }
+  pclose(pp);
+  return true;
 }

@@ -128,4 +128,6 @@ void northConfigHandler(const handy::HttpConnPtr &con);
 void northConfigImportHandler(const handy::HttpConnPtr &con);
 void northConfigDeleteHandler(const handy::HttpConnPtr &con);
 
+bool CheckTF();
+
 #endif
