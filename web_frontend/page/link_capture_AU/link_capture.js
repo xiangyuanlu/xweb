@@ -300,10 +300,12 @@ require(['jquery', 'i18n!page/link_capture_AU/nls/vars', 'vue2', 'alert_dialog',
             handleStart: function handleStart() {
                 var _this6 = this;
 
-                this.$refs.form.validate();
-                if (!this.isValidParam) {
-                    simpleDialog.error(this.i18n.valid);
-                    return;
+                if (this.pageModel.status === 0) {
+                    this.$refs.form.validate();
+                    if (!this.isValidParam) {
+                        simpleDialog.error(this.i18n.valid);
+                        return;
+                    }
                 }
                 this.selectedCommands = this.treeObj.getCheckedNodes(true);
                 var params = {

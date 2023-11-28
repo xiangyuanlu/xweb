@@ -41,6 +41,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
             showSuspend: false,
             suspend: 0,
             activeTabName: vars.ssz,
+            disabledExport: false
         },
         ready: function () {
             // if(resource_id && resource_id.indexOf("0_") == 0){
@@ -140,6 +141,8 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
             },
             exportDataCaptrue: function () {
                 // 导出操作
+                let _this = this;
+                this.disabledExport = true;
                 $.ajax({
                     url: "/api/v2/driver/task/export?resource_id="+ resource_id,
                     type: "GET",
@@ -147,6 +150,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                     async: true,
                     processData: false,
                     success: function (data) {
+                        _this.disabledExport = false;
                         if (data.error_code == "00") {
                             window.open(data.data.filename);
                         }else{
@@ -158,6 +162,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                         }
                     },
                     error: function (err) {
+                        _this.disabledExport = false;
                         simpleDialog.showBox({
                             boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
                             time: 2000,
