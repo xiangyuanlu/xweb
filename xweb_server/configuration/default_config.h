@@ -131,6 +131,28 @@ const std::string northConfigDefault =
                         "pushInterval"
                     ]
                 },
+                "keepAlive": {
+                    "default": 10,
+                    "enum": [
+                        2,
+                        5,
+                        10,
+                        15
+                    ],
+                    "enumNames": [
+                        "2秒",
+                        "5秒",
+                        "10秒",
+                        "15秒"
+                    ],
+                    "title": "心跳间隔",
+                    "type": "number",
+                    "ui:options": {
+                        "width": "85%"
+                    },
+                    "ui:widget": "SelectWidget"
+
+                },
                 "target": {
                     "err:options": {
                         "required": "不能为空"
@@ -155,7 +177,8 @@ const std::string northConfigDefault =
                 "guid",
                 "continueTimeObj",
                 "pushIntervalObj",
-                "isStandard"
+                "isStandard",
+                "keepAlive"
             ]
         }
     }]
