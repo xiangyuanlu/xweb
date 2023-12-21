@@ -1,5 +1,5 @@
 set(TARGET_NAME http)
-add_library(${TARGET_NAME})
+add_library(${TARGET_NAME} STATIC)
 
 set(THIRDPARTY_PATH ${PROJECT_SOURCE_DIR}/../../third_party)
 include_directories("${THIRDPARTY_PATH}/include/")
