@@ -17,7 +17,7 @@
         <button type="button" v-if="showDeleteDeviceBtn" @click="deleteDeviceEvent">{{ i18n.deleteEquip }}</button>
         <button type="button" class="start-capture" v-show="showStartCaptureBtn" @click="startDataCaptrue">{{ i18n.start }}</button>
         <button type="button" class="stop-capture" v-show="showStopCaptureBtn" @click="stopDataCaptrue">{{ i18n.stop }}</button>
-        <button type="button" class="export" v-show="showExportBtn" @click="exportDataCaptrue">{{ i18n.export }}</button>
+        <button type="button" class="export" v-show="showExportBtn" @click="exportDataCaptrue" :disabled="disabledExport">{{ disabledExport ? i18n.exporting : i18n.export }}</button>
 
         <button type="button" class="toTop"><i class="arrow-left"></i></button>
         <button type="button" class="toBottom"><i class="arrow-right"></i></button>

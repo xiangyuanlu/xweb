@@ -590,8 +590,13 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req, 
   }
   uri = "http://" + host + ":" + std::to_string(port) + uri;
 
-  auto res_data =
-      cli_xboard->request(method_map[req.method], uri, cinatra::req_content_type::json, 15, req.getBody().toString());
+  int timeout = 15;
+  if (uri.find("/task/export") != std::string::npos) {
+    // au02 设备导出抓包数据文件时，打包很慢，需要较大的超时时间
+    timeout = 2 * 3600;
+  }
+  auto res_data = cli_xboard->request(method_map[req.method], uri, cinatra::req_content_type::json, timeout,
+                                      req.getBody().toString());
 
   if (res_data.status != 200)
     resp.setStatus(res_data.status, (std::string)res_data.resp_body);

@@ -1,5 +1,5 @@
 set(TARGET_NAME serial)
-add_library(${TARGET_NAME})
+add_library(${TARGET_NAME} STATIC)
 
 INCLUDE_DIRECTORIES(include)
 

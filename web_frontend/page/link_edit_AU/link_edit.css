@@ -56,6 +56,11 @@ div.skin-allline_c-tab__title-item {
   color: #fff;
   border-radius: 2px;
   background-color: #4EA6ED; }
+  
+.pointButton button[disabled] {
+  background-color: #e0e0e0;
+  outline-color: #e0e0e0;
+  border: 1px solid #e0e0e0;}
 
 .p-tab-box .pointButton .toTop {
   width: 30px; }
