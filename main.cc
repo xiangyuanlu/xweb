@@ -198,10 +198,10 @@ int main(int argc, char **argv) {
   }
 
   XWebServer xwebServer(&base);
-  xwebServer.ServerBind(xwebPort);
+  xwebServer.ServerBind("", xwebPort);
 
   XWebServer xcmdbServer(&base);
-  xcmdbServer.ServerBind(xcmdbPort);
+  xcmdbServer.ServerBind("127.0.0.1", xcmdbPort);
 
   System::SetSystemFile();
 

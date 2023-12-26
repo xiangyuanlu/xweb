@@ -186,13 +186,13 @@ void XWebServer::streamRedirectToXboard(const string &src, const string &dst) {
   m_mapStreamRedirectToXboard[src] = dst;
 }
 
-int XWebServer::ServerBind(int port) {
+int XWebServer::ServerBind(const std::string &ip, int port) {
   // if (m_pServer != nullptr || m_nThreadCnt <= 0) {
   //    return -1;
   //}
   // MultiBase base(m_nThreadCnt);
   // HttpServer server(&base);
-  int ret = server.bind("", port);
+  int ret = server.bind(ip, port);
 
   unordered_map<string, string> globalCfg;
   JsonConfig::Inst()->GetModule("global", globalCfg);

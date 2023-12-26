@@ -16,7 +16,7 @@ class XWebServer {
   XWebServer(const XWebServer &) = delete;
   XWebServer &operator=(const XWebServer &) = delete;
   ~XWebServer();
-  int ServerBind(int port);
+  int ServerBind(const std::string &ip, int port);
 
  private:
   void serverFile(const string &prefix, const string &root);
