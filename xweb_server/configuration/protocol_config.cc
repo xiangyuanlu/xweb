@@ -175,6 +175,7 @@ void protocolImportHandler(const handy::HttpConnPtr &con) {
           {"embedded-serial", "ComTransfer"},
           {"embedded-tcp", "TcpTransfer"},
           {"embedded-udp", "UdpTransfer"},
+          {"embedded-tcpServer","TcpServerTransfer"},
           {"unspecified", "VirtualTransfer"}};
       string transfer;
       for (int i = 0, n = transferList.GetArraySize(); i < n; i++) {

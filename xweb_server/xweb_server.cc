@@ -865,6 +865,7 @@ void XWebServer::onDefault() {
         if (!File::Exist(fpath)) {
           continue;
         }
+        //todo在此校验黑名单
         auto vec = String::Split(fpath, ".");
         if (!vec.empty() && vec.back() == "js") {
           resp.headers["Content-Type"] = "application/javascript";

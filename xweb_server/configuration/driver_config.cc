@@ -230,6 +230,7 @@ void driverInfoHandler(const HttpConnPtr &con) {
   // transfer与schema的字段映射
   std::unordered_map<std::string, std::string> transferMap = {
       {"TcpTransfer", "tcp_schema"},
+      {"TcpServerTransfer", "tcp_server_schema"},
       {"ComTransfer", "com_schema"},
       {"DefaultTransfer", "default_schema"},
       {"DoubleTcpTransfer", "double_tcp_schema"},

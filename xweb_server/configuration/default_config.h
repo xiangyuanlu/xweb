@@ -412,6 +412,56 @@ const std::string schemaDefault = R"(
             "title": "TCP客户端",
             "type": "object"
         },
+        "tcp_server_schema": {
+            "required": [
+                "ip",
+                "port",
+                "timeout"
+            ],
+            "properties": {
+                "transfer": {
+                    "type": "string",
+                    "title": "通信器",
+                    "const": "TcpServerTransfer",
+                    "default": "TcpServerTransfer",
+                    "ui:hidden": true
+                },
+                "ip": {
+                    "pattern": "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
+                    "type": "string",
+                    "title": "IP地址",
+                    "description": "设备IP地址",
+                    "default": "",
+                    "err:pattern": "非法的IP地址",
+                    "err:options": {
+                        "required": "不能为空"
+                    }
+                },
+                "port": {
+                    "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+                    "type": "string",
+                    "title": "端口",
+                    "default": "",
+                    "err:pattern": "必须为1到65535之间的数字",
+                    "err:options": {
+                        "required": "不能为空"
+                    }
+                },
+                "timeout": {
+                    "pattern": "^[1-9][0-9]{1,}$",
+                    "type": "string",
+                    "title": "超时时间(ms) ",
+                    "description": "超时时间，单位毫秒",
+                    "default": "5000",
+                    "err:pattern": "超时时间最小为10",
+                    "err:options": {
+                        "required": "不能为空"
+                    }
+                }
+            },
+            "title": "TCP服务端",
+            "type": "object"
+        },
         "com_schema": {
             "properties": {
                 "required": [
