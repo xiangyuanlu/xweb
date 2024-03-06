@@ -25,6 +25,7 @@
                             v-model="pageModel.mode">
                             <i-option v-for="item in storageLocationOpts" :value="item.value">{{item.label}}</i-option>
                     </i-select>
+                    <Tooltip :content="i18n.storageLocationTip" placement="right"><Icon type="help-circled"></Icon></Tooltip>
                 </Form-item>
             </div>
         </div>
@@ -37,6 +38,7 @@
                             v-model="pageModel.ip"
                             :placeholder="i18n.inputIPTip"
                     ></i-input>
+                    <Tooltip :content="i18n.ipTip" placement="right"><Icon type="help-circled"></Icon></Tooltip>
                 </Form-item>
             </div>
         </div>
@@ -49,6 +51,7 @@
                             v-model="pageModel.port"
                             :placeholder="i18n.inputPortTip"
                     ></i-input>
+                    <Tooltip :content="i18n.portTip" placement="right"><Icon type="help-circled"></Icon></Tooltip>
                 </Form-item>
             </div>
         </div>
@@ -61,6 +64,7 @@
                             v-model="pageModel.duration"
                             :placeholder="i18n.inputTime"
                     ></i-input> <span style="margin-left: 10px;">{{i18n.hour}}</span>
+                    <Tooltip :content="i18n.captureTimeTip" placement="right"><Icon type="help-circled"></Icon></Tooltip>
                 </Form-item>
             </div>
         </div>
@@ -69,6 +73,7 @@
             <div class="item-content">
                 <Form-item :label="i18n.onlyAbnormal" prop="only_abnormal">
                     <Checkbox v-model="pageModel.only_abnormal" :true-value="1" :false-value="0"></Checkbox>开启
+                    <Tooltip :content="i18n.onlyAbnormalTip" placement="right"><Icon type="help-circled"></Icon></Tooltip>
                 </Form-item>
             </div>
         </div>
@@ -77,6 +82,7 @@
             <div class="item-content">
                 <Form-item :label="i18n.loopCapture" prop="recycle_capture">
                     <Checkbox v-model="pageModel.recycle_capture" :true-value="1" :false-value="0"></Checkbox>开启
+                    <Tooltip :content="i18n.loopCaptureTip" placement="right"><Icon type="help-circled"></Icon></Tooltip>
                 </Form-item>
             </div>
         </div>
