@@ -61,7 +61,8 @@ public:
     int Open(); //attach
     int Close(); //detach
 
-    int Push(const char *data, int size);
+    //写入共享内存，无法获取信号量时等待一个超时时间（毫秒），超时则不写入返回-1错误
+    int Push(const char *data, int size, uint timeout);
     int Pop(string &data, int &size);
     int Clear(int addr_start = -1, int size = 0);//默认清除所有
 

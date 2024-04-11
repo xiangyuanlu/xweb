@@ -184,7 +184,9 @@ void CmdbManager::writeXnorthShm(const string &data, string token) {
   if (m_pShm == nullptr) {
     return;
   }
-  m_pShm->Push(token.c_str(), token.size());
+  if (m_pShm->Push(token.c_str(), token.size(), 3000) < 0) {
+    Errorf("writeXnorthShm faild,data: %s", data.c_str());
+  }
 }
 
 //将config_ui.json和所有协议文件升级成alp-driver.json

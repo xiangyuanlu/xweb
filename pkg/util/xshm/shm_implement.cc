@@ -1,6 +1,7 @@
 #include "shm_implement.h"
 
 #include <stdlib.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <chrono>
@@ -146,7 +147,7 @@ int ShareMemory::Open() {
   return 0;
 }
 
-int ShareMemory::Push(const char *data, int size) {
+int ShareMemory::Push(const char *data, int size, uint timeout) {
   if (m_iShmFileId == 2) {
     if (data && size < 8168) {  // 8168 = 1024*8 - 24
       std::lock_guard<std::mutex> guard(m_mutex);
@@ -188,8 +189,15 @@ int ShareMemory::Push(const char *data, int size) {
         bSleep = true;
       }
     }
+
     if (bSleep) {
-      usleep(1000000);  // sleep 1s
+      struct timespec ts;
+      clock_gettime(CLOCK_REALTIME, &ts);
+      ts.tv_sec += timeout / 1000;
+      ts.tv_nsec += (timeout % 1000) * 1000000;
+      if (sem_timedwait(m_semw, &ts) != 0) {
+        return -1;
+      }
       cout << "ShareMemory::Push usleep m_iShmFileId:" << m_iShmFileId << endl;
     }
     memset(m_pShmAddr, 0, m_iShmSize);

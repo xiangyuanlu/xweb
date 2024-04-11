@@ -35,8 +35,8 @@ public:
     virtual int Open(/*bool read_only = false*/) = 0;
     virtual int Close() = 0;
     virtual int Remove() = 0;
-
-    virtual int Push(const char *data, int size) = 0;
+    //写入共享内存，无法获取信号量时等待一个超时时间（毫秒），超时则不写入返回-1错误
+    virtual int Push(const char *data, int size, uint timeout) = 0;
     virtual int Pop(string &data, int &size) = 0;
     virtual int Clear(int addr_start = -1, int size = 0) = 0; //addr_start = -1: clear all
 
