@@ -52,8 +52,8 @@ auto $0
 iface $0 inet static
 address $1
 netmask $2
-allow-hotplug $0
 $3
+allow-hotplug $0
 
 )";
 const std::string EthConfigSingle4Pro = R"(
