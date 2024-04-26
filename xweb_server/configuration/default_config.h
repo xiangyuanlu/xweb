@@ -190,7 +190,6 @@ const std::string schemaDefault = R"(
 {
     "base_info_schema": {
         "schema": {
-            "type": "object",
             "required": [
                 "limit_interval",
                 "name",
@@ -282,8 +281,12 @@ const std::string schemaDefault = R"(
                     "oneOfSelect": {
                         "ui:title": "判断依据："
                     },
-                    "oneOf": [
-                        {
+                    "oneOf": [{
+                            "required": [
+                                "param",
+                                "abnormal_value",
+                                "spot_count"
+                            ],
                             "properties": {
                                 "status_rule": {
                                     "type": "string",
@@ -297,8 +300,44 @@ const std::string schemaDefault = R"(
                                     "pattern": "^([1-9]\\d?|100)$",
                                     "type": "string",
                                     "title": "参数值(次) ",
+                                    "description": "采集失败的命令次数量或测点数量达到参数值，将推送设备中断状态",
                                     "default": "5",
                                     "err:pattern": "必须为一个整数，且在1~100之间",
+                                    "err:options": {
+                                        "required": "不能为空"
+                                    }
+                                },
+                                "value_rule": {
+                                    "type": "string",
+                                    "title": "异常值判断",
+                                    "description": "开启异常值判断",
+                                    "ui:widget": "el-checkbox",
+                                    "ui:options": {
+                                        "label": "是否启用",
+                                        "true-label": "1",
+                                        "false-label": "0"
+                                    }
+                                },
+                                "abnormal_value": {
+                                    "pattern": "^(-?(0|[1-9]\\d*)(\\.\\d{0,3}[1-9])?)(,-?(0|[1-9]\\d*)(\\.\\d{0,3}[1-9])?)*$",
+                                    "type": "string",
+                                    "title": "异常值",
+                                    "description": "采集到的测点值为此处配置的异常值时，将推送设备中断状态",
+                                    "default": "-99998",
+                                    "ui:hidden": "{{ parentFormData.value_rule === '0' }}",
+                                    "err:pattern": "必须为一个或多个数字，数字间用英文逗号隔开",
+                                    "err:options": {
+                                        "required": "不能为空"
+                                    }
+                                },
+                                "spot_count": {
+                                    "pattern": "^([1-9]|[1-9]\\d*)$",
+                                    "type": "string",
+                                    "title": "测点数 ",
+                                    "description": "采集到异常值的测点数量达到配置的数据，将推送设备中断状态",
+                                    "default": "1",
+                                    "ui:hidden": "{{ parentFormData.value_rule === '0' }}",
+                                    "err:pattern": "必须为一个正整数",
                                     "err:options": {
                                         "required": "不能为空"
                                     }
@@ -308,6 +347,11 @@ const std::string schemaDefault = R"(
                             "title": "连续通信异常次数"
                         },
                         {
+                            "required": [
+                                "param",
+                                "abnormal_value",
+                                "spot_count"
+                            ],
                             "properties": {
                                 "status_rule": {
                                     "type": "string",
@@ -321,8 +365,44 @@ const std::string schemaDefault = R"(
                                     "pattern": "^([1-9]\\d?|100)$",
                                     "type": "string",
                                     "title": "参数值(次) ",
+                                    "description": "采集失败的命令次数量或测点数量达到参数值，将推送设备中断状态",
                                     "default": "5",
                                     "err:pattern": "必须为一个整数，且在1~100之间",
+                                    "err:options": {
+                                        "required": "不能为空"
+                                    }
+                                },
+                                "value_rule": {
+                                    "type": "string",
+                                    "title": "异常值判断",
+                                    "description": "开启异常值判断",
+                                    "ui:widget": "el-checkbox",
+                                    "ui:options": {
+                                        "label": "是否启用",
+                                        "true-label": "1",
+                                        "false-label": "0"
+                                    }
+                                },
+                                "abnormal_value": {
+                                    "pattern": "^(-?(0|[1-9]\\d*)(\\.\\d{0,3}[1-9])?)(,-?(0|[1-9]\\d*)(\\.\\d{0,3}[1-9])?)*$",
+                                    "type": "string",
+                                    "title": "异常值",
+                                    "description": "采集到的测点值为此处配置的异常值时，将推送设备中断状态",
+                                    "default": "-99998",
+                                    "ui:hidden": "{{ parentFormData.value_rule === '0' }}",
+                                    "err:pattern": "必须为一个或多个数字，数字间用英文逗号隔开",
+                                    "err:options": {
+                                        "required": "不能为空"
+                                    }
+                                },
+                                "spot_count": {
+                                    "pattern": "^([1-9]|[1-9]\\d*)$",
+                                    "type": "string",
+                                    "title": "测点数 ",
+                                    "description": "采集到异常值的测点数量达到配置的数据，将推送设备中断状态",
+                                    "default": "1",
+                                    "ui:hidden": "{{ parentFormData.value_rule === '0' }}",
+                                    "err:pattern": "必须为一个正整数",
                                     "err:options": {
                                         "required": "不能为空"
                                     }
@@ -332,6 +412,11 @@ const std::string schemaDefault = R"(
                             "title": "连续不回包次数"
                         },
                         {
+                            "required": [
+                                "param",
+                                "abnormal_value",
+                                "spot_count"
+                            ],
                             "properties": {
                                 "status_rule": {
                                     "type": "string",
@@ -345,8 +430,44 @@ const std::string schemaDefault = R"(
                                     "pattern": "^([1-9]\\d?|100)$",
                                     "type": "string",
                                     "title": "参数值(%) ",
+                                    "description": "采集失败的命令次数量或测点数量达到参数值，将推送设备中断状态",
                                     "default": "5",
                                     "err:pattern": "必须为一个整数，且在1~100之间",
+                                    "err:options": {
+                                        "required": "不能为空"
+                                    }
+                                },
+                                "value_rule": {
+                                    "type": "string",
+                                    "title": "异常值判断",
+                                    "description": "开启异常值判断",
+                                    "ui:widget": "el-checkbox",
+                                    "ui:options": {
+                                        "label": "是否启用",
+                                        "true-label": "1",
+                                        "false-label": "0"
+                                    }
+                                },
+                                "abnormal_value": {
+                                    "pattern": "^(-?(0|[1-9]\\d*)(\\.\\d{0,3}[1-9])?)(,-?(0|[1-9]\\d*)(\\.\\d{0,3}[1-9])?)*$",
+                                    "type": "string",
+                                    "title": "异常值",
+                                    "description": "采集到的测点值为此处配置的异常值时，将推送设备中断状态",
+                                    "default": "-99998",
+                                    "ui:hidden": "{{ parentFormData.value_rule === '0' }}",
+                                    "err:pattern": "必须为一个或多个数字，数字间用英文逗号隔开",
+                                    "err:options": {
+                                        "required": "不能为空"
+                                    }
+                                },
+                                "spot_count": {
+                                    "pattern": "^([1-9]|[1-9]\\d*)$",
+                                    "type": "string",
+                                    "title": "测点数 ",
+                                    "description": "采集到异常值的测点数量达到配置的数据，将推送设备中断状态",
+                                    "default": "1",
+                                    "ui:hidden": "{{ parentFormData.value_rule === '0' }}",
+                                    "err:pattern": "必须为一个正整数",
                                     "err:options": {
                                         "required": "不能为空"
                                     }
@@ -377,14 +498,12 @@ const std::string schemaDefault = R"(
                     "ui:hidden": true
                 },
                 "ip": {
-                    "pattern": "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
-                    "type": "string",
-                    "title": "IP地址",
-                    "description": "设备IP地址",
-                    "default": "",
-                    "err:pattern": "非法的IP地址",
-                    "err:options": {
-                        "required": "不能为空"
+                  "pattern" : "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
+                    "default" : "", 
+                    "err:pattern" : 
+                    "非法的IP地址", 
+                    "err:options" : {
+                        "required" : "不能为空"
                     }
                 },
                 "port": {
@@ -398,504 +517,368 @@ const std::string schemaDefault = R"(
                     }
                 },
                 "timeout": {
-                    "pattern": "^[1-9][0-9]{1,}$",
-                    "type": "string",
-                    "title": "超时时间(ms) ",
-                    "description": "超时时间，单位毫秒",
-                    "default": "5000",
-                    "err:pattern": "超时时间最小为10",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
+                  "pattern" : "^[1-9][0-9]{1,4}$",
+                              "type" : "string",
+                                       "title" : "超时时间(ms) ",
+                                                 "default" : "5000",
+                                                             "err:pattern" : "超时时间可设置范围为10-99999",
+                                                                             "err:options" : {
+                    "required" : "不能为空"
+                  }
                 }
             },
             "title": "TCP客户端",
             "type": "object"
-        },
-        "tcp_server_schema": {
-            "required": [
-                "ip",
-                "port",
-                "timeout"
-            ],
-            "properties": {
-                "transfer": {
-                    "type": "string",
-                    "title": "通信器",
-                    "const": "TcpServerTransfer",
-                    "default": "TcpServerTransfer",
-                    "ui:hidden": true
-                },
-                "ip": {
-                    "pattern": "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
-                    "type": "string",
-                    "title": "IP地址",
-                    "description": "设备IP地址",
-                    "default": "",
-                    "err:pattern": "非法的IP地址",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                },
-                "port": {
-                    "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
-                    "type": "string",
-                    "title": "端口",
-                    "default": "",
-                    "err:pattern": "必须为1到65535之间的数字",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                },
-                "timeout": {
-                    "pattern": "^[1-9][0-9]{1,}$",
-                    "type": "string",
-                    "title": "超时时间(ms) ",
-                    "description": "超时时间，单位毫秒",
-                    "default": "5000",
-                    "err:pattern": "超时时间最小为10",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                }
+        }
+        , "tcp_server_schema" : {
+          "required" : [ "ip", "port", "timeout" ],
+          "properties" : {
+            "transfer" : {
+              "type" : "string",
+              "title" : "通信器",
+              "const" : "TcpServerTransfer",
+              "default" : "TcpServerTransfer",
+              "ui:hidden" : true
             },
-            "title": "TCP服务端",
-            "type": "object"
-        },
-        "com_schema": {
-            "properties": {
-                "required": [
-                    "timeout"
-                ],
-                "transfer": {
-                    "type": "string",
-                    "title": "通信器",
-                    "description": "通信器",
-                    "const": "ComTransfer",
-                    "default": "ComTransfer",
-                    "ui:hidden": true
-                },
-                "com": {
-                    "enum": [],
-                    "enumNames": [],
-                    "title": "串口地址"
-                },
-                "baudrate": {
-                    "enum": [
-                        "1200",
-                        "2400",
-                        "4800",
-                        "9600",
-                        "19200",
-                        "38400",
-                        "57600",
-                        "115200"
-                    ],
-                    "enumNames": [
-                        "1200",
-                        "2400",
-                        "4800",
-                        "9600",
-                        "19200",
-                        "38400",
-                        "57600",
-                        "115200"
-                    ],
-                    "title": "波特率",
-                    "default": "9600"
-                },
-                "parity": {
-                    "enum": [
-                        "None",
-                        "Even",
-                        "Odd",
-                        "Mark",
-                        "Space"
-                    ],
-                    "enumNames": [
-                        "无校验",
-                        "偶校验",
-                        "奇校验",
-                        "1校验",
-                        "0校验"
-                    ],
-                    "title": "校验方式",
-                    "default": "None"
-                },
-                "databits": {
-                    "enum": [
-                        "5",
-                        "6",
-                        "7",
-                        "8"
-                    ],
-                    "enumNames": [
-                        "5",
-                        "6",
-                        "7",
-                        "8"
-                    ],
-                    "title": "数据位",
-                    "default": "8"
-                },
-                "stopbits": {
-                    "enum": [
-                        "1",
-                        "1.5",
-                        "2"
-                    ],
-                    "enumNames": [
-                        "1",
-                        "1.5",
-                        "2"
-                    ],
-                    "title": "停止位",
-                    "default": "1"
-                },
-                "flow_control": {
-                    "enum": [
-                        "None",
-                        "RTS/CTS",
-                        "XON/XOFF",
-                        "DTR/DSR"
-                    ],
-                    "enumNames": [
-                        "None",
-                        "RTS/CTS",
-                        "XON/XOFF",
-                        "DTR/DSR"
-                    ],
-                    "title": "流控",
-                    "default": "None"
-                },
-                "timeout": {
-                    "pattern": "^[1-9][0-9]{1,}$",
-                    "type": "string",
-                    "title": "超时时间(ms) ",
-                    "description": "超时时间，单位毫秒",
-                    "default": "5000",
-                    "err:pattern": "超时时间最小为10"
-                }
+            "ip" : {
+              "pattern" : "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
+              "type" : "string",
+              "title" : "IP地址",
+              "default" : "",
+              "err:pattern" : "非法的IP地址",
+              "err:options" : {"required" : "不能为空"}
             },
-            "type": "object",
-            "title": "串口"
-        },
-        "default_schema": {
-            "properties": {
-                "required": [],
-                "transfer": {
-                    "type": "string",
-                    "title": "通信器",
-                    "description": "通信器",
-                    "const": "DefaultTransfer",
-                    "default": "DefaultTransfer",
-                    "ui:hidden": true
-                }
+            "port" : {
+              "pattern" : "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+              "type" : "string",
+              "title" : "端口",
+              "default" : "",
+              "err:pattern" : "必须为1到65535之间的数字",
+              "err:options" : {"required" : "不能为空"}
             },
-            "type": "object",
-            "title": "板载IO"
+            "timeout" : {
+              "pattern" : "^[1-9][0-9]{1,}$",
+              "type" : "string",
+              "title" : "超时时间(ms) ",
+              "description" : "超时时间，单位毫秒",
+              "default" : "5000",
+              "err:pattern" : "超时时间最小为10",
+              "err:options" : {"required" : "不能为空"}
+            }
+          },
+          "title" : "TCP服务端",
+          "type" : "object"
         },
-        "double_tcp_schema": {
-            "required": [
-                "ip1",
-                "ip2",
-                "port"
-            ],
-            "properties": {
-                "transfer": {
-                    "type": "string",
-                    "title": "通信器",
-                    "const": "DoubleTcpTransfer",
-                    "default": "DoubleTcpTransfer",
-                    "ui:hidden": true
+                                "com_schema"
+            : {
+              "required" : ["timeout"],
+              "properties" : {
+                "transfer" : {
+                  "type" : "string",
+                  "title" : "通信器",
+                  "description" : "通信器",
+                  "const" : "ComTransfer",
+                  "default" : "ComTransfer",
+                  "ui:hidden" : true
                 },
-                "ip1": {
-                    "pattern": "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
-                    "type": "string",
-                    "title": "IP地址1",
-                    "description": "设备IP地址",
-                    "default": "",
-                    "err:pattern": "非法的IP地址",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
+                "com" : {"enum" : [], "enumNames" : [], "title" : "串口地址"},
+                "baudrate" : {
+                  "enum" : [ "1200", "2400", "4800", "9600", "19200", "38400", "57600", "115200" ],
+                  "enumNames" : [ "1200", "2400", "4800", "9600", "19200", "38400", "57600", "115200" ],
+                  "title" : "波特率",
+                  "default" : "9600"
                 },
-                "ip2": {
-                    "pattern": "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
-                    "type": "string",
-                    "title": "IP地址2",
-                    "description": "设备IP地址",
-                    "default": "0.0.0.0",
-                    "err:pattern": "非法的IP地址",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
+                "parity" : {
+                  "enum" : [ "None", "Even", "Odd", "Mark", "Space" ],
+                  "enumNames" : [ "无校验", "偶校验", "奇校验", "1校验", "0校验" ],
+                  "title" : "校验方式",
+                  "default" : "None"
                 },
-                "port": {
-                    "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
-                    "type": "string",
-                    "title": "端口",
-                    "default": "102",
-                    "err:pattern": "必须为1到65535之间的数字",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
+                "databits" : {
+                  "enum" : [ "5", "6", "7", "8" ],
+                  "enumNames" : [ "5", "6", "7", "8" ],
+                  "title" : "数据位",
+                  "default" : "8"
+                },
+                "stopbits" : {
+                  "enum" : [ "1", "1.5", "2" ],
+                  "enumNames" : [ "1", "1.5", "2" ],
+                  "title" : "停止位",
+                  "default" : "1"
+                },
+                "flow_control" : {
+                  "enum" : [ "None", "RTS/CTS", "XON/XOFF", "DTR/DSR" ],
+                  "enumNames" : [ "None", "RTS/CTS", "XON/XOFF", "DTR/DSR" ],
+                  "title" : "流控",
+                  "default" : "None"
+                },
+                "timeout" : {
+                  "pattern" : "^[1-9][0-9]{1,4}$",
+                  "type" : "string",
+                  "title" : "超时时间(ms) ",
+                  "default" : "5000",
+                  "err:pattern" : "超时时间可设置范围为10-99999",
+                  "err:options" : {"required" : "不能为空"}
                 }
+              },
+              "type" : "object",
+              "title" : "串口"
             },
-            "title": "双网TCP客户端",
-            "type": "object"
-        },
-        "virtual_schema": {
-            "properties": {
-                "required": [
-                    "com"
-                ],
-                "transfer": {
-                    "type": "string",
-                    "title": "通信器",
-                    "description": "通信器",
-                    "const": "VirtualTransfer",
-                    "default": "VirtualTransfer",
-                    "ui:hidden": true
+              "default_schema" : {
+                "properties" : {
+                  "required" : [],
+                  "transfer" : {
+                    "type" : "string",
+                    "title" : "通信器",
+                    "description" : "通信器",
+                    "const" : "DefaultTransfer",
+                    "default" : "DefaultTransfer",
+                    "ui:hidden" : true
+                  }
+                },
+                "type" : "object",
+                "title" : "板载IO"
+              },
+                                 "double_tcp_schema"
+            : {
+              "required" : [ "ip1", "ip2", "port" ],
+              "properties" : {
+                "transfer" : {
+                  "type" : "string",
+                  "title" : "通信器",
+                  "const" : "DoubleTcpTransfer",
+                  "default" : "DoubleTcpTransfer",
+                  "ui:hidden" : true
+                },
+                "ip1" : {
+                  "pattern" : "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
+                  "type" : "string",
+                  "title" : "IP地址1",
+                  "default" : "",
+                  "err:pattern" : "非法的IP地址",
+                  "err:options" : {"required" : "不能为空"}
+                },
+                "ip2" : {
+                  "pattern" : "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
+                  "type" : "string",
+                  "title" : "IP地址2",
+                  "default" : "0.0.0.0",
+                  "err:pattern" : "非法的IP地址",
+                  "err:options" : {"required" : "不能为空"}
+                },
+                "port" : {
+                  "pattern" :
+                      "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+                  "type" : "string",
+                  "title" : "端口",
+                  "default" : "102",
+                  "err:pattern" : "必须为1到65535之间的数字",
+                  "err:options" : {"required" : "不能为空"}
                 }
+              },
+              "title" : "双网TCP客户端",
+              "type" : "object"
             },
-            "type": "object",
-            "title": "虚拟客户端"
-        },
-        "udp_schema": {
-            "required": [
-                "ip",
-                "port",
-                "timeout"
-            ],
-            "properties": {
-                "transfer": {
-                    "type": "string",
-                    "title": "通信器",
-                    "const": "UdpTransfer",
-                    "default": "UdpTransfer",
-                    "ui:hidden": true
+              "virtual_schema" : {
+                "properties" : {
+                  "required" : ["com"],
+                  "transfer" : {
+                    "type" : "string",
+                    "title" : "通信器",
+                    "description" : "通信器",
+                    "const" : "VirtualTransfer",
+                    "default" : "VirtualTransfer",
+                    "ui:hidden" : true
+                  }
                 },
-                "ip": {
-                    "pattern": "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
-                    "type": "string",
-                    "title": "IP地址",
-                    "description": "设备IP地址",
-                    "default": "",
-                    "err:pattern": "非法的IP地址",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
+                "type" : "object",
+                "title" : "虚拟客户端"
+              },
+             "udp_schema": 
+             {
+              "required" : [ "ip", "port", "timeout" ],
+              "properties" : {
+                "transfer" : {
+                  "type" : "string",
+                  "title" : "通信器",
+                  "const" : "UdpTransfer",
+                  "default" : "UdpTransfer",
+                  "ui:hidden" : true
                 },
-                "port": {
-                    "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
-                    "type": "string",
-                    "title": "端口",
-                    "default": "161",
-                    "err:pattern": "必须为1到65535之间的数字",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
+                "ip" : {
+                  "pattern" : "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
+                  "type" : "string",
+                  "title" : "IP地址",
+                  "default" : "",
+                  "err:pattern" : "非法的IP地址",
+                  "err:options" : {"required" : "不能为空"}
                 },
-                "timeout": {
-                    "pattern": "^[1-9][0-9]{1,}$",
-                    "type": "string",
-                    "title": "超时时间(ms) ",
-                    "description": "超时时间，单位毫秒",
-                    "default": "5000",
-                    "err:pattern": "超时时间最小为10",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
+                "port" : {
+                  "pattern" :
+                      "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+                  "type" : "string",
+                  "title" : "端口",
+                  "default" : "161",
+                  "err:pattern" : "必须为1到65535之间的数字",
+                  "err:options" : {"required" : "不能为空"}
+                },
+                "timeout" : {
+                  "pattern" : "^[1-9][0-9]{1,4}$",
+                  "type" : "string",
+                  "title" : "超时时间(ms) ",
+                  "default" : "5000",
+                  "err:pattern" : "超时时间可设置范围为10-99999",
+                  "err:options" : {"required" : "不能为空"}
                 }
+              },
+              "title" : "UDP客户端",
+              "type" : "object"
             },
-            "title": "UDP客户端",
-            "type": "object"
-        },
-        "udp_server_schema": {
-            "required": [
-                "port",
-                "timeout"
-            ],
-            "properties": {
-                "transfer": {
-                    "type": "string",
-                    "title": "通信器",
-                    "const": "UdpServerTransfer",
-                    "default": "UdpServerTransfer",
-                    "ui:hidden": true
+            "udp_server_schema" : {
+                "required" : [ "port", "timeout" ],
+                "properties" : {
+                  "transfer" : {
+                    "type" : "string",
+                    "title" : "通信器",
+                    "const" : "UdpServerTransfer",
+                    "default" : "UdpServerTransfer",
+                    "ui:hidden" : true
+                  },
+                  "port" : {
+                    "pattern" :
+                        "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+                    "type" : "string",
+                    "title" : "端口",
+                    "default" : "162",
+                    "err:pattern" : "必须为1到65535之间的数字",
+                    "err:options" : {"required" : "不能为空"}
+                  },
+                  "timeout" : {
+                    "pattern" : "^[1-9][0-9]{1,4}$",
+                    "type" : "string",
+                    "title" : "超时时间(ms) ",
+                    "default" : "5000",
+                    "err:pattern" : "超时时间可设置范围为10-99999",
+                    "err:options" : {"required" : "不能为空"}
+                  }
                 },
-                "port": {
-                    "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
-                    "type": "string",
-                    "title": "端口",
-                    "default": "162",
-                    "err:pattern": "必须为1到65535之间的数字",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
+                "title" : "UDP服务端",
+                "type" : "object"
+              },
+          "iec104_tcp_schema" : {
+          "required"
+              : [ "ip1", "port1", "addr1", "ip2", "port2", "addr2", "ip3", "port3", "addr3", "ip4", "port4", "addr4" ],
+                "properties" : {
+                  "transfer" : {
+                    "type" : "string",
+                    "title" : "通信器",
+                    "const" : "IEC104Transfer",
+                    "default" : "IEC104Transfer",
+                    "ui:hidden" : true
+                  },
+                  "ip1" : {
+                    "pattern" : "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
+                    "type" : "string",
+                    "title" : "IP地址1",
+                    "default" : "",
+                    "err:pattern" : "非法的IP地址",
+                    "err:options" : {"required" : "不能为空"}
+                  },
+                  "port1" : {
+                    "pattern" :
+                        "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+                    "type" : "string",
+                    "title" : "端口1",
+                    "default" : "2404",
+                    "err:pattern" : "必须为1到65535之间的数字",
+                    "err:options" : {"required" : "不能为空"}
+                  },
+                  "addr1" : {
+                    "pattern" : "^[0-9]{1,}$",
+                    "type" : "string",
+                    "title" : "设备1地址",
+                    "default" : "1",
+                    "err:pattern" : "设备地址必须为10进制数",
+                    "err:options" : {"required" : "不能为空"}
+                  },
+                  "ip2" : {
+                    "pattern" : "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
+                    "type" : "string",
+                    "title" : "IP地址2",
+                    "default" : "0.0.0.0",
+                    "err:pattern" : "非法的IP地址",
+                    "err:options" : {"required" : "不能为空"}
+                  },
+                  "port2" : {
+                    "pattern" :
+                        "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+                    "type" : "string",
+                    "title" : "端口2",
+                    "default" : "2404",
+                    "err:pattern" : "必须为1到65535之间的数字",
+                    "err:options" : {"required" : "不能为空"}
+                  },
+                  "addr2" : {
+                    "pattern" : "^[0-9]{1,}$",
+                    "type" : "string",
+                    "title" : "设备2地址",
+                    "default" : "1",
+                    "err:pattern" : "设备地址必须为10进制数",
+                    "err:options" : {"required" : "不能为空"}
+                  },
+                  "ip3" : {
+                    "pattern" : "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
+                    "type" : "string",
+                    "title" : "IP地址3",
+                    "default" : "0.0.0.0",
+                    "err:pattern" : "非法的IP地址",
+                    "err:options" : {"required" : "不能为空"}
+                  },
+                  "port3" : {
+                    "pattern" :
+                        "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+                    "type" : "string",
+                    "title" : "端口3",
+                    "default" : "2404",
+                    "err:pattern" : "必须为1到65535之间的数字",
+                    "err:options" : {"required" : "不能为空"}
+                  },
+                  "addr3" : {
+                    "pattern" : "^[0-9]{1,}$",
+                    "type" : "string",
+                    "title" : "设备3地址",
+                    "default" : "1",
+                    "err:pattern" : "设备地址必须为10进制数",
+                    "err:options" : {"required" : "不能为空"}
+                  },
+                  "ip4" : {
+                    "pattern" : "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
+                    "type" : "string",
+                    "title" : "IP地址4",
+                    "default" : "0.0.0.0",
+                    "err:pattern" : "非法的IP地址",
+                    "err:options" : {"required" : "不能为空"}
+                  },
+                  "port4" : {
+                    "pattern" :
+                        "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+                    "type" : "string",
+                    "title" : "端口4",
+                    "default" : "2404",
+                    "err:pattern" : "必须为1到65535之间的数字",
+                    "err:options" : {"required" : "不能为空"}
+                  },
+                  "addr4" : {
+                    "pattern" : "^[0-9]{1,}$",
+                    "type" : "string",
+                    "title" : "设备4地址",
+                    "default" : "1",
+                    "err:pattern" : "设备地址必须为10进制数",
+                    "err:options" : {"required" : "不能为空"}
+                  }
                 },
-                "timeout": {
-                    "pattern": "^[1-9][0-9]{1,}$",
-                    "type": "string",
-                    "title": "超时时间(ms) ",
-                    "description": "超时时间，单位毫秒",
-                    "default": "5000",
-                    "err:pattern": "超时时间最小为10",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                }
-            },
-            "title": "UDP服务端",
-            "type": "object"
-        },
-        "iec104_tcp_schema": {
-            "required": [
-                "ip1",
-                "port1",
-                "addr1",
-                "ip2",
-                "port2",
-                "addr2",
-                "ip3",
-                "port3",
-                "addr3",
-                "ip4",
-                "port4",
-                "addr4"
-            ],
-            "properties": {
-                "transfer": {
-                    "type": "string",
-                    "title": "通信器",
-                    "const": "IEC104Transfer",
-                    "default": "IEC104Transfer",
-                    "ui:hidden": true
-                },
-                "ip1": {
-                    "pattern": "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
-                    "type": "string",
-                    "title": "IP地址1",
-                    "default": "",
-                    "err:pattern": "非法的IP地址",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                },
-                "port1": {
-                    "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
-                    "type": "string",
-                    "title": "端口1",
-                    "default": "2404",
-                    "err:pattern": "必须为1到65535之间的数字",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                },
-                "addr1": {
-                    "pattern": "^[0-9]{1,}$",
-                    "type": "string",
-                    "title": "设备1地址",
-                    "default": "1",
-                    "err:pattern": "设备地址必须为10进制数",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                },
-                "ip2": {
-                    "pattern": "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
-                    "type": "string",
-                    "title": "IP地址2",
-                    "default": "0.0.0.0",
-                    "err:pattern": "非法的IP地址",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                },
-                "port2": {
-                    "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
-                    "type": "string",
-                    "title": "端口2",
-                    "default": "2404",
-                    "err:pattern": "必须为1到65535之间的数字",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                },
-                "addr2": {
-                    "pattern": "^[0-9]{1,}$",
-                    "type": "string",
-                    "title": "设备2地址",
-                    "default": "1",
-                    "err:pattern": "设备地址必须为10进制数",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                },
-                "ip3": {
-                    "pattern": "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
-                    "type": "string",
-                    "title": "IP地址3",
-                    "default": "0.0.0.0",
-                    "err:pattern": "非法的IP地址",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                },
-                "port3": {
-                    "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
-                    "type": "string",
-                    "title": "端口3",
-                    "default": "2404",
-                    "err:pattern": "必须为1到65535之间的数字",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                },
-                "addr3": {
-                    "pattern": "^[0-9]{1,}$",
-                    "type": "string",
-                    "title": "设备3地址",
-                    "default": "1",
-                    "err:pattern": "设备地址必须为10进制数",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                },
-                "ip4": {
-                    "pattern": "^((2[0-4]\\d|25[0-5]|[01]?\\d\\d?)\\.){3}(2[0-4]\\d|25[0-5]|[01]?\\d\\d?)$",
-                    "type": "string",
-                    "title": "IP地址4",
-                    "default": "0.0.0.0",
-                    "err:pattern": "非法的IP地址",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                },
-                "port4": {
-                    "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
-                    "type": "string",
-                    "title": "端口4",
-                    "default": "2404",
-                    "err:pattern": "必须为1到65535之间的数字",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                },
-                "addr4": {
-                    "pattern": "^[0-9]{1,}$",
-                    "type": "string",
-                    "title": "设备4地址",
-                    "default": "1",
-                    "err:pattern": "设备地址必须为10进制数",
-                    "err:options": {
-                        "required": "不能为空"
-                    }
-                }
-            },
-            "title": "IEC104TCP客户端",
-            "type": "object"
+             "title" : "IEC104TCP客户端",
+             "type" : "object"
         }
     }
 }
