@@ -395,6 +395,7 @@ void upgradeHandler(const handy::HttpConnPtr &con) {
 
   Shell::ExecCmdWithoutResult("cp -r /xbrother/app/xtemplate /xbrother/app/xtemplate-bk");
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate-bk/plugins");
+  Shell::ExecCmdWithoutResult("rm -f /xbrother/app/xtemplate-bk/schema.json");
   Shell::ExecCmdWithoutResult("cp /xbrother/data/oplog.db /xbrother/app/xtemplate-bk");
   Errorf("%s start upgrade", __FUNCTION__);
   respObj.SetSucceed();
