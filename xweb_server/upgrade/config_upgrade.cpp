@@ -1,5 +1,7 @@
 #include "config_upgrade.h"
 
+#include <unistd.h>
+
 #include "common/CJsonObject.h"
 #include "configuration/default_config.h"
 
@@ -22,6 +24,15 @@ string device_id_schema = R"(
 
 //如果没有device_id，添加device_id
 void SchemaUpgrade(const std::string& filePath) {
+  auto pos = filePath.find_last_of("/");
+  std::string path = filePath.substr(0, pos + 1);
+  std::string file = filePath.substr(pos + 1);
+  std::string newSchema = path + "schema_new.json";
+  if (access(newSchema.c_str(), F_OK) == 0) {
+    std::string strCmd = "mv " + newSchema + " " + filePath;
+    std::system(strCmd.c_str());
+  }
+
   CJsonObject schemaJson;
   if (!schemaJson.ParseFile(filePath)) schemaJson.Parse(schemaDefault);
   CJsonObject& baseInfoSchema = schemaJson["base_info_schema"]["schema"];
