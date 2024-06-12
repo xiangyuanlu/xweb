@@ -366,7 +366,6 @@ require([
         // console.log(index);
         let _this = this;
         this.currentFormData = {};
-        this.currentCustomRule = null;
         this.disabledButton = true;
         this.tabList.current = index;
         this.addInterfaceShow = this.tabList.list[this.tabList.current]?.leftModel === 'list';
