@@ -278,12 +278,10 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
       //非bond状态下修改eth*网关,只能存在一个默认网关
       ethr_cfg = absl::Substitute(ethr_cfg, cfg.second.interface_name_, cfg.second.ip_, cfg.second.netmask_, "gateway " + gateway);
       has_set_gateway = true;
-      Shell::ExecCmdWithoutResult("systemctl restart networking");
     } else if (gateway.size() < 7 && cfg.second.gateway_.size() >= 7) {
       //非bond状态下修改eth*参数,网关使用原来的设置
       ethr_cfg = absl::Substitute(ethr_cfg, cfg.second.interface_name_, cfg.second.ip_, cfg.second.netmask_, "gateway " + cfg.second.gateway_);
       has_set_gateway = true;
-      Shell::ExecCmdWithoutResult("systemctl restart networking");
     } else {
       ethr_cfg = absl::Substitute(ethr_cfg, cfg.second.interface_name_, cfg.second.ip_, cfg.second.netmask_, "");
     }
@@ -292,7 +290,7 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
   }
   Shell::ExecCmdWithoutResult("echo \"" + content + "\" > /etc/network/interfaces");
 
-  auto rebootHandler = [&]() {
+  auto rebootHandler = []() {
     std::this_thread::sleep_for(
         std::chrono::seconds(2));  // 等待2s，足够回复resp给网页的时间
     system("reboot");
