@@ -108,6 +108,7 @@ void protocolDeleteHandler(const handy::HttpConnPtr &con);  //删除协议描述
 void pluginListHandler(const handy::HttpConnPtr &con);    //获取采集组件列表
 void pluginImportHandler(const handy::HttpConnPtr &con);  //导入采集组件
 void pluginDeleteHandler(const handy::HttpConnPtr &con);  //删除拓展代理
+void keepaliveHandler(const handy::HttpConnPtr &con);     // 探活接口
 
 void loginsso(const handy::HttpConnPtr &con);
 void CountHostNetcardConnection(const handy::HttpConnPtr &con);

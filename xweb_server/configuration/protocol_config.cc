@@ -506,3 +506,10 @@ void pluginDeleteHandler(const handy::HttpConnPtr &con) {
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
 }
+void keepaliveHandler(const handy::HttpConnPtr &con) {
+  HttpResponse &resp = con.getResponse();
+
+  CJsonObject respObj;
+  respObj.SetSucceed();
+  resp.body = Slice(respObj.ToString());
+}

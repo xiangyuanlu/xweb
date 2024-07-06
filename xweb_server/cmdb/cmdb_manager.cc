@@ -182,9 +182,10 @@ void CmdbManager::initXnorthShm() {
 void CmdbManager::writeXnorthShm(const string &data, string token) {
   token += "\r\n" + data;
   if (m_pShm == nullptr) {
+    Errorf("writeXnorthShm failed m_pshm is nullptr");
     return;
   }
-  if (m_pShm->Push(token.c_str(), token.size(), 3000) < 0) {
+  if (m_pShm->Push(token.c_str(), token.size(), 10000) < 0) {
     Errorf("writeXnorthShm faild,data: %s", data.c_str());
   }
 }
