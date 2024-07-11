@@ -171,7 +171,15 @@ require([
           .then(function (json) {
             if (json.error_code === "00") {
               if (json && json.data) {
-                _this.currentInfo = JSON.parse(JSON.stringify(json.data));
+                const res = json.data;
+                // schema中ui:hidden但是是必填的也会校验的，特殊补上
+                if (!/abnormal_value=/.test(res.status_rule)) {
+                  res.status_rule += ';abnormal_value=-99998';
+                }
+                if (!/spot_count=/.test(res.status_rule)) {
+                  res.status_rule += ';spot_count=1';
+                }
+                _this.currentInfo = JSON.parse(JSON.stringify(res));
                 // var x;
                 // for (x = 0; x <= 30; x++) {
                 //   if (
