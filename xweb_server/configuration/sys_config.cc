@@ -1284,6 +1284,16 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
         tmpobj.Set(XwebLabel::AVAILABLE, formatBlockSize(tempV[3], "M"));
         data["blocks"].Add(tmpobj);
       }
+
+      if (tempV[5].find("/media/mmcblk") != string::npos) {
+        CJsonObject tmpobj;
+        tmpobj.Set("name", "mnt");
+        tmpobj.Set("description", "TF卡");
+        tmpobj.Set(XwebLabel::SIZE, formatBlockSize(tempV[1], "M"));
+        tmpobj.Set(XwebLabel::USED, formatBlockSize(tempV[2], "M"));
+        tmpobj.Set(XwebLabel::AVAILABLE, formatBlockSize(tempV[3], "M"));
+        data["blocks"].Add(tmpobj);
+      }
     }
 #endif
   }
