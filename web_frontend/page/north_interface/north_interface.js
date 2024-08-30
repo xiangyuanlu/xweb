@@ -6,8 +6,9 @@ require([
   "simple_dialog",
   "alert_dialog",
   "ajax_service",
-  "loading"
-], function (vars, $, simpleDialog, AlertDialog, ajax, loading) {
+  "loading",
+  "./schemaPasswordInput.js"
+], function (vars, $, simpleDialog, AlertDialog, ajax, loading, schemaPasswordInput) {
   function getProductInfo() {
     var x_product = "";
     $.ajax({
@@ -36,6 +37,7 @@ require([
   var UPLOAD_URL = "/api/v3/xboard/import?app=xnorth&protocol="; // 上传点表
   Vue.use(ELEMENT);
   Vue.use(Vuex);
+  Vue.component('schemaPasswordInput', schemaPasswordInput);
   var GET_LIST_URL = "/api/v2/configs/xbroker/xnorth:list"; // 获取北向平台实例出来子系统模块的配置list
   var ITEM_URL = "/api/v2/configs/xbroker/xnorth/"; // 单项配置的url
   let schemaButton = {

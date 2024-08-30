@@ -980,4 +980,6 @@ button.save {
       transform: translateX(7%);}
     .simple-dialog-container .simple-dialog-text {
       white-space: pre-wrap;}
+    .el-input__icon.fa:hover {
+      color: #909399;}
 /*# sourceMappingURL=north_interface.css.map */
