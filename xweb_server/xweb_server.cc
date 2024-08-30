@@ -362,7 +362,7 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
   server.onDelete("/api/v3/plugin/delete", authDecorate(pluginDeleteHandler));
 
   // 增加探活接口
-  server.onGet("/keep_alive", authDecorate(keepaliveHandler));
+  server.onGet("/keep_alive", decorate(keepaliveHandler));
 
   //联动策略
   streamRedirectToXboard("/api/v2/strategy/list", globalCfg.at("addr_xboard"));
