@@ -32,6 +32,11 @@ define([], function () {
     mounted() {
         this.inputVal = this.value || "";
     },
+    watch: {
+      value(val) {
+        this.inputVal = val || "";
+      }
+    }
   };
   return schemaPasswordInput;
 });
