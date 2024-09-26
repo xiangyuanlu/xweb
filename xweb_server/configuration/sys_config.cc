@@ -18,6 +18,7 @@ using namespace handy;
 void snHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj, contentObj;
   respObj.AddEmptySubObject(XwebLabel::DATA);
+  /*
   string sn;
 #ifdef DISABLE_SN
   sn = "";
@@ -44,9 +45,8 @@ void snHandler(const handy::HttpConnPtr &con) {
     memcpy(c_key_path, s_tempkeyname.c_str(), s_tempkeyname.size());
     memcpy(c_key_path + strlen(c_key_path), s_fix.c_str(), s_fix.size());
     memcpy(c_key_path_bk, s_tempkeyname.c_str(), s_tempkeyname.size());
-    memcpy(c_key_path_bk + strlen(c_key_path_bk), s_fix_bk.c_str(), s_fix_bk.size());
-    string s_key = c_key_path;
-    string s_key_bk = c_key_path_bk;
+    memcpy(c_key_path_bk + strlen(c_key_path_bk), s_fix_bk.c_str(),
+s_fix_bk.size()); string s_key = c_key_path; string s_key_bk = c_key_path_bk;
     //----------------------------------------------------------------------------------------------
     if (!File::Exist(s_key) || File::Size(s_key) == 0) {
       Errorf("s_key_bk: %s", s_key_bk.c_str());
@@ -63,6 +63,7 @@ void snHandler(const handy::HttpConnPtr &con) {
   bool authed = CheckAuth(globalCfg["dir_license"]);
   respObj[XwebLabel::DATA].Set(XwebLabel::STATUS, authed);
 #endif
+*/
   respObj.SetSucceed();
   con.getResponse().body = Slice(respObj.ToString());
 }
@@ -71,40 +72,40 @@ void licenseUploadHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
   CJsonObject respObj;
+  /*
+    unordered_map<string, string> globalCfg;
+    JsonConfig::Inst()->GetModule("global", globalCfg);
 
-  unordered_map<string, string> globalCfg;
-  JsonConfig::Inst()->GetModule("global", globalCfg);
+    if (req.method == "POST") {  // 处理文件上传
+      auto contentType = req.getHeader("content-type");
+      string::size_type idx = contentType.find("boundary=");
+      string boundary = contentType.substr((int)idx + strlen("boundary="));
 
-  if (req.method == "POST") {  // 处理文件上传
-    auto contentType = req.getHeader("content-type");
-    string::size_type idx = contentType.find("boundary=");
-    string boundary = contentType.substr((int)idx + strlen("boundary="));
+      MultiPartParser multiPartParser(boundary);
+      multiPartParser.Bind(req.getBody().toString());
+      string tempkeyname = "";
+      for (int i = 0; i < multiPartParser.PartCount(); i++) {
+        PartParser *parser = multiPartParser.GetPartParser(i);
+        File::Write(globalCfg["dir_license"] + "/" + parser->FileName(),
+    parser->Content()); if (parser->FileName().size() > 0) { tempkeyname =
+    parser->FileName();
+        }
+      }
+      Shell::ExecCmdWithoutResult("sync");
+      string key_path = globalCfg["dir_license"] + "/" + tempkeyname;
+      string key_bk_path = key_path + "-bk";
+      Shell::ExecCmdWithoutResult("cp " + key_path + " " + key_bk_path);
+      Shell::ExecCmdWithoutResult("sync");
+      if (File::Size(key_path) == 0 || !File::Exist(key_path)) {
+        Errorf("license upload fail size:%d, %s", File::Size(key_path),
+    key_path.c_str()); respObj.SetFail(); con.getResponse().body =
+    Slice(respObj.ToString()); OpLog::Instance()->WriteOpLog("admin",
+    "系统配置", "更新", getClientIp(con), "上传授权文件", "失败", "");
 
-    MultiPartParser multiPartParser(boundary);
-    multiPartParser.Bind(req.getBody().toString());
-    string tempkeyname = "";
-    for (int i = 0; i < multiPartParser.PartCount(); i++) {
-      PartParser *parser = multiPartParser.GetPartParser(i);
-      File::Write(globalCfg["dir_license"] + "/" + parser->FileName(), parser->Content());
-      if (parser->FileName().size() > 0) {
-        tempkeyname = parser->FileName();
+        return;
       }
     }
-    Shell::ExecCmdWithoutResult("sync");
-    string key_path = globalCfg["dir_license"] + "/" + tempkeyname;
-    string key_bk_path = key_path + "-bk";
-    Shell::ExecCmdWithoutResult("cp " + key_path + " " + key_bk_path);
-    Shell::ExecCmdWithoutResult("sync");
-    if (File::Size(key_path) == 0 || !File::Exist(key_path)) {
-      Errorf("license upload fail size:%d, %s", File::Size(key_path), key_path.c_str());
-      respObj.SetFail();
-      con.getResponse().body = Slice(respObj.ToString());
-      OpLog::Instance()->WriteOpLog("admin", "系统配置", "更新", getClientIp(con), "上传授权文件", "失败", "");
-
-      return;
-    }
-  }
-
+  */
   respObj.SetSucceed();
   con.getResponse().body = Slice(respObj.ToString());
   OpLog::Instance()->WriteOpLog("admin", "系统配置", "更新", getClientIp(con), "上传授权文件", "成功", "");
