@@ -35,7 +35,7 @@ void TtySManager::reset() {
   m_sTimeout = "1000";
   m_sParity = "None";
   m_sFlowControl = "None";
-  m_sCom = "/dev/ttyS1";
+  m_sCom = "/dev/ttyO1";
 }
 
 bool TtySManager::BindParam(const string &param) {

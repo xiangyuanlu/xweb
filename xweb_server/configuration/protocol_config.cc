@@ -64,7 +64,9 @@ bool moveToProtocolPath(std::vector<string> &files, const string &protoPath) {
         "\\ ");
     string dst = protoPath;
     string cmd = "mv " + src + " " + dst;
+    putenv("LD_LIBRARY_PATH=/lib");
     auto r = system(cmd.c_str());
+    putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
     if (r != 0) {
       Errorf("move fail, cmd:%s", cmd.c_str());
       return false;
@@ -456,8 +458,9 @@ void pluginImportHandler(const handy::HttpConnPtr &con) {
     Shell::ExecCmdWithoutResult("rm -rf " + fpath);
     Shell::ExecCmdWithoutResult("rm -rf /tmp/config_ui.json");
   }
-
+  putenv("LD_LIBRARY_PATH=/lib");
   system("killall -9 xboard.v2");
+  putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
 }

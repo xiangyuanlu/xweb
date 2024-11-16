@@ -1,8 +1,8 @@
-cmake_minimum_required(VERSION 3.11)
+cmake_minimum_required(VERSION VERSION 3.16)
 project(xweb_project)
 
-SET(CMAKE_CXX_FLAGS_DEBUG "$ENV{CXXFLAGS} -O0 -Wall -ggdb3")
-SET(CMAKE_CXX_FLAGS_RELEASE "$ENV{CXXFLAGS} -s -O3 -Wall")
+SET(CMAKE_CXX_FLAGS_DEBUG "$ENV{CXXFLAGS} -O0 -ggdb3")
+SET(CMAKE_CXX_FLAGS_RELEASE "$ENV{CXXFLAGS} -s -O3")
 
 set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
 
@@ -15,7 +15,9 @@ if(output_var MATCHES "armv5")
     set(HARD_PLAT "arm32")
 elseif(output_var MATCHES "armv7")
     message("-- this is armv7")
-    set(HARD_PLAT "arm32")
+    set(DIRECT_LINK_LIB true)
+    set(HARD_PLAT "arm32-AU-O")
+    add_definitions(-D DISABLE_SN)
 elseif(output_var MATCHES "arm64")
     message("-- this is arm64")
     set(DIRECT_LINK_LIB true)

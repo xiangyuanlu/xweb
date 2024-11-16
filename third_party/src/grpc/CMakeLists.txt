@@ -39,7 +39,7 @@ set(gRPC_INSTALL_SHAREDIR "share/grpc" CACHE STRING "Installation directory for 
 # Options
 option(gRPC_BUILD_TESTS "Build tests" OFF)
 option(gRPC_BUILD_CODEGEN "Build codegen" ON)
-option(gRPC_BUILD_CSHARP_EXT "Build C# extensions" ON)
+option(gRPC_BUILD_CSHARP_EXT "Build C# extensions" OFF)
 option(gRPC_BACKWARDS_COMPATIBILITY_MODE "Build libraries that are binary compatible across a larger number of OS and libc versions" OFF)
 
 set(gRPC_INSTALL_default ON)
@@ -140,7 +140,7 @@ include(cmake/cares.cmake)
 include(cmake/protobuf.cmake)
 include(cmake/ssl.cmake)
 include(cmake/gflags.cmake)
-include(cmake/benchmark.cmake)
+#include(cmake/benchmark.cmake)
 include(cmake/address_sorting.cmake)
 include(cmake/nanopb.cmake)
 
@@ -4799,9 +4799,9 @@ endif()
 
 if (gRPC_BUILD_TESTS)
 
-add_library(grpc_benchmark
-  test/cpp/microbenchmarks/helpers.cc
-)
+#add_library(grpc_benchmark
+#  test/cpp/microbenchmarks/helpers.cc
+#)
 
 if(WIN32 AND MSVC)
   set_target_properties(grpc_benchmark PROPERTIES COMPILE_PDB_NAME "grpc_benchmark"
@@ -4815,32 +4815,32 @@ if(WIN32 AND MSVC)
 endif()
 
 
-target_include_directories(grpc_benchmark
-  PUBLIC $<INSTALL_INTERFACE:${gRPC_INSTALL_INCLUDEDIR}> $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
-  PRIVATE ${_gRPC_SSL_INCLUDE_DIR}
-  PRIVATE ${_gRPC_PROTOBUF_INCLUDE_DIR}
-  PRIVATE ${_gRPC_ZLIB_INCLUDE_DIR}
-  PRIVATE ${_gRPC_BENCHMARK_INCLUDE_DIR}
-  PRIVATE ${_gRPC_CARES_INCLUDE_DIR}
-  PRIVATE ${_gRPC_GFLAGS_INCLUDE_DIR}
-  PRIVATE ${_gRPC_ADDRESS_SORTING_INCLUDE_DIR}
-  PRIVATE ${_gRPC_NANOPB_INCLUDE_DIR}
-  PRIVATE third_party/googletest/googletest/include
-  PRIVATE third_party/googletest/googletest
-  PRIVATE third_party/googletest/googlemock/include
-  PRIVATE third_party/googletest/googlemock
-  PRIVATE ${_gRPC_PROTO_GENS_DIR}
-)
-target_link_libraries(grpc_benchmark
-  ${_gRPC_PROTOBUF_LIBRARIES}
-  ${_gRPC_ALLTARGETS_LIBRARIES}
-  ${_gRPC_BENCHMARK_LIBRARIES}
-  grpc++_unsecure
-  grpc_test_util_unsecure
-  grpc_unsecure
-  ${_gRPC_GFLAGS_LIBRARIES}
-)
+#target_include_directories(grpc_benchmark
+#  PUBLIC $<INSTALL_INTERFACE:${gRPC_INSTALL_INCLUDEDIR}> $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+#  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
+#  PRIVATE ${_gRPC_SSL_INCLUDE_DIR}
+#  PRIVATE ${_gRPC_PROTOBUF_INCLUDE_DIR}
+#  PRIVATE ${_gRPC_ZLIB_INCLUDE_DIR}
+#  PRIVATE ${_gRPC_BENCHMARK_INCLUDE_DIR}
+#  PRIVATE ${_gRPC_CARES_INCLUDE_DIR}
+#  PRIVATE ${_gRPC_GFLAGS_INCLUDE_DIR}
+#  PRIVATE ${_gRPC_ADDRESS_SORTING_INCLUDE_DIR}
+#  PRIVATE ${_gRPC_NANOPB_INCLUDE_DIR}
+#  PRIVATE third_party/googletest/googletest/include
+#  PRIVATE third_party/googletest/googletest
+#  PRIVATE third_party/googletest/googlemock/include
+#  PRIVATE third_party/googletest/googlemock
+#  PRIVATE ${_gRPC_PROTO_GENS_DIR}
+#)
+#target_link_libraries(grpc_benchmark
+#  ${_gRPC_PROTOBUF_LIBRARIES}
+#  ${_gRPC_ALLTARGETS_LIBRARIES}
+#  ${_gRPC_BENCHMARK_LIBRARIES}
+#  grpc++_unsecure
+#  grpc_test_util_unsecure
+#  grpc_unsecure
+#  ${_gRPC_GFLAGS_LIBRARIES}
+#)
 
 
 endif (gRPC_BUILD_TESTS)

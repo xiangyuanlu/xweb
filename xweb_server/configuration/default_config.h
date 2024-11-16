@@ -899,16 +899,10 @@ const std::string ComIoSelect = R"(
 const std::string ConfigSysCom = R"(
     {
     "data": {
-        "/dev/ttyS1": "COM1",
-        "/dev/ttyS2": "COM2",
-        "/dev/ttyS3": "COM3",
-        "/dev/ttyS4": "COM4",
-        "/dev/ttyS5": "COM5",
-        "/dev/ttyS6": "COM6",
-        "/dev/ttyS7": "COM7",
-        "/dev/ttyS8": "COM8",
-        "/dev/ttyS9": "COM9",
-        "/dev/ttyS10": "COM10"
+        "/dev/ttyO1": "COM1",
+        "/dev/ttyO2": "COM2",
+        "/dev/ttyO3": "COM3",
+        "/dev/ttyO4": "COM4"
     },
     "error_code": "00",
     "error_msg": "Succeed"
@@ -918,7 +912,7 @@ const std::string ConfigPassthrough = R"(
 {
 	"data": [
 		{
-			"com": "ttyS1",
+			"com": "ttyO1",
 			"port": 21001,
 			"count": 5,
 			"baudrate": 9600,
@@ -930,7 +924,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS2",
+			"com": "ttyO2",
 			"port": 21002,
 			"count": 5,
 			"baudrate": 9600,
@@ -942,7 +936,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS3",
+			"com": "ttyO3",
 			"port": 21003,
 			"count": 5,
 			"baudrate": 9600,
@@ -954,7 +948,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS4",
+			"com": "ttyO4",
 			"port": 21004,
 			"count": 5,
 			"baudrate": 9600,
@@ -966,7 +960,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS5",
+			"com": "ttyO5",
 			"port": 21005,
 			"count": 5,
 			"baudrate": 9600,
@@ -978,7 +972,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS6",
+			"com": "ttyO6",
 			"port": 21006,
 			"count": 5,
 			"baudrate": 9600,
@@ -990,7 +984,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS7",
+			"com": "ttyO7",
 			"port": 21007,
 			"count": 5,
 			"baudrate": 9600,
@@ -1002,7 +996,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS8",
+			"com": "ttyO8",
 			"port": 21008,
 			"count": 5,
 			"baudrate": 9600,
@@ -1014,7 +1008,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS9",
+			"com": "ttyO9",
 			"port": 21009,
 			"count": 5,
 			"baudrate": 9600,
@@ -1026,7 +1020,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS10",
+			"com": "ttyO10",
 			"port": 21010,
 			"count": 5,
 			"baudrate": 9600,
@@ -1038,7 +1032,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS11",
+			"com": "ttyO11",
 			"port": 21011,
 			"count": 5,
 			"baudrate": 9600,
@@ -1050,7 +1044,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS12",
+			"com": "ttyO12",
 			"port": 21012,
 			"count": 5,
 			"baudrate": 9600,
@@ -1062,7 +1056,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS13",
+			"com": "ttyO13",
 			"port": 21013,
 			"count": 5,
 			"baudrate": 9600,
@@ -1074,7 +1068,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS14",
+			"com": "ttyO14",
 			"port": 21014,
 			"count": 5,
 			"baudrate": 9600,
@@ -1086,7 +1080,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS15",
+			"com": "ttyO15",
 			"port": 21015,
 			"count": 5,
 			"baudrate": 9600,
@@ -1098,7 +1092,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS16",
+			"com": "ttyO16",
 			"port": 21016,
 			"count": 5,
 			"baudrate": 9600,
@@ -1110,7 +1104,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS17",
+			"com": "ttyO17",
 			"port": 21017,
 			"count": 5,
 			"baudrate": 9600,
@@ -1122,7 +1116,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS18",
+			"com": "ttyO18",
 			"port": 21018,
 			"count": 5,
 			"baudrate": 9600,
@@ -1134,7 +1128,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS19",
+			"com": "ttyO19",
 			"port": 21019,
 			"count": 5,
 			"baudrate": 9600,
@@ -1146,7 +1140,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS20",
+			"com": "ttyO20",
 			"port": 21020,
 			"count": 5,
 			"baudrate": 9600,
@@ -1158,7 +1152,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS21",
+			"com": "ttyO21",
 			"port": 21021,
 			"count": 5,
 			"baudrate": 9600,
@@ -1170,7 +1164,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS22",
+			"com": "ttyO22",
 			"port": 21022,
 			"count": 5,
 			"baudrate": 9600,
@@ -1182,7 +1176,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS23",
+			"com": "ttyO23",
 			"port": 21023,
 			"count": 5,
 			"baudrate": 9600,
@@ -1194,7 +1188,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS24",
+			"com": "ttyO24",
 			"port": 21024,
 			"count": 5,
 			"baudrate": 9600,
@@ -1206,7 +1200,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS25",
+			"com": "ttyO25",
 			"port": 21025,
 			"count": 5,
 			"baudrate": 9600,
@@ -1218,7 +1212,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS26",
+			"com": "ttyO26",
 			"port": 21026,
 			"count": 5,
 			"baudrate": 9600,
@@ -1230,7 +1224,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS27",
+			"com": "ttyO27",
 			"port": 21027,
 			"count": 5,
 			"baudrate": 9600,
@@ -1242,7 +1236,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS28",
+			"com": "ttyO28",
 			"port": 21028,
 			"count": 5,
 			"baudrate": 9600,
@@ -1254,7 +1248,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS29",
+			"com": "ttyO29",
 			"port": 21029,
 			"count": 5,
 			"baudrate": 9600,
@@ -1266,7 +1260,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS30",
+			"com": "ttyO30",
 			"port": 21030,
 			"count": 5,
 			"baudrate": 9600,
@@ -1278,7 +1272,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS31",
+			"com": "ttyO31",
 			"port": 21031,
 			"count": 5,
 			"baudrate": 9600,
@@ -1290,7 +1284,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS32",
+			"com": "ttyO32",
 			"port": 21032,
 			"count": 5,
 			"baudrate": 9600,
@@ -1302,7 +1296,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS33",
+			"com": "ttyO33",
 			"port": 21033,
 			"count": 5,
 			"baudrate": 9600,
@@ -1314,7 +1308,7 @@ const std::string ConfigPassthrough = R"(
 			"enabled": 0
 		},
 		{
-			"com": "ttyS34",
+			"com": "ttyO34",
 			"port": 21034,
 			"count": 5,
 			"baudrate": 9600,

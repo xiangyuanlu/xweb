@@ -26,20 +26,14 @@ public:
     bool loadXlsx(){
         try{
             return xlsx.open(path_.c_str());
-        }catch(std::invalid_argument &e){
-            Errorf("load xlsx fail message:%s",e.what());
-            return false;
-        }catch (std::exception &e){
-            Errorf("load xlsx fail unkown message:%s",e.what());
-            return false;
+        } catch (std::exception &e) {
+          Errorf("load xlsx fail unkown message:%s", e.what());
+          return false;
         }
     }
     bool loadXlsxByBaseInfo(){
         try{
-            return xlsx.openBaseInfo(path_.c_str());
-        }catch(std::invalid_argument &e){
-            Errorf("load xlsx fail message:%s",e.what());
-            return false;
+          return xlsx.openBaseInfo(path_.c_str());
         }catch (std::exception &e){
             Errorf("load xlsx fail unkown message:%s",e.what());
             return false;

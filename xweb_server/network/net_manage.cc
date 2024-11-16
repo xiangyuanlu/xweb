@@ -293,7 +293,9 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
   auto rebootHandler = []() {
     std::this_thread::sleep_for(
         std::chrono::seconds(2));  // 等待2s，足够回复resp给网页的时间
+    putenv("LD_LIBRARY_PATH=/lib");
     system("reboot");
+    putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
   };
   std::thread rebootThread(rebootHandler);
   rebootThread.detach();

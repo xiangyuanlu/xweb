@@ -65,15 +65,16 @@ bool PassThrough::UpdateConfig(const ThroughConfig &config) {
     int com_count = root_obj["data"].GetArraySize();
     int index;
     for (int index = 1; index <= com_count; index++) {
-        string com = "/dev/ttyS" + to_string(index);
-        CJsonObject &obj = root_obj["data"][index];
-        if (obj("com") == config.com) {
-            break;
-        }
+      string com = "/dev/ttyO" + to_string(index);
+      CJsonObject &obj = root_obj["data"][index];
+      if (obj("com") == config.com) {
+        break;
+      }
     }
     if (index > com_count) {
-        Errorf("%s fail: not found /dev/ttyS%d in %s, com_count:%d", __FUNCTION__, index, m_path.c_str(), com_count);
-        return false;
+      Errorf("%s fail: not found /dev/ttyO%d in %s, com_count:%d", __FUNCTION__,
+             index, m_path.c_str(), com_count);
+      return false;
     }
 
     //更新配置信息
@@ -111,22 +112,22 @@ string PassThrough::GetConfigString() {
     int min_count = (ttys_count < array_size) ? ttys_count : array_size;
 
     for (int index = 0; index < min_count; index++) {
-        string key = "/dev/ttyS" + to_string(index + 1);
-        if (m_configs.find(key) != m_configs.end()) {
-            CJsonObject obj;
-            auto p = m_configs["/dev/ttyS" + to_string(index + 1)];
-            obj.Set("com", p->com);
-            obj.Set("port", p->port);
-            obj.Set("count", p->count);
-            obj.Set("baudrate", p->baudrate);
-            obj.Set("databits", p->databits);
-            obj.Set("stopbits", p->stopbits);
-            obj.Set("parity", p->parity);
-            obj.Set("flow_control", p->flow_control);
-            obj.Set("enabled", p->enabled);
+      string key = "/dev/ttyO" + to_string(index + 1);
+      if (m_configs.find(key) != m_configs.end()) {
+        CJsonObject obj;
+        auto p = m_configs["/dev/ttyO" + to_string(index + 1)];
+        obj.Set("com", p->com);
+        obj.Set("port", p->port);
+        obj.Set("count", p->count);
+        obj.Set("baudrate", p->baudrate);
+        obj.Set("databits", p->databits);
+        obj.Set("stopbits", p->stopbits);
+        obj.Set("parity", p->parity);
+        obj.Set("flow_control", p->flow_control);
+        obj.Set("enabled", p->enabled);
 
-            dest_obj["data"].Add(obj);
-        }
+        dest_obj["data"].Add(obj);
+      }
     }
     return dest_obj.ToString();
 }

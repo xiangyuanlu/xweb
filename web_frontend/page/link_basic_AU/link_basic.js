@@ -12,7 +12,7 @@ require(
         'underscore',
         'zTree'
     ],
-    function (Vue, ajaxService, $, inputSelectBox, simpleDialog, i18n, alert_dialog, validationEngineLang_cn, validationEngine, _, zTree) {
+    function(Vue, ajaxService, $, inputSelectBox, simpleDialog, i18n, alert_dialog, validationEngineLang_cn, validationEngine, _, zTree) {
         var CONFIG_UI_URL = "/device_template/config_ui.json";
         var GET_DEVICE_INFO_URL = "/api/v3/project/device/info?resource_id="; // 获取设备信息
         var UPDATE_DEVICE_URL = "/api/v3/project/device/update"; // 修改设备信息
@@ -20,8 +20,8 @@ require(
         var TEST_URL = "/api/v3/project/device/test?resource_id="; // 测试连接
 
 
-        var newProtocol = function(protocol){
-          return  {
+        var newProtocol = function(protocol) {
+            return {
                 "default": "modbus",
                 "encrypt": "false",
                 "key": 'protocol',
@@ -65,24 +65,24 @@ require(
                 this.initValidation();
                 this.getConfigInfo();
                 var _this = this;
-                $(document).on("input", "#linkInfo", function () {
+                $(document).on("input", "#linkInfo", function() {
                     _this.saveDisabled = false;
                 });
-                $(document).on('click', '.optionClass', function () {
+                $(document).on('click', '.optionClass', function() {
                     _this.saveDisabled = false;
                 });
-                $(document).on("change", '.p-ul-result', function(e){
+                $(document).on("change", '.p-ul-result', function(e) {
                     $(e.target).attr("data-val", $($(e.target).find("option")[e.target.selectedIndex]).attr("data-val"))
                 });
-                
-                $('.link-add-basic_box').on('change', '[data-key="protocol"]', function () {
+
+                $('.link-add-basic_box').on('change', '[data-key="protocol"]', function() {
                     let protocol = this.dataset.val;
                     // console.log(protocol);
                     window.parent.togglePrivateDevice(protocol === 'virtual');
                 });
             },
             watch: {
-                isCollect:function isCollect(val){
+                isCollect: function isCollect(val) {
                     if (val == '1') {
                         // $(".p-base-input").attr("disabled", true);
                         // $(".inputClass").attr("disabled", true);
@@ -119,12 +119,12 @@ require(
                 getConfigInfo: function getConfigInfo() {
                     var _this5 = this;
 
-                    ajaxService.get(CONFIG_UI_URL).then(function (json) {
+                    ajaxService.get(CONFIG_UI_URL).then(function(json) {
                         if (json) {
                             _this5.configInfo = json;
                         }
                         _this5.getDeviceInfo();
-                    })['catch'](function (err) {
+                    })['catch'](function(err) {
                         simpleDialog.error(i18n.getDataFailed);
                     });
                 },
@@ -132,7 +132,7 @@ require(
                 getTemplateInfo: function getTemplateInfo() {
                     var _this6 = this;
 
-                    ajaxService.get(GET_INFO_URL + this.currentInfo.device_type).then(function (json) {
+                    ajaxService.get(GET_INFO_URL + this.currentInfo.device_type).then(function(json) {
                         if (json.error_code === "00") {
                             if (json && json.data) {
                                 _this6.driverTemplateInfo = json.data;
@@ -142,7 +142,7 @@ require(
                         } else {
                             simpleDialog.error(json.error_msg);
                         }
-                    })['catch'](function (err) {
+                    })['catch'](function(err) {
                         simpleDialog.error(i18n.getDataFailed);
                     });
                 },
@@ -150,15 +150,15 @@ require(
                 getDeviceInfo: function getDeviceInfo() {
                     var _this = this;
 
-                    ajaxService.get(GET_DEVICE_INFO_URL + this.resourceId).then(function (json) {
+                    ajaxService.get(GET_DEVICE_INFO_URL + this.resourceId).then(function(json) {
                         if (json.error_code === "00") {
                             if (json && json.data) {
                                 _this.currentInfo = JSON.parse(JSON.stringify(json.data));
-                                var x ;
-                                for(x=0; x<=30; x++) {
-                                    if( _this.currentInfo.transfer.indexOf('/dev/ttyS'+x) > -1){
-                                        let str = '/dev/ttyS'+x;
-                                        let com = 'COM'+x;
+                                var x;
+                                for (x = 0; x <= 30; x++) {
+                                    if (_this.currentInfo.transfer.indexOf('/dev/ttyO' + x) > -1) {
+                                        let str = '/dev/ttyO' + x;
+                                        let com = 'COM' + x;
                                         _this.currentInfo.transfer = _this.currentInfo.transfer.replace(str, com);
                                         break;
                                     }
@@ -169,7 +169,7 @@ require(
                         } else {
                             simpleDialog.error(json.error_msg);
                         }
-                    })['catch'](function (err) {
+                    })['catch'](function(err) {
                         simpleDialog.error(i18n.getDataFailed);
                     });
                 },
@@ -188,24 +188,24 @@ require(
                     });
                     if (transferIndex > -1) {
                         var transferDialog = _this.configInfo.groups[transferIndex].dialogs;
-                        this.driverTemplateInfo.transfer.forEach(function(i){
-                                var _index = _.findIndex(transferDialog, {
-                                    id: i
-                                });
-                                _index > -1 ? _this.connectMethod.list.push(transferDialog[_index]) : null;
+                        this.driverTemplateInfo.transfer.forEach(function(i) {
+                            var _index = _.findIndex(transferDialog, {
+                                id: i
                             });
+                            _index > -1 ? _this.connectMethod.list.push(transferDialog[_index]) : null;
+                        });
                     }
                     if (this.connectMethod.list.length > 0) {
                         this.connectMethod.current = transferList.transfer[0];
                         //
-                        var conIndex = _.findIndex(this.connectMethod.list,{
+                        var conIndex = _.findIndex(this.connectMethod.list, {
                             id: transferList.transfer[0]
                         });
-                        if(conIndex > -1){
+                        if (conIndex > -1) {
                             this.createParam(".connect_param", this.connectMethod.list[conIndex].params);
                             this.renderParam(".connect_param", transferList);
                         }
-                        setTimeout(function () {
+                        setTimeout(function() {
                             var _updateCurrentDeviceInfo = _this7.updateCurrentDeviceInfo();
 
                             var protocolParam = _updateCurrentDeviceInfo.protocolParam;
@@ -231,7 +231,7 @@ require(
                             id: this.driverTemplateInfo.protocol
                         });
                         var params = paramIndex > -1 ? dialogs[paramIndex].params : [newProtocol(this.driverTemplateInfo.protocol)];
-                    }else {
+                    } else {
                         params = [newProtocol(this.driverTemplateInfo.protocol)];
                     }
                     if (params.length > 0) {
@@ -243,11 +243,12 @@ require(
                     // 渲染数据
                     var protocolList = formatData(this.currentInfo.protocol.split(";"));
                     this.renderParam(".protocol-param", protocolList);
-                    this.isCollect =  this.currentInfo.is_collect;
+                    this.isCollect = this.currentInfo.is_collect;
                     this.saveDisabled = true;
+
                     function formatData(arr) {
                         var resultList = {};
-                        arr.forEach(function (j) {
+                        arr.forEach(function(j) {
                             var _arr = j.split("=");
                             resultList[_arr[0]] = [_arr[1]];
                         });
@@ -264,7 +265,7 @@ require(
                     if (ruleIndex > -1) {
                         // 拼接判断依据下拉框的数据源
                         var ruleDialogs = this.configInfo.groups[ruleIndex].dialogs;
-                        ruleDialogs.forEach(function (k) {
+                        ruleDialogs.forEach(function(k) {
                             _this7.rule.list.push(k);
                         });
                         this.rule.list = this.configInfo.groups[ruleIndex].dialogs;
@@ -281,7 +282,7 @@ require(
                             this.rule.current = this.rule.list[_index].id; // 当前项的id
                             this.createParam(".status_rule", this.rule.list[_index].params); // 渲染页面
                             // 如果不是第一次添加，则回显数据
-                            if(_index > -1){
+                            if (_index > -1) {
                                 this.renderParam(".status_rule", ruleList);
                             }
                         } else {
@@ -369,7 +370,7 @@ require(
                                 var values = params[n].value.split(",");
                                 var options1 = '';
                                 var target_value;
-                                $.each(values, function (q, value) {
+                                $.each(values, function(q, value) {
                                     target_value = value.split(":");
                                     if (params[n]['default'] == target_value) {
                                         options += '<option data-val="' + target_value[0] + '"  class="select-li" selected="selected">' + target_value[1] + '</option>';
@@ -383,7 +384,7 @@ require(
                         } else if (params[n].value_type == 'list') {
                             var list_value = params[n].value.split(",");
                             var list_options = '';
-                            $.each(list_value, function (q, value) {
+                            $.each(list_value, function(q, value) {
                                 if (params[n]['default'] == value) {
                                     list_options += '<option  class="select-li" data-val="' + value + '" selected="selected">' + value + '</option>';
                                 } else {
@@ -408,7 +409,7 @@ require(
                                             if (data.error_code == '00' && data.data) {
                                                 data = data.data;
                                                 for (var x in data) {
-                                                    inputSelect_map.push({optionsName: data[x], optionsId: x});
+                                                    inputSelect_map.push({ optionsName: data[x], optionsId: x });
                                                 }
                                                 var parentClass = "inputSelect" + n;
                                                 var items1 = '<span class="inputSelect ' + parentClass + '"  data-item="items" data-key="' + params[n].key + '" data-file="' + map_fileName[map_fileName.length - 1] + '"></span>';
@@ -434,7 +435,7 @@ require(
                                         cache: false,
                                         success: function success(data) {
                                             for (var x in data) {
-                                                inputSelect_map.push({optionsName: data[x], optionsId: x});
+                                                inputSelect_map.push({ optionsName: data[x], optionsId: x });
                                             }
                                             var parentClass = "inputSelect" + n;
                                             var items1 = '<span class="inputSelect ' + parentClass + '"  data-item="items" data-key="' + params[n].key + '" data-file="' + map_fileName[map_fileName.length - 1] + '"></span>';
@@ -453,9 +454,9 @@ require(
                             } else {
                                 var map_values = params[n].value.split(",");
                                 var list_obj = [];
-                                $.each(map_values, function (q, value) {
+                                $.each(map_values, function(q, value) {
                                     target_value = value.split(":");
-                                    list_obj.push({optionsName: target_value[1], optionsId: target_value[0]});
+                                    list_obj.push({ optionsName: target_value[1], optionsId: target_value[0] });
                                 });
                                 var parentClass = "inputSelect" + n;
                                 var items1 = '<span class="inputSelect ' + parentClass + ' "  data-item="items" data-key="' + params[n].key + '"></span>';
@@ -472,8 +473,8 @@ require(
                         } else if (params[n].value_type == 'list,edit') {
                             var list_value1 = params[n].value.split(",");
                             var list_options1 = [];
-                            $.each(list_value1, function (q, value) {
-                                list_options1.push({optionsName: value, optionsId: value});
+                            $.each(list_value1, function(q, value) {
+                                list_options1.push({ optionsName: value, optionsId: value });
                             });
                             var parentClass_list = "inputSelect" + n;
                             var items_list = '<span class="inputSelect ' + parentClass_list + ' "  data-item="items" data-key="' + params[n].key + '"></span>';
@@ -505,7 +506,7 @@ require(
                         autoPositionUpdate: true,
                         fadeDuration: 0.2
                     });
-                    $(el).on('change', 'select', function (e) {
+                    $(el).on('change', 'select', function(e) {
                         $(e.target).attr("data-val", $(e.target).find("option:selected").attr("data-val"));
                     })
                 },
@@ -525,13 +526,13 @@ require(
                                 // if(optionEl.length > 0){
                                 //     optionEl.trigger('click');
                                 // }else{
-                                    var inputEl = $(target[i]).find(".inputClass");
-                                    if(inputEl.length > 0){
-                                        inputEl[0].setAttribute('optionidlabel',  params[key]);
-                                        inputEl[0].setAttribute('value',  params[key]);
-                                        inputEl[0].optionidlabel = params[key];
-                                        inputEl[0].value =  params[key];
-                                    }
+                                var inputEl = $(target[i]).find(".inputClass");
+                                if (inputEl.length > 0) {
+                                    inputEl[0].setAttribute('optionidlabel', params[key]);
+                                    inputEl[0].setAttribute('value', params[key]);
+                                    inputEl[0].optionidlabel = params[key];
+                                    inputEl[0].value = params[key];
+                                }
                                 // }
                                 // $(target[i]).find('[data-id="' + params[key] + '"]').trigger('click');
                             } else if ($(target[i]).hasClass('p-base-span')) {
@@ -593,7 +594,7 @@ require(
                     });
                     _index > -1 ? this.createParam(".connect_param", this.connectMethod.list[_index].params) : null;
                 },
-                changeRule: function changeRule () {
+                changeRule: function changeRule() {
                     // 解析通信参数
                     var _index = _.findIndex(this.rule.list, {
                         id: this.rule.current
@@ -607,7 +608,7 @@ require(
                  * @returns {boolean}
                  */
                 checkRequire: function checkRequire(checkArr, dialogs) {
-                    if(!checkArr || checkArr.length == 0){
+                    if (!checkArr || checkArr.length == 0) {
                         return true;
                     }
                     var result = true;
@@ -619,8 +620,8 @@ require(
                     var params = _index > -1 ? dialogs[_index].params : [];
                     for (var i = 0; i < checkArr.length; i++) {
                         var item = checkArr[i];
-                        if(item.trim().length == 0){
-                            continue ;
+                        if (item.trim().length == 0) {
+                            continue;
                         }
                         var _item = item.split("=");
                         if (_item.length > 1 && _item[1].length == 0) {
@@ -668,7 +669,7 @@ require(
                         // 拼接参数
                         _this8.currentInfo.resource_id = _this8.resourceId;
                         _this8.currentInfo.limit_interval = parseInt(_this8.currentInfo.limit_interval);
-                       var devices = [_this8.currentInfo];
+                        var devices = [_this8.currentInfo];
                         // if(_this8.connectMethod.current==="ComTransfer") {
                         //     var tree = parent.parent.vm.$data.linktree;
                         //     var selectedNodes = tree.getSelectedNodes()[0];
@@ -691,18 +692,18 @@ require(
                             devices: devices
                         };
                         parent && parent.parent && parent.parent.loading.init();
-                        ajaxService.post(UPDATE_DEVICE_URL, param).then(function (json) {
+                        ajaxService.post(UPDATE_DEVICE_URL, param).then(function(json) {
                             if (json.error_code === "00") {
                                 _this8.saveDisabled = true;
                                 _this8.currentInfo.ci_type = 2;
-                                parent.parent.vm.addLinkTreeNode(_this8.currentInfo);                             
+                                parent.parent.vm.addLinkTreeNode(_this8.currentInfo);
                                 $(window.parent.parent.document.querySelector(".c-alertBox__option-remove")).trigger("click");
                                 _this8.getConfigInfo();
                             } else {
                                 simpleDialog.error(json.error_msg);
                             }
                             parent && parent.parent && parent.parent.loading.stopLoading();
-                        })['catch'](function (err) {
+                        })['catch'](function(err) {
                             simpleDialog.error(i18n.saveFailed);
                             parent && parent.parent && parent.parent.loading.stopLoading();
                         });
@@ -778,7 +779,7 @@ require(
                     this.currentInfo.protocol = protocolParam;
                     this.currentInfo.transfer = transferParam;
                     this.currentInfo.status_rule = statusRuleParam;
-                    return {protocolParam: protocolParam, transferParam: transferParam, statusRuleParam: statusRuleParam};
+                    return { protocolParam: protocolParam, transferParam: transferParam, statusRuleParam: statusRuleParam };
                 },
                 // 应用到其他设备
                 applyToOtherDevice: function applyToOtherDevice() {
@@ -793,7 +794,7 @@ require(
                     });
                 },
                 testEvent: function testEvent() {
-                    ajaxService.get(TEST_URL + this.resourceId).then(function (json) {
+                    ajaxService.get(TEST_URL + this.resourceId).then(function(json) {
                         if (json.error_code == "00") {
                             //0:表示成功；1：表示失败
                             var issuccess = 0;
@@ -825,11 +826,11 @@ require(
                                 confirm: i18n.qr,
                                 size: size
                             });
-                        }else{
+                        } else {
                             simpleDialog.warning(json.error_msg);
                         }
-                    }).catch(function (err) {
-                            simpleDialog.error(i18n.ljcssb);
+                    }).catch(function(err) {
+                        simpleDialog.error(i18n.ljcssb);
                     });
                 }
             }

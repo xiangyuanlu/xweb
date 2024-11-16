@@ -16,7 +16,7 @@ include(handy)
 include(cinatra)
 include(asio)
 include(abseil)
-include(openssl)
+#include(openssl)
 
 set(libprotobuf protobuf::libprotobuf)
 
@@ -114,6 +114,10 @@ foreach(src ${allSrc})
 endforeach()
 
 add_executable(${TARGET_NAME} ${execSrc})
+
+add_compile_options(-fstack-protector)
+
+target_link_options(${TARGET_NAME} PUBLIC "LINKER:-disable-new-dtags,--no-as-needed,--dynamic-linker=/opt/data/glusterfsdata/mount/xboard/libsystem_embedded/ld-linux-armhf.so.3,-rpath=/opt/data/glusterfsdata/mount/xboard/libsystem_embedded")
 
 target_link_libraries(${TARGET_NAME}
 uuid

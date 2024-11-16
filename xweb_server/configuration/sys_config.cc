@@ -19,7 +19,7 @@ void snHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj, contentObj;
   respObj.AddEmptySubObject(XwebLabel::DATA);
   /*
-  string sn;
+  std::string sn;
 #ifdef DISABLE_SN
   sn = "";
   respObj[XwebLabel::DATA].Set(XwebLabel::STATUS, 1);
@@ -37,16 +37,17 @@ void snHandler(const handy::HttpConnPtr &con) {
   } else {
     //----------------------------------------restore
     // license----------------------------------------
-    string s_tempkeyname = globalCfg["dir_license"] + "/" + sn;
-    string s_fix = ".key";
-    string s_fix_bk = ".key-bk";
+    std::string s_tempkeyname = globalCfg["dir_license"] + "/" + sn;
+    std::string s_fix = ".key";
+    std::string s_fix_bk = ".key-bk";
     char c_key_path[200] = {0};
     char c_key_path_bk[200] = {0};
     memcpy(c_key_path, s_tempkeyname.c_str(), s_tempkeyname.size());
     memcpy(c_key_path + strlen(c_key_path), s_fix.c_str(), s_fix.size());
     memcpy(c_key_path_bk, s_tempkeyname.c_str(), s_tempkeyname.size());
     memcpy(c_key_path_bk + strlen(c_key_path_bk), s_fix_bk.c_str(),
-s_fix_bk.size()); string s_key = c_key_path; string s_key_bk = c_key_path_bk;
+s_fix_bk.size()); std::string s_key = c_key_path; std::string s_key_bk =
+c_key_path_bk;
     //----------------------------------------------------------------------------------------------
     if (!File::Exist(s_key) || File::Size(s_key) == 0) {
       Errorf("s_key_bk: %s", s_key_bk.c_str());
@@ -78,12 +79,12 @@ void licenseUploadHandler(const handy::HttpConnPtr &con) {
 
     if (req.method == "POST") {  // 处理文件上传
       auto contentType = req.getHeader("content-type");
-      string::size_type idx = contentType.find("boundary=");
-      string boundary = contentType.substr((int)idx + strlen("boundary="));
+      std::string::size_type idx = contentType.find("boundary=");
+      std::string boundary = contentType.substr((int)idx + strlen("boundary="));
 
       MultiPartParser multiPartParser(boundary);
       multiPartParser.Bind(req.getBody().toString());
-      string tempkeyname = "";
+      std::string tempkeyname = "";
       for (int i = 0; i < multiPartParser.PartCount(); i++) {
         PartParser *parser = multiPartParser.GetPartParser(i);
         File::Write(globalCfg["dir_license"] + "/" + parser->FileName(),
@@ -92,8 +93,8 @@ void licenseUploadHandler(const handy::HttpConnPtr &con) {
         }
       }
       Shell::ExecCmdWithoutResult("sync");
-      string key_path = globalCfg["dir_license"] + "/" + tempkeyname;
-      string key_bk_path = key_path + "-bk";
+      std::string key_path = globalCfg["dir_license"] + "/" + tempkeyname;
+      std::string key_bk_path = key_path + "-bk";
       Shell::ExecCmdWithoutResult("cp " + key_path + " " + key_bk_path);
       Shell::ExecCmdWithoutResult("sync");
       if (File::Size(key_path) == 0 || !File::Exist(key_path)) {
@@ -112,9 +113,9 @@ void licenseUploadHandler(const handy::HttpConnPtr &con) {
 }
 
 void loginHandler(const handy::HttpConnPtr &con) {
-  string text = con.getRequest().getBody().toString();
+  std::string text = con.getRequest().getBody().toString();
   if (text.empty()) return;
-  string content;
+  std::string content;
   CJsonObject respObj;
   CJsonObject reqTextParser(text);
   if (!reqTextParser.Get("text", content)) {
@@ -135,7 +136,7 @@ void loginHandler(const handy::HttpConnPtr &con) {
 
   // CJsonObject respObj;
   CJsonObject reqContentParser(strAesDest);
-  string account;
+  std::string account;
   if (!reqContentParser.Get("account", account)) {
     Errorf("loginHandler, not found account");
     setResponse(con, HTTP_BAD_REQUEST, "account null");
@@ -147,7 +148,7 @@ void loginHandler(const handy::HttpConnPtr &con) {
     return;
   }
 
-  string password;
+  std::string password;
   if (!reqContentParser.Get("password", password)) {
     Errorf("loginHandler, not found password");
     setResponse(con, HTTP_BAD_REQUEST, "password null");
@@ -158,7 +159,7 @@ void loginHandler(const handy::HttpConnPtr &con) {
   }
 
   auto auth = AuthManager::Instance();
-  string session;
+  std::string session;
   bool err = auth->Login(getClientIp(con), account, password, session);
   if (!err) {
     respObj.SetFail();
@@ -181,10 +182,10 @@ void loginHandler(const handy::HttpConnPtr &con) {
 }
 
 void logoutHandler(const handy::HttpConnPtr &con) {
-  string content = con.getRequest().getBody().toString();
+  std::string content = con.getRequest().getBody().toString();
   CJsonObject reqContentParser(content);
   CJsonObject respObj;
-  string session;
+  std::string session;
   if (!reqContentParser.Get(XwebLabel::SESSION, session)) {
     Errorf("logoutHandler not found session");
     setResponse(con, HTTP_BAD_REQUEST, "session null");
@@ -203,12 +204,12 @@ void logoutHandler(const handy::HttpConnPtr &con) {
 
 void changePasswordHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
-  string content = req.getBody().toString();
+  std::string content = req.getBody().toString();
   CJsonObject reqContentParser(content);
   CJsonObject respObj;
 
-  string oldPassword;
-  string newPassword;
+  std::string oldPassword;
+  std::string newPassword;
   reqContentParser.Get("old_password", oldPassword);
   reqContentParser.Get("new_password", newPassword);
 
@@ -227,11 +228,11 @@ void changePasswordHandler(const handy::HttpConnPtr &con) {
 }
 
 void whiteListHandler(const handy::HttpConnPtr &con) {
-  string content = con.getRequest().getBody().toString();
+  std::string content = con.getRequest().getBody().toString();
   CJsonObject respObj;
   CJsonObject reqContentParser(content);
 
-  string ipWhite;
+  std::string ipWhite;
   if (!reqContentParser.Get("ip", ipWhite)) {
     Errorf("whiteListHandler, not found ip");
     setResponse(con, HTTP_BAD_REQUEST, "ip null");
@@ -249,21 +250,21 @@ void sysVersionInfoHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj, tempObject;
   respObj.AddEmptySubArray("modules");
 
-  string xwebVersion = getXwebVersion();
+  std::string xwebVersion = getXwebVersion();
   respObj.Set("version", xwebVersion);
 
-  string xconfigVersion = getXconfigVersion();
+  std::string xconfigVersion = getXconfigVersion();
   tempObject.Set("module", "xconfig");
   tempObject.Set("version", xconfigVersion);
   respObj["modules"].Add(tempObject);
 
-  string xboardVersion = getXboardVersion();
+  std::string xboardVersion = getXboardVersion();
   tempObject.Clear();
   tempObject.Set("module", "xboard");
   tempObject.Set("version", xconfigVersion);
   respObj["modules"].Add(tempObject);
 
-  string xnorthVersion = getXnorthVersion();
+  std::string xnorthVersion = getXnorthVersion();
   tempObject.Clear();
   tempObject.Set("module", "xboard");
   tempObject.Set("version", xconfigVersion);
@@ -286,7 +287,7 @@ void recvUpgradeFileHandler(const handy::HttpConnPtr &con) {
   HttpResponse &resp = con.getResponse();
 
   //检查系统是否有足够内存
-  string res;
+  std::string res;
   if (System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FSU-AGO1" || System::GetMachineType() == "RBC02-PHX-CN") {
     Shell::ExecCmdWithResultOriginal("free | grep Mem | awk '{print $4}'", res);
   } else {
@@ -304,12 +305,12 @@ void recvUpgradeFileHandler(const handy::HttpConnPtr &con) {
 
   if (req.method == "POST") {  // 处理文件上传
     auto contentType = req.getHeader("content-type");
-    string::size_type idx = contentType.find("boundary=");
-    string boundary = contentType.substr((int)idx + strlen("boundary="));
+    std::string::size_type idx = contentType.find("boundary=");
+    std::string boundary = contentType.substr((int)idx + strlen("boundary="));
 
     MultiPartParser multiPartParser(boundary);
     multiPartParser.Bind(req.getBody().toString());
-    string file_name, file_index;
+    std::string file_name, file_index;
     for (int i = 0; i < multiPartParser.PartCount(); i++) {
       PartParser *parser = multiPartParser.GetPartParser(i);
       if (parser->GetPartType() == Part_Index) {
@@ -415,9 +416,9 @@ void upgradeHandler(const handy::HttpConnPtr &con) {
 void backupExportHandler(const handy::HttpConnPtr &con) {
   Infof(__FUNCTION__);
   HttpResponse &resp = con.getResponse();
-  string strDateTime = Time::GetSystemTime();
-  string strTemp = String::Strip(String::Strip(strDateTime, "-"), ":");
-  string strExpDate = String::Strip(strTemp, " ");
+  std::string strDateTime = Time::GetSystemTime();
+  std::string strTemp = String::Strip(String::Strip(strDateTime, "-"), ":");
+  std::string strExpDate = String::Strip(strTemp, " ");
 
   resp.clear();
   resp.headers["Content-Type"] = "application/octet-stream";
@@ -445,8 +446,8 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
 
   if (req.method == "POST") {  // 处理文件上传
     auto contentType = req.getHeader("content-type");
-    string::size_type idx = contentType.find("boundary=");
-    string boundary = contentType.substr((int)idx + strlen("boundary="));
+    std::string::size_type idx = contentType.find("boundary=");
+    std::string boundary = contentType.substr((int)idx + strlen("boundary="));
 
     MultiPartParser multiPartParser(boundary);
     multiPartParser.Bind(req.getBody().toString());
@@ -481,7 +482,7 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
   unordered_map<string, string> globalCfg;
   JsonConfig::Inst()->GetModule("global", globalCfg);
   //因为当前系统中没有而在备份文件schema中被删除的北向
-  vector<string> deletedNorths;
+  vector<std::string> deletedNorths;
   if (backupNorthSchema.ParseFile("/tmp/backup/north_schema.json") &&
       currNorthSchema.ParseFile(globalCfg["file_north_schema"])) {
     std::string backupNorth, currNorth, backupVersion, currVersion;
@@ -1049,8 +1050,9 @@ void setHardwareConfigHandler(const handy::HttpConnPtr &con) {
 void getComlistHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj, dataObj;
   string res;
-  Shell::ExecCmdWithResultOriginal("ls /dev/ttyS* | awk -F 'ttyS' '{print $2}'", res);
-  vector<string> vRes = String::Split(res, "\n");
+  Shell::ExecCmdWithResultOriginal("ls /dev/ttyO* | awk -F 'ttyO' '{print $2}'",
+                                   res);
+  vector<std::string> vRes = String::Split(res, "\n");
 
   //对向量进行排序，使前端下拉框列表按递增书序排列
   map<int, string> mRes;
@@ -1060,7 +1062,7 @@ void getComlistHandler(const handy::HttpConnPtr &con) {
 
   for (auto iter = mRes.begin(); iter != mRes.end(); iter++) {
     Infof("%s", iter->second.c_str());
-    dataObj.Add("/dev/ttyS" + iter->second, "COM" + iter->second);
+    dataObj.Add("/dev/ttyO" + iter->second, "COM" + iter->second);
   }
   respObj.Add(XwebLabel::DATA, dataObj);
   respObj.Add("error_code", "00");
@@ -1073,34 +1075,34 @@ void comMsgHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();
   CJsonObject respObj;
 
-  TtySManager ttySManager;
-  if (!ttySManager.BindParam(content)) {
+  TtySManager ttyOManager;
+  if (!ttyOManager.BindParam(content)) {
     Errorf("comMsgHandler, bindParam fail");
     respObj.SetFail();
     con.getResponse().body = Slice(respObj.ToString());
     return;
   }
   string outputStr;
-  int ret = ttySManager.Send(outputStr);
+  int ret = ttyOManager.Send(outputStr);
   CJsonObject dataObj;
-  dataObj.Set("send_msg", ttySManager.GetSendMsg());
+  dataObj.Set("send_msg", ttyOManager.GetSendMsg());
   if (ret == 0) {
     dataObj.Set("recv_msg", outputStr);
     dataObj.Set("tips", "");
   } else if (ret == -1) {
-    dataObj.Set("tips", "串口 " + ttySManager.GetCom() + " 发送数据为空");
+    dataObj.Set("tips", "串口 " + ttyOManager.GetCom() + " 发送数据为空");
     dataObj.Set("recv_msg", "");
   } else if (ret == -2) {
-    dataObj.Set("tips", "串口 " + ttySManager.GetCom() + " 正在工作");
+    dataObj.Set("tips", "串口 " + ttyOManager.GetCom() + " 正在工作");
     dataObj.Set("recv_msg", "");
   } else if (ret == -3) {
-    dataObj.Set("tips", "串口 " + ttySManager.GetCom() + " 打开失败");
+    dataObj.Set("tips", "串口 " + ttyOManager.GetCom() + " 打开失败");
     dataObj.Set("recv_msg", "");
   } else if (ret == -4) {
-    dataObj.Set("tips", "串口 " + ttySManager.GetCom() + " 没有奇偶校验方式");
+    dataObj.Set("tips", "串口 " + ttyOManager.GetCom() + " 没有奇偶校验方式");
     dataObj.Set("recv_msg", "");
   } else if (ret == -5) {
-    dataObj.Set("tips", "串口 " + ttySManager.GetCom() + " 接收数据失败");
+    dataObj.Set("tips", "串口 " + ttyOManager.GetCom() + " 接收数据失败");
     dataObj.Set("recv_msg", "");
   }
 
@@ -1153,23 +1155,11 @@ void itemsHandler(const handy::HttpConnPtr &con) {
 
 void versionHandler(const handy::HttpConnPtr &con) {
   CJsonObject data;
-  string au_version = getenv("AU_VERSION");
-  string hardware = "";
-  if (System::GetMachineType() == "RBC02") {
-    hardware = "彩虹C02-RJ45";
-  } else if (System::GetMachineType() == "RBA02") {
-    hardware = "彩虹A02";
-  } else if (System::GetMachineType() == "RBC02-PHX") {
-    hardware = "彩虹C02-PHX";
-  } else if (System::GetMachineType() == "RBC02-PRO") {
-    hardware = "彩虹C02-PRO";
-  } else if (System::GetMachineType() == "FSU-AGO1") {
-    hardware = "彩虹C02-AGO1";
-  } else if (System::GetMachineType() == "RBC02-PHX-CN") {
-    hardware = "彩虹C02-PHX-CN";
-  } else {
-    Errorf("wrong hardware info");
-  }
+  char *ret;
+  std::string au_version = ((ret = getenv("AU_VERSION")) == nullptr)
+                               ? "AU02_V300R004C60B009_CP003B001"
+                               : ret;
+  string hardware = "AU-O";
   data.Set(XwebLabel::VERSION, au_version);
   data.Set(XwebLabel::HARDWARE, hardware);
 
@@ -1178,8 +1168,8 @@ void versionHandler(const handy::HttpConnPtr &con) {
   con.getResponse().body = Slice(respObj.ToString());
 }
 
-string formatBlockSize(const string &src, const string &sUnit) {
-  string rtn;
+std::string formatBlockSize(const std::string &src, const std::string &sUnit) {
+  std::string rtn;
   float fSrc = atol(src.c_str());
   if (sUnit == "G") {
     rtn = to_string(fSrc / 1024 / 1024);
@@ -1193,48 +1183,36 @@ string formatBlockSize(const string &src, const string &sUnit) {
 
 void systemInformationHandler(const handy::HttpConnPtr &con) {
   CJsonObject data;
-  string sn = "";
-  GetSN(sn);
+  std::string sn = "";
+#ifndef DISABLE_SN
+  // GetSN(sn);
+#endif
   data.Set(XwebLabel::SN, sn);
 
-  string hardware = "";
-  auto type = System::GetMachineType();
-  if (type == "RBC02") {
-    hardware = "彩虹C02-RJ45";
-  } else if (type == "RBC02-PRO") {
-    hardware = "彩虹C02-PRO";
-  } else if (type == "RBA02") {
-    hardware = "彩虹A02";
-  } else if (type == "RBC02-PHX") {
-    hardware = "彩虹C02-PHX";
-  } else if (type == "FSU-AGO1") {
-    hardware = "彩虹C02-AGO1";
-  } else if (type == "RBC02-PHX-CN") {
-    hardware = "彩虹C02-PHX-CN";
-  } else {
-    Errorf("wrong hardware info");
-  }
-
-  string au_version = getenv("AU_VERSION");
-  string product = getenv("PRODUCT");
+  std::string hardware = "AU-O";
+  char *ret;
+  std::string au_version = ((ret = getenv("AU_VERSION")) == nullptr)
+                               ? "AU02_V300R004C60B009_CP003B001"
+                               : ret;
+  std::string product = ((ret = getenv("PRODUCT")) == nullptr) ? "AU02" : ret;
 
   data.Set(XwebLabel::HARDWARE, hardware);
   data.Set(XwebLabel::PRODUCT, product);
   data.Set(XwebLabel::VERSION, au_version);
 
-  string result = "";
+  std::string result = "";
   Shell::ExecCmdWithResultOriginal("df -k", result);
 
-  vector<string> lineStr;
+  vector<std::string> lineStr;
   lineStr = String::Split(result, "\n");
   data.AddEmptySubArray("blocks");
 
-  for (string &line : lineStr) {
-    vector<string> tempV;
+  for (std::string &line : lineStr) {
+    vector<std::string> tempV;
     tempV = String::Split(line, " ");
 #ifdef ARMV5_GLIBC
     if (tempV.size() >= 6) {
-      if (tempV[5].find("/home") != string::npos) {
+      if (tempV[5].find("/home") != std::string::npos) {
         CJsonObject tmpobj;
         tmpobj.Set("name", "home");
         tmpobj.Set("description", "主分区");
@@ -1244,7 +1222,7 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
         data["blocks"].Add(tmpobj);
       }
 
-      if (tempV[5].find("/media/mmcblk") != string::npos) {
+      if (tempV[5].find("/media/mmcblk") != std::string::npos) {
         CJsonObject tmpobj;
         tmpobj.Set("name", "mnt");
         tmpobj.Set("description", "TF卡");
@@ -1256,7 +1234,7 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
     }
 #else
     if (tempV.size() >= 6) {
-      if (tempV[5].find("/app") != string::npos) {
+      if (tempV[5].find("/app") != std::string::npos) {
         CJsonObject tmpobj;
         tmpobj.Set("name", "app");
         tmpobj.Set("description", "应用区");
@@ -1266,7 +1244,7 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
         data["blocks"].Add(tmpobj);
       }
 
-      if (tempV[5].find("/data") != string::npos) {
+      if (tempV[5].find("/data") != std::string::npos) {
         CJsonObject tmpobj;
         tmpobj.Set("name", "data");
         tmpobj.Set("description", "数据区");
@@ -1276,7 +1254,7 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
         data["blocks"].Add(tmpobj);
       }
 
-      if (tempV[5].find("/SanDisk") != string::npos) {
+      if (tempV[5].find("/SanDisk") != std::string::npos) {
         CJsonObject tmpobj;
         tmpobj.Set("name", "SanDisk");
         tmpobj.Set("description", "TF卡");
@@ -1286,7 +1264,7 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
         data["blocks"].Add(tmpobj);
       }
 
-      if (tempV[5].find("/media/mmcblk") != string::npos) {
+      if (tempV[5].find("/media/mmcblk") != std::string::npos) {
         CJsonObject tmpobj;
         tmpobj.Set("name", "mnt");
         tmpobj.Set("description", "TF卡");
@@ -1306,7 +1284,7 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
 }
 
 void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
-  string content = con.getRequest().getBody().toString();
+  std::string content = con.getRequest().getBody().toString();
   CJsonObject respObj;
   CJsonObject reqContentParser(content);
 
@@ -1336,9 +1314,9 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
   }
 
   bool bSyncSuccess = false;
-  string strResult;
-  string strCmd = "";
-  string strOperatorLog;
+  std::string strResult;
+  std::string strCmd = "";
+  std::string strOperatorLog;
   strCmd = "/bin/touch /xbrother/app/xtemplate/crond/root";
   Shell::ExecCmdWithoutResult(strCmd);
 
@@ -1353,7 +1331,7 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
       Shell::ExecCmdWithoutResult(strCmd);
     }
 
-    string autoUpdate = "0";
+    std::string autoUpdate = "0";
     strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate + "/g'  /xbrother/app/xtemplate/sync_time.sh";
     Shell::ExecCmdWithoutResult(strCmd);
 
@@ -1365,7 +1343,7 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
     Shell::ExecCmdWithoutResult(strCmd);
     if (ntpInfo.auto_update) {
       //勾选自动同步 写入定时同步任务
-      string autoUpdate = "1";
+      std::string autoUpdate = "1";
       strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate + "/g'  /xbrother/app/xtemplate/sync_time.sh";
       Shell::ExecCmdWithoutResult(strCmd);
 
@@ -1390,7 +1368,7 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
       strCmd = "ntpdate -b -u 3883 " + ntpInfo.time_server + " && hwclock -uw";
     }
     Shell::ExecCmdWithResultNoEndl(strCmd, strResult);
-    if (strResult.find("step time server") != string::npos) {
+    if (strResult.find("step time server") != std::string::npos) {
       bSyncSuccess = true;
       strCmd =
           "sed -i -e 's/UPDATE_STATUS=.*/UPDATE_STATUS=1/g' "
@@ -1420,7 +1398,7 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
 }
 
 void passThroughGetHandler(const handy::HttpConnPtr &con) {
-  string config = PassThrough::Inst()->GetConfig();
+  std::string config = PassThrough::Inst()->GetConfig();
   if (config.size() == 0) {
     Errorf("%s fail", __FUNCTION__);
     CJsonObject respObj;
@@ -1433,7 +1411,7 @@ void passThroughGetHandler(const handy::HttpConnPtr &con) {
 }
 
 void passThroughPostHandler(const handy::HttpConnPtr &con) {
-  string content = con.getRequest().getBody().toString();
+  std::string content = con.getRequest().getBody().toString();
   Infof("%s, content:%s", __FUNCTION__, content.c_str());
   CJsonObject req_obj(content);
   CJsonObject respObj;
@@ -1457,7 +1435,7 @@ void passThroughPostHandler(const handy::HttpConnPtr &con) {
     new_config.timeout = 1000;
   }
   ret &= req_obj.Get("enabled", new_config.enabled);
-  string err_msg;
+  std::string err_msg;
   if (!ret) {
     Errorf("%s Get enabled fail", __FUNCTION__);
     err_msg = "启动失败，参数错误";
@@ -1487,11 +1465,11 @@ void passThroughPostHandler(const handy::HttpConnPtr &con) {
 }
 
 void comlistGetHandler(const handy::HttpConnPtr &con) {
-  string content = con.getRequest().getBody().toString();
+  std::string content = con.getRequest().getBody().toString();
   Infof("%s, content:%s", __FUNCTION__, content.c_str());
   CJsonObject req_obj(content);
   CJsonObject respObj;
-  string path;
+  std::string path;
   if (!JsonConfig::Inst()->GetValue("global", "file_sys_com", path)) {
     respObj.SetFail(-99, "file_sys_com路径不存在");
     con.getResponse().body = Slice(respObj.ToString());
@@ -1510,9 +1488,9 @@ void comlistGetHandler(const handy::HttpConnPtr &con) {
 
   CJsonObject data_obj = root_obj["data"];
   list<string> keys = data_obj.GetKeyList();
-  for (string &key : keys) {
-    string res;
-    string cmd = "fuser " + key;
+  for (std::string &key : keys) {
+    std::string res;
+    std::string cmd = "fuser " + key;
     Shell::ExecCmdWithResultOriginal(cmd, res);
     if (res.size() == 0) {
       dest_data_obj.Set(key, data_obj(key));

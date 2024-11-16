@@ -117,6 +117,7 @@ bool OpLog::Init(const string &dbFile) {
            "result varchar(6) NOT NULL ,"
            "args varchar(512)"
            ")", now;
+    return true;
 }
 
 void OpLog::WriteOpLog(S_OpLog &op) {

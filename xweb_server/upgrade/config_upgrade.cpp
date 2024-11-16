@@ -30,7 +30,9 @@ void SchemaUpgrade(const std::string& filePath) {
   std::string newSchema = path + "schema_new.json";
   if (access(newSchema.c_str(), F_OK) == 0) {
     std::string strCmd = "mv " + newSchema + " " + filePath;
+    putenv("LD_LIBRARY_PATH=/lib");
     std::system(strCmd.c_str());
+    putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
   }
 
   CJsonObject schemaJson;

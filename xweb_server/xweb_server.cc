@@ -43,8 +43,7 @@ HttpCallBack decorate(const HttpCallBack &cb) {
         con->close();
       }
     } catch (const std::exception &e) {
-      Errorf("%s", e.what());
-      string err(e.what());
+      std::string err(e.what());
       resp.setStatus(500, "Internal server error: " + err);
       con.sendResponse();
       if (con.getRequest().version == "HTTP/1.0") {
@@ -86,7 +85,7 @@ HttpCallBack authDecorate(const HttpCallBack &cb) {
       }
     } catch (const std::exception &e) {
       Errorf("%s", e.what());
-      string err(e.what());
+      std::string err(e.what());
       resp.setStatus(500, "Internal server error: " + err);
       con.sendResponse();
       if (con.getRequest().version == "HTTP/1.0") {
@@ -129,7 +128,7 @@ HttpCallBack authEmptyDecorate(const HttpCallBack &cb) {
   };
 }
 
-HttpCallBack jsonFileHandler(const string &fpath) {
+HttpCallBack jsonFileHandler(const std::string &fpath) {
   return [=](const HttpConnPtr &con) {
     HttpResponse &resp = con.getResponse();
     resp.clear();
@@ -144,7 +143,7 @@ HttpCallBack jsonFileHandler(const string &fpath) {
   };
 }
 
-HttpCallBack htmlFileHandler(const string &fpath) {
+HttpCallBack htmlFileHandler(const std::string &fpath) {
   return [=](const HttpConnPtr &con) {
     HttpResponse &resp = con.getResponse();
     resp.clear();
@@ -163,7 +162,8 @@ XWebServer::XWebServer(MultiBase *base) : server(base) {}
 
 XWebServer::~XWebServer() {}
 
-void XWebServer::serverFile(const string &prefix, const string &root) {
+void XWebServer::serverFile(const std::string &prefix,
+                            const std::string &root) {
   // 用于代理文件
   if (prefix[0] != '/' || prefix[prefix.length() - 1] != '/') {
     Errorf("error route: '%s', should start with '/' and end with '/'", prefix.c_str());
@@ -171,17 +171,19 @@ void XWebServer::serverFile(const string &prefix, const string &root) {
   m_mapRouter[prefix] = root;
 }
 
-void XWebServer::redirect(const string &src, const string &dst) {
+void XWebServer::redirect(const std::string &src, const std::string &dst) {
   // 用于重定向
   m_mapRedirect[src] = dst;
 }
 
-void XWebServer::streamRedirect(const string &src, const string &dst) {
+void XWebServer::streamRedirect(const std::string &src,
+                                const std::string &dst) {
   // 用于流重定向
   m_mapStreamRedirect[src] = dst;
 }
 
-void XWebServer::streamRedirectToXboard(const string &src, const string &dst) {
+void XWebServer::streamRedirectToXboard(const std::string &src,
+                                        const std::string &dst) {
   // 用于流重定向
   m_mapStreamRedirectToXboard[src] = dst;
 }
@@ -409,11 +411,12 @@ static std::unordered_map<std::string, cinatra::http_method> method_map = {{"GET
                                                                            {"PUT", cinatra::http_method::PUT},
                                                                            {"DELETE", cinatra::http_method::DEL},
                                                                            {"TRACE", cinatra::http_method::TRACE}};
-void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResponse &resp) {
+void redirectRequest(std::string &host, unsigned int port, HttpRequest &req,
+                     HttpResponse &resp) {
   auto cli_north = cinatra::client_factory::instance().new_client();
   //构建请求
   std::shared_ptr<void> _{nullptr, [&](auto &&) { cli_north->close(); }};
-  string uri = req.uri;
+  std::string uri = req.uri;
   auto res = String::Strip(uri, "/api/v2/configs/xbroker/xnorth/");
 
   cinatra::response_data res_data;
@@ -428,7 +431,7 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
     //重新连接北向
     auto id = String::Strip(res, ":refresh");
     uri = "http://" + host + ":" + std::to_string(port) + "/api/v2/configs/xbroker/xnorth/refresh";
-    string body = req.getBody().toString();
+    std::string body = req.getBody().toString();
     nlohmann::json jsonPost = nlohmann::json::parse(body);
     jsonPost["id"] = id;
 
@@ -444,7 +447,7 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
     nlohmann::json jsonResp = nlohmann::json::parse(res_data.resp_body);
 
     if (jsonResp.contains("payload")) {
-      string temp = jsonResp["payload"].dump();
+      std::string temp = jsonResp["payload"].dump();
       jsonResp["payload"] = temp;
     }
 
@@ -454,12 +457,12 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
   } else if (req.method == "PATCH") {
     //更新北向信息
 
-    string body = req.getBody().toString();
+    std::string body = req.getBody().toString();
     nlohmann::json jsonPost = nlohmann::json::parse(body);
 
     if (body.size() > 0) {
       if (jsonPost.contains("payload")) {
-        string srcPayload = jsonPost["payload"];
+        std::string srcPayload = jsonPost["payload"];
         nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
         //标准北向默认mqtt，其他协议显示指定
         if (!jsonPayload.contains("protocol")) {
@@ -480,7 +483,7 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
     nlohmann::json jsonResp = nlohmann::json::parse(res_data.resp_body);
 
     if (jsonResp.contains("payload")) {
-      string temp = jsonResp["payload"].dump();
+      std::string temp = jsonResp["payload"].dump();
       jsonResp["payload"] = temp;
     }
     resp.body = jsonResp.dump();
@@ -496,7 +499,7 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
     if (jsonResp.contains("configs") && jsonResp["configs"].is_array()) {
       for (auto &c : jsonResp["configs"]) {
         if (c.contains("payload")) {
-          string payloadStr = c["payload"].dump();
+          std::string payloadStr = c["payload"].dump();
           c["payload"] = payloadStr;
         }
       }
@@ -519,12 +522,12 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
     if (req.method == "POST") {
       /* code */
 
-      string body = req.getBody().toString();
+      std::string body = req.getBody().toString();
       nlohmann::json jsonPost = nlohmann::json::parse(body);
 
       if (body.size() > 0) {
         if (jsonPost.contains("payload")) {
-          string srcPayload = jsonPost["payload"];
+          std::string srcPayload = jsonPost["payload"];
           nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
           //标准北向默认mqtt，其他协议显示指定
           if (!jsonPayload.contains("protocol")) {
@@ -550,7 +553,7 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
     else {
       nlohmann::json jsonResp = nlohmann::json::parse(res_data.resp_body);
       if (jsonResp.contains("payload")) {
-        string temp = jsonResp["payload"].dump();
+        std::string temp = jsonResp["payload"].dump();
         jsonResp["payload"] = temp;
       }
       resp.body = jsonResp.dump();
@@ -565,11 +568,12 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
     resp.body = (std::string)res_data.resp_body;
 }
 
-void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req, HttpResponse &resp) {
+void redirectRequestToXboard(std::string &host, unsigned int port,
+                             HttpRequest &req, HttpResponse &resp) {
   auto cli_xboard = cinatra::client_factory::instance().new_client();
   std::shared_ptr<void> _{nullptr, [&](auto &&) { cli_xboard->close(); }};
   std::vector<string> vctUri = String::Split(req.uri, "/");
-  string uri = "/" + vctUri[vctUri.size() - 1];
+  std::string uri = "/" + vctUri[vctUri.size() - 1];
   int vSize = vctUri.size();
   if (req.uri.find("/task/command") != string::npos || req.uri.find("driver") != string::npos ||
       req.uri.find("/device/private") != string::npos || req.uri.find("strategy") != string::npos ||
@@ -626,7 +630,7 @@ void XWebServer::onDefault() {
       //处理重定向，不修改uri
       for (auto r : m_mapStreamRedirect) {
         if (String::StartWith(req.uri, r.first)) {
-          string host = "127.0.0.1";
+          std::string host = "127.0.0.1";
           unsigned int port = 80;
           parseAddr(r.second, host, port);
 
@@ -635,21 +639,22 @@ void XWebServer::onDefault() {
 
           redirectRequest(host, port, req, resp);
           if (String::Contain(req.uri, "/api/v2/configs/xbroker/xnorth")) {
-            string descStr = "";
-            string typeStr = "";
-            string respStr = resp.getBody().toString();
+            std::string descStr = "";
+            std::string typeStr = "";
+            std::string respStr = resp.getBody().toString();
             CJsonObject respObj(respStr);
-            string errorCode;
+            std::string errorCode;
             respObj.Get("error_code", errorCode);
-            string resultStr = errorCode.compare("00") == 0 ? "成功" : "失败";
+            std::string resultStr =
+                errorCode.compare("00") == 0 ? "成功" : "失败";
             if (req.method == "POST") {
               if (String::Contain(req.uri, "status")) {
                 //修改北向状态
                 nlohmann::json jsonPost = nlohmann::json::parse(req.getBody().toString());
-                string srcPayload = jsonPost["payload"];
+                std::string srcPayload = jsonPost["payload"];
                 nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
                 bool enable = jsonPost["enable"];
-                string protocol = jsonPayload["protocol"];
+                std::string protocol = jsonPayload["protocol"];
                 if (String::Contain(protocol, "snmp")) {
                   protocol = "SNMP";
                 }
@@ -664,7 +669,7 @@ void XWebServer::onDefault() {
                 //原来没有这个日志，标准北向的刷新会显示新增北向日志22-12-20
                 nlohmann::json reqBody = nlohmann::json::parse(req.getBody().toString());
                 //标准北向才会使用guid
-                string northGuid = reqBody["id"];
+                std::string northGuid = reqBody["id"];
                 descStr = "刷新北向" + northGuid;
                 typeStr = "刷新";
               } else if (String::Contain(req.uri, "advanced")) {
@@ -672,9 +677,9 @@ void XWebServer::onDefault() {
               } else {
                 //创建北向
                 nlohmann::json jsonPost = nlohmann::json::parse(req.getBody().toString());
-                string srcPayload = jsonPost["payload"];
+                std::string srcPayload = jsonPost["payload"];
                 nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
-                string protocol;
+                std::string protocol;
                 if (jsonPayload.contains("protocol")) {
                   protocol = jsonPayload["protocol"];
                   if (String::Contain(protocol, "snmp")) {
@@ -689,9 +694,9 @@ void XWebServer::onDefault() {
 
             } else if (req.method == "PATCH") {
               nlohmann::json jsonPost = nlohmann::json::parse(req.getBody().toString());
-              string srcPayload = jsonPost["payload"];
+              std::string srcPayload = jsonPost["payload"];
               nlohmann::json jsonPayload = nlohmann::json::parse(srcPayload);
-              string protocol;
+              std::string protocol;
               if (jsonPayload.contains("protocol")) {
                 protocol = jsonPayload["protocol"];
                 if (String::Contain(protocol, "snmp")) {
@@ -719,7 +724,7 @@ void XWebServer::onDefault() {
       //处理提交给Xboard的请求，修改uri，只取最后一个/后面的信息
       for (auto r : m_mapStreamRedirectToXboard) {
         if (String::StartWith(req.uri, r.first)) {
-          string host = "127.0.0.1";
+          std::string host = "127.0.0.1";
           unsigned int port = 80;
           parseAddr(r.second, host, port);
           //其他类型的请求，xboard自行更改header
@@ -727,29 +732,30 @@ void XWebServer::onDefault() {
           resp.setStatus(200, "OK");
           redirectRequestToXboard(host, port, req, resp);
           if (req.method == "POST" && String::Contain(req.uri, "/task")) {
-            string paramStr = req.getBody().toString();
+            std::string paramStr = req.getBody().toString();
             CJsonObject paramObj(paramStr);
             int iStatus = 0;
             if (paramObj.Get(XwebLabel::STATUS, iStatus)) {
-              string res_Id = "";
+              std::string res_Id = "";
               paramObj.Get(XwebLabel::RESOURCE_ID, res_Id);
-              string descStr = iStatus ? "启动数据抓包 " : "关闭数据抓包 ";
-              string respStr = resp.getBody().toString();
+              std::string descStr = iStatus ? "启动数据抓包 " : "关闭数据抓包 ";
+              std::string respStr = resp.getBody().toString();
               CJsonObject respObj(respStr);
-              string errorCode;
+              std::string errorCode;
               respObj.Get("error_code", errorCode);
-              string resultStr = errorCode.compare("00") == 0 ? "成功" : "失败";
+              std::string resultStr =
+                  errorCode.compare("00") == 0 ? "成功" : "失败";
               OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备参数", getClientIp(con),
                                             descStr + res_Id, resultStr, "");
             }
           }
 
           if (req.method == "POST" && String::Contain(req.uri, "/strategy")) {
-            string paramStr = req.getBody().toString();
+            std::string paramStr = req.getBody().toString();
             CJsonObject paramObj(paramStr);
-            string descStr = "";
-            string typeStr = "";
-            string nameStr = "";
+            std::string descStr = "";
+            std::string typeStr = "";
+            std::string nameStr = "";
             paramObj.Get(XwebLabel::NAME, nameStr);
             if (nameStr.length() == 0) {
               CJsonObject obj, names_array;
@@ -763,11 +769,12 @@ void XWebServer::onDefault() {
                 }
               }
             }
-            string respStr = resp.getBody().toString();
+            std::string respStr = resp.getBody().toString();
             CJsonObject respObj(respStr);
-            string errorCode;
+            std::string errorCode;
             respObj.Get("error_code", errorCode);
-            string resultStr = errorCode.compare("00") == 0 ? "成功" : "失败";
+            std::string resultStr =
+                errorCode.compare("00") == 0 ? "成功" : "失败";
             if (String::Contain(req.uri, "/add")) {
               descStr = "新增策略 ";
               typeStr = "新增";
@@ -798,16 +805,17 @@ void XWebServer::onDefault() {
           }
 
           if (req.method == "POST" && String::Contain(req.uri, "/driver")) {
-            string paramStr = req.getBody().toString();
+            std::string paramStr = req.getBody().toString();
             CJsonObject paramObj(paramStr);
-            string typeStr = "";
-            string contentStr = "";
+            std::string typeStr = "";
+            std::string contentStr = "";
 
-            string respStr = resp.getBody().toString();
+            std::string respStr = resp.getBody().toString();
             CJsonObject respObj(respStr);
-            string errorCode;
+            std::string errorCode;
             respObj.Get("error_code", errorCode);
-            string resultStr = errorCode.compare("00") == 0 ? "成功" : "失败";
+            std::string resultStr =
+                errorCode.compare("00") == 0 ? "成功" : "失败";
             if (String::Contain(req.uri, "/setting")) {
               typeStr = "设置参数";
               paramObj.Get(XwebLabel::BOARD_TYPE, contentStr);
@@ -819,12 +827,13 @@ void XWebServer::onDefault() {
           }
 
           if (req.method == "POST" && String::Contain(req.uri, "/xtsdb")) {
-            string respStr = resp.getBody().toString();
+            std::string respStr = resp.getBody().toString();
             CJsonObject respObj(respStr);
-            string errorCode;
+            std::string errorCode;
             respObj.Get("error_code", errorCode);
-            string resultStr = errorCode.compare("00") == 0 ? "成功" : "失败";
-            string typeStr = "存储配置";
+            std::string resultStr =
+                errorCode.compare("00") == 0 ? "成功" : "失败";
+            std::string typeStr = "存储配置";
             OpLog::Instance()->WriteOpLog("admin", "工程配置->存储配置", typeStr, getClientIp(con), "设置", resultStr,
                                           "");
           }
@@ -854,8 +863,8 @@ void XWebServer::onDefault() {
         }
 
         //查询是否是文件请求
-        string filename;
-        string fpath;
+        std::string filename;
+        std::string fpath;
         if (req.uri.find("/PacketCapture/") != std::string::npos) {
           fpath = req.uri;
         } else {
@@ -890,7 +899,7 @@ void XWebServer::onDefault() {
       resp.setNotFound();
       con.sendResponse();
     } catch (const std::exception &e) {
-      Errorf("OnDefault:url=%s ,ErrorMsg:%s", req.uri.c_str(), e.what());
+      Errorf("OnDefault:url=%s", req.uri.c_str());
       resp.setStatus(500, "Internal server error");
       con.sendResponse();
       if (con.getRequest().version == "HTTP/1.0") {

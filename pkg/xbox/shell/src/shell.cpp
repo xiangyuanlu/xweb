@@ -12,12 +12,18 @@
 
 using namespace std;
 
-void Shell::ExecCmdWithoutResult(const string &cmd) { system(cmd.c_str()); }
+void Shell::ExecCmdWithoutResult(const string &cmd) {
+  putenv("LD_LIBRARY_PATH=/lib");
+  system(cmd.c_str());
+  putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
+}
 
 bool Shell::ExecCmdWithResultOriginal(const string &cmd, string &result) {
   FILE *stream = NULL;
+  putenv("LD_LIBRARY_PATH=/lib");
   stream = popen(cmd.c_str(), "r");  //以只读方式打开
   if (stream == NULL) {              //判断是否打开失败
+    putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
     return false;
   }
 
@@ -28,14 +34,17 @@ bool Shell::ExecCmdWithResultOriginal(const string &cmd, string &result) {
   }
 
   pclose(stream);
+  putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
   return true;
 }
 
 //输出结果去掉\n，适合于命令执行结果只有单行
 bool Shell::ExecCmdWithResultNoEndl(const string &cmd, string &result) {
+  putenv("LD_LIBRARY_PATH=/lib");
   FILE *stream = NULL;
   stream = popen(cmd.c_str(), "r");  //以只读方式打开
   if (stream == NULL) {              //判断是否打开失败
+    putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
     return false;
   }
 
@@ -50,13 +59,16 @@ bool Shell::ExecCmdWithResultNoEndl(const string &cmd, string &result) {
   }
 
   pclose(stream);
+  putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
   return true;
 }
 
 void Shell::KillProcessWithPatten(const string &patten) {
   string cmd = "ps -ef | grep " + patten +
                " | grep -v grep | awk '{print $1}' | xargs kill -9";
+  putenv("LD_LIBRARY_PATH=/lib");
   system(cmd.c_str());
+  putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
 }
 
 /*1. ps -ef | grep patten

@@ -35,11 +35,11 @@ void applyDeviceHandler(const handy::HttpConnPtr &con) {
     obj[XwebLabel::DEVICES][i].Get(XwebLabel::LIMIT_INTERVAL, limit_interval);
     obj[XwebLabel::DEVICES][i].Get(XwebLabel::TRANSFER, transfer_param);
     obj[XwebLabel::DEVICES][i].Get(XwebLabel::STATUS_RULE, statu_rules);
-    transfer_param = String::Replace(transfer_param, "com=COM", "com=/dev/ttyS");
+    transfer_param = String::Replace(transfer_param, "com=COM", "com=/dev/ttyO");
     if (limit_interval == dev.m_iLimitInterval && transfer_param == dev.m_sTransfer && statu_rules == dev.m_sStatusRule) continue;
     devJson[XwebLabel::DEVICES].Add(obj[XwebLabel::DEVICES][i]);
   }
-  content = String::Replace(devJson.ToString(), "com=COM", "com=/dev/ttyS");
+  content = String::Replace(devJson.ToString(), "com=COM", "com=/dev/ttyO");
 
   string msg;
 
@@ -158,7 +158,7 @@ void updateDeviceHandler(const handy::HttpConnPtr &con) {
     obj[XwebLabel::DEVICES][i].Get(XwebLabel::RESOURCE_ID, tmp);
     rescIds += tmp + " ";
   }
-  content = String::Replace(content, "com=COM", "com=/dev/ttyS");
+  content = String::Replace(content, "com=COM", "com=/dev/ttyO");
   string msg;
   if (!CmdbManager::Instance()->UpdateDevices(content, msg)) {
     respObj.SetFail(-99, msg);
@@ -216,7 +216,7 @@ void getDeviceListHandler(const handy::HttpConnPtr &con) {
     deviceObj.Set(XwebLabel::DEVICE_TYPE, device.m_sDeviceType);
     deviceObj.Set(XwebLabel::PROTOCOL, device.m_sProtocol);
     deviceObj.Set(XwebLabel::TRANSFER,
-                  String::Replace(device.m_sTransfer, "/dev/ttyS", "COM"));
+                  String::Replace(device.m_sTransfer, "/dev/ttyO", "COM"));
     deviceObj.Set(XwebLabel::STATUS_RULE, device.m_sStatusRule);
 
     respObj[XwebLabel::DATA][XwebLabel::DEVICES].Add(deviceObj);
@@ -860,7 +860,7 @@ void newWebGetDeviceList(const handy::HttpConnPtr &con) {
     deviceObj.Set("template_name", device.m_sDeviceType);
     deviceObj.Set("alp_config", mapStrToJsonStr(device.m_sProtocol));
     deviceObj.Set("tlp_config", mapStrToJsonStr(String::Replace(
-                                    device.m_sTransfer, "/dev/ttyS", "COM")));
+                                    device.m_sTransfer, "/dev/ttyO", "COM")));
     deviceObj.Set("alp_additional_options",
                   mapStrToJsonStr(device.m_sStatusRule));
 
@@ -913,7 +913,7 @@ void newWebUpdateDevice(const handy::HttpConnPtr &con) {
     obj[XwebLabel::DEVICES][i].Get(XwebLabel::RESOURCE_ID, tmp);
     rescIds += tmp + " ";
   }
-  oldContent = String::Replace(content, "com=COM", "com=/dev/ttyS");
+  oldContent = String::Replace(content, "com=COM", "com=/dev/ttyO");
   string msg;
   if (!CmdbManager::Instance()->UpdateDevices(oldContent, msg)) {
     respObj.SetFail(-99, msg);
@@ -985,7 +985,7 @@ void newWebGetDevice(const handy::HttpConnPtr &con, std::string res_id) {
   deviceObj.Set("alp_config", mapStrToJsonStr(devices.front().m_sProtocol));
   deviceObj.Set("tlp_config",
                 mapStrToJsonStr(String::Replace(devices.front().m_sTransfer,
-                                                "/dev/ttyS", "COM")));
+                                                "/dev/ttyO", "COM")));
   deviceObj.Set("alp_additional_options",
                 mapStrToJsonStr(devices.front().m_sStatusRule));
   respObj = deviceObj;
@@ -1142,7 +1142,7 @@ void newWebBatchUpdateDevice(const handy::HttpConnPtr &con) {
     obj[XwebLabel::DEVICES][i].Get(XwebLabel::RESOURCE_ID, tmp);
     rescIds += tmp + " ";
   }
-  oldContent = String::Replace(content, "com=COM", "com=/dev/ttyS");
+  oldContent = String::Replace(content, "com=COM", "com=/dev/ttyO");
   string msg;
   if (!CmdbManager::Instance()->UpdateDevices(oldContent, msg)) {
     respObj.SetFail(-99, msg);
@@ -1214,7 +1214,7 @@ void newWebBatchDeviceEnable(const handy::HttpConnPtr &con) {
     deviceObj.Set("template_name", device.m_sDeviceType);
     deviceObj.Set("alp_config", mapStrToJsonStr(device.m_sProtocol));
     deviceObj.Set("tlp_config", mapStrToJsonStr(String::Replace(
-                                    device.m_sTransfer, "/dev/ttyS", "COM")));
+                                    device.m_sTransfer, "/dev/ttyO", "COM")));
     deviceObj.Set("alp_additional_options",
                   mapStrToJsonStr(device.m_sStatusRule));
 
@@ -1269,7 +1269,7 @@ void newWebBatchDeviceDisable(const handy::HttpConnPtr &con) {
     deviceObj.Set("template_name", device.m_sDeviceType);
     deviceObj.Set("alp_config", mapStrToJsonStr(device.m_sProtocol));
     deviceObj.Set("tlp_config", mapStrToJsonStr(String::Replace(
-                                    device.m_sTransfer, "/dev/ttyS", "COM")));
+                                    device.m_sTransfer, "/dev/ttyO", "COM")));
     deviceObj.Set("alp_additional_options",
                   mapStrToJsonStr(device.m_sStatusRule));
 

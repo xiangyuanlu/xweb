@@ -199,7 +199,7 @@ bool CmdbManager::updateDevicesToDB(std::list<S_Device> &vctDevice) {
     session << "begin transaction", now;
     for (auto &device : vctDevice) {
       device.m_sTransfer =
-          String::Replace(device.m_sTransfer, "COM", "/dev/ttyS");
+          String::Replace(device.m_sTransfer, "COM", "/dev/ttyO");
       session << "REPLACE INTO devices (id, name, resource_id, device_id, "
                  "device_type, is_collect, protocol, transfer, attributes, "
                  "version, deleted) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -1209,7 +1209,7 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
     }
     //新请求为Com
     oldDevice.m_sTransfer =
-        String::Replace(oldDevice.m_sTransfer, "/dev/ttyS", "COM");
+        String::Replace(oldDevice.m_sTransfer, "/dev/ttyO", "COM");
     String::ToMap(oldDevice.m_sTransfer, mapOldTransfer);
     //现有是Tcp，则刷写本身，再进行覆盖新com下的通信参数
     if (mapOldTransfer["transfer"] == "TcpTransfer") {
@@ -1237,7 +1237,7 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
     Errorf("update group");
     std::list<S_Device> groupDevices;
 
-    string com = String::Replace(mapReqTransfer["com"], "COM", "/dev/ttyS");
+    string com = String::Replace(mapReqTransfer["com"], "COM", "/dev/ttyO");
     Errorf("old:%s, com:%s", mapReqTransfer["com"].c_str(), com.c_str());
     GetDeviceListByTransfer(com, groupDevices);
     for (auto &d : groupDevices) {

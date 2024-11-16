@@ -15,11 +15,14 @@ std::string getXboardVersion() { return "1.0.0"; }
 std::string getXnorthVersion() { return "1.0.0"; }
 
 bool RestartXboard() {
+  putenv("LD_LIBRARY_PATH=/lib");
   if (0 != system("killall -9 xboard.v2") &&
       0 != system("kill -9 $(ps -ef |grep xboard.v2 |grep -v \"grep\"|head "
                   "-1|awk '{print $2}')")) {
+    putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
     return false;
   }
+  putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
   return true;
 }
 

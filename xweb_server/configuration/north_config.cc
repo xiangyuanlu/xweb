@@ -199,9 +199,11 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       bool cmdFailed = false;
       if (temp == "shell") {
         tempObj.Get("command", temp);
+        putenv("LD_LIBRARY_PATH=/lib");
         if (system(temp.c_str()) != 0) {
           cmdFailed = true;
         }
+        putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
       } else if (temp == "expression") {
         tempObj.Get("command", temp);
         string tempResult;
@@ -220,8 +222,10 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
         return;
       }
     }
+    putenv("LD_LIBRARY_PATH=/lib");
     // 3--执行预处理指令
     if (withCommand && commandsObj.Get("prepare", temp)) system(temp.c_str());
+    putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
     // 4-- 合并配置
     CJsonObject schemaObj;
     if (!schemaObj.ParseFile(UIFile)) {
@@ -338,7 +342,9 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
     Warnf("execute cmd: %s", temp);
     Shell::ExecCmdWithoutResult(temp);
     // 6--执行清理指令
+    putenv("LD_LIBRARY_PATH=/lib");
     if (withCommand && commandsObj.Get("clean", temp)) system(temp.c_str());
+    putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
     temp = isUpdate ? "更新插件" : "导入插件";
     OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接", temp, getClientIp(con), temp + northName + version,
                                   "成功");
@@ -411,9 +417,11 @@ void northConfigDeleteHandler(const handy::HttpConnPtr& con) {
 }
 
 bool CheckTF() {
+  putenv("LD_LIBRARY_PATH=/lib");
   FILE* pp = popen("cat /proc/mounts | grep \"/media/mmcblk\"", "r");
   if (!pp) {
     Errorf("SetOption openFile Failed");
+    putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
     return false;
   } else {
     char tmp[1024];
@@ -422,9 +430,11 @@ bool CheckTF() {
     } else {
       Infof("CheckTF, None TF Card ");
       pclose(pp);
+      putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
       return false;
     }
   }
   pclose(pp);
+  putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
   return true;
 }

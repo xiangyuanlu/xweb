@@ -73,7 +73,9 @@ bool moveToDriversPath(std::vector<string> &files, std::list<S_Driver> &drivers,
     string drvFile = String::Replace((*iter).m_sDeviceType, ".", "_") + ".xlsx";
     string dst = driverPath + "/" + drvFile;
     string cmd = "mv " + src + " " + dst;
+    putenv("LD_LIBRARY_PATH=/lib");
     auto r = system(cmd.c_str());
+    putenv("LD_LIBRARY_PATH=/xbrother/app/lib:/xbrother/app/usr/lib");
     if (r != 0) {
       Errorf("move fail, cmd:%s", cmd.c_str());
       return false;
@@ -278,7 +280,7 @@ void driverInfoHandler(const HttpConnPtr &con) {
       //动态获取comlist，插入com的schema中
       std::string res;
       Shell::ExecCmdWithResultOriginal(
-          "ls /dev/ttyS* | awk -F 'ttyS' '{print $2}'", res);
+          "ls /dev/ttyO* | awk -F 'ttyO' '{print $2}'", res);
       vector<string> vRes = String::Split(res, "\n");
 
       //对向量进行排序，使前端下拉框列表按递增书序排列
@@ -290,11 +292,11 @@ void driverInfoHandler(const HttpConnPtr &con) {
       for (auto iter = mRes.begin(); iter != mRes.end(); iter++) {
         if (iter == mRes.begin())
           schemaJson["transfers"][keyInMap]["properties"]["com"].Set(
-              "default", "/dev/ttyS" + iter->second);
+              "default", "/dev/ttyO" + iter->second);
 
         Infof("%s", iter->second.c_str());
         schemaJson["transfers"][keyInMap]["properties"]["com"]["enum"].Add(
-            "/dev/ttyS" + iter->second);
+            "/dev/ttyO" + iter->second);
         schemaJson["transfers"][keyInMap]["properties"]["com"]["enumNames"].Add(
             "COM" + iter->second);
       }
