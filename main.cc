@@ -186,6 +186,11 @@ int main(int argc, char **argv) {
   // only for RBC02 and RBC02-PRO , other in system startup
   setRouteOnStartUp();
 
+  // 解锁各个需要用到的目录
+  Shell::ExecCmdWithoutResult(
+      "chattr -i /etc && chattr -i /bin && chattr -i /etc/init.d && chattr -i /etc/init.d/rcS && \
+       chattr -i /etc/rc3.d && chattr -i /etc/rc5.d && chattr -i /etc/network/interfaces && chattr -i /home");
+
   MultiBase base(15);
 
   int xwebPort = 80;

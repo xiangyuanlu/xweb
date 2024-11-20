@@ -164,6 +164,7 @@ int NetManager::SetBond(NetConfig &net_config, int status) {
       netconfig_map_[net_config.interface_name_].gateway_ = netconfig_map_["bond0"].gateway_;
       netconfig_map_.erase("bond0");
     }
+    Shell::ExecCmdWithoutResult("chattr -i /etc/init.d/S30bond");
     Shell::ExecCmdWithoutResult("rm -rf /etc/init.d/S30bond");
 
     Errorf("netconfig_map_[net_config.interface_name_].gateway_:%s", netconfig_map_[net_config.interface_name_].gateway_.c_str());
@@ -288,6 +289,7 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
 
     content += ethr_cfg;
   }
+  Shell::ExecCmdWithoutResult("chattr -i /etc/network/interfaces");
   Shell::ExecCmdWithoutResult("echo \"" + content + "\" > /etc/network/interfaces");
 
   auto rebootHandler = []() {

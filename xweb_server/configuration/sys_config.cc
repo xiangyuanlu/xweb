@@ -429,9 +429,8 @@ void backupExportHandler(const handy::HttpConnPtr &con) {
   Shell::ExecCmdWithoutResult("cp /xbrother/data/oplog.db /xbrother/app/xtemplate");
   Shell::ExecCmdWithoutResult(
       "if [ -f /etc/init.d/S51setroute ] ; then cp /etc/init.d/S51setroute /xbrother/app/xtemplate; fi");
-  Shell::ExecCmdWithoutResult("cd  /xbrother/app/xtemplate && tar -zcvf backup_" + strExpDate + ".tgz" +
-                              " --exclude=./plugins --exclude=agents.json --exclude=backup_" + strExpDate + ".tgz" +
-                              " ./");
+  Shell::ExecCmdWithoutResult(
+      "cd /xbrother/app/xtemplate && mv ./plugins ../plugins.bak && mv agents.json ../agents.json.bak && tar -zcvf backup_" + strExpDate + ".tgz ./ && mv ../plugins.bak ./plugins && mv ../agents.json.bak ./agents.json");
 
   con.sendFile("/xbrother/app/xtemplate/backup_" + strExpDate + ".tgz");
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup_" + strExpDate +
