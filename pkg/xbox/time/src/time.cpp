@@ -144,24 +144,24 @@ int Time::GetMillisecond() {
 }
 
 bool Time::GetTimeZone(const string &time_zone_file, string &time_zone_number) {
-  string result;
-  if (!File::Exist("/etc/localtime")) {
-    Errorf("GetTimeZone /etc/localtime not exist");
-    return false;
-  }
-  Shell::ExecCmdWithResultNoEndl("ls -l /etc/localtime", result);
-  std::vector<string> results = String::Split(result, " ");
-  if (results.size() == 0) {
-    Errorf("GetTimeZone results is null");
-    return false;
-  }
-  string cur_time_zone_path = results[results.size() - 1];
-  std::vector<string> timezone_keys = String::Split(result, "/");
-  if (timezone_keys.size() == 0) {
-    Errorf("timezone keys is null");
-    return false;
-  }
-  string timezone_key = timezone_keys[timezone_keys.size() - 1];
+  // string result;
+  // if (!File::Exist("/etc/localtime")) {
+  //   Errorf("GetTimeZone /etc/localtime not exist");
+  //   return false;
+  // }
+  // Shell::ExecCmdWithResultNoEndl("ls -l /etc/localtime", result);
+  // std::vector<string> results = String::Split(result, " ");
+  // if (results.size() == 0) {
+  //   Errorf("GetTimeZone results is null");
+  //   return false;
+  // }
+  // string cur_time_zone_path = results[results.size() - 1];
+  // std::vector<string> timezone_keys = String::Split(result, "/");
+  // if (timezone_keys.size() == 0) {
+  //   Errorf("timezone keys is null");
+  //   return false;
+  // }
+  string timezone_key = "/usr/share/zoneinfo/posix/Hongkong";
 
   CJsonObject contentObj;
   if (!contentObj.ParseFile(time_zone_file)) {

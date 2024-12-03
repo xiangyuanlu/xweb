@@ -291,7 +291,7 @@ void recvUpgradeFileHandler(const handy::HttpConnPtr &con) {
   if (System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FSU-AGO1" || System::GetMachineType() == "RBC02-PHX-CN") {
     Shell::ExecCmdWithResultOriginal("free | grep Mem | awk '{print $4}'", res);
   } else {
-    Shell::ExecCmdWithResultOriginal("free | grep buffers/cache | awk '{print $4}'", res);
+    Shell::ExecCmdWithResultOriginal("free | grep Mem | awk '{print $4}'", res);
   }
 
   int iRes = atoi(res.c_str());
@@ -1061,7 +1061,17 @@ void getComlistHandler(const handy::HttpConnPtr &con) {
 
   for (auto iter = mRes.begin(); iter != mRes.end(); iter++) {
     Infof("%s", iter->second.c_str());
-    dataObj.Add("/dev/ttyO" + iter->second, "COM" + iter->second);
+    std::string real_com;
+    if (iter->second == "1") {
+      real_com = "3";
+    } else if (iter->second == "2") {
+      real_com = "1";
+    } else if (iter->second == "3") {
+      real_com = "4";
+    } else if (iter->second == "4") {
+      real_com = "2";
+    }
+    dataObj.Add("/dev/ttyO" + iter->second, "COM" + real_com);
   }
   respObj.Add(XwebLabel::DATA, dataObj);
   respObj.Add("error_code", "00");

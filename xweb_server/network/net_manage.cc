@@ -16,8 +16,8 @@
 
 NetManager::NetManager() {
   hardware_name_map_["bond0"] = "bond0";
-  hardware_name_map_["eth0"] = "LAN1";
-  hardware_name_map_["eth1"] = "LAN2";
+  hardware_name_map_["eth1"] = "LAN1";
+  hardware_name_map_["eth0"] = "LAN2";
   //扩展
   hardware_name_map_["eth11"] = "LAN3";
   hardware_name_map_["eth12"] = "LAN4";
