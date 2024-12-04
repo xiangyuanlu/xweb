@@ -317,7 +317,7 @@ void recvUpgradeFileHandler(const handy::HttpConnPtr &con) {
         Infof("part %d type:index", i);
         file_index = parser->Content();
         if (file_index == "0") {
-          float f_available = System::AvailableStorage("home", "M");
+          float f_available = System::AvailableStorage("/dev/root", "M");
           Infof("%s available space: %f", __FUNCTION__, f_available);
           if (f_available <= 60) {
             CJsonObject respObj;
@@ -1335,13 +1335,12 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
 
     strCmd = "sed -i '/sync_time.sh/d'  /xbrother/app/xtemplate/crond/root";
     Shell::ExecCmdWithoutResult(strCmd);
-    if (System::GetMachineType() == "RBC02-PRO") {
-      strCmd = "crontab -u root /xbrother/app/xtemplate/crond/root";
-      Shell::ExecCmdWithoutResult(strCmd);
-    }
+    strCmd = "crontab -u root /xbrother/app/xtemplate/crond/root";
+    Shell::ExecCmdWithoutResult(strCmd);
 
     std::string autoUpdate = "0";
-    strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate + "/g'  /xbrother/app/xtemplate/sync_time.sh";
+    strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate +
+             "/g'  /xbrother/app/xtemplate/sync_time.sh";
     Shell::ExecCmdWithoutResult(strCmd);
 
     bSyncSuccess = true;
@@ -1362,10 +1361,8 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
           "/xbrother/app/xtemplate/crond/root";
 
       Shell::ExecCmdWithoutResult(strCmd);
-      if (System::GetMachineType() == "RBC02-PRO") {
-        strCmd = "crontab -u root /xbrother/app/xtemplate/crond/root";
-        Shell::ExecCmdWithoutResult(strCmd);
-      }
+      strCmd = "crontab -u root /xbrother/app/xtemplate/crond/root";
+      Shell::ExecCmdWithoutResult(strCmd);
     }
     //立即同步
 #ifdef ARMV5_GLIBC
