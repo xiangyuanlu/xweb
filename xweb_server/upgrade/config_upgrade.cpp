@@ -47,6 +47,21 @@ void SchemaUpgrade(const std::string& filePath) {
   baseInfoSchema["properties"].Add("device_id", deviceIdSchema);
   schemaJson.SaveFile(filePath);
 }
+void configUi2AlpUpgrade(const std::string& filePath) {
+  std::string newConfigUI = filePath + "/config_ui_new.json";
+  std::string ConfigUI = filePath + "/config_ui.json";
+  if (access(newConfigUI.c_str(), F_OK) == 0) {
+    std::string strCmd = "mv " + newConfigUI + " " + ConfigUI;
+    std::system(strCmd.c_str());
+  }
+
+  std::string newConfigXml = filePath + "/config_ui_new.xml";
+  std::string ConfigUIXml = filePath + "/config_ui.xml";
+  if (access(newConfigXml.c_str(), F_OK) == 0) {
+    std::string strCmd = "mv " + newConfigXml + " " + ConfigUIXml;
+    std::system(strCmd.c_str());
+  }
+}
 
 }  // namespace upgrade
 }  // namespace xbrother
