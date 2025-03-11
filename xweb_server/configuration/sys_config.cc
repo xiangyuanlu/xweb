@@ -9,6 +9,7 @@
 #include "auth/auth_manager.h"
 #include "cmdb/cmdb_manager.h"
 #include "com_io/com_io_manage.h"
+#include "default_config.h"
 #include "eeprom/eeprom.h"
 #include "network/net_manage.h"
 #include "oplog/op_log_manage.h"
