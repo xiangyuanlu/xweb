@@ -410,10 +410,6 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
 
                 });
             },
-            addTooltipDom(record) {
-                console.log(record);
-                
-            }
         },
         ready: function ready() {
             this.sortGroups();
