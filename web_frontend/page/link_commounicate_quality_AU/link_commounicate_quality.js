@@ -1,5 +1,6 @@
-require(["jquery", "alert_dialog", "table", "simple_dialog", 'loading'], function (
+require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dialog", "table", "simple_dialog", 'loading'], function (
     $,
+    i18n,
     AlertDialog,
     Table,
     simpleDialog,
@@ -11,21 +12,22 @@ require(["jquery", "alert_dialog", "table", "simple_dialog", 'loading'], functio
     window.vm = new Vue({
         el: "#app",
         data: {
+            i18n: i18n,
             leftHeader: [
                 {
-                    text: "发包总数",
+                    text: i18n.total,
                     key: "sum_count",
                     className: "blue",
                     number: 0,
                 },
                 {
-                    text: "正常回包数",
+                    text: i18n.normal,
                     key: "normal_count",
                     className: "green",
                     number: 0,
                 },
                 {
-                    text: "没有回包数",
+                    text: i18n.noResponse,
                     key: "no_response_count",
                     className: "grey",
                     number: 0,
@@ -33,25 +35,25 @@ require(["jquery", "alert_dialog", "table", "simple_dialog", 'loading'], functio
             ],
             rightHeader: [
                 {
-                    text: "异常回包数:校验错误数",
+                    text: i18n.errorCount,
                     key: "check_error_count",
                     number: 0,
                     displayImg: true,
                 },
                 {
-                    text: "异常回包数:长度不够（收包超时）",
+                    text: i18n.errorLength,
                     key: "not_enough_count",
                     number: 0,
                     displayImg: false,
                 },
                 {
-                    text: "异常回包数:特征位不符（比如包头/包尾不对）",
+                    text: i18n.errorBits,
                     key: "bits_error_count",
                     number: 0,
                     displayImg: false,
                 },
                 {
-                    text: "其他异常包（解析函数失败）",
+                    text: i18n.other,
                     key: "other_error_count",
                     number: 0,
                     displayImg: false,
@@ -59,23 +61,23 @@ require(["jquery", "alert_dialog", "table", "simple_dialog", 'loading'], functio
             ],
             countTableOption: {
                 columns: [
-                    { title: "命令名称", dataIndex: "decs" },
-                    { title: "发包总数", dataIndex: "sum_count" },
-                    { title: "正常回包数", dataIndex: "normal_count" },
-                    { title: "没有回包数", dataIndex: "no_response_count" },
-                    { title: "异常回包数-校验错误数", dataIndex: "check_error_count", width: "11%" },
-                    { title: "异常回包数-长度不够（收包超时）", dataIndex: "not_enough_count", width: "16%" },
-                    { title: "异常回包数-特征位不符（比如包头/包尾不对）", dataIndex: "bits_error_count", width: "21%" },
-                    { title: "其他异常包（解析函数失败）", dataIndex: "other_error_count", width: "14%" },
-                    { title: "最后一次采集时间", dataIndex: "last_collect_time", width: "10%" },
+                    { title: i18n.name, dataIndex: "decs" },
+                    { title: i18n.total, dataIndex: "sum_count" },
+                    { title: i18n.normal, dataIndex: "normal_count" },
+                    { title: i18n.noResponse, dataIndex: "no_response_count" },
+                    { title: i18n.errorCount, dataIndex: "check_error_count", width: "11%" },
+                    { title: i18n.errorLength, dataIndex: "not_enough_count", width: "16%" },
+                    { title: i18n.errorBits, dataIndex: "bits_error_count", width: "21%" },
+                    { title: i18n.other, dataIndex: "other_error_count", width: "14%" },
+                    { title: i18n.lastTime, dataIndex: "last_collect_time", width: "10%" },
                 ],
             },
             timeTableOption: {
                 columns: [
-                    { title: "命令名称", dataIndex: "decs" },
-                    { title: "平均收发包时间", dataIndex: "average_send_interval" },
-                    { title: "最大收发包时间", dataIndex: "max_send_interval" },
-                    { title: "最小收发包时间", dataIndex: "min_send_interval" },
+                    { title: i18n.name, dataIndex: "decs" },
+                    { title: i18n.averageTime, dataIndex: "average_send_interval" },
+                    { title: i18n.maxTime, dataIndex: "max_send_interval" },
+                    { title: i18n.minTime, dataIndex: "min_send_interval" },
                 ],
             },
             activeNames: ["1", "2"],
@@ -133,7 +135,7 @@ require(["jquery", "alert_dialog", "table", "simple_dialog", 'loading'], functio
                     error: function (err) {
                         instance1.update({ dataSource: [] });
                         instance2.update({ dataSource: [] });
-                        simpleDialog.error(err?.error_msg || '请求出错');
+                        simpleDialog.error(err?.error_msg || i18n.requestError);
                         _this.loadingInstance.stopLoading();
                     },
                 });

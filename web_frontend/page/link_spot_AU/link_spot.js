@@ -318,23 +318,23 @@ require([
                 reasonList:[
                     {
                         value:1,
-                        content:'原因：没有回包\n解决方案：\n1、检查线路、检查网络；\n2、检查双方通信参数设置（如：波特率、地址、协议类型选择、串口）；\n3、对比通信协议是否正常；\n4、USB转485直连测试；'
+                        content:i18n.reasonListOne,
                     },
                     {
                         value:3,
-                        content:'原因：校验错误\n解决方案：\n1. 通信参数设置（校验方式、停止位、包格式）；\n2、USB转485直连测试；\n3、改善通信质量，加终端电阻；'
+                        content:i18n.reasonListThree,
                     },
                     {
                         value:4,
-                        content:'原因：长度不够（收包超时）\n解决方案：\n1、增加超时时间；\n2、增加通讯间隔；'
+                        content:i18n.reasonListFour,
                     },
                     {
                         value:5,
-                        content:'原因：特征位不符（比如包头/包尾不对）\n解决方案：\n1、检查通信参数'
+                        content:i18n.reasonListFive,
                     },
                     {
                         value:6,
-                        content:'原因：其他（解析函数失败）\n解决方案：\n1、检查通信协议'
+                        content:i18n.reasonListSix,
                     }
                 ]
             };
@@ -437,6 +437,12 @@ require([
                     });
                 }
             );
+            $(window).on("beforeunload", function () {
+                $(".p-template-status-item_table").off("mouseenter");
+                $(".p-template-status-item_table").off("mouseleave");
+                $(".p-link-root-info-tooltip-tips").off("mouseenter");
+                $(".p-link-root-info-tooltip-tips").off("mouseleave");
+            });
         },
         computed: {},
         watch: {},
@@ -531,7 +537,7 @@ require([
                                 _this.dataList[_index].collect_time = j.timestamp;
                                 _this.dataList[_index].substitute_value = j.substitute_value;
                                 _this.dataList[_index].substitute_time = j.substitute_time;
-                                _this.dataList[_index].reason = j?.reason || 6;
+                                _this.dataList[_index].reason = j?.reason || null;
                             }
                         });
                         _this.tableInstance.update({dataSource: _this.dataList});

@@ -38,13 +38,13 @@
                 <el-collapse v-model="activeNames">
                     <el-collapse-item name="1">
                         <template slot="title">
-                            <span class="title">收发包数量统计</span>
+                            <span class="title">{{i18n.countStatistics}}</span>
                         </template>
                         <div ref="countTable" class="newTable"></div>
                     </el-collapse-item>
                     <el-collapse-item name="2">
                         <template slot="title">
-                            <span class="title">收发包时间统计</span>
+                            <span class="title">{{i18n.timeStatistics}}</span>
                         </template>
                         <div ref="timeTable" class="newTable"></div>
                     </el-collapse-item>
