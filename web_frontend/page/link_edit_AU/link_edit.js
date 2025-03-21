@@ -34,6 +34,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
             showExportBtn: false,
             showStartCaptureBtn: false,
             showStopCaptureBtn: false,
+            showDownloadPackets:false,
             dataCaptrueConfig: {},
             // 采集状态
             is_collect:1,
@@ -41,7 +42,8 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
             showSuspend: false,
             suspend: 0,
             activeTabName: vars.ssz,
-            disabledExport: false
+            disabledExport: false,
+            disabledDownload:false,
         },
         ready: function () {
             // if(resource_id && resource_id.indexOf("0_") == 0){
@@ -63,6 +65,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                     vm.showStartCaptureBtn = false;
                     vm.showStopCaptureBtn = false;
                     vm.showExportBtn = false;
+                    vm.showDownloadPackets = false;
                 }
             });
         },
@@ -228,6 +231,37 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                         }
                     }
                 })
+            },
+            // 下载异常收发包
+            downloadAbnormalPackets: function() {
+                vm.disabledDownload = true;
+                let url = '/api/v3/project/device/communication/export';
+                let _vm = vm;
+                var xhr = new XMLHttpRequest();
+                xhr.open("GET", url, true);
+                xhr.responseType = "blob";
+                xhr.onload = function () {
+                    if (this.readyState === 4) {
+                        if (this.status === 200) {
+                            const blob = this.response;
+                            const resHeader = xhr.getResponseHeader('content-disposition');
+                            const blobUrl = window.URL.createObjectURL(blob);
+                            const filename = decodeURI(`${resHeader.match(/fileName=(.*)/)[1].split('"')[1]}`);
+                            const a = document.createElement("a");
+                            a.href = blobUrl;
+                            a.style.display = "none";
+                            a.setAttribute("download", filename);
+                            document.body.appendChild(a);
+                            a.click();
+                            a.remove();
+                            window.URL.revokeObjectURL(blobUrl);
+                        } else {
+                            simpleDialog.error("下载失败" + this.status);
+                        }
+                    }
+                    _vm.disabledDownload = false;
+                };
+                xhr.send();
             }
         }
     });
@@ -235,7 +269,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
     if(resource_id && resource_id.indexOf("0_") == 0){
         //以0_打头的是本系统连接，本系统连接tag为连接参数、实时值、调试连接
         var param = {
-            tabNames : [vars.ssz,vars.ljcs,vars.tslj,vars.sjzb, vars.gjsz],
+            tabNames : [vars.ssz,vars.ljcs,vars.tslj,vars.sjzb, vars.txzltj, vars.gjsz],
             tabContent : [
                 {
                     contentType : "url",
@@ -252,6 +286,10 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                 {
                     contentType : "url",
                     content : '../link_capture_AU/link_capture.html?resource_id='+resource_id
+                },
+                {
+                    contentType : "url",
+                    content : '../link_commounicate_quality_AU/link_commounicate_quality.html?resource_id='+resource_id
                 },
                 { // 当 link_basic_AU/link_basic.html 中 协议类型为 虚拟设备时， 此页面出现
                     contentType : "url",
@@ -313,11 +351,15 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
         vm.showExportBtn = false;
         vm.showStopCaptureBtn = false;
         vm.showStartCaptureBtn = false;
+        vm.showDownloadPackets = false;
+        if(vm.activeTabName === vars.txzltj) {
+            vm.showDownloadPackets = true;
+        }
     });
 
     // 暴露给 link_base.js 虚拟设备使用 
     window.togglePrivateDevice = function  (show) {
-        let item = $('.tabName').get(4);
+        let item = $('.tabName').get(5);
         if (show) {
             $(item).show();
         } else {

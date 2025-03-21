@@ -17,12 +17,18 @@ require([
     var CONTROL_SPOT_URL = '/api/v3/project/device/spot/control'; // 设备测点控制
     var GET_SPOT_STATUS_URL = "/api/v3/project/device/spots/value"; // 获取指定测点状态
 
+    function addTooltipDom(record) {
+        const reasonValList = [1, 3, 4, 5, 6];
+        return reasonValList.includes(record.reason) ? `</span><i tooltip-status="${record.reason}" class="p-link-edit-spot-tooltip-content "></i>` : '';
+    };
+
     var vm = new Vue({
         el: "#app",
         data: function data() {
             return {
                 i18n: i18n,
                 tableInstance: null,
+                tooltipContent:'',
                 columns: [
                     {
                         title: i18n.no,
@@ -117,7 +123,7 @@ require([
                                     _text = i18n.tzcj;
                                     break;
                             }
-                            return '<label title=' + _text + ' class="spot-state-' + text +'" >' + _text + '<label>'
+                            return '<label title=' + _text + ' class="spot-state-' + text +'" >' + _text + '<label>' + addTooltipDom(record);
                         }//自定义该列每行数据显示逻辑，默认显示数据文本
                     },
                     {
@@ -308,7 +314,29 @@ require([
                 intervalInstance: null, // 定时器
                 loadingInstance :　new Loading(),
                 isCollect: true, // 是否是开启采集状态
-                isControlling: false // 用于标识是否正在设置中
+                isControlling: false, // 用于标识是否正在设置中
+                reasonList:[
+                    {
+                        value:1,
+                        content:'原因：没有回包\n解决方案：\n1、检查线路、检查网络；\n2、检查双方通信参数设置（如：波特率、地址、协议类型选择、串口）；\n3、对比通信协议是否正常；\n4、USB转485直连测试；'
+                    },
+                    {
+                        value:3,
+                        content:'原因：校验错误\n解决方案：\n1. 通信参数设置（校验方式、停止位、包格式）；\n2、USB转485直连测试；\n3、改善通信质量，加终端电阻；'
+                    },
+                    {
+                        value:4,
+                        content:'原因：长度不够（收包超时）\n解决方案：\n1、增加超时时间；\n2、增加通讯间隔；'
+                    },
+                    {
+                        value:5,
+                        content:'原因：特征位不符（比如包头/包尾不对）\n解决方案：\n1、检查通信参数'
+                    },
+                    {
+                        value:6,
+                        content:'原因：其他（解析函数失败）\n解决方案：\n1、检查通信协议'
+                    }
+                ]
             };
         },
         // 存放驱动模板信息
@@ -352,7 +380,63 @@ require([
             // 滚动时实时获取可视区对应的数据
             $("#link-edit-spot-table .c-table__tbody").scroll(function(){
                 _this.throttle(_this.updateCurrentData);
-            })
+            });
+            // 事件委托生成tooltip 只要我名字取的够长 其他情况就拿不到我.jpg
+            $("#link-edit-spot-table").on("mouseenter", ".p-link-edit-spot-tooltip-content",
+                function (e) {
+                    try {
+                        // 获取节点属性
+                        const dom = e.target.getBoundingClientRect();
+                        const reason = Number(e.target.getAttribute("tooltip-status"));
+                        const reasonVal =  _this.reasonList.find((item) => { return item.value === reason });
+                        if(reasonVal) {
+                            _this.tooltipContent = reasonVal.content;
+                            // 默认tooltip是向上指 当top值计算为负时 改成右边展示
+                            _this.$nextTick(()=> {
+                                const tooltipHeight = $(".p-link-edit-spot-tooltip-tips").height();
+                                let top = dom.top - 10 - tooltipHeight;
+                                let left = dom.left - 24;
+                                if(top < 0) {
+                                    top = dom.top - dom.height - 2;
+                                    left = dom.left + dom.width + 4;
+                                    $(".p-link-edit-spot-tooltip-tips").addClass('p-link-edit-spot-tooltip-tips-right');
+                                } else {
+                                    $(".p-link-edit-spot-tooltip-tips").removeClass('p-link-edit-spot-tooltip-tips-right');
+                                }
+                                $(".p-link-edit-spot-tooltip-tips").css({
+                                    left: left,
+                                    display: "block",
+                                    top: top,
+                                });
+                            })
+                        }
+                    }
+                    catch(err) {
+                        console.warn(err);
+                    }
+                }
+            );
+            $("#link-edit-spot-table").on("mouseleave", ".p-link-edit-spot-tooltip-content",
+                function (e) {
+                    $(".p-link-edit-spot-tooltip-tips").css({
+                        display: "none",
+                    });
+                }
+            );
+            $(".p-link-edit-spot-tooltip-tips").on("mouseenter",
+                function (e) {
+                    $(".p-link-edit-spot-tooltip-tips").css({
+                        display: "block",
+                    });
+                }
+            );
+            $(".p-link-edit-spot-tooltip-tips").on("mouseleave",
+                function (e) {
+                    $(".p-link-edit-spot-tooltip-tips").css({
+                        display: "none",
+                    });
+                }
+            );
         },
         computed: {},
         watch: {},
@@ -433,6 +517,7 @@ require([
                         json = json.data ? json.data : [];
                         _this.dataList.forEach((i,index) => {
                             _this.dataList[index].status = 999;
+                            _this.dataList[index].reason = 0;
                         })
                         json.forEach(function (j) {
                             var _index = _.findIndex(_this.dataList, {
@@ -446,6 +531,7 @@ require([
                                 _this.dataList[_index].collect_time = j.timestamp;
                                 _this.dataList[_index].substitute_value = j.substitute_value;
                                 _this.dataList[_index].substitute_time = j.substitute_time;
+                                _this.dataList[_index].reason = j?.reason || 6;
                             }
                         });
                         _this.tableInstance.update({dataSource: _this.dataList});
@@ -622,7 +708,7 @@ require([
                         return '<option value="' + arr[0] + '" ' + selected + '>' + arr[1] + '</option>';
                     });
                 return '<select class="p-control__select">' + options.join('') + '</select>';
-            }
+            },
         }
     });
 });
