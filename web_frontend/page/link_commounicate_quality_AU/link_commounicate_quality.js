@@ -71,6 +71,7 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                     { title: i18n.other, dataIndex: "other_error_count", width: "14%" },
                     { title: i18n.lastTime, dataIndex: "last_collect_time", width: "10%" },
                 ],
+                noDataText: i18n.noDataText,
             },
             timeTableOption: {
                 columns: [
@@ -79,6 +80,7 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                     { title: i18n.maxTime, dataIndex: "max_send_interval" },
                     { title: i18n.minTime, dataIndex: "min_send_interval" },
                 ],
+                noDataText: i18n.noDataText,
             },
             activeNames: ["1", "2"],
             loadingInstance: new loading(),

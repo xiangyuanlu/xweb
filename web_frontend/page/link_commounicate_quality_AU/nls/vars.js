@@ -15,6 +15,7 @@ define({
         maxTime: "最大收发包时间",
         minTime: "最小收发包时间",
         requestError: "请求出错",
+        noDataText:'暂无数据',
     },
     "en-us": {
         countStatistics: "Packet transmission and reception count statistics",
@@ -32,5 +33,6 @@ define({
         maxTime: "Maximum packet transmission and reception time",
         minTime: "Minimum packet transmission and reception time",
         requestError: "Request Error",
+        noDataText:'No Data',
     },
 });

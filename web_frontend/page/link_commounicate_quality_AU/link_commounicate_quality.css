@@ -198,3 +198,6 @@ body {
 #app .content .el-collapse .el-collapse-item__content {
     min-height: 100px;
 }
+#app .content .el-collapse .newTable .c-table__tbody tr td.nodata {
+    text-align: center;
+}
