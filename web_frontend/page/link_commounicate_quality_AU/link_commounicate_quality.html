@@ -17,13 +17,13 @@
                             <div class="image"></div>
                         </div>
                         <div class="right">
-                            <div class="number" :title="item.number">{{item.number}}</div>
+                            <div class="number leftNumber" :title="item.number">{{item.number}}</div>
                             <div class="text">{{item.text}}</div>
                         </div>
                     </div>
                 </div>
                 <div class="header-public" style="flex:2">
-                    <div v-for="item in rightHeader" :key="item.key" class="warning headerItem">
+                    <div v-for="item in rightHeader" :key="item.key" class="warning headerItem" :class="item.className">
                         <div class="left" v-if="item.displayImg">
                             <div class="image"></div>
                         </div>

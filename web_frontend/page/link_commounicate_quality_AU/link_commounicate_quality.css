@@ -51,7 +51,27 @@ body {
 #app header .header-public .number {
     font-size: 20px;
     font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 10vw;
 }
+#app header .header-public .number.leftNumber {
+    max-width: 5vw;
+}
+#app header .header-public .blue .number.leftNumber {
+    max-width: 4vw;
+}
+#app header .header-public .notEnough .number {
+    max-width: 13vw;
+}
+#app header .header-public .bitsError .number {
+    max-width: 18vw;
+}
+#app header .header-public .otherError .number {
+    max-width: 12vw;
+}
+
 
 #app header .header-public .text {
     padding: 1px 8px;

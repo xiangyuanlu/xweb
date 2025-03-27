@@ -39,24 +39,28 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                     key: "check_error_count",
                     number: 0,
                     displayImg: true,
+                    className:'',
                 },
                 {
                     text: i18n.errorLength,
                     key: "not_enough_count",
                     number: 0,
                     displayImg: false,
+                    className:'notEnough',
                 },
                 {
                     text: i18n.errorBits,
                     key: "bits_error_count",
                     number: 0,
                     displayImg: false,
+                    className:'bitsError',
                 },
                 {
                     text: i18n.other,
                     key: "other_error_count",
                     number: 0,
                     displayImg: false,
+                    className:'otherError',
                 },
             ],
             countTableOption: {
