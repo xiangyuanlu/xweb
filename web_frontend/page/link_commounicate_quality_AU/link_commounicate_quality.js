@@ -111,36 +111,41 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                 let _this = this;
                 const resourceId = this.getQueryString("resource_id");
                 this.loadingInstance.init();
-                $.ajax({
-                    url: `${GET_DEVICE_COMMUNICATION}${resourceId}`,
-                    type: "GET",
-                    async: true,
-                    timeout: 3000,
-                    contentType: "*/*;charset=UTF-8",
-                    success: function (res) {
-                        if(res.error_code == '00') {
-                            _this.leftHeader.forEach((item) => {
-                                item.number = res[item.key];
-                            });
-                            _this.rightHeader.forEach((item) => {
-                                item.number = res[item.key];
-                            });
-                            const table1 = res.orders_count;
-                            const table2 = res.orders_interval;
-                            instance1.update({ dataSource: table1 });
-                            instance2.update({ dataSource: table2 });
-                        } else {
-                            simpleDialog.error(res.error_msg);
-                        }
-                        _this.loadingInstance.stopLoading();
-                    },
-                    error: function (err) {
-                        instance1.update({ dataSource: [] });
-                        instance2.update({ dataSource: [] });
-                        simpleDialog.error(err?.error_msg || i18n.requestError);
-                        _this.loadingInstance.stopLoading();
-                    },
-                });
+                try {
+                    $.ajax({
+                        url: `${GET_DEVICE_COMMUNICATION}${resourceId}`,
+                        type: "GET",
+                        async: true,
+                        timeout: 3000,
+                        contentType: "*/*;charset=UTF-8",
+                        success: function (res, status, xhr) {
+                            if(xhr.status === 200 && res?.error_code == '00') {
+                                _this.leftHeader.forEach((item) => {
+                                    item.number = res[item.key];
+                                });
+                                _this.rightHeader.forEach((item) => {
+                                    item.number = res[item.key];
+                                });
+                                const table1 = res.orders_count;
+                                const table2 = res.orders_interval;
+                                instance1.update({ dataSource: table1 });
+                                instance2.update({ dataSource: table2 });
+                            } else {
+                                simpleDialog.error(res?.error_msg || i18n.requestError);
+                            }
+                            _this.loadingInstance.stopLoading();
+                        },
+                        error: function (err) {
+                            instance1.update({ dataSource: [] });
+                            instance2.update({ dataSource: [] });
+                            simpleDialog.error(err?.error_msg || i18n.requestError);
+                            _this.loadingInstance.stopLoading();
+                        },
+                    });
+                } catch(err) {
+                    simpleDialog.error(i18n.requestError);
+                    _this.loadingInstance.stopLoading();
+                }
             },
             addColumnStyle(col) {
                 col.forEach((item) => {
