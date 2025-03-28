@@ -39,46 +39,50 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                     key: "check_error_count",
                     number: 0,
                     displayImg: true,
+                    className:'',
                 },
                 {
                     text: i18n.errorLength,
                     key: "not_enough_count",
                     number: 0,
                     displayImg: false,
+                    className:'notEnough',
                 },
                 {
                     text: i18n.errorBits,
                     key: "bits_error_count",
                     number: 0,
                     displayImg: false,
+                    className:'bitsError',
                 },
                 {
                     text: i18n.other,
                     key: "other_error_count",
                     number: 0,
                     displayImg: false,
+                    className:'otherError',
                 },
             ],
             countTableOption: {
                 columns: [
-                    { title: i18n.name, dataIndex: "decs" },
-                    { title: i18n.total, dataIndex: "sum_count" },
-                    { title: i18n.normal, dataIndex: "normal_count" },
-                    { title: i18n.noResponse, dataIndex: "no_response_count" },
-                    { title: i18n.errorCount, dataIndex: "check_error_count", width: "11%" },
-                    { title: i18n.errorLength, dataIndex: "not_enough_count", width: "16%" },
-                    { title: i18n.errorBits, dataIndex: "bits_error_count", width: "21%" },
-                    { title: i18n.other, dataIndex: "other_error_count", width: "14%" },
-                    { title: i18n.lastTime, dataIndex: "last_collect_time", width: "10%" },
+                    { title: i18n.name, dataIndex: "decs", render: function render(text) {  return text || '-'  } },
+                    { title: i18n.total, dataIndex: "sum_count", render: function render(text) {  return text || 0  }  },
+                    { title: i18n.normal, dataIndex: "normal_count", render: function render(text) {  return text || 0  }   },
+                    { title: i18n.noResponse, dataIndex: "no_response_count", render: function render(text) {  return text || 0  }   },
+                    { title: i18n.errorCount, dataIndex: "check_error_count", width: "11%", render: function render(text) {  return text || 0  }   },
+                    { title: i18n.errorLength, dataIndex: "not_enough_count", width: "16%", render: function render(text) {  return text || 0  }   },
+                    { title: i18n.errorBits, dataIndex: "bits_error_count", width: "21%", render: function render(text) {  return text || 0  }   },
+                    { title: i18n.other, dataIndex: "other_error_count", width: "14%", render: function render(text) {  return text || 0  }   },
+                    { title: i18n.lastTime, dataIndex: "last_collect_time", width: "10%", render: function render(text) {  return text || '-' }   },
                 ],
                 noDataText: i18n.noDataText,
             },
             timeTableOption: {
                 columns: [
-                    { title: i18n.name, dataIndex: "decs" },
-                    { title: i18n.averageTime, dataIndex: "average_send_interval" },
-                    { title: i18n.maxTime, dataIndex: "max_send_interval" },
-                    { title: i18n.minTime, dataIndex: "min_send_interval" },
+                    { title: i18n.name, dataIndex: "decs", render: function render(text) {  return text || '-'  }  },
+                    { title: i18n.averageTime, dataIndex: "average_send_interval", render: function render(text) {  return text || 0  }   },
+                    { title: i18n.maxTime, dataIndex: "max_send_interval", render: function render(text) {  return text || 0  }   },
+                    { title: i18n.minTime, dataIndex: "min_send_interval", render: function render(text) {  return text || 0  }   },
                 ],
                 noDataText: i18n.noDataText,
             },
@@ -111,36 +115,41 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                 let _this = this;
                 const resourceId = this.getQueryString("resource_id");
                 this.loadingInstance.init();
-                $.ajax({
-                    url: `${GET_DEVICE_COMMUNICATION}${resourceId}`,
-                    type: "GET",
-                    async: true,
-                    timeout: 3000,
-                    contentType: "*/*;charset=UTF-8",
-                    success: function (res) {
-                        if(res.error_code == '00') {
-                            _this.leftHeader.forEach((item) => {
-                                item.number = res[item.key];
-                            });
-                            _this.rightHeader.forEach((item) => {
-                                item.number = res[item.key];
-                            });
-                            const table1 = res.orders_count;
-                            const table2 = res.orders_interval;
-                            instance1.update({ dataSource: table1 });
-                            instance2.update({ dataSource: table2 });
-                        } else {
-                            simpleDialog.error(res.error_msg);
-                        }
-                        _this.loadingInstance.stopLoading();
-                    },
-                    error: function (err) {
-                        instance1.update({ dataSource: [] });
-                        instance2.update({ dataSource: [] });
-                        simpleDialog.error(err?.error_msg || i18n.requestError);
-                        _this.loadingInstance.stopLoading();
-                    },
-                });
+                try {
+                    $.ajax({
+                        url: `${GET_DEVICE_COMMUNICATION}${resourceId}`,
+                        type: "GET",
+                        async: true,
+                        timeout: 3000,
+                        contentType: "*/*;charset=UTF-8",
+                        success: function (res, status, xhr) {
+                            if(xhr.status === 200 && res?.error_code == '00') {
+                                _this.leftHeader.forEach((item) => {
+                                    item.number = res[item.key] || 0;
+                                });
+                                _this.rightHeader.forEach((item) => {
+                                    item.number = res[item.key] || 0;
+                                });
+                                const table1 = res.orders_count;
+                                const table2 = res.orders_interval;
+                                instance1.update({ dataSource: table1 });
+                                instance2.update({ dataSource: table2 });
+                            } else {
+                                simpleDialog.error(res?.error_msg || i18n.requestError);
+                            }
+                            _this.loadingInstance.stopLoading();
+                        },
+                        error: function (err) {
+                            instance1.update({ dataSource: [] });
+                            instance2.update({ dataSource: [] });
+                            simpleDialog.error(err?.error_msg || i18n.requestError);
+                            _this.loadingInstance.stopLoading();
+                        },
+                    });
+                } catch(err) {
+                    simpleDialog.error(i18n.requestError);
+                    _this.loadingInstance.stopLoading();
+                }
             },
             addColumnStyle(col) {
                 col.forEach((item) => {
