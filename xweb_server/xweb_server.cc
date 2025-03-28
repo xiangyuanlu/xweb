@@ -211,6 +211,7 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
 
   // 代理抓包数据
   serverFile("/PacketCapture/", "/PacketCapture/");
+  serverFile("/communication/", "/communication/");
 
   // index
   // server.onGet("/", htmlFileHandler("web_frontend/page/login/login.html"));
@@ -319,18 +320,26 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
   server.onGet("/api/v3/xboard/device/info",
                decorate(getDeviceInfoFromXboardHandler));  //获取设备信息
 
-  streamRedirectToXboard("/api/v3/project/device/debug", globalCfg.at("addr_xboard"));
-  streamRedirectToXboard("/api/v3/project/device/status", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/project/device/debug",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/project/device/status",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/project/device/communication",
+                         globalCfg.at("addr_xboard"));
 
-  streamRedirectToXboard("/api/v3/project/device/task", globalCfg.at("addr_xboard"));
-  streamRedirectToXboard("/api/v3/project/device/task/command", globalCfg.at("addr_xboard"));
-  streamRedirectToXboard("/api/v3/project/device/local_storage", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/project/device/task",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/project/device/task/command",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/project/device/local_storage",
+                         globalCfg.at("addr_xboard"));
 
   server.onGet("/api/v3/project/device/test",
                authDecorate(deviceConnectionTestHandler));  //获取设备信息
 
   // cmdb
-  server.onPost("/xcmdb.Cmdb/ListGetLocalResources", decorate(getLocalResourcesHandler));
+  server.onPost("/xcmdb.Cmdb/ListGetLocalResources",
+                decorate(getLocalResourcesHandler));
   server.onGet("/xcmdb.Cmdb/resources/all", decorate(getCMDBResourcesHandler));
   server.onPost("/xagent.XAgent/Control",
                 decorate(spotCtrlHandler));  //控制设备测点状态，北向特别定制
@@ -346,7 +355,10 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
 
   streamRedirectToXboard("/api/v2/driver/setting", globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v2/driver/debug", globalCfg.at("addr_xboard"));
-  streamRedirectToXboard("/api/v2/driver/task/export", globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v2/driver/task/export",
+                         globalCfg.at("addr_xboard"));
+  streamRedirectToXboard("/api/v3/project/device/communication/export",
+                         globalCfg.at("addr_xboard"));
 
   //协议描述文件管理 add by guanty
   server.onGet("/api/v3/protocol/list", authDecorate(protocolListHandler));
@@ -571,10 +583,14 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req, 
   std::vector<string> vctUri = String::Split(req.uri, "/");
   string uri = "/" + vctUri[vctUri.size() - 1];
   int vSize = vctUri.size();
-  if (req.uri.find("/task/command") != string::npos || req.uri.find("driver") != string::npos ||
-      req.uri.find("/device/private") != string::npos || req.uri.find("strategy") != string::npos ||
-      req.uri.find("xtsdb") != string::npos || req.uri.find("event") != string::npos ||
-      req.uri.find("substitute") != string::npos) {
+  if (req.uri.find("/task/command") != string::npos ||
+      req.uri.find("driver") != string::npos ||
+      req.uri.find("/device/private") != string::npos ||
+      req.uri.find("strategy") != string::npos ||
+      req.uri.find("xtsdb") != string::npos ||
+      req.uri.find("event") != string::npos ||
+      req.uri.find("substitute") != string::npos ||
+      req.uri.find("/communication/export") != string::npos) {
     if (vSize >= 2) {
       uri = "/" + vctUri[vctUri.size() - 2] + "/" + vctUri[vctUri.size() - 1];
     }
@@ -598,8 +614,14 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req, 
     // au02 设备导出抓包数据文件时，打包很慢，需要较大的超时时间
     timeout = 2 * 3600;
   }
+  if (uri.find("/communication/export") != std::string::npos) {
+    // au02 设备导出抓包数据文件时，打包很慢，需要较大的超时时间
+    timeout = 60;
+  }
+  Infof("xweb to xboard uri {}", uri);
   auto res_data = cli_xboard->request(method_map[req.method], uri, cinatra::req_content_type::json, timeout,
                                       req.getBody().toString());
+  Infof("xweb to xboard response status {}", res_data.status);
 
   if (res_data.status != 200)
     resp.setStatus(res_data.status, (std::string)res_data.resp_body);
@@ -725,6 +747,7 @@ void XWebServer::onDefault() {
           //其他类型的请求，xboard自行更改header
           resp.headers["Content-Type"] = "application/json";
           resp.setStatus(200, "OK");
+          Infof("xweb to xboard uri {} map uri {}", req.uri, r.first);
           redirectRequestToXboard(host, port, req, resp);
           if (req.method == "POST" && String::Contain(req.uri, "/task")) {
             string paramStr = req.getBody().toString();
@@ -849,14 +872,19 @@ void XWebServer::onDefault() {
       auto it = m_mapRouter.begin();
       for (; it != m_mapRouter.end(); it++) {
         string::size_type idx = req.uri.find(it->first);
-        if ((idx != 0) && ((it->first != "/PacketCapture/") || (req.uri.find("/PacketCapture/") == std::string::npos))) {
+        if ((idx != 0) &&
+            ((it->first != "/PacketCapture/") ||
+             (req.uri.find("/PacketCapture/") == std::string::npos)) &&
+            ((it->first != "/communication/") ||
+             (req.uri.find("/communication/") == std::string::npos))) {
           continue;
         }
 
         //查询是否是文件请求
         string filename;
         string fpath;
-        if (req.uri.find("/PacketCapture/") != std::string::npos) {
+        if (req.uri.find("/PacketCapture/") != std::string::npos ||
+            req.uri.find("/communication/") != std::string::npos) {
           fpath = req.uri;
         } else {
           filename = req.uri.substr(it->first.length());
@@ -873,7 +901,8 @@ void XWebServer::onDefault() {
         if (!vec.empty() && vec.back() == "js") {
           resp.headers["Content-Type"] = "application/javascript";
         }
-        if (req.uri.find("/PacketCapture/") != std::string::npos) {
+        if (req.uri.find("/PacketCapture/") != std::string::npos ||
+            req.uri.find("/communication/") != std::string::npos) {
           resp.headers["Cache-Control"] = "no-store";
         } else {
           resp.headers["Cache-Control"] = "max-age=604800";
