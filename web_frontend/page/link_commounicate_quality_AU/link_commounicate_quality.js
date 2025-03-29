@@ -9,25 +9,6 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
     Vue.use(ELEMENT);
     const GET_DEVICE_COMMUNICATION = '/api/v3/project/device/communication?resource='
 
-    // 时间格式转换
-    function dataTime(text, ms_show) {
-        var returnText = "-";
-        if (text == 0 || isNaN(text)) {
-            return returnText;
-        }
-        var d = new Date(text);
-        var y = d.getFullYear();
-        var M = d.getMonth() + 1;
-        var D = d.getDate();
-        var h = d.getHours().toString().padStart(2, "0");
-        var m = d.getMinutes().toString().padStart(2, "0");
-        var s = d.getSeconds().toString().padStart(2, "0");
-        var ms = d.getMilliseconds().toString().padStart(2, "0");
-        ms = ms_show ? "." + ms : "";
-        returnText =
-            y + "-" + M + "-" + D + " " + h + ":" + m + ":" + s + ms;
-        return returnText;
-    };
     
     window.vm = new Vue({
         el: "#app",
@@ -93,7 +74,7 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                     { title: i18n.errorLength, dataIndex: "not_enough_count", width: "16%", render: function render(text) {  return text || 0  }   },
                     { title: i18n.errorBits, dataIndex: "bits_error_count", width: "21%", render: function render(text) {  return text || 0  }   },
                     { title: i18n.other, dataIndex: "other_error_count", width: "14%", render: function render(text) {  return text || 0  }   },
-                    { title: i18n.lastTime, dataIndex: "last_collect_time", width: "10%", render: function render(text) {  return dataTime(Number(text)) }   },
+                    { title: i18n.lastTime, dataIndex: "last_collect_time", width: "10%", render: function render(text) {  return text || '--' }   },
                 ],
                 noDataText: i18n.noDataText,
             },
