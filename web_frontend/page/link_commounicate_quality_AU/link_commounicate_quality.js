@@ -116,14 +116,14 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                 let _this = this;
                 const resourceId = this.getQueryString("resource_id");
                 this.loadingInstance.init();
-                try {
-                    $.ajax({
-                        url: `${GET_DEVICE_COMMUNICATION}${resourceId}`,
-                        type: "GET",
-                        async: true,
-                        timeout: 3000,
-                        contentType: "*/*;charset=UTF-8",
-                        success: function (res, status, xhr) {
+                $.ajax({
+                    url: `${GET_DEVICE_COMMUNICATION}${resourceId}`,
+                    type: "GET",
+                    async: true,
+                    timeout: 3000,
+                    contentType: "*/*;charset=UTF-8",
+                    success: function (res, status, xhr) {
+                        try {
                             if(xhr.status === 200 && res?.error_code == '00') {
                                 _this.leftHeader.forEach((item) => {
                                     item.number = res[item.key] || 0;
@@ -139,18 +139,21 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                                 simpleDialog.error(res?.error_msg || i18n.requestError);
                             }
                             _this.loadingInstance.stopLoading();
-                        },
-                        error: function (err) {
+                        }
+                        catch(err) {
                             instance1.update({ dataSource: [] });
                             instance2.update({ dataSource: [] });
-                            simpleDialog.error(err?.error_msg || i18n.requestError);
+                            simpleDialog.error(i18n.requestError);
                             _this.loadingInstance.stopLoading();
-                        },
-                    });
-                } catch(err) {
-                    simpleDialog.error(i18n.requestError);
-                    _this.loadingInstance.stopLoading();
-                }
+                        }
+                    },
+                    error: function (err) {
+                        instance1.update({ dataSource: [] });
+                        instance2.update({ dataSource: [] });
+                        simpleDialog.error(err?.error_msg || i18n.requestError);
+                        _this.loadingInstance.stopLoading();
+                    },
+                });
             },
             addColumnStyle(col) {
                 col.forEach((item) => {

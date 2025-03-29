@@ -244,42 +244,26 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                     processData: false,
                     success: function (data) {
                         _vm.disabledDownload = false;
-                        if (data.error_code == "00") {
-                            window.open(data.data.filename);
+                        if (data.error_code == "00" && data?.data && data?.data?.filename) {
+                            // window.open不能识别下载txt等文件 
+                            // 该方法跨域的情况依旧是浏览文件 download失效
+                            let a = document.createElement('a');
+                            a.style = 'display:none';
+                            const urlParts = data.data.filename.split('/');
+                            const name = urlParts.pop();
+                            a.setAttribute("download", name);
+                            a.href = data.data.filename;
+                            a.click();
+                            document.body.removeChild(a);
                         }else{
-                            simpleDialog.error("下载失败" + data.error_msg);
+                            simpleDialog.error(vars.downloadFailed + data.error_msg);
                         }
                     },
                     error: function (err) {
                         _vm.disabledDownload = false;
-                        simpleDialog.error("下载失败");
+                        simpleDialog.error(vars.downloadFailed);
                     }
                 });
-                // var xhr = new XMLHttpRequest();
-                // xhr.open("GET", url, true);
-                // xhr.responseType = "blob";
-                // xhr.onload = function () {
-                //     if (this.readyState === 4) {
-                //         if (this.status === 200) {
-                //             const blob = this.response;
-                //             // const resHeader = xhr.getResponseHeader('content-disposition');
-                //             const blobUrl = window.URL.createObjectURL(blob);
-                //             // const filename = decodeURI(`${resHeader.match(/fileName=(.*)/)[1].split('"')[1]}`);
-                //             const a = document.createElement("a");
-                //             a.href = blobUrl;
-                //             a.style.display = "none";
-                //             // a.setAttribute("download", filename);
-                //             document.body.appendChild(a);
-                //             a.click();
-                //             a.remove();
-                //             window.URL.revokeObjectURL(blobUrl);
-                //         } else {
-                //             simpleDialog.error("下载失败" + this.status);
-                //         }
-                //     }
-                //     _vm.disabledDownload = false;
-                // };
-                // xhr.send();
             }
         }
     });

@@ -28,6 +28,7 @@ define({
         "deletePromt":"确定要删除本设备？",
         "downloadPackets":"下载异常收发包",
         "downloadingPackets":"下载中",
+        'downloadFailed': '下载失败',
     },
     'en-us': {
         'ljcs': 'Conn_Param',
@@ -55,5 +56,6 @@ define({
         "deletePromt":"Are you sure to delete the equipment？",
         "downloadPackets":"Abnormal download of packets",
         "downloadingPackets":"Downloading",
+        'downloadFailed': 'Download failed',
     }
 });
