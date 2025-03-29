@@ -235,33 +235,50 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
             // 下载异常收发包
             downloadAbnormalPackets: function() {
                 vm.disabledDownload = true;
-                let url = '/api/v3/project/device/communication/export';
                 let _vm = vm;
-                var xhr = new XMLHttpRequest();
-                xhr.open("GET", url, true);
-                xhr.responseType = "blob";
-                xhr.onload = function () {
-                    if (this.readyState === 4) {
-                        if (this.status === 200) {
-                            const blob = this.response;
-                            const resHeader = xhr.getResponseHeader('content-disposition');
-                            const blobUrl = window.URL.createObjectURL(blob);
-                            const filename = decodeURI(`${resHeader.match(/fileName=(.*)/)[1].split('"')[1]}`);
-                            const a = document.createElement("a");
-                            a.href = blobUrl;
-                            a.style.display = "none";
-                            a.setAttribute("download", filename);
-                            document.body.appendChild(a);
-                            a.click();
-                            a.remove();
-                            window.URL.revokeObjectURL(blobUrl);
-                        } else {
-                            simpleDialog.error("下载失败" + this.status);
+                $.ajax({
+                    url: '/api/v3/project/device/communication/export',
+                    type: "GET",
+                    contentType: "*/*;charset=UTF-8",
+                    async: true,
+                    processData: false,
+                    success: function (data) {
+                        _vm.disabledDownload = false;
+                        if (data.error_code == "00") {
+                            window.open(data.data.filename);
+                        }else{
+                            simpleDialog.error("下载失败" + data.error_msg);
                         }
+                    },
+                    error: function (err) {
+                        simpleDialog.error("下载失败");
                     }
-                    _vm.disabledDownload = false;
-                };
-                xhr.send();
+                });
+                // var xhr = new XMLHttpRequest();
+                // xhr.open("GET", url, true);
+                // xhr.responseType = "blob";
+                // xhr.onload = function () {
+                //     if (this.readyState === 4) {
+                //         if (this.status === 200) {
+                //             const blob = this.response;
+                //             // const resHeader = xhr.getResponseHeader('content-disposition');
+                //             const blobUrl = window.URL.createObjectURL(blob);
+                //             // const filename = decodeURI(`${resHeader.match(/fileName=(.*)/)[1].split('"')[1]}`);
+                //             const a = document.createElement("a");
+                //             a.href = blobUrl;
+                //             a.style.display = "none";
+                //             // a.setAttribute("download", filename);
+                //             document.body.appendChild(a);
+                //             a.click();
+                //             a.remove();
+                //             window.URL.revokeObjectURL(blobUrl);
+                //         } else {
+                //             simpleDialog.error("下载失败" + this.status);
+                //         }
+                //     }
+                //     _vm.disabledDownload = false;
+                // };
+                // xhr.send();
             }
         }
     });
