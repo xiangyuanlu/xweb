@@ -63,7 +63,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                         status = '<span style="color: #ea5514">' + vars.txzd + '</span>' + addTooltipDom(record);
                         break;
                     case 1:
-                        status = '<span style="color: #56bf77">' + vars.zc + '</span>' + addTooltipDom(record);
+                        status = '<span style="color: #56bf77">' + vars.zc + '</span>';
                         break;
                     case 30:
                         status = '<span style="color: #ea5514">' + vars.tzcj + '</span>' + addTooltipDom(record);
