@@ -251,6 +251,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                         }
                     },
                     error: function (err) {
+                        _vm.disabledDownload = false;
                         simpleDialog.error("下载失败");
                     }
                 });
