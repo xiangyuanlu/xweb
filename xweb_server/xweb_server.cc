@@ -211,7 +211,7 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
 
   // 代理抓包数据
   serverFile("/PacketCapture/", "/PacketCapture/");
-  serverFile("/communication/", "/communication/");
+  serverFile("/xboardError", "/xboardError");
 
   // index
   // server.onGet("/", htmlFileHandler("web_frontend/page/login/login.html"));
@@ -875,8 +875,8 @@ void XWebServer::onDefault() {
         if ((idx != 0) &&
             ((it->first != "/PacketCapture/") ||
              (req.uri.find("/PacketCapture/") == std::string::npos)) &&
-            ((it->first != "/communication/") ||
-             (req.uri.find("/communication/") == std::string::npos))) {
+            ((it->first != "/xboardError") ||
+             (req.uri.find("/xboardError") == std::string::npos))) {
           continue;
         }
 
@@ -884,7 +884,7 @@ void XWebServer::onDefault() {
         string filename;
         string fpath;
         if (req.uri.find("/PacketCapture/") != std::string::npos ||
-            req.uri.find("/communication/") != std::string::npos) {
+            req.uri.find("/xboardError") != std::string::npos) {
           fpath = req.uri;
         } else {
           filename = req.uri.substr(it->first.length());
@@ -902,7 +902,7 @@ void XWebServer::onDefault() {
           resp.headers["Content-Type"] = "application/javascript";
         }
         if (req.uri.find("/PacketCapture/") != std::string::npos ||
-            req.uri.find("/communication/") != std::string::npos) {
+            req.uri.find("/xboardError") != std::string::npos) {
           resp.headers["Cache-Control"] = "no-store";
         } else {
           resp.headers["Cache-Control"] = "max-age=604800";
