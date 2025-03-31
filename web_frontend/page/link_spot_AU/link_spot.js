@@ -123,7 +123,7 @@ require([
                                     _text = i18n.tzcj;
                                     break;
                             }
-                            return '<label title=' + _text + ' class="spot-state-' + text +'" >' + _text + '<label>' + (text === 1 ? '' :addTooltipDom(record));
+                            return '<label title=' + _text + ' class="spot-state-' + text +'" >' + _text + '<label>' + (text === 1 ? '' : addTooltipDom(record));
                         }//自定义该列每行数据显示逻辑，默认显示数据文本
                     },
                     {

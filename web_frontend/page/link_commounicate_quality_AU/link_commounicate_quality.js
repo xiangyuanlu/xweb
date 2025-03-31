@@ -96,7 +96,6 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
         methods: {
             renderTable() {
                 try {
-                    console.log(this.countTableOption);
                     this.addColumnStyle(this.countTableOption.columns);
                     this.addColumnStyle(this.timeTableOption.columns);
                     const instance1 = Table(
@@ -131,8 +130,8 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                                 _this.rightHeader.forEach((item) => {
                                     item.number = res[item.key] || 0;
                                 });
-                                const table1 = res.orders_count;
-                                const table2 = res.orders_interval;
+                                const table1 = res.orders_count || [];
+                                const table2 = res.orders_interval || [];
                                 instance1.update({ dataSource: table1 });
                                 instance2.update({ dataSource: table2 });
                             } else {
@@ -141,15 +140,12 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                             _this.loadingInstance.stopLoading();
                         }
                         catch(err) {
-                            instance1.update({ dataSource: [] });
-                            instance2.update({ dataSource: [] });
+                            console.error(err);
                             simpleDialog.error(i18n.requestError);
                             _this.loadingInstance.stopLoading();
                         }
                     },
                     error: function (err) {
-                        instance1.update({ dataSource: [] });
-                        instance2.update({ dataSource: [] });
                         simpleDialog.error(err?.error_msg || i18n.requestError);
                         _this.loadingInstance.stopLoading();
                     },
