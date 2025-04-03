@@ -30,7 +30,6 @@ body {
     display: flex;
     justify-content: space-between;
     padding: 28px 24px;
-    border: 1px solid #d9ddee;
 }
 
 
@@ -56,11 +55,10 @@ body {
     white-space: nowrap;
     max-width: 10vw;
 }
-#app header .header-public .number.leftNumber {
-    max-width: 5vw;
-}
-#app header .header-public .blue .number.leftNumber {
-    max-width: 4vw;
+#app header .header-public .blue .number,
+#app header .header-public .green .number,
+#app header .header-public .grey .number {
+    max-width: 6vw;
 }
 #app header .header-public .notEnough .number {
     max-width: 13vw;

@@ -11,19 +11,8 @@
     <div id="app" v-cloak>
         <div>
             <header>
-                <div class="header-public" style="flex:1; margin-right: 16px;">
-                    <div v-for="item in leftHeader" :key="item.key" :class="item.className" class="headerItem">
-                        <div class="left">
-                            <div class="image"></div>
-                        </div>
-                        <div class="right">
-                            <div class="number leftNumber" :title="item.number">{{item.number}}</div>
-                            <div class="text">{{item.text}}</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="header-public" style="flex:2">
-                    <div v-for="item in rightHeader" :key="item.key" class="warning headerItem" :class="item.className">
+                <div class="header-public" style="flex:1;">
+                    <div v-for="item in statisticsHeader" :key="item.key" :class="item.className" class="headerItem">
                         <div class="left" v-if="item.displayImg">
                             <div class="image"></div>
                         </div>

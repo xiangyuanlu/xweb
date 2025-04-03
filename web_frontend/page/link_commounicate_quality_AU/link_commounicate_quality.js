@@ -14,54 +14,56 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
         el: "#app",
         data: {
             i18n: i18n,
-            leftHeader: [
+            statisticsHeader: [
                 {
                     text: i18n.total,
                     key: "sum_count",
                     className: "blue",
                     number: 0,
+                    displayImg: true,
                 },
                 {
                     text: i18n.normal,
                     key: "normal_count",
                     className: "green",
                     number: 0,
+                    displayImg: true,
                 },
                 {
                     text: i18n.noResponse,
                     key: "no_response_count",
                     className: "grey",
                     number: 0,
+                    displayImg: true,
+
                 },
-            ],
-            rightHeader: [
                 {
                     text: i18n.errorCount,
                     key: "check_error_count",
                     number: 0,
                     displayImg: true,
-                    className:'',
+                    className:'warning',
                 },
                 {
                     text: i18n.errorLength,
                     key: "not_enough_count",
                     number: 0,
                     displayImg: false,
-                    className:'notEnough',
+                    className:'notEnough warning',
                 },
                 {
                     text: i18n.errorBits,
                     key: "bits_error_count",
                     number: 0,
                     displayImg: false,
-                    className:'bitsError',
+                    className:'bitsError warning',
                 },
                 {
                     text: i18n.other,
                     key: "other_error_count",
                     number: 0,
                     displayImg: false,
-                    className:'otherError',
+                    className:'otherError warning',
                 },
             ],
             countTableOption: {
@@ -124,10 +126,7 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                     success: function (res, status, xhr) {
                         try {
                             if(xhr.status === 200 && res?.error_code == '00') {
-                                _this.leftHeader.forEach((item) => {
-                                    item.number = res[item.key] || 0;
-                                });
-                                _this.rightHeader.forEach((item) => {
+                                _this.statisticsHeader.forEach((item) => {
                                     item.number = res[item.key] || 0;
                                 });
                                 const table1 = res.orders_count || [];
