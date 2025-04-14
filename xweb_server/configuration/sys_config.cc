@@ -528,9 +528,21 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
     }
   }
 
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/xtemplate/schema.json  "
+      "/xbrother/app/schema.json.bak");
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/xtemplate/config_ui.json  "
+      "/xbrother/app/config_ui.json.bak");
   Shell::ExecCmdWithoutResult("tar -zxf /xbrother/app/xtemplate/backup.tgz -C /xbrother/app/xtemplate");
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup.tgz");
-  // xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/schema.json.bak  "
+      "/xbrother/app/xtemplate/schema.json");
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/config_ui.json.bak  "
+      "/xbrother/app/xtemplate/config_ui.json");
+  //  xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
   Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate/oplog.db /xbrother/data/ ");
   Shell::ExecCmdWithoutResult(
       "if [ -f /xbrother/app/xtemplate/S51setroute ]; then mv /xbrother/app/xtemplate/S51setroute "
