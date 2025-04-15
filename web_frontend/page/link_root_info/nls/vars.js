@@ -42,7 +42,13 @@ define({
         deviceId: "设备ID",
         deviceNum: "设备数量",
         spotNum: "测点数量",
-        vDevice: '虚拟设备'
+        vDevice: '虚拟设备',
+        reasonListOne:'原因：没有回包\n解决方案：\n1、检查线路、检查网络；\n2、检查双方通信参数设置（如：波特率、地址、协议类型选择、串口）；\n3、对比通信协议是否正常；\n4、USB转485直连测试；',
+        reasonListThree:'原因：校验错误\n解决方案：\n1. 通信参数设置（校验方式、停止位、包格式）；\n2、USB转485直连测试；\n3、改善通信质量，加终端电阻；',
+        reasonListFour:'原因：长度不够（收包超时）\n解决方案：\n1、增加超时时间；\n2、增加通讯间隔；',
+        reasonListFive:'原因：特征位不符（比如包头/包尾不对）\n解决方案：\n1、检查通信参数',
+        reasonListSix:'原因：其他（解析函数失败）\n解决方案：\n1、检查通信协议',
+
     },
     'en-us': {
         other:"Other",
@@ -84,6 +90,11 @@ define({
         deviceId: "Device ID",
         deviceNum: "Device number",
         spotNum: "Spot number",
-        vDevice: 'Virtual Device'
+        vDevice: 'Virtual Device',
+        reasonListOne:'Cause: No response\nSolution：\n1、Check lines and network；\n2、Verify communication parameter settings (baud rate, address, protocol type, serial port, etc.)；\n3、Compare and ensure normal communication protocol；\n4、Test with direct USB to RS-485 connection；',
+        reasonListThree:'Cause: Checksum error\nSolution：\n1. Verify communication parameters (checksum method, stop bit, packet format)；\n2、Test with direct USB to RS-485 connection；\n3、Improve communication quality, add termination resistor；',
+        reasonListFour:'Cause: Insufficient length (packet reception timeout)\Solution：\n1、Increase timeout duration；\n2、Extend communication interval；',
+        reasonListFive:'Cause: Mismatched characteristic bits (e.g., incorrect packet header/trailer)\Solution：\n1、Verify communication parameters',
+        reasonListSix:'Cause: Other (failed parsing function)\Solution：\n1、Verify communication protocol',
     }
 });

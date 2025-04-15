@@ -511,5 +511,6 @@ void keepaliveHandler(const handy::HttpConnPtr &con) {
 
   CJsonObject respObj;
   respObj.SetSucceed();
+  respObj.Set("error_msg", "success");
   resp.body = Slice(respObj.ToString());
 }

@@ -7,6 +7,7 @@ define({
         "ssz":"实时值",
         "tslj":"调试连接",
         "sjzb":"数据抓包",
+        "txzltj":"通信质量统计",
         "gjsz": '高级设置',
         'start':'启动',
         'stop':"停止",
@@ -24,13 +25,17 @@ define({
         "deleteEquip": "删除本设备",
         "deleteFailed": "删除失败",
         "deleteSucceeded": "删除成功",
-        "deletePromt":"确定要删除本设备？"
+        "deletePromt":"确定要删除本设备？",
+        "downloadPackets":"下载异常收发包",
+        "downloadingPackets":"下载中",
+        'downloadFailed': '下载失败',
     },
     'en-us': {
         'ljcs': 'Conn_Param',
         'ssz': 'Real-time value',
         'tslj': 'Debugging',
         "sjzb":"Data Capture",
+        "txzltj":"Communication Quality Statistics",
         "gjsz": 'Advanced settings',
         'start':'Start',
         'stop':"Stop",
@@ -48,6 +53,9 @@ define({
         "deleteEquip": "Delete equip",
         "operateFailed": "Delete Failed",
         "deleteSucceeded":"Delete succeeded",
-        "deletePromt":"Are you sure to delete the equipment？"
+        "deletePromt":"Are you sure to delete the equipment？",
+        "downloadPackets":"Abnormal download of packets",
+        "downloadingPackets":"Downloading",
+        'downloadFailed': 'Download failed',
     }
 });

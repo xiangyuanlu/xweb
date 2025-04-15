@@ -169,6 +169,7 @@ int main(int argc, char **argv) {
     PassThrough::Inst()->Init();
   }
   //尝试升级旧版协议文件
+  upgrade::configUi2AlpUpgrade(globalCfg["dir_xtemplate"]);
   CmdbManager::Instance()->UpgradeProtocolFiles(globalCfg["dir_protocol"],
                                                 globalCfg["file_config_ui"]);
   //初始化protocols.json 索引文件

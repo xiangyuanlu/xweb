@@ -12,6 +12,12 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
     var GET_SPOT_COUNT_URL = "/api/v3/project/spots/count"; // 测点数量统计
 
     var refreshTime = 5000;
+
+    function addTooltipDom(record) {
+        const reasonValList = [1, 3, 4, 5, 6];
+        return reasonValList.includes(record.reason) ? `</span><i tooltip-status="${record.reason}" class="p-link-root-info-tooltip-content "></i>` : '';
+    };
+
     var config = {
         columns: [{
             title: vars.deviceId,
@@ -54,16 +60,16 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                 var status = "-";
                 switch (text) {
                     case 0:
-                        status = '<span style="color: #ea5514">' + vars.txzd + '</span>';
+                        status = '<span style="color: #ea5514">' + vars.txzd + '</span>' + addTooltipDom(record);
                         break;
                     case 1:
                         status = '<span style="color: #56bf77">' + vars.zc + '</span>';
                         break;
                     case 30:
-                        status = '<span style="color: #ea5514">' + vars.tzcj + '</span>';
+                        status = '<span style="color: #ea5514">' + vars.tzcj + '</span>' + addTooltipDom(record);
                         break;
                     case 31:
-                        status = '<span style="color: #ea5514">' + vars.loadFail + '</span>';
+                        status = '<span style="color: #ea5514">' + vars.loadFail + '</span>' + addTooltipDom(record);
                         break;
                     default:
                         status = '-';
@@ -170,7 +176,30 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
             groups: [],
             i18n: vars,
             deviceNumber: 0, // 设备总数
-            spotNumber: 0 // 测点总数
+            spotNumber: 0, // 测点总数
+            tooltipContent:'',
+            reasonList:[
+                {
+                    value:1,
+                    content:vars.reasonListOne,
+                },
+                {
+                    value:3,
+                    content:vars.reasonListThree,
+                },
+                {
+                    value:4,
+                    content:vars.reasonListFour,
+                },
+                {
+                    value:5,
+                    content:vars.reasonListFive,
+                },
+                {
+                    value:6,
+                    content:vars.reasonListSix,
+                }
+            ],
         },
         methods: {
             toggleTable: function toggleTable(id) {
@@ -291,6 +320,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                 }
                 // 生成表格
                 var totalItems = [];
+                var _this = this;
                 $(".p-template-status-item_table").each(function (n, child) {
                     if (groups[n].items.length == 0) {
                         $("#" + n).parents(".p-template-status-item").css("display", "none");
@@ -299,6 +329,62 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                     totalItems = [].concat(_toConsumableArray(totalItems), _toConsumableArray(groups[n].items));
                     groupTable[n] = new Table(child, config);
                 });
+                // 事件委托生成tooltip 只要我名字取的够长 其他情况就拿不到我.jpg
+                $(".p-template-status-item_table").on("mouseenter", ".p-link-root-info-tooltip-content",
+                    function (e) {
+                        try {
+                            // 获取节点属性
+                            const dom = e.target.getBoundingClientRect();
+                            const reason = Number(e.target.getAttribute("tooltip-status"));
+                            const reasonVal =  _this.reasonList.find((item) => { return item.value === reason });
+                            if(reasonVal) {
+                                _this.tooltipContent = reasonVal.content;
+                                // 默认tooltip是向上指 当top值计算为负时 改成右边展示
+                                _this.$nextTick(()=> {
+                                    const tooltipHeight = $(".p-link-root-info-tooltip-tips").height();
+                                    let top = dom.top - 10 - tooltipHeight;
+                                    let left = dom.left - 24;
+                                    if(top < 0) {
+                                        top = dom.top - dom.height - 2;
+                                        left = dom.left + dom.width + 4;
+                                        $(".p-link-root-info-tooltip-tips").addClass('p-link-root-info-tooltip-tips-right');
+                                    } else {
+                                        $(".p-link-root-info-tooltip-tips").removeClass('p-link-root-info-tooltip-tips-right');
+                                    }
+                                    $(".p-link-root-info-tooltip-tips").css({
+                                        left: left,
+                                        display: "block",
+                                        top: top,
+                                    });
+                                })
+                            }
+                        }
+                        catch(err) {
+                            console.warn(err);
+                        }
+                    }
+                );
+                $(".p-template-status-item_table").on("mouseleave", ".p-link-root-info-tooltip-content",
+                    function (e) {
+                        $(".p-link-root-info-tooltip-tips").css({
+                            display: "none",
+                        });
+                    }
+                );
+                $(".p-link-root-info-tooltip-tips").on("mouseenter",
+                    function (e) {
+                        $(".p-link-root-info-tooltip-tips").css({
+                            display: "block",
+                        });
+                    }
+                );
+                $(".p-link-root-info-tooltip-tips").on("mouseleave",
+                    function (e) {
+                        $(".p-link-root-info-tooltip-tips").css({
+                            display: "none",
+                        });
+                    }
+                );
                 // 获取当前节点状态
                 refreshStatus(totalItems);
             },
@@ -323,12 +409,18 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                 }).catch(function () {
 
                 });
-            }
+            },
         },
         ready: function ready() {
             this.sortGroups();
             this.getDeviceNumber();
             this.getSpotNumber();
+            $(window).on("beforeunload", function () {
+                $(".p-template-status-item_table").off("mouseenter");
+                $(".p-template-status-item_table").off("mouseleave");
+                $(".p-link-root-info-tooltip-tips").off("mouseenter");
+                $(".p-link-root-info-tooltip-tips").off("mouseleave");
+            });
         }
     });
 
@@ -416,6 +508,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                             for (var i = 0; i < _length; i++) {
                                 if (data.data[i].resource_id == dataSource[k].resource_id) {
                                     dataSource[k]["status"] = data.data[i].status;
+                                    dataSource[k]["reason"] = data.data[i]?.reason || null;
                                     break;
                                 }
                             }

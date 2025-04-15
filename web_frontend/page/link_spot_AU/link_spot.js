@@ -17,12 +17,18 @@ require([
     var CONTROL_SPOT_URL = '/api/v3/project/device/spot/control'; // 设备测点控制
     var GET_SPOT_STATUS_URL = "/api/v3/project/device/spots/value"; // 获取指定测点状态
 
+    function addTooltipDom(record) {
+        const reasonValList = [1, 3, 4, 5, 6];
+        return reasonValList.includes(record.reason) ? `</span><i tooltip-status="${record.reason}" class="p-link-edit-spot-tooltip-content "></i>` : '';
+    };
+
     var vm = new Vue({
         el: "#app",
         data: function data() {
             return {
                 i18n: i18n,
                 tableInstance: null,
+                tooltipContent:'',
                 columns: [
                     {
                         title: i18n.no,
@@ -117,7 +123,7 @@ require([
                                     _text = i18n.tzcj;
                                     break;
                             }
-                            return '<label title=' + _text + ' class="spot-state-' + text +'" >' + _text + '<label>'
+                            return '<label title=' + _text + ' class="spot-state-' + text +'" >' + _text + '<label>' + (text === 1 ? '' : addTooltipDom(record));
                         }//自定义该列每行数据显示逻辑，默认显示数据文本
                     },
                     {
@@ -308,7 +314,29 @@ require([
                 intervalInstance: null, // 定时器
                 loadingInstance :　new Loading(),
                 isCollect: true, // 是否是开启采集状态
-                isControlling: false // 用于标识是否正在设置中
+                isControlling: false, // 用于标识是否正在设置中
+                reasonList:[
+                    {
+                        value:1,
+                        content:i18n.reasonListOne,
+                    },
+                    {
+                        value:3,
+                        content:i18n.reasonListThree,
+                    },
+                    {
+                        value:4,
+                        content:i18n.reasonListFour,
+                    },
+                    {
+                        value:5,
+                        content:i18n.reasonListFive,
+                    },
+                    {
+                        value:6,
+                        content:i18n.reasonListSix,
+                    }
+                ]
             };
         },
         // 存放驱动模板信息
@@ -352,7 +380,69 @@ require([
             // 滚动时实时获取可视区对应的数据
             $("#link-edit-spot-table .c-table__tbody").scroll(function(){
                 _this.throttle(_this.updateCurrentData);
-            })
+            });
+            // 事件委托生成tooltip 只要我名字取的够长 其他情况就拿不到我.jpg
+            $("#link-edit-spot-table").on("mouseenter", ".p-link-edit-spot-tooltip-content",
+                function (e) {
+                    try {
+                        // 获取节点属性
+                        const dom = e.target.getBoundingClientRect();
+                        const reason = Number(e.target.getAttribute("tooltip-status"));
+                        const reasonVal =  _this.reasonList.find((item) => { return item.value === reason });
+                        if(reasonVal) {
+                            _this.tooltipContent = reasonVal.content;
+                            // 默认tooltip是向上指 当top值计算为负时 改成右边展示
+                            _this.$nextTick(()=> {
+                                const tooltipHeight = $(".p-link-edit-spot-tooltip-tips").height();
+                                let top = dom.top - 10 - tooltipHeight;
+                                let left = dom.left - 24;
+                                if(top < 0) {
+                                    top = dom.top - dom.height - 2;
+                                    left = dom.left + dom.width + 4;
+                                    $(".p-link-edit-spot-tooltip-tips").addClass('p-link-edit-spot-tooltip-tips-right');
+                                } else {
+                                    $(".p-link-edit-spot-tooltip-tips").removeClass('p-link-edit-spot-tooltip-tips-right');
+                                }
+                                $(".p-link-edit-spot-tooltip-tips").css({
+                                    left: left,
+                                    display: "block",
+                                    top: top,
+                                });
+                            })
+                        }
+                    }
+                    catch(err) {
+                        console.warn(err);
+                    }
+                }
+            );
+            $("#link-edit-spot-table").on("mouseleave", ".p-link-edit-spot-tooltip-content",
+                function (e) {
+                    $(".p-link-edit-spot-tooltip-tips").css({
+                        display: "none",
+                    });
+                }
+            );
+            $(".p-link-edit-spot-tooltip-tips").on("mouseenter",
+                function (e) {
+                    $(".p-link-edit-spot-tooltip-tips").css({
+                        display: "block",
+                    });
+                }
+            );
+            $(".p-link-edit-spot-tooltip-tips").on("mouseleave",
+                function (e) {
+                    $(".p-link-edit-spot-tooltip-tips").css({
+                        display: "none",
+                    });
+                }
+            );
+            $(window).on("beforeunload", function () {
+                $(".p-template-status-item_table").off("mouseenter");
+                $(".p-template-status-item_table").off("mouseleave");
+                $(".p-link-root-info-tooltip-tips").off("mouseenter");
+                $(".p-link-root-info-tooltip-tips").off("mouseleave");
+            });
         },
         computed: {},
         watch: {},
@@ -433,6 +523,7 @@ require([
                         json = json.data ? json.data : [];
                         _this.dataList.forEach((i,index) => {
                             _this.dataList[index].status = 999;
+                            _this.dataList[index].reason = 0;
                         })
                         json.forEach(function (j) {
                             var _index = _.findIndex(_this.dataList, {
@@ -446,6 +537,7 @@ require([
                                 _this.dataList[_index].collect_time = j.timestamp;
                                 _this.dataList[_index].substitute_value = j.substitute_value;
                                 _this.dataList[_index].substitute_time = j.substitute_time;
+                                _this.dataList[_index].reason = j?.reason || null;
                             }
                         });
                         _this.tableInstance.update({dataSource: _this.dataList});
@@ -622,7 +714,7 @@ require([
                         return '<option value="' + arr[0] + '" ' + selected + '>' + arr[1] + '</option>';
                     });
                 return '<select class="p-control__select">' + options.join('') + '</select>';
-            }
+            },
         }
     });
 });

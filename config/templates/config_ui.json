@@ -156,6 +156,19 @@
                             "validate_info": "\u8bbe\u5907\u5730\u5740\u5fc5\u987b\u4e3a10\u8fdb\u5236\u683c\u5f0f\u7684\u6570",
                             "value": "1",
                             "value_type": "edit"
+                        },
+                        {
+                            "default": "1",
+                            "encrypt": "false",
+                            "key": "concurrency",
+                            "mandatory": "true",
+                            "public": "true",
+                            "tip": "\u5e76\u53d1\u91c7\u96c6\u7ebf\u7a0b\u6570",
+                            "title": "\u5e76\u53d1\u6570",
+                            "validate": "^([1-9]$|^[1-5][0-9]$|^6[0-4])$",
+                            "validate_info": "\u5fc5\u987b\u4e3a\u4e00\u4e2a\u6574\u6570\uff0c\u4e14\u57281~64\u4e4b\u95f4",
+                            "value": "",
+                            "value_type": "edit"
                         }
                     ],
                     "title": "modbus TCP"

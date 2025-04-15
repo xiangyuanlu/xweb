@@ -487,7 +487,8 @@ const std::string schemaDefault = R"(
             "required": [
                 "ip",
                 "port",
-                "timeout"
+                "timeout",
+                "retry_times"
             ],
             "properties": {
                 "transfer": {
@@ -524,6 +525,17 @@ const std::string schemaDefault = R"(
                                                              "err:pattern" : "超时时间可设置范围为10-99999",
                                                                              "err:options" : {
                     "required" : "不能为空"
+                  }
+                },
+                "retry_times": {
+                    "pattern": "^[1-9][0-9]{0,2}$",
+                              "type" : "string",
+                                       "title" : "重试次数 ",
+                                                 "default" : "3",
+                                                                "description": "通信失败重试次数，excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那那个值生效",
+                                                             "err:pattern" : "重试次数可设置范围为1-100",
+                                                                             "err:options" : {
+                    "required" : ""
                   }
                 }
             },
@@ -571,7 +583,7 @@ const std::string schemaDefault = R"(
         },
                                 "com_schema"
             : {
-              "required" : ["timeout"],
+              "required" : ["timeout", "retry_times"],
               "properties" : {
                 "transfer" : {
                   "type" : "string",
@@ -619,6 +631,17 @@ const std::string schemaDefault = R"(
                   "default" : "5000",
                   "err:pattern" : "超时时间可设置范围为10-99999",
                   "err:options" : {"required" : "不能为空"}
+                },
+                "retry_times": {
+                    "pattern": "^[1-9][0-9]{0,2}$",
+                              "type" : "string",
+                                       "title" : "重试次数 ",
+                                                 "default" : "3",
+                                                 "description": "通信失败重试次数，excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那那个值生效",
+                                                             "err:pattern" : "重试次数可设置范围为1-100",
+                                                                             "err:options" : {
+                    "required" : ""
+                  }
                 }
               },
               "type" : "object",
@@ -696,7 +719,7 @@ const std::string schemaDefault = R"(
               },
              "udp_schema": 
              {
-              "required" : [ "ip", "port", "timeout" ],
+              "required" : [ "ip", "port", "timeout", "retry_times" ],
               "properties" : {
                 "transfer" : {
                   "type" : "string",
@@ -729,6 +752,17 @@ const std::string schemaDefault = R"(
                   "default" : "5000",
                   "err:pattern" : "超时时间可设置范围为10-99999",
                   "err:options" : {"required" : "不能为空"}
+                },
+                "retry_times": {
+                    "pattern": "^[1-9][0-9]{0,2}$",
+                              "type" : "string",
+                                       "title" : "重试次数 ",
+                                                 "default" : "3",
+                                                 "description": "通信失败重试次数，excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那那个值生效",
+                                                             "err:pattern" : "重试次数可设置范围为1-100",
+                                                                             "err:options" : {
+                    "required" : ""
+                  }
                 }
               },
               "title" : "UDP客户端",
