@@ -257,6 +257,9 @@ void getDeviceInfoHandler(const handy::HttpConnPtr &con) {
     dataObj.Set(XwebLabel::DEVICE_TYPE, device.m_sDeviceType);
     dataObj.Set(XwebLabel::NAME, device.m_sName);
     dataObj.Set(XwebLabel::PROTOCOL, device.m_sProtocol);
+    if (device.m_sTransfer.find("retry_times") == std::string::npos) {
+      device.m_sTransfer += ";retry_times=3";
+    }
     dataObj.Set(XwebLabel::TRANSFER, device.m_sTransfer);
     dataObj.Set(XwebLabel::IS_COLLECT, device.m_iIsCollect);
     dataObj.Set(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval);
