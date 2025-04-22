@@ -102,7 +102,7 @@ require([
         searchWord: "", // 输入框的关键字
         showList: false,
         deviceInfo: {
-          list: [],
+          list: [{formData: {}}],
           current: 0,
         }, // 设备信息
         currentInfo: {},
@@ -164,14 +164,19 @@ require([
       showSmartButton: function showSmartButton() {
         return this.numberInfo.select > 1;
       },
-      currentDeviceInfo: function currentDeviceInfo() {
-        return this.deviceInfo.list[this.deviceInfo.current]??{formData: {}}
+      currentDeviceInfoFormData:  {
+        get() {
+          return this.deviceInfo.list[this.deviceInfo.current].formData;
+        },
+        set(val) {
+          this.deviceInfo.list[this.deviceInfo.current].formData = JSON.parse(JSON.stringify(val));
+        }
       }
     },
     watch: {
       "numberInfo.select": function numberInfoSelect(val) {
         this.deviceInfo.current = 0;
-        this.deviceInfo.list = [];
+        this.deviceInfo.list = [{formData: {}}];
       },
       "linkInfoKey": async function () {
         const result = await this.validateCurrentForm();
@@ -323,9 +328,7 @@ require([
                   }
                 }
                 for (var i = 0; i < _this6.numberInfo.select; i++) {
-                  _this6.deviceInfo.list.push({
-                    formData: JSON.parse(JSON.stringify(defaultObj)),
-                  });
+                  _this6.$set(_this6.deviceInfo.list[i], 'formData', JSON.parse(JSON.stringify(defaultObj)));
                   _this6.deviceInfo.list[i].formData['device_id'] = ids[i];
                 }
                 // _this6.$nextTick(() => {
@@ -372,7 +375,13 @@ require([
             return;
           }
           this.steps.current++;
-          this.deviceInfo.list = [];
+          for(let i = 0;i < this.numberInfo.select; i++) {
+            if (!this.deviceInfo.list[i]) {
+              this.deviceInfo.list.push({formData: {}});
+            } else {
+              this.$set(this.deviceInfo.list[i], 'formData', {});
+            }
+          }
           this.validateErrArr = [];
           // this.linkInfoKey++;
           // this.rightFormKey++;
