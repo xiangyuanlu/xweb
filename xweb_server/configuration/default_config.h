@@ -532,7 +532,7 @@ const std::string schemaDefault = R"(
                               "type" : "string",
                                        "title" : "重试次数 ",
                                                  "default" : "3",
-                                                                "description": "通信失败重试次数，excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那那个值生效",
+                                                                "description": "通信失败重试次数，excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那个值生效",
                                                              "err:pattern" : "重试次数可设置范围为1-100",
                                                                              "err:options" : {
                     "required" : ""
@@ -637,7 +637,7 @@ const std::string schemaDefault = R"(
                               "type" : "string",
                                        "title" : "重试次数 ",
                                                  "default" : "3",
-                                                 "description": "通信失败重试次数，excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那那个值生效",
+                                                 "description": "通信失败重试次数，excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那个值生效",
                                                              "err:pattern" : "重试次数可设置范围为1-100",
                                                                              "err:options" : {
                     "required" : ""
@@ -758,7 +758,7 @@ const std::string schemaDefault = R"(
                               "type" : "string",
                                        "title" : "重试次数 ",
                                                  "default" : "3",
-                                                 "description": "通信失败重试次数，excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那那个值生效",
+                                                 "description": "通信失败重试次数，excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那个值生效",
                                                              "err:pattern" : "重试次数可设置范围为1-100",
                                                                              "err:options" : {
                     "required" : ""
