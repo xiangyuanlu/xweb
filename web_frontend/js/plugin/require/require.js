@@ -4,7 +4,7 @@ var requirejs,require,define;(function(global){var req,s,head,baseElement,dataMa
     var requireObj = requirejs.config({
         baseUrl: typeof(window.REQUIRE_BASE_URL) != 'undefined' ? window.REQUIRE_BASE_URL : '../../',
         paths: {
-            "jquery": "js/plugin/jquery/jquery-1.9.1.min",
+            "jquery": "js/plugin/jquery/jquery.min",
             "jquery-form": "js/plugin/jquery/jquery.form",
             "react": "js/plugin/react/react-with-addons",
             "react-dom": "js/plugin/react/react-dom",
