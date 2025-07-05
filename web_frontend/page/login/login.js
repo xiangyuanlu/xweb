@@ -302,7 +302,14 @@ require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars', './util.js'], fu
                             // } else {
                             //     window.location.replace("/page/main/main.html");
                             // }
-                            window.location.replace("/page/main/main.html");
+                            // 判断是否进入tools页面
+                            let formTools = window.localStorage.getItem('FROM_TOOLS');
+                            if(Boolean(formTools)) {
+                                window.localStorage.removeItem('FROM_TOOLS');
+                                window.location.replace("/page/tools/tools.html");
+                            } else {
+                                window.location.replace("/page/main/main.html");
+                            }
                         } else {
                             self.loginErrorSign = i18n.loginError;
                             self.loginError = true;

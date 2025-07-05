@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link href="../main/main.css" rel="stylesheet" type="text/css" />
+    <link href="tools.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
+    <link rel="shortcut icon" id="shortIcon" type="image/*">
+    <title> link_commounicate_quality_tools</title>
+</head>
+
+<body>
+    <div id="app" v-cloak>
+        <header class="p-main__header u-clearfix">
+            <div class="p-main__header__logo">
+                <img id="hostLOGO" :src="hostLOGO" alt="">
+                <div class="hostTitle">{{ hostTitle }}</div>
+            </div>
+            <div class="p-main__header__option">
+                <div class="p-main__header__option-up u-clearfix">
+                    <div class="p-main__header__option-up__container u-fr">
+                        <span :title="currentUser" :data-info="currentUser" class="p-main__header__option-up__admin"></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <div class="content">
+            <div class="set">
+                <div class="tips">
+                    <i class="el-icon-warning-outline"></i>
+                    <span class="info">关闭统计信息后，系统仍然会在后台进行统计，需要打开时再重新开启即可</span>
+                </div>
+                <div class="operate">
+                    <span>展示通信质量统计</span>
+                    <el-switch v-model="showCommunication" active-color="#007aff" @change="showCommunicationPage"></el-switch>
+                </div>
+            </div>
+            <div class="set">
+                <div class="tips">
+                    <i class="el-icon-warning-outline"></i>
+                    <span class="info">重置通信质量统计，通信质量统计中的所有数据重新开始计数</span>
+                </div>
+                <el-button type="primary" round class="operate" size="small" @click="resetCount">重置通信质量统计</el-button>
+            </div>
+        </div>
+    </div>
+    <script src="../../js/plugin/vue2/vue.min.js"></script>
+    <script src="../../js/plugin/elementUi/elementUi.js"></script>
+    <script src="../../js/plugin/require/require.js"></script>
+    <script src="tools.js"></script>
+</body>
+
+</html>

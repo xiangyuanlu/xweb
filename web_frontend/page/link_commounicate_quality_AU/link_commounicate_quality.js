@@ -89,7 +89,15 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                 ],
                 noDataText: i18n.noDataText,
             },
-            activeNames: ["1", "2"],
+            cycleTableOption: {
+                columns: [
+                    { title: '平均采集周期（ms）', dataIndex: "average_collect_interval", render: function render(text) {  return text || 0  }   },
+                    { title: '最大采集周期（ms）', dataIndex: "max_collect_interval", render: function render(text) {  return text || 0  }   },
+                    { title: '最小采集周期（ms）', dataIndex: "min_collect_interval", render: function render(text) {  return text || 0  }   },
+                ],
+                noDataText: i18n.noDataText,
+            },
+            activeNames: ["1", "2","3"],
             loadingInstance: new loading(),
         },
         mounted() {
@@ -100,6 +108,7 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                 try {
                     this.addColumnStyle(this.countTableOption.columns);
                     this.addColumnStyle(this.timeTableOption.columns);
+                    this.addColumnStyle(this.cycleTableOption.columns);
                     const instance1 = Table(
                         this.$refs.countTable,
                         this.countTableOption
@@ -108,12 +117,16 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                         this.$refs.timeTable,
                         this.timeTableOption
                     );
-                    this.getTableData(instance1, instance2);
+                    const instance3 = Table(
+                        this.$refs.cycleTable,
+                        this.cycleTableOption
+                    );
+                    this.getTableData(instance1, instance2, instance3);
                 } catch (error) {
                     simpleDialog.error(error);
                 }
             },
-            getTableData(instance1, instance2) {
+            getTableData(instance1, instance2, instance3) {
                 let _this = this;
                 const resourceId = this.getQueryString("resource_id");
                 this.loadingInstance.init();
@@ -131,8 +144,14 @@ require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dia
                                 });
                                 const table1 = res.orders_count || [];
                                 const table2 = res.orders_interval || [];
+                                const table3 = [{
+                                    average_collect_interval:res.average_collect_interval,
+                                    max_collect_interval:res.max_collect_interval,
+                                    min_collect_interval:res.min_collect_interval
+                                }]
                                 instance1.update({ dataSource: table1 });
                                 instance2.update({ dataSource: table2 });
+                                instance3.update({ dataSource: table3 });
                             } else {
                                 simpleDialog.error(res?.error_msg || i18n.requestError);
                             }
