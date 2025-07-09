@@ -1,9 +1,10 @@
-require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 'base64'], function (
+require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 'base64', 'loading'], function (
     $,
     i18n,
     AlertDialog,
     simpleDialog,
-    base64
+    base64,
+    loading
 ) {
     var currentUser = document.cookie.match(/USER_NAME=(.+)/);
     var account = document.cookie.match(/ACCOUNT=(.+)/);
@@ -20,6 +21,7 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
     Vue.use(ELEMENT);
     const SET_COMMUNICATION_PAGE_SHOW = '/api/v3/communication/show?enable=' //设置通信质量统计页面开关
     const RESET_COMMUNICATION = '/api/v3/communication/reset' //重置通信质量统计页面
+    const COMMUNICATION_STATUS = '/api/v3/communication/status' //通信质量配置页面状态
 
     window.vm = new Vue({
         el: "#app",
@@ -29,12 +31,46 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
             hostTitle: '',
             hostLOGO: '',
             currentUser: currentUser,
+            loadingInstance: new loading(),
         },
         created() {
             document.title = '配置页面'
             this.getPageConfig();
+            this.getPageStatus();
         },
         methods: {
+            getPageStatus() {
+                let _this = this;
+                this.loadingInstance.init();
+                this.loadingInstance.init();
+                $.ajax({
+                    url: `${COMMUNICATION_STATUS}`,
+                    type: "GET",
+                    async: true,
+                    timeout: 3000,
+                    contentType: "*/*;charset=UTF-8",
+                    success: function (res, status, xhr) {
+                        try {
+                            if (xhr.status === 200 && res?.error_code == '00') {
+                                // undefined则取默认值true
+                                _this.showCommunication = res?.show === undefined ? true : res.show;
+                            } else {
+                                simpleDialog.error(res?.error_msg || '获取配置失败！');
+                            }
+                            _this.loadingInstance.stopLoading();
+                        }
+                        catch (err) {
+                            console.error(err);
+                            simpleDialog.error(i18n.requestError);
+                            _this.loadingInstance.stopLoading();
+                        }
+                    },
+                    error: function (err) {
+                        simpleDialog.error(err?.error_msg || i18n.requestError);
+                        _this.loadingInstance.stopLoading();
+                    },
+                });
+            },
             getPageConfig() {
                 let _this = this;
                 try {

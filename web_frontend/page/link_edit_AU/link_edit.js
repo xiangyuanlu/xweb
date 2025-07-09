@@ -289,9 +289,10 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                     contentType : "url",
                     content : '../link_capture_AU/link_capture.html?resource_id='+resource_id
                 },
+                // 当/page/tools/tools.html配置展示该页面时出现此页面
                 {
                     contentType : "url",
-                    content : '../link_commounicate_quality_AU/link_commounicate_quality.html?resource_id='+resource_id
+                    content : '../link_communicate_quality_AU/link_communicate_quality.html?resource_id='+resource_id
                 },
                 { // 当 link_basic_AU/link_basic.html 中 协议类型为 虚拟设备时， 此页面出现
                     contentType : "url",
@@ -359,9 +360,10 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
         }
     });
 
-    // 暴露给 link_base.js 虚拟设备使用 
-    window.togglePrivateDevice = function  (show) {
-        let item = $('.tabName').get(5);
+    // 暴露给 link_base.js 虚拟设备和link_communicate_quality.html通信质量统计页面显隐控制使用 
+    window.togglePrivateDevice = function  (show, number) {
+        const index = (number === undefined ? 5 : number);
+        let item = $('.tabName').get(index);
         if (show) {
             $(item).show();
         } else {
@@ -369,6 +371,8 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
         }
     }
     window.togglePrivateDevice(false);
+    // 复用逻辑
+    window.togglePrivateDevice(false, 4);
     var GET_DEVICE_STATUS_URL = "/api/v3/project/device/status?resource_id="; // 获取设备状态
     // 获取当前设备的状态
     function getDeviceStatus() {
@@ -408,4 +412,32 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
         })
     }
     getDeviceInfo();
+
+    // 获取通信质量统计页面显隐配置
+    const CHECK_DEVICE_BACKUP_STATUS = '/api/v3/system/backup/status' //检测设备是否有正在进行的操作
+    function getCommuncateConfig() {
+        $.ajax({
+            url: CHECK_DEVICE_BACKUP_STATUS,
+            type: "GET",
+            success: function (data) {
+                try {
+                    if (data.error_code === "00") {
+                        if (data?.show !== undefined) {
+                            window.togglePrivateDevice(data.show, 4);
+                        } else {
+                            window.togglePrivateDevice(true, 4);
+                        }
+                    }
+                } catch(err) {
+                    console.error(err);
+                    window.togglePrivateDevice(true, 4);
+                }
+            },
+            error: function (err) {
+                console.error(err);
+                window.togglePrivateDevice(true, 4);
+            }
+        })
+    }
+    getCommuncateConfig();
 });
