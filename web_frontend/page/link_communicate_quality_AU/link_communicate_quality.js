@@ -1,4 +1,4 @@
-require(["jquery", 'i18n!page/link_commounicate_quality_AU/nls/vars', "alert_dialog", "table", "simple_dialog", 'loading'], function (
+require(["jquery", 'i18n!page/link_communicate_quality_AU/nls/vars', "alert_dialog", "table", "simple_dialog", 'loading'], function (
     $,
     i18n,
     AlertDialog,

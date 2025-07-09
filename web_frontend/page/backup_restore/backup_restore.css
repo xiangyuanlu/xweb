@@ -17,18 +17,22 @@ body {
     font-weight: bolder;
     height: 50px;
     line-height: 50px;
-    padding-left: 10px;
+    padding: 0 10px;
     border-bottom: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
 }
 
-.p-button{
+.p-button {
     margin-top: 50px;
 }
-.p-button button{
+
+.p-button button {
     margin-left: 50px;
     min-width: 150px;
 }
-.btn-upload{
+
+.btn-upload {
     width: 180px;
 }
 
@@ -41,12 +45,205 @@ button:disabled {
     border-image: initial !important;
     outline: none !important;
 }
-#uploadFileUpload{
+
+#uploadFileUpload {
     width: 400px;
     border-radius: 4px;
 }
-#restoreErrorMsg{
+
+#restoreErrorMsg {
     color: red;
     margin-top: -25px;
     line-height: 23px;
+}
+
+#app .el-button {
+    height: auto;
+    width: auto;
+    color: #007aff;
+    border-color: #007aff;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+#app .el-button--primary {
+    background: #007aff;
+    border-color: #007aff;
+    color: #fff;
+}
+
+#app .content {
+    padding: 16px;
+}
+
+#app .content .newTable .c-table__thead th,
+#app .content .newTable .c-table__tbody tr td {
+    padding: 8px;
+    line-height: 22px;
+    color: #001833;
+    text-align: left;
+}
+
+#app .content .newTable .c-table__tbody tr td {
+    padding-left: 18px;
+}
+
+#app .content .newTable.disabled .c-table__tbody .red,
+#app .content .newTable.disabled .c-table__tbody .restore {
+    cursor: not-allowed;
+    color: #c0c4cc;
+}
+
+#app .content .newTable .c-table__thead th {
+    border-color: transparent;
+}
+
+#app .content .newTable .c-table__thead tr {
+    background: #e6f2ff;
+    height: auto;
+}
+
+#app .content .newTable .c-table__tbody tr {
+    background: transparent;
+    height: auto;
+}
+
+#app .content .newTable .c-table__tbody tr td,
+#app .content .newTable .c-table__thead th {
+    border-left-width: 0;
+    border-right-width: 0;
+}
+
+#app .content .newTable .c-table__tbody tr {
+    border-color: #F3F4F5;
+}
+
+#app .content .newTable .c-table__thead th .addMargin {
+    padding-left: 8px;
+    border-left: 1px solid #D9DDE1;
+    display: inline-block;
+}
+
+#app .content .newTable .c-table__tbody .blue {
+    color: #007aff;
+}
+
+#app .content .newTable .c-table__tbody .red {
+    color: #f12000;
+}
+
+#app .content .newTable .c-table__tbody .operate {
+    padding-right: 10px;
+    cursor: pointer;
+    font-size: 14px;
+}
+#app .content .newTable .c-table__tbody tr td.nodata {
+    text-align: center;
+}
+
+#app .backup-dialog {
+    padding: 16px;
+}
+
+#app .backup-dialog .el-dialog__header,
+#app .backup-dialog .el-dialog__body {
+    padding: 0;
+}
+
+#app .backup-dialog footer {
+    display: flex;
+    justify-content: end;
+}
+
+#app .backup-dialog .dialog-body {
+    height: 130px;
+    display: flex;
+    flex-direction: column;
+    color: #001833;
+    justify-content: space-between;
+}
+
+#app .backup-dialog .el-dialog__header .el-dialog__title {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+#app .backup-dialog .el-dialog__header .el-dialog__headerbtn {
+    top: 0;
+    right: 0;
+    width: 40px;
+    height: 40px;
+}
+
+#app .backup-dialog .el-dialog__header .el-dialog__close {
+    font-size: 24px;
+    color: #001833;
+}
+
+.simple-dialog-container {
+    z-index: 9999 !important;
+}
+
+#app .backup-dialog .dialog-body .uploadDialog .el-input,
+#app .backup-dialog .dialog-body .backupDialog .el-input {
+    width: 80%;
+}
+
+#app .backup-dialog .dialog-body .uploadDialog,
+#app .backup-dialog .dialog-body .backupDialog {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    margin-top: 30px;
+}
+
+#app .backup-dialog .dialog-body .publicDialog {
+    margin-top: 30px;
+}
+
+#app .backup-dialog .dialog-body .backupDialog .label {
+    display: inline-block;
+    width: 70px;
+}
+
+#app .backup-dialog .dialog-body .uploadDialog .label {
+    display: inline-block;
+    width: 40px;
+}
+
+#app .backup-dialog .dialog-body .uploadDialog .uploadContent {
+    width: calc(100% - 40px);
+    display: flex;
+}
+
+#app .backup-dialog .dialog-body .uploadDialog .uploadContent .outer {
+    width: 40px;
+    position: relative;
+    color: #fff;
+    background: #007aff;
+    border-radius: 4px;
+    height: 34px;
+    text-align: center;
+    line-height: 34px;
+}
+
+#app .backup-dialog .dialog-body .uploadDialog .uploadContent .inside {
+    position: absolute;
+    left: 0;
+    width: inherit;
+    height: 34px;
+    opacity: 0;
+}
+
+#app .backup-dialog .dialog-body .uploadDialog .uploadContent .path {
+    border: 1px solid #C9C9C9;
+    padding: 0 16px;
+    font-size: 14px;
+    color: #001833;
+    width: 80%;
+    box-sizing: border-box;
+    border-radius: 4px;
+    margin-right: 8px;
+    line-height: 32px;
 }
