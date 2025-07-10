@@ -16,8 +16,8 @@
             <span>{{i18n.title}}</span>
             <div v-if="isC02Pro">
                 <el-button size="small" type="primary" @click="openDialog('backup')"
-                    :disabled="onlyOneIsContinue">备份</el-button>
-                <el-button size="small" type="primary" @click="openDialog('upload')">上传备份</el-button>
+                    :disabled="onlyOneIsContinue">{{i18n.backupN}}</el-button>
+                <el-button size="small" type="primary" @click="openDialog('upload')">{{i18n.uploadBackup}}</el-button>
             </div>
         </div>
         <div class="content" v-if="isC02Pro">
@@ -30,12 +30,12 @@
         <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="30%" custom-class="backup-dialog">
             <div class="dialog-body" v-loading="dialogLoading" :element-loading-text="loadingText">
                 <div v-if="operateType === 'backup'" class="backupDialog">
-                    <span class="label">备份名称</span>
-                    <el-input size="small" maxlength="32" placeholder="请输入" v-model="backupName">
+                    <span class="label">{{i18n.backupName}}</span>
+                    <el-input size="small" maxlength="32" :placeholder="i18n.enter" v-model="backupName">
                 </div>
                 <form v-else-if="operateType === 'upload'" id="form1" method="post" enctype="multipart/form-data"
                     class="uploadDialog">
-                    <span class="label">路径</span>
+                    <span class="label">{{i18n.path}}</span>
                     <div class="uploadContent">
                         <div class="path" @click.pervent="openUploadFile">{{filePath}}</div>
                         <div class="outer">
@@ -45,10 +45,10 @@
                         </div>
                     </div>
                 </form>
-                <div class="publicDialog" v-else>确定要{{operateType === 'delete' ? '删除' :'还原'}}该备份？</div>
+                <div class="publicDialog" v-else>{{`${i18n.identifyA}${operateType === 'delete' ? i18n.deleteN :i18n.restoreN}${i18n.identifyB}`}}</div>
                 <footer>
-                    <el-button size="small" type="primary" @click.prevent="conFirm">确定</el-button>
-                    <el-button size="small" @click.prevent="dialogVisible = false">取消</el-button>
+                    <el-button size="small" type="primary" @click.prevent="conFirm">{{i18n.ok}}</el-button>
+                    <el-button size="small" @click.prevent="dialogVisible = false">{{i18n.cancel}}</el-button>
                 </footer>
             </div>
         </el-dialog>

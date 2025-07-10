@@ -34,7 +34,7 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
             loadingInstance: new loading(),
         },
         created() {
-            document.title = '配置页面'
+            document.title = i18n.configPage;
             this.getPageConfig();
             this.getPageStatus();
         },
@@ -55,7 +55,7 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
                                 // undefined则取默认值true
                                 _this.showCommunication = res?.show === undefined ? true : res.show;
                             } else {
-                                simpleDialog.error(res?.error_msg || '获取配置失败！');
+                                simpleDialog.error(res?.error_msg || i18n.getConfigFailed);
                             }
                             _this.loadingInstance.stopLoading();
                         }
@@ -113,17 +113,17 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
                     success: function (res, status, xhr) {
                         try {
                             if (!(xhr.status === 200 && res?.error_code == '00')) {
-                                simpleDialog.error(res?.error_msg || '请求失败');
+                                simpleDialog.error(res?.error_msg || i18n.requestError);
                                 _this.showCommunication = !_this.showCommunication;
                             }
                         } catch (err) {
                             console.error(err);
-                            simpleDialog.error('请求失败');
+                            simpleDialog.error(i18n.requestError);
                             _this.showCommunication = !_this.showCommunication;
                         }
                     },
                     error: function (err) {
-                        simpleDialog.error(err?.error_msg || '请求失败');
+                        simpleDialog.error(err?.error_msg || i18n.requestError);
                         _this.showCommunication = !_this.showCommunication;
                     },
                 })
@@ -139,15 +139,15 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
                     success: function (res, status, xhr) {
                         try {
                             if (!(xhr.status === 200 && res?.error_code == '00')) {
-                                simpleDialog.error(res?.error_msg || '重置失败');
+                                simpleDialog.error(res?.error_msg || i18n.resetFailed);
                             }
                         } catch (err) {
                             console.error(err);
-                            simpleDialog.error('重置失败');
+                            simpleDialog.error(i18n.resetFailed);
                         }
                     },
                     error: function (err) {
-                        simpleDialog.error(err?.error_msg || '重置失败');
+                        simpleDialog.error(err?.error_msg ||  i18n.resetFailed);
                     },
                 })
             }
