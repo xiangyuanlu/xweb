@@ -28,31 +28,31 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                 loadingInstance: new loading(),
                 tableData: [],
                 processName: {
-                    backup: '备份',
-                    upload: '上传',
-                    delete: '删除',
-                    restore: '还原'
+                    backup: i18n.backupN,
+                    upload: i18n.uploadN,
+                    delete: i18n.deleteN,
+                    restore: i18n.restoreN,
                 },
                 tableOptions: {
                     columns: [{
-                        title: '序号',
+                        title: i18n.no,
                         dataIndex: 'order',
                         width: '100px',
                     },
                     {
-                        title: '备份名称',
+                        title: i18n.backupName,
                         dataIndex: 'backupname',
                     },
                     {
-                        title: '备份时间',
+                        title: i18n.backupTime,
                         dataIndex: 'backuptime',
                     },
                     {
-                        title: '操作',
+                        title: i18n.operation,
                         dataIndex: 'operate',
                         width: '200px',
                         render: function (text, index, record) {
-                            return `<span class='blue operate' data-type='download'>下载</span><span class='blue restore operate' data-type='restore'>还原</span><span class='red operate' data-type='delete'>删除</span>`
+                            return `<span class='blue operate' data-type='download'>${i18n.downloadN}</span><span class='blue restore operate' data-type='restore'>${i18n.restoreN}</span><span class='red operate' data-type='delete'>${i18n.deleteN}</span>`
                         },
                         clickFn: function clickFn(text, index, record, ev) {
                             const name = record.backupname;
@@ -65,18 +65,18 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                             }
                         }
                     }],
-                    noDataText: '暂无数据',
+                    noDataText: i18n.noDataText,
                 }
             }
         },
         computed: {
             dialogTitle() {
                 if (this.operateType === 'backup') {
-                    return '备份';
+                    return i18n.backupN;
                 } else if (this.operateType === 'upload') {
-                    return '上传备份文件';
+                    return i18n.uploadBackupFile;
                 }
-                return '提示';
+                return i18n.notification;
             },
             loadingText() {
                 return `正在${this.processName[this.operateType]}`
@@ -122,7 +122,7 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                         })
                     },
                     error: function error(err) { 
-                        simpleDialog.error(err?.error_msg || '获取设备型号错误');
+                        simpleDialog.error(err?.error_msg || i18n.getDeviceError);
                     }
                 })
             },
@@ -141,21 +141,21 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                                     _this.onlyOneIsContinue = true;
                                     _this.operateType = res.data;
                                     alertDialog.confirmBox({
-                                        title: '提示',
-                                        detail: `正在${_this.processName[_this.operateType]}中，请稍后刷新页面重试`,
+                                        title: i18n.notification,
+                                        detail: `正在${_this.processName[_this.operateType]}中，${i18n.tryAgain}`,
                                     });
                                 }
                             } else {
-                                simpleDialog.error(res?.error_msg || '获取状态错误');
+                                simpleDialog.error(res?.error_msg || i18n.getStatusError);
                             }
                         }
                         catch (err) {
                             console.error(err);
-                            simpleDialog.error('获取状态错误');
+                            simpleDialog.error(i18n.getStatusError);
                         }
                     },
                     error: function error(err) {
-                        simpleDialog.error(err?.error_msg || '获取状态错误');
+                        simpleDialog.error(err?.error_msg || i18n.getStatusError);
                      }
                 })
             },
@@ -194,6 +194,9 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                         try {
                             if (xhr.status === 200 && res?.error_code == '00') {
                                 _this.tableData = res.data;
+                                instance1.update({
+                                    dataSource: _this.tableData
+                                });
                             } else {
                                 simpleDialog.error(res?.error_msg || i18n.requestError);
                             }
@@ -211,9 +214,9 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                     },
                 });
                 // _this.tableData = [{order:"1",backupname:"backup_20250619113515",backuptime:"2025-6-21 14:46:00"}];
-                instance1.update({
-                    dataSource: _this.tableData
-                })
+                // instance1.update({
+                //     dataSource: _this.tableData
+                // });
             },
             // 下载备份
             downloadBackupEvent: function downloadBackupEvent(name) {
@@ -228,7 +231,7 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                 } else if (type === 'upload') {
                     this.dialogLoading = false;
                     if (this.tableData.length >= 10) {
-                        simpleDialog.error('备份文件过多，不能超过10个，请删除无用的备份');
+                        simpleDialog.error(i18n.maximum);
                     }
                 } else {
                     if (this.onlyOneIsContinue) return;
@@ -237,17 +240,17 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
             },
             // 对文件名称校验
             checkFileName(name) {
-                const regex = /^[a-zA-Z0-9,_-]+$/;
+                const regex = /^[a-zA-Z0-9_-]+$/;
                 if (name === '') {
-                    simpleDialog.error('名称不得为空');
+                    simpleDialog.error(i18n.noEmpty);
                     return false
                 }
                 if (!regex.test(name)) {
-                    simpleDialog.error('只允许"-","_"作为特殊字符');
+                    simpleDialog.error(i18n.special);
                     return false
                 }
                 if (this.tableData.find((item) => item.backupname === name)) {
-                    simpleDialog.error('有重名的备份文件');
+                    simpleDialog.error(i18n.alreadyExists);
                     return false
                 }
                 return true
@@ -275,6 +278,7 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
             sendAjax(url, method) {
                 var _this = this;
                 const type = this.operateType;
+                const errorMsg = type !== 'restore' ? i18n.requestError : i18n.restoreError;
                 return new Promise((resolve, reject) => {
                     $.ajax({
                         url: url,
@@ -285,13 +289,13 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                             try {
                                 if (xhr.status === 200 && res?.error_code == '00') {
                                     _this.dialogVisible = false;
-                                    simpleDialog.success(`${this.processName[type]}成功${ type === 'restore' ? '，系统将自动重启，请1分钟后刷新界面' : ''}`);
+                                    simpleDialog.success(`${this.processName[type]}成功${ type === 'restore' ? `，${i18n.refresh}` : ''}`);
                                     if (type !== 'restore') {
                                         // 备份、删除成功后刷新列表数据
                                         _this.getTableData();
                                     }
                                 } else {
-                                    simpleDialog.error(res?.error_msg || i18n.requestError);
+                                    simpleDialog.error(res?.error_msg || errorMsg);
                                 }
                                 _this.onlyOneIsContinue = false;
                                 _this.dialogLoading = false;
@@ -299,14 +303,14 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                             }
                             catch (err) {
                                 console.error(err);
-                                simpleDialog.error(i18n.requestError);
+                                simpleDialog.error(errorMsg);
                                 _this.onlyOneIsContinue = false;
                                 _this.dialogLoading = false;
                                 reject();
                             }
                         },
                         error: function (err) {
-                            simpleDialog.error(err?.error_msg || i18n.requestError);
+                            simpleDialog.error(err?.error_msg || errorMsg);
                             _this.onlyOneIsContinue = false;
                             _this.dialogLoading = false;
                             reject();
@@ -329,7 +333,7 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                     var realName = file.name.substring(0, suffixStart);
                     var suffix = file.name.substring(suffixStart, file.name.length).toUpperCase();
                     if (realName.length > 32) {
-                        simpleDialog.error('文件名应在32字符以内');
+                        simpleDialog.error(i18n.limit);
                         document.getElementById('uploadFileUpload').value = '';
                         return false;
                     }
@@ -338,7 +342,7 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                         return false;
                     }
                     if (suffix !== ".TGZ") {
-                        simpleDialog.error('备份文件校验不通过，，文件格式不对，' + i18n.fileTypeError);
+                        simpleDialog.error(i18n.incorrect + i18n.fileTypeError);
                         document.getElementById('uploadFileUpload').value = '';
                         return false;
                     }
@@ -360,7 +364,7 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                         if (json && json.error_code !== "00") {
                             simpleDialog.error(i18n.error + '：' + json.error_msg);
                         } else {
-                            simpleDialog.success('上传成功');
+                            simpleDialog.success(i18n.uploadSuccess);
                             _this.dialogVisible = false;
                             // 刷新列表
                             _this.getTableData();

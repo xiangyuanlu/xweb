@@ -30,19 +30,19 @@
             <div class="set">
                 <div class="tips">
                     <i class="el-icon-warning-outline"></i>
-                    <span class="info">关闭统计信息后，系统仍然会在后台进行统计，需要打开时再重新开启即可</span>
+                    <span class="info">{{i18n.reopen}}</span>
                 </div>
                 <div class="operate">
-                    <span>展示通信质量统计</span>
+                    <span>{{i18n.displayComm}}</span>
                     <el-switch v-model="showCommunication" active-color="#007aff" @change="showCommunicationPage"></el-switch>
                 </div>
             </div>
             <div class="set">
                 <div class="tips">
                     <i class="el-icon-warning-outline"></i>
-                    <span class="info">重置通信质量统计，通信质量统计中的所有数据重新开始计数</span>
+                    <span class="info">{{i18n.resetCommTips}}</span>
                 </div>
-                <el-button type="primary" round class="operate" size="small" @click="resetCount">重置通信质量统计</el-button>
+                <el-button type="primary" round class="operate" size="small" @click="resetCount">{{i18n.resetComm}}</el-button>
             </div>
         </div>
     </div>
