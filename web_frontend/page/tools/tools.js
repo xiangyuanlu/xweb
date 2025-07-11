@@ -28,6 +28,7 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
         data: {
             i18n: i18n,
             showCommunication: true,
+            collectionLimit:50,
             hostTitle: '',
             hostLOGO: '',
             currentUser: currentUser,
@@ -150,6 +151,11 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
                         simpleDialog.error(err?.error_msg ||  i18n.resetFailed);
                     },
                 })
+            },
+            // 限制最小值
+            setCommunicationLimit() {
+                console.log(this.collectionLimit);
+                
             }
         }
     })

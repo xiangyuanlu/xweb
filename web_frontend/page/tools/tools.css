@@ -63,10 +63,14 @@ body {
 }
 
 #app .content .set .operate {
-    margin: 16px 0 16px 16px;
+    margin: 16px 0 0 16px;
 }
 
 #app .content .set .el-button--primary {
     background: #007aff;
     border-color: #007aff;
+}
+#app .content .set .operate .el-input-number {
+    width: 80px;
+    margin-left: 8px;
 }
