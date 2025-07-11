@@ -91,9 +91,9 @@ require(["jquery", 'i18n!page/link_communicate_quality_AU/nls/vars', "alert_dial
             },
             cycleTableOption: {
                 columns: [
-                    { title: '平均采集周期（ms）', dataIndex: "average_collect_interval", render: function render(text) {  return text || 0  }   },
-                    { title: '最大采集周期（ms）', dataIndex: "max_collect_interval", render: function render(text) {  return text || 0  }   },
-                    { title: '最小采集周期（ms）', dataIndex: "min_collect_interval", render: function render(text) {  return text || 0  }   },
+                    { title: i18n.averagePeriod, dataIndex: "average_collect_interval", render: function render(text) {  return text || 0  }   },
+                    { title: i18n.maxPeriod, dataIndex: "max_collect_interval", render: function render(text) {  return text || 0  }   },
+                    { title: i18n.minPeriod, dataIndex: "min_collect_interval", render: function render(text) {  return text || 0  }   },
                 ],
                 noDataText: i18n.noDataText,
             },
@@ -147,7 +147,7 @@ require(["jquery", 'i18n!page/link_communicate_quality_AU/nls/vars', "alert_dial
                                 const table3 = [{
                                     average_collect_interval:res.average_collect_interval,
                                     max_collect_interval:res.max_collect_interval,
-                                    min_collect_interval:res.min_collect_interval
+                                    min_collect_interval:res.min_collect_interval,
                                 }]
                                 instance1.update({ dataSource: table1 });
                                 instance2.update({ dataSource: table2 });
