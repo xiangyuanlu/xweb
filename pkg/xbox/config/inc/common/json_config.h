@@ -21,6 +21,8 @@ public:
 
     bool GetModule(const string &module_key, unordered_map<string, string>& params);
 
+    bool SetModule(const string &module_key, const std::string& key, const std::string& value);
+
     bool GetValue(const string &module_key, const string &key, string &value);
 
 private:

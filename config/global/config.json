@@ -29,12 +29,13 @@
         "file_agents": "build/board/xtemplate/agents.json",
         "file_passthrough": "build/board/xtemplate/config_passthrough.json",
         "addr_xnorth": "127.0.0.1:6100",
-        "addr_xboard": "127.0.0.1:6100"
+        "addr_xboard": "127.0.0.1:6100",
+        "show": "true"
     },
     "xcmdb": {
         "port": 6500
     },
     "server": {
-        "port": 80
+        "port": 18081
     }
 }
