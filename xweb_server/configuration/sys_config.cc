@@ -414,6 +414,8 @@ void upgradeHandler(const handy::HttpConnPtr &con) {
 
 void backupExportHandler(const handy::HttpConnPtr &con) {
   Infof(__FUNCTION__);
+  HttpRequest &req = con.getRequest();
+  std::string backupname = req.getArg("backupname");
   HttpResponse &resp = con.getResponse();
   string strDateTime = Time::GetSystemTime();
   string strTemp = String::Strip(String::Strip(strDateTime, "-"), ":");
@@ -421,21 +423,311 @@ void backupExportHandler(const handy::HttpConnPtr &con) {
 
   resp.clear();
   resp.headers["Content-Type"] = "application/octet-stream";
-  resp.headers["Content-Disposition"] = "attachment; filename=backup_" + strExpDate + ".tgz";
+  if (!backupname.empty()) {
+    resp.headers["Content-Disposition"] = "attachment; filename=" + backupname + ".tgz";
+  } else {
+    resp.headers["Content-Disposition"] = "attachment; filename=backup_" + strExpDate + ".tgz";
+  }
   resp.setStatus(200, "OK");
+   if (!backupname.empty()) {
+    con.sendFile("/opt/data/backup/" + backupname + ".tgz");
+  } else {
+    //不备份plugins目录，避免还原后使用的是旧的so
+    Shell::ExecCmdWithoutResult("cp /xbrother/data/oplog.db /xbrother/app/xtemplate");
+    Shell::ExecCmdWithoutResult(
+      "if [ -f /etc/init.d/S51setroute ] ; then cp /etc/init.d/S51setroute /xbrother/app/xtemplate; fi");
+    Shell::ExecCmdWithoutResult("cd  /xbrother/app/xtemplate && tar -zcvf backup_" + strExpDate + ".tgz" +
+                              " --exclude=./plugins --exclude=agents.json --exclude=backup_" + strExpDate + ".tgz" +
+                              " ./");
+    con.sendFile("/xbrother/app/xtemplate/backup_" + strExpDate + ".tgz");
+    Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup_" + strExpDate +
+                              ".tgz /xbrother/app/xtemplate/oplog.db");
+  }
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份导出", "成功", "");
+}
 
-  //不备份plugins目录，避免还原后使用的是旧的so
+struct BackupFile {
+    std::string filename;
+    std::string creation_time;
+};
+
+std::vector<BackupFile> get_backup_files(const std::string& path) {
+    std::vector<BackupFile> backup_files;
+    DIR* dir = opendir(path.c_str());
+    
+    if (!dir) {
+        Errorf("%s backup file error", __FUNCTION__);
+        return backup_files;
+    }
+
+    dirent* entry;
+    while ((entry = readdir(dir)) != nullptr) {
+        // 跳过当前目录和上级目录
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) 
+            continue;
+
+        std::string filename = entry->d_name;
+        
+        // 检查文件名是否以"backup"开头并以".tgz"结尾
+        if (filename.rfind("backup", 0) == 0 && 
+            filename.size() > 4 && 
+            filename.substr(filename.size() - 4) == ".tgz") {
+            
+            // 构建完整文件路径
+            std::string full_path = path;
+            if (full_path.back() != '/') full_path += '/';
+            full_path += filename;
+
+            // 获取文件状态信息
+            struct stat file_stat;
+            if (stat(full_path.c_str(), &file_stat) != 0) {
+                perror("获取文件状态失败");
+                continue;
+            }
+
+            // 转换时间戳为可读格式
+            struct tm* timeinfo = localtime(&file_stat.st_mtime);
+            char time_buf[80];
+            strftime(time_buf, sizeof(time_buf), "%Y-%m-%d %H:%M:%S", timeinfo);
+
+            // 添加到结果列表
+            backup_files.push_back({filename, time_buf});
+        }
+    }
+    
+    closedir(dir);
+    return backup_files;
+}
+
+void backupListHandler(const handy::HttpConnPtr &con) {
+  Infof(__FUNCTION__);
+  HttpResponse &resp = con.getResponse();
+  resp.headers["Content-Type"] = "application/json";
+  CJsonObject respObj;
+  respObj.AddEmptySubArray("data");
+
+  //获取备份
+  std::string backup_path = "/opt/data/backup";
+  std::vector<BackupFile> backupList = get_backup_files(backup_path);
+  int orderIndex = 0;
+  for (auto &bak : backupList) {
+    CJsonObject infObj;
+    infObj.Set("order", orderIndex++);
+    infObj.Set("backupname", bak.filename);
+    infObj.Set("backuptime", bak.creation_time);
+    respObj["data"].Add(infObj);
+  }
+  respObj.SetSucceed();
+  resp.body = Slice(respObj.ToString());
+}
+
+void backupDeleteHandler(const handy::HttpConnPtr &con) {
+  Infof(__FUNCTION__);
+  HttpRequest &req = con.getRequest();
+  HttpResponse &resp = con.getResponse();
+  CJsonObject respObj;
+  std::string backupname = req.getArg("backupname");
+  if (backupname.empty()) {
+    respObj.SetFail(-1, "缺少备份包名");
+    resp.body = Slice(respObj.ToString());
+    return;
+  }
+  std::string path = "/opt/data/" + backupname + ".tgz";
+  if (remove(path.c_str()) == 0) {
+    respObj.SetSucceed();
+    resp.body = Slice(respObj.ToString());
+  } else {
+    respObj.SetFail(-1, "删除失败");
+    resp.body = Slice(respObj.ToString());
+  }
+}
+
+void backupRestoreHandler(const handy::HttpConnPtr &con) {
+  Infof(__FUNCTION__);
+  HttpRequest &req = con.getRequest();
+  HttpResponse &resp = con.getResponse();
+  CJsonObject respObj;
+  std::string backupname = req.getArg("backupname");
+  if (backupname.empty()) {
+    respObj.SetFail(-1, "缺少备份包名");
+    resp.body = Slice(respObj.ToString());
+    return;
+  }
+  CJsonObject backupNorthSchema, currNorthSchema;
+  unordered_map<string, string> globalCfg;
+  JsonConfig::Inst()->GetModule("global", globalCfg);
+  //因为当前系统中没有而在备份文件schema中被删除的北向
+  vector<string> deletedNorths;
+  if (backupNorthSchema.ParseFile("/tmp/backup/north_schema.json") &&
+      currNorthSchema.ParseFile(globalCfg["file_north_schema"])) {
+    std::string backupNorth, currNorth, backupVersion, currVersion;
+    int currNorthCount = currNorthSchema["norths"].GetArraySize() - 1;
+
+    for (int i = backupNorthSchema["norths"].GetArraySize() - 1; i >= 0; i--) {
+      const CJsonObject &backupNorthObj = backupNorthSchema["norths"][i];
+      if (backupNorthObj.Get("northName", backupNorth) && (backupNorth != "MqttNorth") &&
+          backupNorthObj.Get("version", backupVersion)) {
+        bool existSameNorth = false;
+        //在已有的北向中检查该北向版本
+        for (int j = currNorthCount; j >= 0; j--) {
+          const CJsonObject &currNorthObj = currNorthSchema["norths"][j];
+          if (currNorthObj.Get("northName", currNorth) && (currNorth == backupNorth) &&
+              currNorthObj.Get("version", currVersion)) {
+            existSameNorth = true;
+            break;
+          }
+        }
+        if (existSameNorth) {
+          Warnf("current %s north version: %s, backup version: %s", backupNorth, currVersion, backupVersion);
+          //当前系统也有该北向配置，只允许在版本相同时导入
+          if (backupVersion != currVersion) {
+            Shell::ExecCmdWithoutResult("rm -rf /tmp/backup");
+            Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup.tgz");
+            std::string errorMsg =
+                "已安装" + backupNorth + "北向版本" + currVersion + "与备份版本" + backupVersion + "冲突";
+            respObj.SetFail(-98, errorMsg);
+            resp.body = Slice(respObj.ToString());
+            OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份北向版本冲突", "失败",
+                                          "");
+            return;
+          }
+        } else {
+          //备份文件中有配置，但当前系统没有，删除schema配置
+          backupNorthSchema["norths"].Delete(i);
+          Warnf(
+              "backup %s north not found in current platform, "
+              "delete its schema",
+              backupNorth);
+          deletedNorths.emplace_back(backupNorth + backupVersion);
+        }
+      }
+    }
+  }
+
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/xtemplate/schema.json  "
+      "/xbrother/app/schema.json.bak");
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/xtemplate/config_ui.json  "
+      "/xbrother/app/config_ui.json.bak");
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/xtemplate/config_ui.xml  "
+      "/xbrother/app/config_ui.xml.bak");
+  Shell::ExecCmdWithoutResult(
+      "cp -f /home/xbrother/app/xtemplate/protocol/modbusTCP/alp-driver.json  "
+      "/xbrother/app/modus-tcp-alp-driver.json.bak");
+  Shell::ExecCmdWithoutResult(
+      "cp -f /home/xbrother/app/xtemplate/protocol/snmp/alp-driver.json  "
+      "/xbrother/app/snmp-alp-driver.json.bak");
+  std::string backup = "tar -zxf /opt/data/backup/" + backupname + ".tgz" + "-C /xbrother/app/xtemplate";
+  Shell::ExecCmdWithoutResult(backup);
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/schema.json.bak  "
+      "/xbrother/app/xtemplate/schema.json");
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/config_ui.json.bak  "
+      "/xbrother/app/xtemplate/config_ui.json");
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/config_ui.xml.bak  "
+      "/xbrother/app/xtemplate/config_ui.xml");
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/modus-tcp-alp-driver.json.bak  "
+      "/home/xbrother/app/xtemplate/protocol/modbusTCP/alp-driver.json");
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/snmp-alp-driver.json.bak  "
+      "/home/xbrother/app/xtemplate/protocol/snmp/alp-driver.json");
+  //  xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
+  Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate/oplog.db /xbrother/data/ ");
+  Shell::ExecCmdWithoutResult(
+      "if [ -f /xbrother/app/xtemplate/S51setroute ]; then mv /xbrother/app/xtemplate/S51setroute "
+      "/etc/init.d/S51setroute;fi");
+
+  respObj.Set("error_code", "00");
+  string errMsg = "还原成功，系统即将重启，请稍后重新登录";
+  if (!deletedNorths.empty()) {
+    backupNorthSchema.SaveFile(globalCfg["file_north_schema"]);
+    string temp = "已保留备份中的北向配置：";
+    for (const string &deletedNorth : deletedNorths) {
+      temp = temp + deletedNorth + " ";
+    }
+    errMsg = temp + "请重新导入插件再使用\n" + errMsg;
+  }
+  respObj.Set("error_msg", errMsg);
+
+  resp.body = Slice(respObj.ToString());
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "本地备份", "成功", "");
+  //等待超时再重启
+  auto rebootHandler = [&]() {
+    Time::msleep(5000);  // 等待5000ms，足够回复resp给网页的时间
+    Errorf("start reboot");
+    Shell::ExecCmdWithoutResult("reboot");
+  };
+  std::thread rebootThread(rebootHandler);
+  rebootThread.detach();
+}
+
+void backupBackupHandler(const handy::HttpConnPtr &con) {
+  HttpRequest &req = con.getRequest();
+  HttpResponse &resp = con.getResponse();
+  CJsonObject respObj;
+  std::string backupname = req.getArg("backupname");
+  if (backupname.empty()) {
+    respObj.SetFail(-1, "缺少备份包名");
+    resp.body = Slice(respObj.ToString());
+    return;
+  }
   Shell::ExecCmdWithoutResult("cp /xbrother/data/oplog.db /xbrother/app/xtemplate");
   Shell::ExecCmdWithoutResult(
       "if [ -f /etc/init.d/S51setroute ] ; then cp /etc/init.d/S51setroute /xbrother/app/xtemplate; fi");
-  Shell::ExecCmdWithoutResult("cd  /xbrother/app/xtemplate && tar -zcvf backup_" + strExpDate + ".tgz" +
-                              " --exclude=./plugins --exclude=agents.json --exclude=backup_" + strExpDate + ".tgz" +
+  Shell::ExecCmdWithoutResult("cd  /xbrother/app/xtemplate && tar -zcvf " + backupname + ".tgz" +
+                              " --exclude=./plugins --exclude=agents.json --exclude=" + backupname + ".tgz" +
                               " ./");
+  if (access("/opt/data/backup", F_OK) != 0) {
+    Shell::ExecCmdWithoutResult("mkdir -p /opt/data/backup");
+  }
+  Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate/" + backupname + ".tgz" + " /opt/data/backup");           
+  Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/oplog.db");
+  respObj.SetSucceed();
+  resp.body = Slice(respObj.ToString());
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统备份", getClientIp(con), "本地备份", "成功", "");
+}
 
-  con.sendFile("/xbrother/app/xtemplate/backup_" + strExpDate + ".tgz");
-  Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup_" + strExpDate +
-                              ".tgz /xbrother/app/xtemplate/oplog.db");
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份导出", "成功", "");
+void communicationShowHandler(const handy::HttpConnPtr &con) {
+  Infof(__FUNCTION__);
+  HttpRequest &req = con.getRequest();
+  CJsonObject respObj;
+  std::string enable = req.getArg("enable");
+  if (enable.empty()) {
+    respObj.SetFail(-1, "缺少enable");
+    resp.body = Slice(respObj.ToString());
+    return;
+  }
+  HttpResponse &resp = con.getResponse();
+  unordered_map<string, string> globalCfg;
+  JsonConfig::Inst()->GetModule("global", globalCfg);
+  JsonConfig::Inst()->SetModule("global", "show", enable);
+  Shell::ExecCmdWithoutResult("rm -f /xbrother/data/log/metrics.json");
+  Shell::ExecCmdWithoutResult("syswatch restart xboard.v2");
+  respObj.SetSucceed();
+  resp.body = Slice(respObj.ToString());
+}
+
+void communicationStatusHandler(const handy::HttpConnPtr &con) {
+  HttpResponse &resp = con.getResponse();
+  unordered_map<string, string> globalCfg;
+  JsonConfig::Inst()->GetModule("global", globalCfg);
+  CJsonObject respObj;
+  bool ret = globalCfg.at("show") == "true" ? true : false;
+  respObj.Set("status", ret);
+  respObj.SetSucceed();
+  resp.body = Slice(respObj.ToString());
+}
+
+void communicationResetHandler(const handy::HttpConnPtr &con) {
+  HttpResponse &resp = con.getResponse();
+
+  respObj.SetSucceed();
+  resp.body = Slice(respObj.ToString());
 }
 
 void backupImportHandler(const handy::HttpConnPtr &con) {
