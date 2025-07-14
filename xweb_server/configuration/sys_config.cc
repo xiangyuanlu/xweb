@@ -641,7 +641,7 @@ void backupRestoreHandler(const handy::HttpConnPtr &con) {
   Shell::ExecCmdWithoutResult(
       "cp -f /home/xbrother/app/xtemplate/protocol/snmp/alp-driver.json  "
       "/xbrother/app/snmp-alp-driver.json.bak");
-  std::string backup = "tar -zxf /opt/data/backup/" + backupname + ".tgz" + "-C /xbrother/app/xtemplate";
+  std::string backup = "tar -zxf /opt/data/backup/" + backupname + "-C /xbrother/app/xtemplate";
   Shell::ExecCmdWithoutResult(backup);
   Shell::ExecCmdWithoutResult(
       "mv /xbrother/app/schema.json.bak  "
