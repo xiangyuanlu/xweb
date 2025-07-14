@@ -9,6 +9,7 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include <ctime>
+#include <mutex>
 
 #include "aes_encrypt_decrypt.h"
 #include "auth/auth_manager.h"
@@ -21,6 +22,10 @@
 #include "passthrough/passthrough.h"
 
 using namespace handy;
+
+static std::mutex g_backupStatusMtx;
+static std::string g_backupStatus;
+
 void snHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj, contentObj;
   respObj.AddEmptySubObject(XwebLabel::DATA);
@@ -537,6 +542,10 @@ void backupDeleteHandler(const handy::HttpConnPtr &con) {
     resp.body = Slice(respObj.ToString());
     return;
   }
+  g_backupStatusMtx.lock();
+  g_backupStatus = "delete";
+  g_backupStatusMtx.unlock();
+
   std::string path = "/opt/data/" + backupname + ".tgz";
   if (remove(path.c_str()) == 0) {
     respObj.SetSucceed();
@@ -545,6 +554,9 @@ void backupDeleteHandler(const handy::HttpConnPtr &con) {
     respObj.SetFail(-1, "删除失败");
     resp.body = Slice(respObj.ToString());
   }
+  g_backupStatusMtx.lock();
+  g_backupStatus = "";
+  g_backupStatusMtx.unlock();
 }
 
 void backupRestoreHandler(const handy::HttpConnPtr &con) {
@@ -558,6 +570,11 @@ void backupRestoreHandler(const handy::HttpConnPtr &con) {
     resp.body = Slice(respObj.ToString());
     return;
   }
+
+  g_backupStatusMtx.lock();
+  g_backupStatus = "restore";
+  g_backupStatusMtx.unlock();
+
   CJsonObject backupNorthSchema, currNorthSchema;
   unordered_map<string, string> globalCfg;
   JsonConfig::Inst()->GetModule("global", globalCfg);
@@ -594,6 +611,9 @@ void backupRestoreHandler(const handy::HttpConnPtr &con) {
             resp.body = Slice(respObj.ToString());
             OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份北向版本冲突", "失败",
                                           "");
+            g_backupStatusMtx.lock();
+            g_backupStatus = "";
+            g_backupStatusMtx.unlock();
             return;
           }
         } else {
@@ -681,6 +701,10 @@ void backupBackupHandler(const handy::HttpConnPtr &con) {
     resp.body = Slice(respObj.ToString());
     return;
   }
+  g_backupStatusMtx.lock();
+  g_backupStatus = "backup";
+  g_backupStatusMtx.unlock();
+
   Shell::ExecCmdWithoutResult("cp /xbrother/data/oplog.db /xbrother/app/xtemplate");
   Shell::ExecCmdWithoutResult(
       "if [ -f /etc/init.d/S51setroute ] ; then cp /etc/init.d/S51setroute /xbrother/app/xtemplate; fi");
@@ -695,6 +719,10 @@ void backupBackupHandler(const handy::HttpConnPtr &con) {
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
   OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统备份", getClientIp(con), "本地备份", "成功", "");
+
+  g_backupStatusMtx.lock();
+  g_backupStatus = "";
+  g_backupStatusMtx.unlock();
 }
 
 void communicationShowHandler(const handy::HttpConnPtr &con) {
@@ -736,7 +764,25 @@ void communicationStatusHandler(const handy::HttpConnPtr &con) {
   resp.body = Slice(respObj.ToString());
 }
 
+void backupStatusHandler(const handy::HttpConnPtr &con) {
+  HttpResponse &resp = con.getResponse();
+  g_backupStatusMtx.lock();
+  std::string status = g_backupStatus;
+  g_backupStatusMtx.unlock();
+
+  respObj.Set("data", status);
+  respObj.SetSucceed();
+  resp.body = Slice(respObj.ToString());
+}
+
 void communicationResetHandler(const handy::HttpConnPtr &con) {
+  HttpResponse &resp = con.getResponse();
+  CJsonObject respObj;
+  respObj.SetSucceed();
+  resp.body = Slice(respObj.ToString());
+}
+
+void communicationStatusHandler(const handy::HttpConnPtr &con) {
   HttpResponse &resp = con.getResponse();
   CJsonObject respObj;
   respObj.SetSucceed();
@@ -747,6 +793,10 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
   Infof(__FUNCTION__);
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
+
+  g_backupStatusMtx.lock();
+  g_backupStatus = "restore";
+  g_backupStatusMtx.unlock();
 
   if (req.method == "POST") {  // 处理文件上传
     auto contentType = req.getHeader("content-type");
@@ -776,6 +826,9 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
     respObj.SetFail(-98, "导入的备份文件有误");
     resp.body = Slice(respObj.ToString());
     OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份文件错误", "失败", "");
+    g_backupStatusMtx.lock();
+    g_backupStatus = "";
+    g_backupStatusMtx.unlock();
     return;
   }
   //检查北向版本,只要版本不相同就不允许还原
@@ -818,6 +871,9 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
             resp.body = Slice(respObj.ToString());
             OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份北向版本冲突", "失败",
                                           "");
+            g_backupStatusMtx.lock();
+            g_backupStatus = "";
+            g_backupStatusMtx.unlock();
             return;
           }
         } else {
