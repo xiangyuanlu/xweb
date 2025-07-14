@@ -4,6 +4,11 @@
 #include <algorithm>
 #include <iostream>
 #include <thread>
+#include <vector>
+#include <string>
+#include <dirent.h>
+#include <sys/stat.h>
+#include <ctime>
 
 #include "aes_encrypt_decrypt.h"
 #include "auth/auth_manager.h"
@@ -695,6 +700,7 @@ void backupBackupHandler(const handy::HttpConnPtr &con) {
 void communicationShowHandler(const handy::HttpConnPtr &con) {
   Infof(__FUNCTION__);
   HttpRequest &req = con.getRequest();
+  HttpResponse &resp = con.getResponse();
   CJsonObject respObj;
   std::string enable = req.getArg("enable");
   if (enable.empty()) {
