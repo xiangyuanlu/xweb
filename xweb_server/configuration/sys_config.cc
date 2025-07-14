@@ -708,7 +708,6 @@ void communicationShowHandler(const handy::HttpConnPtr &con) {
     resp.body = Slice(respObj.ToString());
     return;
   }
-  HttpResponse &resp = con.getResponse();
   unordered_map<string, string> globalCfg;
   JsonConfig::Inst()->GetModule("global", globalCfg);
   JsonConfig::Inst()->SetModule("global", "show", enable);
@@ -731,7 +730,7 @@ void communicationStatusHandler(const handy::HttpConnPtr &con) {
 
 void communicationResetHandler(const handy::HttpConnPtr &con) {
   HttpResponse &resp = con.getResponse();
-
+  CJsonObject respObj;
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
 }
