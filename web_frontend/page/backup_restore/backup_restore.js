@@ -250,7 +250,7 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                     simpleDialog.error(i18n.special);
                     return false
                 }
-                if (this.tableData.find((item) => item.backupname === name)) {
+                if (this.tableData.find((item) => item.backupname === `${name}.tgz`)) {
                     simpleDialog.error(i18n.alreadyExists);
                     return false
                 }
