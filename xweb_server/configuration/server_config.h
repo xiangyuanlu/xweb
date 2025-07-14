@@ -25,8 +25,9 @@ void backupDeleteHandler(const handy::HttpConnPtr &con);
 void backupRestoreHandler(const handy::HttpConnPtr &con);
 void backupBackupHandler(const handy::HttpConnPtr &con);
 void communicationShowHandler(const handy::HttpConnPtr &con);
-void communicationStatusHandler(const handy::HttpConnPtr &con);
+void backupStatusHandler(const handy::HttpConnPtr &con);
 void communicationResetHandler(const handy::HttpConnPtr &con);
+void communicationStatusHandler(const handy::HttpConnPtr &con);
 
 void sysRebootHandler(const handy::HttpConnPtr &con);
 
