@@ -722,8 +722,16 @@ void communicationStatusHandler(const handy::HttpConnPtr &con) {
   unordered_map<string, string> globalCfg;
   JsonConfig::Inst()->GetModule("global", globalCfg);
   CJsonObject respObj;
-  bool ret = globalCfg.at("show") == "true" ? true : false;
-  respObj.Set("status", ret);
+  try
+  {
+     bool ret = globalCfg.at("show") == "true" ? true : false;
+     respObj.Set("status", ret);
+  }
+  catch(...)
+  {
+     respObj.Set("status", false);
+  }
+  
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
 }
