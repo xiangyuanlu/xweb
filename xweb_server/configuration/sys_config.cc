@@ -434,13 +434,13 @@ void backupExportHandler(const handy::HttpConnPtr &con) {
   resp.clear();
   resp.headers["Content-Type"] = "application/octet-stream";
   if (!backupname.empty()) {
-    resp.headers["Content-Disposition"] = "attachment; filename=" + backupname + ".tgz";
+    resp.headers["Content-Disposition"] = "attachment; filename=" + backupname;
   } else {
     resp.headers["Content-Disposition"] = "attachment; filename=backup_" + strExpDate + ".tgz";
   }
   resp.setStatus(200, "OK");
    if (!backupname.empty()) {
-    con.sendFile("/opt/data/backup/" + backupname + ".tgz");
+    con.sendFile("/opt/data/backup/" + backupname);
   } else {
     //不备份plugins目录，避免还原后使用的是旧的so
     Shell::ExecCmdWithoutResult("cp /xbrother/data/oplog.db /xbrother/app/xtemplate");
@@ -546,7 +546,7 @@ void backupDeleteHandler(const handy::HttpConnPtr &con) {
   g_backupStatus = "delete";
   g_backupStatusMtx.unlock();
 
-  std::string path = "/opt/data/" + backupname + ".tgz";
+  std::string path = "/opt/data/backup/" + backupname;
   if (remove(path.c_str()) == 0) {
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
@@ -701,6 +701,12 @@ void backupBackupHandler(const handy::HttpConnPtr &con) {
     resp.body = Slice(respObj.ToString());
     return;
   }
+  std::vector<BackupFile> backupList = get_backup_files(backup_path);
+  if (backupList.size() >= 10) {
+    respObj.SetFail(-1, "备份包已经到达10个");
+    resp.body = Slice(respObj.ToString());
+    return;
+  }
   g_backupStatusMtx.lock();
   g_backupStatus = "backup";
   g_backupStatusMtx.unlock();
@@ -739,8 +745,6 @@ void communicationShowHandler(const handy::HttpConnPtr &con) {
   unordered_map<string, string> globalCfg;
   JsonConfig::Inst()->GetModule("global", globalCfg);
   JsonConfig::Inst()->SetModule("global", "show", enable);
-  Shell::ExecCmdWithoutResult("rm -f /xbrother/data/log/metrics.json");
-  Shell::ExecCmdWithoutResult("syswatch restart xboard.v2");
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
 }
@@ -779,6 +783,10 @@ void backupStatusHandler(const handy::HttpConnPtr &con) {
 void communicationResetHandler(const handy::HttpConnPtr &con) {
   HttpResponse &resp = con.getResponse();
   CJsonObject respObj;
+
+  Shell::ExecCmdWithoutResult("rm -f /xbrother/data/log/metrics.json");
+  Shell::ExecCmdWithoutResult("syswatch restart xboard.v2");
+
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
 }
