@@ -20,6 +20,13 @@ void upgradeHandler(const handy::HttpConnPtr &con);
 
 void backupExportHandler(const handy::HttpConnPtr &con);
 void backupImportHandler(const handy::HttpConnPtr &con);
+void backupListHandler(const handy::HttpConnPtr &con);
+void backupDeleteHandler(const handy::HttpConnPtr &con);
+void backupRestoreHandler(const handy::HttpConnPtr &con);
+void backupBackupHandler(const handy::HttpConnPtr &con);
+void communicationShowHandler(const handy::HttpConnPtr &con);
+void communicationStatusHandler(const handy::HttpConnPtr &con);
+void communicationResetHandler(const handy::HttpConnPtr &con);
 
 void sysRebootHandler(const handy::HttpConnPtr &con);
 
