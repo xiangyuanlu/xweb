@@ -547,13 +547,10 @@ void backupDeleteHandler(const handy::HttpConnPtr &con) {
   g_backupStatusMtx.unlock();
 
   std::string path = "/opt/data/backup/" + backupname;
-  if (remove(path.c_str()) == 0) {
-    respObj.SetSucceed();
-    resp.body = Slice(respObj.ToString());
-  } else {
-    respObj.SetFail(-1, "删除失败");
-    resp.body = Slice(respObj.ToString());
-  }
+  int ret = remove(path.c_str());
+  Errorf("remove backup %s, ret %d, errno %d", path.c_str(), ret, errno);
+  respObj.SetSucceed();
+  resp.body = Slice(respObj.ToString());
   g_backupStatusMtx.lock();
   g_backupStatus = "";
   g_backupStatusMtx.unlock();
