@@ -25,6 +25,7 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                 backupName: '',
                 filePath: '',
                 tableSelectName: '',
+                instance1: null,
                 loadingInstance: new loading(),
                 tableData: [],
                 processName: {
@@ -170,18 +171,18 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
             renderTable() {
                 try {
                     this.addColumnStyle(this.tableOptions.columns);
-                    const instance1 = Table(
+                    this.instance1 = Table(
                         this.$refs.table,
                         this.tableOptions
                     );
-                    this.getTableData(instance1)
+                    this.getTableData()
                 } catch (error) {
                     console.error(error)
                     simpleDialog.error(error);
                 }
             },
             // 获取表格数据
-            getTableData(instance1) {
+            getTableData() {
                 let _this = this;
                 this.loadingInstance.init();
                 $.ajax({
@@ -194,7 +195,7 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                         try {
                             if (xhr.status === 200 && res?.error_code == '00') {
                                 _this.tableData = res.data;
-                                instance1.update({
+                                _this.instance1.update({
                                     dataSource: _this.tableData
                                 });
                             } else {
@@ -289,7 +290,7 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                             try {
                                 if (xhr.status === 200 && res?.error_code == '00') {
                                     _this.dialogVisible = false;
-                                    simpleDialog.success(`${this.processName[type]}成功${ type === 'restore' ? `，${i18n.refresh}` : ''}`);
+                                    simpleDialog.success(`${_this.processName[type]}成功${ type === 'restore' ? `，${i18n.refresh}` : ''}`);
                                     if (type !== 'restore') {
                                         // 备份、删除成功后刷新列表数据
                                         _this.getTableData();
