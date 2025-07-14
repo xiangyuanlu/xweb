@@ -4,6 +4,11 @@
 #include <algorithm>
 #include <iostream>
 #include <thread>
+#include <vector>
+#include <string>
+#include <dirent.h>
+#include <sys/stat.h>
+#include <ctime>
 
 #include "aes_encrypt_decrypt.h"
 #include "auth/auth_manager.h"
@@ -695,6 +700,7 @@ void backupBackupHandler(const handy::HttpConnPtr &con) {
 void communicationShowHandler(const handy::HttpConnPtr &con) {
   Infof(__FUNCTION__);
   HttpRequest &req = con.getRequest();
+  HttpResponse &resp = con.getResponse();
   CJsonObject respObj;
   std::string enable = req.getArg("enable");
   if (enable.empty()) {
@@ -702,7 +708,6 @@ void communicationShowHandler(const handy::HttpConnPtr &con) {
     resp.body = Slice(respObj.ToString());
     return;
   }
-  HttpResponse &resp = con.getResponse();
   unordered_map<string, string> globalCfg;
   JsonConfig::Inst()->GetModule("global", globalCfg);
   JsonConfig::Inst()->SetModule("global", "show", enable);
@@ -717,15 +722,23 @@ void communicationStatusHandler(const handy::HttpConnPtr &con) {
   unordered_map<string, string> globalCfg;
   JsonConfig::Inst()->GetModule("global", globalCfg);
   CJsonObject respObj;
-  bool ret = globalCfg.at("show") == "true" ? true : false;
-  respObj.Set("status", ret);
+  try
+  {
+     bool ret = globalCfg.at("show") == "true" ? true : false;
+     respObj.Set("status", ret);
+  }
+  catch(...)
+  {
+     respObj.Set("status", false);
+  }
+  
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
 }
 
 void communicationResetHandler(const handy::HttpConnPtr &con) {
   HttpResponse &resp = con.getResponse();
-
+  CJsonObject respObj;
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
 }
