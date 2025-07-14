@@ -701,6 +701,7 @@ void backupBackupHandler(const handy::HttpConnPtr &con) {
     resp.body = Slice(respObj.ToString());
     return;
   }
+  std::string backup_path = "/opt/data/backup";
   std::vector<BackupFile> backupList = get_backup_files(backup_path);
   if (backupList.size() >= 10) {
     respObj.SetFail(-1, "备份包已经到达10个");
