@@ -261,7 +261,7 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
   server.onPost("/api/v3/communication/show", authDecorate(communicationShowHandler));
   server.onGet("/api/v3/system/backup/status", authDecorate(backupStatusHandler));
   server.onPost("/api/v3/communication/reset", authDecorate(communicationResetHandler));
-  server.onPost("/api/v3/communication/status", authDecorate(communicationStatusHandler));
+  server.onGet("/api/v3/communication/status", authDecorate(communicationStatusHandler));
 
   server.onPost("/api/v2/system/reboot_system", authDecorate(sysRebootHandler));
 
