@@ -232,13 +232,18 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
             openDialog(type) {
                 this.operateType = type;
                 if (type === 'backup') {
+                    if (this.tableData.length >= 10) {
+                        simpleDialog.error(i18n.maximum);
+                        return;
+                    }
                     const time = Util.utcToDate(new Date().getTime() / 1000, 'yyyyMMddhhmmss');
                     this.backupName = `backup_${time}`;
                 } else if (type === 'upload') {
-                    this.dialogLoading = false;
                     if (this.tableData.length >= 10) {
                         simpleDialog.error(i18n.maximum);
+                        return;
                     }
+                    this.dialogLoading = false;
                 } else {
                     if (this.onlyOneIsContinue) return;
                 }
