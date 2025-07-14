@@ -770,19 +770,13 @@ void backupStatusHandler(const handy::HttpConnPtr &con) {
   std::string status = g_backupStatus;
   g_backupStatusMtx.unlock();
 
+  CJsonObject respObj;
   respObj.Set("data", status);
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
 }
 
 void communicationResetHandler(const handy::HttpConnPtr &con) {
-  HttpResponse &resp = con.getResponse();
-  CJsonObject respObj;
-  respObj.SetSucceed();
-  resp.body = Slice(respObj.ToString());
-}
-
-void communicationStatusHandler(const handy::HttpConnPtr &con) {
   HttpResponse &resp = con.getResponse();
   CJsonObject respObj;
   respObj.SetSucceed();
