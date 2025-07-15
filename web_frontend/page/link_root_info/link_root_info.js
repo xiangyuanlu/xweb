@@ -439,7 +439,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
             // 禁用 批量删除设备 按钮
             $(window.parent.document).find('#delDevice').prop('disabled', true);
         } else {
-            $(window.parent.document).find('#delDevice').removeProp('disabled');
+            $(window.parent.document).find('#delDevice').prop('disabled', false);
             $(window.parent.document).find('#delDevice').attr('ids', selectedIds.join('^'));
         }
     });
@@ -457,7 +457,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
             // 禁用 批量删除设备 按钮
             $(window.parent.document).find('#delDevice').prop('disabled', true);
         } else {
-            $(window.parent.document).find('#delDevice').removeProp('disabled');
+            $(window.parent.document).find('#delDevice').prop('disabled', false);
             $(window.parent.document).find('#delDevice').attr('ids', selectedIds.join('^'));
         }
     });
@@ -472,7 +472,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
             // 禁用 批量删除设备 按钮
             $(window.parent.document).find('#delDevice').prop('disabled', true);
         } else {
-            $(window.parent.document).find('#delDevice').removeProp('disabled');
+            $(window.parent.document).find('#delDevice').prop('disabled', false);
             $(window.parent.document).find('#delDevice').attr('ids', selectedIds.join('^'));
         }
     });

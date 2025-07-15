@@ -414,16 +414,16 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
     getDeviceInfo();
 
     // 获取通信质量统计页面显隐配置
-    const CHECK_DEVICE_BACKUP_STATUS = '/api/v3/system/backup/status' //检测设备是否有正在进行的操作
+    const CHECK_COMMUNICATION_STATUS = '/api/v3/communication/status' //检测设备是否有正在进行的操作
     function getCommuncateConfig() {
         $.ajax({
-            url: CHECK_DEVICE_BACKUP_STATUS,
+            url: CHECK_COMMUNICATION_STATUS,
             type: "GET",
             success: function (data) {
                 try {
                     if (data.error_code === "00") {
-                        if (data?.show !== undefined) {
-                            window.togglePrivateDevice(data.show, 4);
+                        if (data?.status !== undefined) {
+                            window.togglePrivateDevice(Boolean(data.status), 4);
                         } else {
                             window.togglePrivateDevice(true, 4);
                         }

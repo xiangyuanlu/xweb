@@ -54,7 +54,7 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
                         try {
                             if (xhr.status === 200 && res?.error_code == '00') {
                                 // undefined则取默认值true
-                                _this.showCommunication = res?.show === undefined ? true : res.show;
+                                _this.showCommunication = res?.status === undefined ? true : Boolean(res.status);
                             } else {
                                 simpleDialog.error(res?.error_msg || i18n.getConfigFailed);
                             }
