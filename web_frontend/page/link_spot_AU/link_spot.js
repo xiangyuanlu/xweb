@@ -490,7 +490,7 @@ require([
                                     _this.updateCurrentData();
                                 }
                                 fn();
-                            }, 10000);
+                            }, 1000);
                         }
                         fn();
                         //页码处理
