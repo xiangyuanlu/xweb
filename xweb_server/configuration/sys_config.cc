@@ -799,8 +799,8 @@ void ResetLimitIntervalHandler(const handy::HttpConnPtr &con) {
   try
   {
     string content = req.getBody().toString();
-    CJsonObject reqContentParser(content);
-    std::string miniValue = reqContentParser["limit_interval"].ToString();
+    nlohmann::json reqContentParser = nlohmann::json::parse(content);
+    int miniValue = reqContentParser["limit_interval"];
     unordered_map<string, string> globalCfg;
     JsonConfig::Inst()->GetModule("global", globalCfg);
     std::string schemaPath = globalCfg["dir_xtemplate"] + "/schema.json";
@@ -809,8 +809,8 @@ void ResetLimitIntervalHandler(const handy::HttpConnPtr &con) {
     if (file.is_open()) {
       file >> schemaJson;
       file.close();
-      schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["exclusiveMinimum"] = std::stoi(miniValue) - 1;
-      schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["err:options"]["exclusiveMinimum"] = std::string("最小值为") + miniValue;
+      schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["exclusiveMinimum"] = miniValue - 1;
+      schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["err:options"]["exclusiveMinimum"] = std::string("最小值为") + std::to_string(miniValue);
     } else {
       Errorf("fail to open schema json file");
     }
@@ -822,9 +822,7 @@ void ResetLimitIntervalHandler(const handy::HttpConnPtr &con) {
     } else {
       Errorf("fail to open schema json file");
     }
-  }
-  catch(...)
-  {
+  } catch (...) {
     respObj.SetFail();
     resp.body = Slice(respObj.ToString());
     return;
