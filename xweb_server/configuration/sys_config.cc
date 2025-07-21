@@ -800,6 +800,7 @@ void ResetLimitIntervalHandler(const handy::HttpConnPtr &con) {
     unordered_map<string, string> globalCfg;
     JsonConfig::Inst()->GetModule("global", globalCfg);
     std::string schemaPath = globalCfg["dir_xtemplate"] + "/schema.json";
+    CJsonObject schemaJson;
     if (schemaJson.ParseFile(schemaPath)) {
       schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["exclusiveMinimum"] = std::stoi(miniValue) - 1;
       schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["err:options"]["exclusiveMinimum"] = std::string("最小值为") + miniValue;
