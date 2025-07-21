@@ -822,7 +822,8 @@ void ResetLimitIntervalHandler(const handy::HttpConnPtr &con) {
     } else {
       Errorf("fail to open schema json file");
     }
-  } catch (...) {
+  } catch (const std::exception& exp) {
+    Errorf("catch exception: %s"n exp.what());
     respObj.SetFail();
     resp.body = Slice(respObj.ToString());
     return;
