@@ -732,13 +732,13 @@ void communicationShowHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
   CJsonObject respObj;
-  bool enable = req.getArg("enable");
+  string enable = req.getArg("enable");
   if (enable.empty()) {
     respObj.SetFail(-1, "缺少enable");
     resp.body = Slice(respObj.ToString());
     return;
   }
-  JsonConfig::Inst()->SetModule("global", "show", enable ? "true" : "false");
+  JsonConfig::Inst()->SetModule("global", "show", enable == "true" ? "true" : "false");
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
 }
@@ -775,8 +775,8 @@ void GetLimitIntervalHandler(const handy::HttpConnPtr &con) {
     //文件不存在或受损 加载默认配置
     if (!schemaJson.ParseFile(schemaPath)) {
       schemaJson.Parse(schemaDefault);
-      int32_t limitInt = schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["exclusiveMinimum"];
-      limitInterval = std::to_string(limitInt + 1);
+      std::string limitInt = schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["exclusiveMinimum"].ToString();
+      limitInterval = std::to_string(std:stoi(limitInt) + 1);
     }
   }
   catch(...)
@@ -790,18 +790,18 @@ void GetLimitIntervalHandler(const handy::HttpConnPtr &con) {
 
 void ResetLimitIntervalHandler(const handy::HttpConnPtr &con) {
   HttpResponse &resp = con.getResponse();
-  HttpRequest &req = con.getResponse();
+  HttpRequest &req = con.getRequest();
   CJsonObject respObj;
   try
   {
     string content = req.getBody().toString();
     CJsonObject reqContentParser(content);
-    std::string miniValue = reqContentParser["limit_interval"];
+    std::string miniValue = reqContentParser["limit_interval"].ToString();
     unordered_map<string, string> globalCfg;
     JsonConfig::Inst()->GetModule("global", globalCfg);
     std::string schemaPath = globalCfg["dir_xtemplate"] + "/schema.json";
     if (schemaJson.ParseFile(schemaPath)) {
-      schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["exclusiveMinimum"] = std:stoi(miniValue) - 1;
+      schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["exclusiveMinimum"] = std::stoi(miniValue) - 1;
       schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["err:options"]["exclusiveMinimum"] = std::string("最小值为") + miniValue;
       schemaJson.SaveFile(schemaPath);
     } else {
