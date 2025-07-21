@@ -808,7 +808,7 @@ void ResetLimitIntervalHandler(const handy::HttpConnPtr &con) {
     std::ifstream file(schemaPath);
     if (file.is_open()) {
       file >> schemaJson;
-      file.close()
+      file.close();
       schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["exclusiveMinimum"] = std::stoi(miniValue) - 1;
       schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["err:options"]["exclusiveMinimum"] = std::string("最小值为") + miniValue;
     } else {
