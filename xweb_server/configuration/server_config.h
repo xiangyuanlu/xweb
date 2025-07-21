@@ -28,6 +28,8 @@ void communicationShowHandler(const handy::HttpConnPtr &con);
 void backupStatusHandler(const handy::HttpConnPtr &con);
 void communicationResetHandler(const handy::HttpConnPtr &con);
 void communicationStatusHandler(const handy::HttpConnPtr &con);
+void ResetLimitIntervalHandler(const handy::HttpConnPtr &con);
+void GetLimitIntervalHandler(const handy::HttpConnPtr &con);
 
 void sysRebootHandler(const handy::HttpConnPtr &con);
 
