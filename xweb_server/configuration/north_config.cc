@@ -54,10 +54,12 @@ void northConfigHandler(const handy::HttpConnPtr& con) {
     //断点续传默认值由是否存在TF卡决定
     std::string northName;
     tempNorth.Get("northName", northName);
-    if (northName == "MqttNorth" && CheckTF()) {
-      tempNorth["schema"]["properties"]["continueTimeObj"]["properties"]
-               ["breakPoint"]
-                   .Replace("default", true, true);
+    bool isTF = CheckTF();
+    if (northName == "MqttNorth" && (isTF || System::GetMachineType() == "RBC02-PRO")) {
+      tempNorth["schema"]["properties"]["continueTimeObj"]["properties"]["breakPoint"].Replace("default", true, true);
+      if (!isTF) {
+        tempNorth["schema"]["properties"]["continueTimeObj"]["properties"]["continueTime"].Replace("default", 1);
+      }
     }
   }
   con.getResponse().body = Slice(respObj.ToString());

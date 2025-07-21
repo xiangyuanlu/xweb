@@ -479,9 +479,7 @@ std::vector<BackupFile> get_backup_files(const std::string& path) {
         std::string filename = entry->d_name;
         
         // 检查文件名是否以"backup"开头并以".tgz"结尾
-        if (filename.rfind("backup", 0) == 0 && 
-            filename.size() > 4 && 
-            filename.substr(filename.size() - 4) == ".tgz") {
+        if (filename.substr(filename.size() - 4) == ".tgz") {
             
             // 构建完整文件路径
             std::string full_path = path;
@@ -734,15 +732,13 @@ void communicationShowHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
   CJsonObject respObj;
-  std::string enable = req.getArg("enable");
+  bool enable = req.getArg("enable");
   if (enable.empty()) {
     respObj.SetFail(-1, "缺少enable");
     resp.body = Slice(respObj.ToString());
     return;
   }
-  unordered_map<string, string> globalCfg;
-  JsonConfig::Inst()->GetModule("global", globalCfg);
-  JsonConfig::Inst()->SetModule("global", "show", enable);
+  JsonConfig::Inst()->SetModule("global", "show", enable ? "true" : "false");
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
 }
@@ -760,6 +756,63 @@ void communicationStatusHandler(const handy::HttpConnPtr &con) {
   catch(...)
   {
      respObj.Set("status", false);
+  }
+  
+  respObj.SetSucceed();
+  resp.body = Slice(respObj.ToString());
+}
+
+void GetLimitIntervalHandler(const handy::HttpConnPtr &con) {
+  HttpResponse &resp = con.getResponse();
+  CJsonObject respObj;
+  CJsonObject schemaJson;
+  std::string limitInterval = "50";
+  try
+  {
+    unordered_map<string, string> globalCfg;
+    JsonConfig::Inst()->GetModule("global", globalCfg);
+    std::string schemaPath = globalCfg["dir_xtemplate"] + "/schema.json";
+    //文件不存在或受损 加载默认配置
+    if (!schemaJson.ParseFile(schemaPath)) {
+      schemaJson.Parse(schemaDefault);
+      int32_t limitInt = schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["exclusiveMinimum"];
+      limitInterval = std::to_string(limitInt + 1);
+    }
+  }
+  catch(...)
+  {
+    Errorf("parse schema error");
+  }
+  respObj.Set("limit_interval", limitInterval);
+  respObj.SetSucceed();
+  resp.body = Slice(respObj.ToString());
+}
+
+void ResetLimitIntervalHandler(const handy::HttpConnPtr &con) {
+  HttpResponse &resp = con.getResponse();
+  HttpRequest &req = con.getResponse();
+  CJsonObject respObj;
+  try
+  {
+    string content = req.getBody().toString();
+    CJsonObject reqContentParser(content);
+    std::string miniValue = reqContentParser["limit_interval"];
+    unordered_map<string, string> globalCfg;
+    JsonConfig::Inst()->GetModule("global", globalCfg);
+    std::string schemaPath = globalCfg["dir_xtemplate"] + "/schema.json";
+    if (schemaJson.ParseFile(schemaPath)) {
+      schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["exclusiveMinimum"] = std:stoi(miniValue) - 1;
+      schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["err:options"]["exclusiveMinimum"] = std::string("最小值为") + miniValue;
+      schemaJson.SaveFile(schemaPath);
+    } else {
+      Errorf("parse schema error");
+    }
+  }
+  catch(...)
+  {
+    respObj.SetFail();
+    resp.body = Slice(respObj.ToString());
+    return;
   }
   
   respObj.SetSucceed();
@@ -802,6 +855,7 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
     auto contentType = req.getHeader("content-type");
     string::size_type idx = contentType.find("boundary=");
     string boundary = contentType.substr((int)idx + strlen("boundary="));
+    auto contentDisposition = req.getHeader("content-Disposition");
 
     MultiPartParser multiPartParser(boundary);
     multiPartParser.Bind(req.getBody().toString());
@@ -810,7 +864,22 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
       if (parser->FileName() == "") {
         continue;
       }
-      File::Write("/xbrother/app/xtemplate/backup.tgz", parser->Content());
+      if (System::GetMachineType() == "RBC02-PRO") {
+        string::size_type fileNameIndex = contentDisposition.find("filename=");
+        string backupName = contentType.substr((int)fileNameIndex + strlen("filename="));
+        std::string backupUrl = "/opt/data/backup/" + backupName;
+        File::Write(backupUrl, parser->Content());
+      } else {
+        File::Write("/xbrother/app/xtemplate/backup.tgz", parser->Content());
+      }
+    }
+    if (System::GetMachineType() == "RBC02-PRO") {
+      CJsonObject respObj;
+      respObj.Set("error_code", "00");
+      string errMsg = "导入成功";
+      respObj.Set("error_msg", errMsg);
+      resp.body = Slice(respObj.ToString());
+      return;
     }
   }
 
