@@ -37,8 +37,11 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                 tableOptions: {
                     columns: [{
                         title: i18n.no,
-                        dataIndex: 'order',
+                        dataIndex: 'index',
                         width: '100px',
+                        render: function (text, index, record) {
+                            return index + 1;
+                        }
                     },
                     {
                         title: i18n.backupName,
@@ -194,7 +197,9 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                     success: function (res, status, xhr) {
                         try {
                             if (xhr.status === 200 && res?.error_code == '00') {
-                                _this.tableData = res.data;
+                                _this.tableData = res.data || [];
+                                // 按最新时间排序
+                                _this.tableData.sort((a,b)=> new Date(b.backuptime) - new Date(a.backuptime))
                                 _this.instance1.update({
                                     dataSource: _this.tableData
                                 });
