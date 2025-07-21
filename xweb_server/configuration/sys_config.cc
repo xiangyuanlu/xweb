@@ -679,7 +679,7 @@ void backupRestoreHandler(const handy::HttpConnPtr &con) {
   respObj.Set("error_msg", errMsg);
 
   resp.body = Slice(respObj.ToString());
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "本地备份", "成功", "");
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份还原", "成功", "");
   //等待超时再重启
   auto rebootHandler = [&]() {
     Time::msleep(5000);  // 等待5000ms，足够回复resp给网页的时间
@@ -724,7 +724,6 @@ void backupBackupHandler(const handy::HttpConnPtr &con) {
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/oplog.db");
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统备份", getClientIp(con), "本地备份", "成功", "");
 
   g_backupStatusMtx.lock();
   g_backupStatus = "";
@@ -861,10 +860,6 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
 
-  g_backupStatusMtx.lock();
-  g_backupStatus = "restore";
-  g_backupStatusMtx.unlock();
-
   if (req.method == "POST") {  // 处理文件上传
     auto contentType = req.getHeader("content-type");
     string::size_type idx = contentType.find("boundary=");
@@ -879,10 +874,16 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
         continue;
       }
       if (System::GetMachineType() == "RBC02-PRO") {
+        g_backupStatusMtx.lock();
+        g_backupStatus = "backup";
+        g_backupStatusMtx.unlock();
         string::size_type fileNameIndex = contentDisposition.find("filename=");
         string backupName = contentType.substr((int)fileNameIndex + strlen("filename="));
         std::string backupUrl = "/opt/data/backup/" + backupName;
         File::Write(backupUrl, parser->Content());
+        g_backupStatusMtx.lock();
+        g_backupStatus = "";
+        g_backupStatusMtx.unlock();
       } else {
         File::Write("/xbrother/app/xtemplate/backup.tgz", parser->Content());
       }
@@ -1023,7 +1024,6 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
   respObj.Set("error_msg", errMsg);
 
   resp.body = Slice(respObj.ToString());
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "导入备份", "成功", "");
 
   //等待超时再重启
   auto rebootHandler = [&]() {
