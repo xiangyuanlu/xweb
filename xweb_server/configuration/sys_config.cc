@@ -815,7 +815,7 @@ void ResetLimitIntervalHandler(const handy::HttpConnPtr &con) {
       Errorf("fail to open schema json file");
     }
 
-    std::ifstream outfile(schemaPath);
+    std::ofstream outfile(schemaPath);
     if (outfile.is_open()) {
       outfile << schemaJson;
       outfile.close();
