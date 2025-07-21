@@ -803,7 +803,7 @@ void ResetLimitIntervalHandler(const handy::HttpConnPtr &con) {
     int miniValue = reqContentParser["limit_interval"];
     unordered_map<string, string> globalCfg;
     JsonConfig::Inst()->GetModule("global", globalCfg);
-    std::string schemaPath = globalCfg["dir_xtemplate"] + "/schema.json";
+    std::string schemaPath = "/xbrother/app/xtemplate/schema.json";
     nlohmann::json schemaJson;
     std::ifstream file(schemaPath);
     if (file.is_open()) {
