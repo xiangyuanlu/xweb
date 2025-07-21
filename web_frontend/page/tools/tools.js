@@ -22,6 +22,8 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
     const SET_COMMUNICATION_PAGE_SHOW = '/api/v3/communication/show?enable=' //设置通信质量统计页面开关
     const RESET_COMMUNICATION = '/api/v3/communication/reset' //重置通信质量统计页面
     const COMMUNICATION_STATUS = '/api/v3/communication/status' //通信质量配置页面状态
+    const RESET_LIMITINTERVAL = '/api/v3/system/limitinterval/reset' //设置通信参数最小值
+    const LIMITINITERVAL_INFO = '/api/v3/system/limitinterval/info' //获取采集间隔最小值设置
 
     window.vm = new Vue({
         el: "#app",
@@ -29,6 +31,7 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
             i18n: i18n,
             showCommunication: true,
             collectionLimit:50,
+            alreadySetLimit:50,
             hostTitle: '',
             hostLOGO: '',
             currentUser: currentUser,
@@ -37,13 +40,40 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
         created() {
             document.title = i18n.configPage;
             this.getPageConfig();
-            this.getPageStatus();
+            this.getCommunicateStatus();
+            this.getLimitInfo();
         },
         methods: {
-            getPageStatus() {
+            getLimitInfo() {
                 let _this = this;
-                this.loadingInstance.init();
-                this.loadingInstance.init();
+                $.ajax({
+                    url: `${LIMITINITERVAL_INFO}`,
+                    type: "GET",
+                    async: true,
+                    timeout: 3000,
+                    contentType: "*/*;charset=UTF-8",
+                    success: function (res, status, xhr) {
+                        try {
+                            if (xhr.status === 200 && res?.error_code == '00') {
+                                // undefined则取默认值true
+                                _this.collectionLimit = res?.limit_interval;
+                                _this.alreadySetLimit = _this.collectionLimit;
+                            } else {
+                                simpleDialog.error(res?.error_msg || i18n.getLimitConfigFailed);
+                            }
+                        }
+                        catch (err) {
+                            console.error(err);
+                            simpleDialog.error(i18n.getLimitConfigFailed);
+                        }
+                    },
+                    error: function (err) {
+                        simpleDialog.error(err?.error_msg || i18n.getLimitConfigFailed);
+                    },
+                });
+            },
+            getCommunicateStatus() {
+                let _this = this;
                 $.ajax({
                     url: `${COMMUNICATION_STATUS}`,
                     type: "GET",
@@ -56,19 +86,16 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
                                 // undefined则取默认值true
                                 _this.showCommunication = res?.status === undefined ? true : Boolean(res.status);
                             } else {
-                                simpleDialog.error(res?.error_msg || i18n.getConfigFailed);
+                                simpleDialog.error(res?.error_msg || i18n.getCommunicateConfigFailed);
                             }
-                            _this.loadingInstance.stopLoading();
                         }
                         catch (err) {
                             console.error(err);
-                            simpleDialog.error(i18n.requestError);
-                            _this.loadingInstance.stopLoading();
+                            simpleDialog.error(i18n.getCommunicateConfigFailed);
                         }
                     },
                     error: function (err) {
-                        simpleDialog.error(err?.error_msg || i18n.requestError);
-                        _this.loadingInstance.stopLoading();
+                        simpleDialog.error(err?.error_msg || i18n.getCommunicateConfigFailed);
                     },
                 });
             },
@@ -154,8 +181,32 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
             },
             // 限制最小值
             setCommunicationLimit() {
-                console.log(this.collectionLimit);
-                
+                // 如果之前存的跟现在的一样 就不发送请求了
+                if(this.collectionLimit === this.alreadySetLimit) return;
+                let _this = this;
+                $.ajax({
+                    url: `${RESET_LIMITINTERVAL}`,
+                    type: "POST",
+                    async: true,
+                    timeout: 3000,
+                    contentType: "*/*;charset=UTF-8",
+                    data: JSON.stringify({ limit_interval: _this.collectionLimit }),
+                    success: function (res, status, xhr) {
+                        try {
+                            if (xhr.status === 200 && res?.error_code == '00') {
+                                _this.alreadySetLimit = _this.collectionLimit;
+                            } else {
+                                simpleDialog.error(res?.error_msg || i18n.requestError);
+                            }
+                        } catch (err) {
+                            console.error(err);
+                            simpleDialog.error(i18n.requestError);
+                        }
+                    },
+                    error: function (err) {
+                        simpleDialog.error(err?.error_msg || i18n.requestError);
+                    },
+                })
             }
         }
     })
