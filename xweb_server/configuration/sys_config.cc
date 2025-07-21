@@ -10,6 +10,9 @@
 #include <sys/stat.h>
 #include <ctime>
 #include <mutex>
+#include <cstring>
+#include <fstream>
+#include <iostream>
 
 #include "aes_encrypt_decrypt.h"
 #include "auth/auth_manager.h"
@@ -20,6 +23,7 @@
 #include "network/net_manage.h"
 #include "oplog/op_log_manage.h"
 #include "passthrough/passthrough.h"
+#include "nlohmann/json.hpp"
 
 using namespace handy;
 
@@ -800,13 +804,23 @@ void ResetLimitIntervalHandler(const handy::HttpConnPtr &con) {
     unordered_map<string, string> globalCfg;
     JsonConfig::Inst()->GetModule("global", globalCfg);
     std::string schemaPath = globalCfg["dir_xtemplate"] + "/schema.json";
-    CJsonObject schemaJson;
-    if (schemaJson.ParseFile(schemaPath)) {
+    nlohmann::json schemaJson;
+    std::ifstream file(schemaPath);
+    if (file.is_open()) {
+      file >> schemaJson;
+      file.close()
       schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["exclusiveMinimum"] = std::stoi(miniValue) - 1;
       schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["err:options"]["exclusiveMinimum"] = std::string("最小值为") + miniValue;
-      schemaJson.SaveFile(schemaPath);
     } else {
-      Errorf("parse schema error");
+      Errorf("fail to open schema json file");
+    }
+
+    std::ifstream outfile(schemaPath);
+    if (outfile.is_open()) {
+      outfile << schemaJson;
+      outfile.close();
+    } else {
+      Errorf("fail to open schema json file");
     }
   }
   catch(...)
