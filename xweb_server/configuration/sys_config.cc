@@ -776,7 +776,7 @@ void GetLimitIntervalHandler(const handy::HttpConnPtr &con) {
     if (!schemaJson.ParseFile(schemaPath)) {
       schemaJson.Parse(schemaDefault);
       std::string limitInt = schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["exclusiveMinimum"].ToString();
-      limitInterval = std::to_string(std:stoi(limitInt) + 1);
+      limitInterval = std::to_string(std::stoi(limitInt) + 1);
     }
   }
   catch(...)
