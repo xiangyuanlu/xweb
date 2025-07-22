@@ -870,10 +870,21 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
     multiPartParser.Bind(req.getBody().toString());
     std::string backupUrl;
     if (System::GetMachineType() == "RBC02-PRO") {
-      std::string::size_type fileNameIndex = contentDisposition.find("filename=");
-      std::string backupName = contentType.substr((int)fileNameIndex + strlen("filename="));
+      std::string backupName = req.getArg("filename");
       backupUrl = "/opt/data/backup/" + backupName;
-      Infof("export backup {}", backupName);
+      std::string backup_path = "/opt/data/backup";
+      std::vector<BackupFile> backupList = get_backup_files(backup_path);
+      auto it = std::find_if(backupList.begin(), backupList.end(), [backupName](const BackupFile & file){
+        return file.filename == backupName;
+      });
+      if (it != backupList.end()) {
+        CJsonObject respObj;
+        respObj.SetFail();
+        string errMsg = "已经有该备份包，不要再上传";
+        respObj.Set("error_msg", errMsg);
+        resp.body = Slice(respObj.ToString());
+        return;
+      }
       g_backupStatusMtx.lock();
       g_backupStatus = "backup";
       g_backupStatusMtx.unlock();
