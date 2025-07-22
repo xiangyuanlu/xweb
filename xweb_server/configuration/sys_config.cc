@@ -868,27 +868,31 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
 
     MultiPartParser multiPartParser(boundary);
     multiPartParser.Bind(req.getBody().toString());
+    std::string backupUrl;
+    if (System::GetMachineType() == "RBC02-PRO") {
+      std::string::size_type fileNameIndex = contentDisposition.find("filename=");
+      std::string backupName = contentType.substr((int)fileNameIndex + strlen("filename="));
+      backupUrl = "/opt/data/backup/" + backupName;
+      Info("export backup {}", backupName);
+      g_backupStatusMtx.lock();
+      g_backupStatus = "backup";
+      g_backupStatusMtx.unlock();
+    }
     for (int i = 0; i < multiPartParser.PartCount(); i++) {
       PartParser *parser = multiPartParser.GetPartParser(i);
       if (parser->FileName() == "") {
         continue;
       }
       if (System::GetMachineType() == "RBC02-PRO") {
-        g_backupStatusMtx.lock();
-        g_backupStatus = "backup";
-        g_backupStatusMtx.unlock();
-        string::size_type fileNameIndex = contentDisposition.find("filename=");
-        string backupName = contentType.substr((int)fileNameIndex + strlen("filename="));
-        std::string backupUrl = "/opt/data/backup/" + backupName;
         File::Write(backupUrl, parser->Content());
-        g_backupStatusMtx.lock();
-        g_backupStatus = "";
-        g_backupStatusMtx.unlock();
       } else {
         File::Write("/xbrother/app/xtemplate/backup.tgz", parser->Content());
       }
     }
     if (System::GetMachineType() == "RBC02-PRO") {
+      g_backupStatusMtx.lock();
+      g_backupStatus = "";
+      g_backupStatusMtx.unlock();
       CJsonObject respObj;
       respObj.Set("error_code", "00");
       string errMsg = "导入成功";
