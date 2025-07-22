@@ -260,6 +260,8 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
   server.onGet("/api/v3/system/backup/status", authDecorate(backupStatusHandler));
   server.onPost("/api/v3/communication/reset", authDecorate(communicationResetHandler));
   server.onGet("/api/v3/communication/status", authDecorate(communicationStatusHandler));
+  server.onGet("/api/v3/system/limitinterval/info", authDecorate(GetLimitIntervalHandler));
+  server.onPost("/api/v3/system/limitinterval/reset", authDecorate(ResetLimitIntervalHandler));
 
   server.onPost("/api/v2/system/reboot_system", authDecorate(sysRebootHandler));
 

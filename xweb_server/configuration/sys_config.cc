@@ -10,6 +10,9 @@
 #include <sys/stat.h>
 #include <ctime>
 #include <mutex>
+#include <cstring>
+#include <fstream>
+#include <iostream>
 
 #include "aes_encrypt_decrypt.h"
 #include "auth/auth_manager.h"
@@ -20,6 +23,7 @@
 #include "network/net_manage.h"
 #include "oplog/op_log_manage.h"
 #include "passthrough/passthrough.h"
+#include "nlohmann/json.hpp"
 
 using namespace handy;
 
@@ -479,9 +483,7 @@ std::vector<BackupFile> get_backup_files(const std::string& path) {
         std::string filename = entry->d_name;
         
         // 检查文件名是否以"backup"开头并以".tgz"结尾
-        if (filename.rfind("backup", 0) == 0 && 
-            filename.size() > 4 && 
-            filename.substr(filename.size() - 4) == ".tgz") {
+        if (filename.substr(filename.size() - 4) == ".tgz") {
             
             // 构建完整文件路径
             std::string full_path = path;
@@ -677,7 +679,7 @@ void backupRestoreHandler(const handy::HttpConnPtr &con) {
   respObj.Set("error_msg", errMsg);
 
   resp.body = Slice(respObj.ToString());
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "本地备份", "成功", "");
+  OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份还原", "成功", "");
   //等待超时再重启
   auto rebootHandler = [&]() {
     Time::msleep(5000);  // 等待5000ms，足够回复resp给网页的时间
@@ -722,7 +724,6 @@ void backupBackupHandler(const handy::HttpConnPtr &con) {
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/oplog.db");
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "系统备份", getClientIp(con), "本地备份", "成功", "");
 
   g_backupStatusMtx.lock();
   g_backupStatus = "";
@@ -734,15 +735,13 @@ void communicationShowHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
   CJsonObject respObj;
-  std::string enable = req.getArg("enable");
+  string enable = req.getArg("enable");
   if (enable.empty()) {
     respObj.SetFail(-1, "缺少enable");
     resp.body = Slice(respObj.ToString());
     return;
   }
-  unordered_map<string, string> globalCfg;
-  JsonConfig::Inst()->GetModule("global", globalCfg);
-  JsonConfig::Inst()->SetModule("global", "show", enable);
+  JsonConfig::Inst()->SetModule("global", "show", enable == "true" ? "true" : "false");
   respObj.SetSucceed();
   resp.body = Slice(respObj.ToString());
 }
@@ -760,6 +759,73 @@ void communicationStatusHandler(const handy::HttpConnPtr &con) {
   catch(...)
   {
      respObj.Set("status", false);
+  }
+  
+  respObj.SetSucceed();
+  resp.body = Slice(respObj.ToString());
+}
+
+void GetLimitIntervalHandler(const handy::HttpConnPtr &con) {
+  HttpResponse &resp = con.getResponse();
+  CJsonObject respObj;
+  CJsonObject schemaJson;
+  std::string limitInterval = "50";
+  try
+  {
+    unordered_map<string, string> globalCfg;
+    JsonConfig::Inst()->GetModule("global", globalCfg);
+    std::string schemaPath = globalCfg["dir_xtemplate"] + "/schema.json";
+    //文件不存在或受损 加载默认配置
+    if (!schemaJson.ParseFile(schemaPath)) {
+      schemaJson.Parse(schemaDefault);
+      std::string limitInt = schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["exclusiveMinimum"].ToString();
+      limitInterval = std::to_string(std::stoi(limitInt) + 1);
+    }
+  }
+  catch(...)
+  {
+    Errorf("parse schema error");
+  }
+  respObj.Set("limit_interval", limitInterval);
+  respObj.SetSucceed();
+  resp.body = Slice(respObj.ToString());
+}
+
+void ResetLimitIntervalHandler(const handy::HttpConnPtr &con) {
+  HttpResponse &resp = con.getResponse();
+  HttpRequest &req = con.getRequest();
+  CJsonObject respObj;
+  try
+  {
+    string content = req.getBody().toString();
+    nlohmann::json reqContentParser = nlohmann::json::parse(content);
+    int miniValue = reqContentParser["limit_interval"];
+    unordered_map<string, string> globalCfg;
+    JsonConfig::Inst()->GetModule("global", globalCfg);
+    std::string schemaPath = "/xbrother/app/xtemplate/schema.json";
+    nlohmann::json schemaJson;
+    std::ifstream file(schemaPath);
+    if (file.is_open()) {
+      file >> schemaJson;
+      file.close();
+      schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["exclusiveMinimum"] = miniValue - 1;
+      schemaJson["base_info_schema"]["schema"]["properties"]["limit_interval"]["err:options"]["exclusiveMinimum"] = std::string("最小值为") + std::to_string(miniValue);
+    } else {
+      Errorf("fail to open schema json file");
+    }
+
+    std::ofstream outfile(schemaPath);
+    if (outfile.is_open()) {
+      outfile << schemaJson;
+      outfile.close();
+    } else {
+      Errorf("fail to open schema json file");
+    }
+  } catch (const std::exception& exp) {
+    Errorf("catch exception: %s", exp.what());
+    respObj.SetFail();
+    resp.body = Slice(respObj.ToString());
+    return;
   }
   
   respObj.SetSucceed();
@@ -794,23 +860,45 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
 
-  g_backupStatusMtx.lock();
-  g_backupStatus = "restore";
-  g_backupStatusMtx.unlock();
-
   if (req.method == "POST") {  // 处理文件上传
     auto contentType = req.getHeader("content-type");
     string::size_type idx = contentType.find("boundary=");
     string boundary = contentType.substr((int)idx + strlen("boundary="));
+    auto contentDisposition = req.getHeader("content-Disposition");
 
     MultiPartParser multiPartParser(boundary);
     multiPartParser.Bind(req.getBody().toString());
+    std::string backupUrl;
+    if (System::GetMachineType() == "RBC02-PRO") {
+      std::string::size_type fileNameIndex = contentDisposition.find("filename=");
+      std::string backupName = contentType.substr((int)fileNameIndex + strlen("filename="));
+      backupUrl = "/opt/data/backup/" + backupName;
+      Infof("export backup {}", backupName);
+      g_backupStatusMtx.lock();
+      g_backupStatus = "backup";
+      g_backupStatusMtx.unlock();
+    }
     for (int i = 0; i < multiPartParser.PartCount(); i++) {
       PartParser *parser = multiPartParser.GetPartParser(i);
       if (parser->FileName() == "") {
         continue;
       }
-      File::Write("/xbrother/app/xtemplate/backup.tgz", parser->Content());
+      if (System::GetMachineType() == "RBC02-PRO") {
+        File::Write(backupUrl, parser->Content());
+      } else {
+        File::Write("/xbrother/app/xtemplate/backup.tgz", parser->Content());
+      }
+    }
+    if (System::GetMachineType() == "RBC02-PRO") {
+      g_backupStatusMtx.lock();
+      g_backupStatus = "";
+      g_backupStatusMtx.unlock();
+      CJsonObject respObj;
+      respObj.Set("error_code", "00");
+      string errMsg = "导入成功";
+      respObj.Set("error_msg", errMsg);
+      resp.body = Slice(respObj.ToString());
+      return;
     }
   }
 
@@ -940,7 +1028,6 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
   respObj.Set("error_msg", errMsg);
 
   resp.body = Slice(respObj.ToString());
-  OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "导入备份", "成功", "");
 
   //等待超时再重启
   auto rebootHandler = [&]() {
