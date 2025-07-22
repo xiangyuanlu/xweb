@@ -873,7 +873,7 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
       std::string::size_type fileNameIndex = contentDisposition.find("filename=");
       std::string backupName = contentType.substr((int)fileNameIndex + strlen("filename="));
       backupUrl = "/opt/data/backup/" + backupName;
-      Info("export backup {}", backupName);
+      Infof("export backup {}", backupName);
       g_backupStatusMtx.lock();
       g_backupStatus = "backup";
       g_backupStatusMtx.unlock();
