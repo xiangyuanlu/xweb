@@ -335,9 +335,10 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                 //判断文件类型
                 const file = el.target.files[0];
                 if (file) {
-                    var suffixStart = file.name.lastIndexOf(".");
-                    var realName = file.name.substring(0, suffixStart);
-                    var suffix = file.name.substring(suffixStart, file.name.length).toUpperCase();
+                    const name = file.name;
+                    var suffixStart = name.lastIndexOf(".");
+                    var realName = name.substring(0, suffixStart);
+                    var suffix = name.substring(suffixStart, name.length).toUpperCase();
                     if (realName.length > 32) {
                         simpleDialog.error(i18n.limit);
                         document.getElementById('uploadFileUpload').value = '';
@@ -352,19 +353,20 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                         document.getElementById('uploadFileUpload').value = '';
                         return false;
                     }
-                    this.filePath = file.name;
+                    this.filePath = name;
                 }
             },
             uploadBackupEvent() {
                 var _this = this;
                 this.dialogLoading = true;
                 $("#form1").ajaxSubmit({
-                    url: RESTORE_URL,
+                    url: `${RESTORE_URL}?filename=${this.filePath}`,
                     cache: false,
                     async: true,
                     data: $("#form1").formSerialize(),
                     type: 'POST',
                     dataType: 'json',
+                    contentType: "*/*;charset=UTF-8",
                     success: function success(json) {
                         _this.dialogLoading = false;
                         if (json && json.error_code !== "00") {
