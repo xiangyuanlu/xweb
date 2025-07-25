@@ -403,6 +403,12 @@ select {
 #linkInfo .el-form .el-form-item__content>.el-input input[readonly="readonly"] {
   background-color: rgba(59, 59, 59, 0.1);
 }
+.el-form .el-form-item .el-form-item__content .el-input-number {
+    width: 100%;
+}
+.el-form .el-form-item .el-form-item__content .el-input-number .el-input__inner {
+    text-align: left;
+}
 .el-popper[x-placement^=bottom] {
   margin-top: -7px!important;
 }
