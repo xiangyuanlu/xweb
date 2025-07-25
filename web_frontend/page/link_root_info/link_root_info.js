@@ -264,11 +264,11 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                         if (data.length > 0) {
                             (function () {
                                 data.forEach(function (item) {
-                                    if (item.transfer && item.transfer.split(";").length > 0 && item.transfer.split(";")[0].split("=").length == 2) {
+                                    if (item.transfer && item.transfer.split(";").length > 0) {
                                         // 之前的逻辑是取拆分后第一个的默认为分类 现在直接找transfer
                                         const arr = item.transfer.split(";");
-                                        const device = arr.find(val=>val.includes('transfer'));
-                                        if(!device || device.split("=").length < 2){ return false; }
+                                        const device = arr.find(val => val.includes('transfer'));
+                                        if(!device || device.split("=").length < 2) return false;
                                         var id = device.split("=")[1];
                                         item["action"] = item.resource_id;
                                         // 填充设备的status属性（连接的设备无法从last接口获取状态，只能获取其采集状态）
