@@ -265,7 +265,6 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                             (function () {
                                 data.forEach(function (item) {
                                     if (item.transfer && item.transfer.split(";").length > 0 && item.transfer.split(";")[0].split("=").length == 2) {
-                                        // var id = item.transfer.split(";")[0].split("=")[1];
                                         // 之前的逻辑是取拆分后第一个的默认为分类 现在直接找transfer
                                         const arr = item.transfer.split(";");
                                         const device = arr.find(val=>val.includes('transfer'));
