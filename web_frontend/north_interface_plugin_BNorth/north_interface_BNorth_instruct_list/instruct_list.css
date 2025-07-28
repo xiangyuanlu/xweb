@@ -297,6 +297,12 @@ input[type="number"] {
 .el-form .el-form-item .el-input .el-input__inner {
   height: 30px;
 }
+.el-form .el-form-item .el-form-item__content .el-input-number {
+    width: 100%;
+}
+.el-form .el-form-item .el-form-item__content .el-input-number.is-without-controls .el-input__inner {
+    text-align: left;
+}
 #linkInfo
   .el-form
   .el-form-item__content

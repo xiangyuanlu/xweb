@@ -406,7 +406,7 @@ select {
 .el-form .el-form-item .el-form-item__content .el-input-number {
     width: 100%;
 }
-.el-form .el-form-item .el-form-item__content .el-input-number .el-input__inner {
+.el-form .el-form-item .el-form-item__content .el-input-number.is-without-controls .el-input__inner {
     text-align: left;
 }
 .el-popper[x-placement^=bottom] {
