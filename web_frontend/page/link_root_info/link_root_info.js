@@ -265,7 +265,12 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                             (function () {
                                 data.forEach(function (item) {
                                     if (item.transfer && item.transfer.split(";").length > 0 && item.transfer.split(";")[0].split("=").length == 2) {
-                                        var id = item.transfer.split(";")[0].split("=")[1];
+                                        // var id = item.transfer.split(";")[0].split("=")[1];
+                                        // 之前的逻辑是取拆分后第一个的默认为分类 现在直接找transfer
+                                        const arr = item.transfer.split(";");
+                                        const device = arr.find(val=>val.includes('transfer'));
+                                        if(!device || device.split("=").length < 2){ return false; }
+                                        var id = device.split("=")[1];
                                         item["action"] = item.resource_id;
                                         // 填充设备的status属性（连接的设备无法从last接口获取状态，只能获取其采集状态）
                                         if (groupsMap[id]) {
@@ -439,7 +444,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
             // 禁用 批量删除设备 按钮
             $(window.parent.document).find('#delDevice').prop('disabled', true);
         } else {
-            $(window.parent.document).find('#delDevice').removeProp('disabled');
+            $(window.parent.document).find('#delDevice').prop('disabled', false);
             $(window.parent.document).find('#delDevice').attr('ids', selectedIds.join('^'));
         }
     });
@@ -457,7 +462,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
             // 禁用 批量删除设备 按钮
             $(window.parent.document).find('#delDevice').prop('disabled', true);
         } else {
-            $(window.parent.document).find('#delDevice').removeProp('disabled');
+            $(window.parent.document).find('#delDevice').prop('disabled', false);
             $(window.parent.document).find('#delDevice').attr('ids', selectedIds.join('^'));
         }
     });
@@ -472,7 +477,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
             // 禁用 批量删除设备 按钮
             $(window.parent.document).find('#delDevice').prop('disabled', true);
         } else {
-            $(window.parent.document).find('#delDevice').removeProp('disabled');
+            $(window.parent.document).find('#delDevice').prop('disabled', false);
             $(window.parent.document).find('#delDevice').attr('ids', selectedIds.join('^'));
         }
     });
