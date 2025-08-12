@@ -55,10 +55,15 @@ void northConfigHandler(const handy::HttpConnPtr& con) {
     std::string northName;
     tempNorth.Get("northName", northName);
     bool isTF = CheckTF();
-    if (northName == "MqttNorth" && (isTF || System::GetMachineType() == "RBC02-PRO")) {
-      tempNorth["schema"]["properties"]["continueTimeObj"]["properties"]["breakPoint"].Replace("default", true, true);
+    if (northName == "MqttNorth" &&
+        (isTF || System::GetMachineType() == "RBC02-PRO")) {
+      tempNorth["schema"]["properties"]["continueTimeObj"]["properties"]
+               ["breakPoint"]
+                   .Replace("default", true, true);
       if (!isTF) {
-        tempNorth["schema"]["properties"]["continueTimeObj"]["properties"]["continueTime"].Replace("default", 1);
+        tempNorth["schema"]["properties"]["continueTimeObj"]["properties"]
+                 ["continueTime"]
+                     .Replace("default", 3);
       }
     }
   }
@@ -117,7 +122,9 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
           targetTarDir = tarDir;
           break;
         }
-        if (hostArch == "armv7l" && tarDir == "armv5") {
+        if ((hostArch.substr(0, tarDir.size()).find("armv7") !=
+             std::string::npos) &&
+            (tarDir.find("armv5") != std::string::npos)) {
           targetTarDir = tarDir;
           break;
         }
