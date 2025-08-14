@@ -528,7 +528,7 @@ const std::string schemaDefault = R"(
                   }
                 },
                 "retry_times": {
-                  "pattern" : "^(?:[1-9]|[1-9][0-9]|100)$",
+                  "pattern": "^[1-9][0-9]{0,2}$",
                               "type" : "string",
                                        "title" : "重试次数 ",
                                                  "default" : "3",
@@ -633,7 +633,7 @@ const std::string schemaDefault = R"(
                   "err:options" : {"required" : "不能为空"}
                 },
                 "retry_times": {
-                  "pattern" : "^(?:[1-9]|[1-9][0-9]|100)$",
+                  "pattern": "^[1-9][0-9]{0,2}$",
                               "type" : "string",
                                        "title" : "重试次数 ",
                                                  "default" : "3",
@@ -754,7 +754,7 @@ const std::string schemaDefault = R"(
                   "err:options" : {"required" : "不能为空"}
                 },
                 "retry_times": {
-                  "pattern" : "^(?:[1-9]|[1-9][0-9]|100)$",
+                  "pattern": "^[1-9][0-9]{0,2}$",
                               "type" : "string",
                                        "title" : "重试次数 ",
                                                  "default" : "3",
