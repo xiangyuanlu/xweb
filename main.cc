@@ -204,6 +204,11 @@ int main(int argc, char **argv) {
   XWebServer xcmdbServer(&base);
   xcmdbServer.ServerBind("127.0.0.1", xcmdbPort);
 
+  std::string strCmd = "ps -ef | grep crond | awk '{print $2}' | xargs kill -9";
+  Shell::ExecCmdWithoutResult(strCmd);
+  strCmd = "systemctl restart crond";
+  Shell::ExecCmdWithoutResult(strCmd);
+
   System::SetSystemFile();
 
   Signal::signal(SIGTERM, [&] {
