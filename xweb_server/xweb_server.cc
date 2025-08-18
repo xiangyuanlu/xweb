@@ -400,8 +400,7 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
   streamRedirectToXboard("/api/v3/xboard/substitute/update", globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v3/xboard/substitute/enable", globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v3/xboard/substitute/disable", globalCfg.at("addr_xboard"));
-  strCmd = "systemctl restart crond";
-  Shell::ExecCmdWithoutResult(strCmd);
+
   onDefault();
   return ret;
 }
