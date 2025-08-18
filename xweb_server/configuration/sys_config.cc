@@ -608,6 +608,9 @@ void getSysTimeHandler(const handy::HttpConnPtr &con) {
       "cat /xbrother/app/xtemplate/sync_time.sh | grep 'LAST_UPDATE=' | awk -F "
       "'=' '{print $2}'",
       lastUpdate);
+  char achar = '_';
+  char bchar = ' ';
+  std::replace(lastUpdate.begin(), lastUpdate.end(), achar, bchar);
   dataObj.Set("last_update_time", lastUpdate);
   string updateStatus;
   Shell::ExecCmdWithResultNoEndl(
@@ -1403,7 +1406,11 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
           "/xbrother/app/xtemplate/sync_time.sh";
       Shell::ExecCmdWithoutResult(strCmd);
     }
-    strCmd = "sed -i -e 's/LAST_UPDATE=.*/LAST_UPDATE=" + Time::GetSystemTime() +
+    std::string lastupsave = Time::GetSystemTime();
+    char achar = '_';
+    char bchar = ' ';
+    std::replace(lastupsave.begin(), lastupsave.end(), bchar, achar);
+    strCmd = "sed -i -e 's/LAST_UPDATE=.*/LAST_UPDATE=" + lastupsave +
              "/g'  /xbrother/app/xtemplate/sync_time.sh";
     Shell::ExecCmdWithoutResult(strCmd);
     strOperatorLog = "时间同步";
