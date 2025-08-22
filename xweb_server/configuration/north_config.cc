@@ -129,6 +129,12 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
                 targetTarDir = tarDir;
                 break;
               }
+              if ((hostArch.substr(0, tarDir.size()).find("armv7") !=
+                  std::string::npos) &&
+                 (tarDir.find("armv5") != std::string::npos)) {
+                targetTarDir = tarDir;
+                break;
+              }
             }
             if (!targetTarDir.empty()) break;
           };
