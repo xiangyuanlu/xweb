@@ -214,6 +214,7 @@ require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars', './util.js'], fu
             pickedSkin: curTheme,
             loginErrorSign: i18n.loginError,
             version: "",
+            versionName:'',
             hardware: "",
             pageInfo: pageInfo, // 页面信息
             loginTitleStyle: {},
@@ -346,6 +347,9 @@ require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars', './util.js'], fu
                     success: function success(data) {
                         vm.version = data.data.version;
                         vm.hardware = data.data.hardware || '';
+                        // 已确认逻辑 取B前面的部分
+                        const index = vm.version.indexOf('B');
+                        vm.versionName = index > -1 ? vm.version.slice(0,index) : vm.version;
                     },
                     error: function error() {}
                 });

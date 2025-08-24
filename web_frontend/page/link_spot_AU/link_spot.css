@@ -53,3 +53,48 @@ div.c-table__thead th {
 .spot-state-30{
   color: #FFCC00;
 }
+.p-link-edit-spot-tooltip-content {
+  background-image: url('/images/linkicon/info.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  width: 12px;
+  height: 12px;
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 2px;
+ }
+ .p-link-edit-spot-tooltip-tips {
+  position: absolute;
+  display: none;
+  background-color: #001833;
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 4px;
+  white-space: pre-wrap;
+  max-width: 320px;
+  z-index: 1;
+  font-size: 14px;
+  line-height: 22px;
+ }
+ .p-link-edit-spot-tooltip-tips::after {
+  content: '';
+  border-width: 5px;
+  border-color: #001833 transparent transparent transparent;
+  position: absolute;
+  top: 100%;
+  left: 30px;
+  margin-left: -5px;
+  border-style: solid;
+ }
+ .p-link-edit-spot-tooltip-tips-right::after {
+  content: '';
+  border-width: 5px;
+  border-color: transparent #001833 transparent transparent;
+  position: absolute;
+  top: 15px;
+  left: -5px;
+  margin-left: -5px;
+  border-style: solid;
+ }
+ 

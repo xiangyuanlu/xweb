@@ -4,7 +4,7 @@
  */
 'use strict';
 
-require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog', 'simple_dialog', 'iview', 'iview/locale', '../../js/component/panigition/panigition', 'loading', './columns.config.js', 'underscore', 'zTree', 'zTree-hide', 'js/ht/util/xeditor.Const'], function ($, vars, Vue, alertDialog, simpleDialog, iView, locale, Panigition, Loading, getConfig, _) {
+require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog', 'simple_dialog', 'iview', 'iview/locale', '../../js/component/panigition/panigition', 'loading', './columns.config.js', 'underscore', 'zTree', 'zTree-hide', 'js/ht/util/xeditor.Const'], function($, vars, Vue, alertDialog, simpleDialog, iView, locale, Panigition, Loading, getConfig, _) {
 
     var GET_CHILD_URL = "/api/v3/project/device/children?resource_id=";
     var GET_DEVICE_URL = "/api/v3/project/device/list";
@@ -120,14 +120,14 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
         },
 
         beforeDestroy: function beforeDestroy() {
-            window.removeEventListener('resize', function () {});
+            window.removeEventListener('resize', function() {});
         },
         methods: {
             // 页面初始化
             init: function init() {
                 var _this = this;
 
-                this.paging = new Panigition(this.$refs.panigition, this.pageLength, function (i) {
+                this.paging = new Panigition(this.$refs.panigition, this.pageLength, function(i) {
                     _this.currentPageNum = i;
                     _this.getData();
                 });
@@ -144,7 +144,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                 var _this2 = this;
 
                 this.tableHeight = $('.table-box').height();
-                window.addEventListener('resize', function () {
+                window.addEventListener('resize', function() {
                     _this2.tableHeight = 0;
                     _this2.tableHeight = $('.table-box').height();
                 }, false);
@@ -195,14 +195,14 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                     name: this.listData[index].name,
                     enable: this.listData[index].enable ? false : true
                 };
-                this.enableAjax(params).then(function () {
+                this.enableAjax(params).then(function() {
                     simpleDialog.showBox({
                         boxType: 'ok',
                         time: 2000,
                         text: '' + (_this4.listData[index].enable ? _this4.i18n.stop : _this4.i18n.start)
                     });
                     _this4.getData();
-                })['catch'](function (error) {
+                })['catch'](function(error) {
                     simpleDialog.showBox({
                         boxType: 'error',
                         time: 2000,
@@ -211,7 +211,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                 });
             },
             enableAjax: function enableAjax(params) {
-                return new Promise(function (resolve, reject) {
+                return new Promise(function(resolve, reject) {
                     $.ajax({
                         type: "POST",
                         url: ENABLE_URL,
@@ -240,14 +240,14 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                     cancel: this.i18n.cancel,
                     confirmFn: function confirmFn() {
                         var params = { name: _this5.listData[index].name };
-                        _this5.runAjax(params).then(function () {
+                        _this5.runAjax(params).then(function() {
                             simpleDialog.showBox({
                                 boxType: 'ok',
                                 time: 2000,
                                 text: _this5.i18n.executeSuccess
                             });
                             _this5.getData();
-                        })['catch'](function (err) {
+                        })['catch'](function(err) {
                             simpleDialog.showBox({
                                 boxType: 'error',
                                 time: 2000,
@@ -260,7 +260,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                 });
             },
             runAjax: function runAjax(params) {
-                return new Promise(function (resolve, reject) {
+                return new Promise(function(resolve, reject) {
                     $.ajax({
                         type: 'POST',
                         url: RUN_STORAGE_URL,
@@ -297,10 +297,10 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
 
                 // 需要拉取策略详情数据并且赋值
                 var name = this.listData[index].name;
-                this.getStorageInfo(name).then(function (res) {
+                this.getStorageInfo(name).then(function(res) {
                     _this6.setReturnStorage(res);
                     _this6.editModal = true;
-                })['catch'](function (err) {
+                })['catch'](function(err) {
                     simpleDialog.showBox({
                         boxType: 'error',
                         time: 2000,
@@ -324,9 +324,9 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                 };
                 this.currentStorage.action.options = this.getOptions(data.action.key, this.currentStorage.action);
                 this.currentStorage.groups = [];
-                data.groups.forEach(function (item) {
+                data.groups.forEach(function(item) {
                     var group = { conditions: [], operator: item.operator };
-                    item.conditions.forEach(function (it) {
+                    item.conditions.forEach(function(it) {
                         var option = {
                             type: it.type == 'value' ? '1' : '2',
                             key: it.key,
@@ -383,12 +383,12 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
 
                             if ('00' === code) {
                                 if (Array.isArray(data)) {
-                                    var targetSpot = data.filter(function (spot) {
+                                    var targetSpot = data.filter(function(spot) {
                                         return spot.resource_id === id;
                                     })[0];
                                     item.title = targetSpot.resource_id + ':' + targetSpot.name;
                                     if (targetSpot.mapper) {
-                                        options = targetSpot.mapper.split(';').map(function (item) {
+                                        options = targetSpot.mapper.split(';').map(function(item) {
                                             var strs = item.split('=');
                                             return { label: strs[1], value: strs[0] };
                                         });
@@ -406,7 +406,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
 
             // 获取当前操作的策略详情
             getStorageInfo: function getStorageInfo(name) {
-                return new Promise(function (resolve, reject) {
+                return new Promise(function(resolve, reject) {
                     $.ajax({
                         type: 'GET',
                         url: GET_STORAGE_INFO_URL,
@@ -456,7 +456,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                 var _this8 = this;
 
                 // 是否勾选了启用的策略
-                var isIncludesEnable = this.selectColumn.some(function (item) {
+                var isIncludesEnable = this.selectColumn.some(function(item) {
                     return item.enable;
                 });
                 if (isIncludesEnable) {
@@ -473,17 +473,19 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                     confirm: this.i18n.confirm,
                     cancel: this.i18n.cancel,
                     confirmFn: function confirmFn() {
-                        var params = { names: _this8.selectColumn.map(function (item) {
+                        var params = {
+                            names: _this8.selectColumn.map(function(item) {
                                 return item.name;
-                            }) };
-                        _this8.toRemove(params).then(function () {
+                            })
+                        };
+                        _this8.toRemove(params).then(function() {
                             simpleDialog.showBox({
                                 boxType: 'ok',
                                 time: 2000,
                                 text: '' + _this8.i18n.deleted
                             });
                             _this8.getData();
-                        })['catch'](function (err) {
+                        })['catch'](function(err) {
                             simpleDialog.showBox({
                                 boxType: 'error',
                                 time: 2000,
@@ -516,14 +518,14 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                     cancel: this.i18n.cancel,
                     confirmFn: function confirmFn() {
                         var params = { names: [_this9.listData[index].name] };
-                        _this9.toRemove(params).then(function () {
+                        _this9.toRemove(params).then(function() {
                             simpleDialog.showBox({
                                 boxType: 'ok',
                                 time: 2000,
                                 text: '' + _this9.i18n.deleted
                             });
                             _this9.getData();
-                        })['catch'](function (err) {
+                        })['catch'](function(err) {
                             simpleDialog.showBox({
                                 boxType: 'error',
                                 time: 2000,
@@ -537,7 +539,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
 
             // 执行删除
             toRemove: function toRemove(params) {
-                return new Promise(function (resolve, reject) {
+                return new Promise(function(resolve, reject) {
                     $.ajax({
                         type: 'POST',
                         url: DELETE_STORAGE_URL,
@@ -588,7 +590,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                 this.currentElement = currentElement; // 引用当前编辑的一列
                 this.treeModal = true;
                 this.searchKey = '';
-                setTimeout(function () {
+                setTimeout(function() {
                     $('.search-box input').focus();
                     treeObj = $.fn.zTree.init($('#tree-box'), setting, treeData);
                     _this10.showSpotPosition(_this10.currentElement.key);
@@ -600,19 +602,19 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                 var deviceId = id.split('_')[0] + '_' + id.split('_')[1];
                 var deviceNode = treeObj.getNodeByParam('resource_id', deviceId);
                 if (deviceNode) {
-                    (function () {
+                    (function() {
                         var toUpdate = function toUpdate() {
                             if (isAjaxing) {
-                                setTimeout(function () {
+                                setTimeout(function() {
                                     isAjaxing = deviceNode.isAjaxing;
                                     toUpdate();
                                 }, 100);
                             } else {
-                                (function () {
+                                (function() {
                                     var targetNode = treeObj.getNodeByParam('resource_id', id);
                                     if (targetNode) {
                                         treeObj.checkNode(targetNode, true);
-                                        setTimeout(function () {
+                                        setTimeout(function() {
                                             treeObj.selectNode(targetNode, true);
                                         }, 100);
                                     }
@@ -648,7 +650,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                     saveObj.last_name = this.beforeUpdate.name;
                 }
 
-                this.saveOrUpdateStorage(this.isNew, saveObj).then(function () {
+                this.saveOrUpdateStorage(this.isNew, saveObj).then(function() {
                     simpleDialog.showBox({
                         boxType: 'ok',
                         time: 2000,
@@ -657,7 +659,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                     // 刷新列表
                     _this11.getData();
                     _this11.editModal = false;
-                })['catch'](function (err) {
+                })['catch'](function(err) {
                     simpleDialog.showBox({
                         boxType: 'error',
                         time: 2000,
@@ -671,9 +673,9 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
              */
             collectData: function collectData() {
                 var params = { name: this.currentStorage.name, groups: [], action: {} };
-                this.currentStorage.groups.forEach(function (item) {
+                this.currentStorage.groups.forEach(function(item) {
                     var group = { conditions: [], operator: item.operator };
-                    item.conditions.forEach(function (it) {
+                    item.conditions.forEach(function(it) {
                         var option = {
                             type: it.type == 1 ? 'value' : 'time',
                             key: it.type == 1 && it.node ? it.node.resource_id : it.key,
@@ -702,7 +704,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
              * @Return Promise
              */
             saveOrUpdateStorage: function saveOrUpdateStorage(isNew, params) {
-                return new Promise(function (resolve, reject) {
+                return new Promise(function(resolve, reject) {
                     $.ajax({
                         type: 'POST',
                         url: isNew ? ADD_STORAGE_URL : UPDATE_STORAGE_URL,
@@ -731,54 +733,47 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
 
             // 选择测点过后 确定按钮
             confirmTest: function confirmTest() {
-              var checkedNodes = treeObj.getCheckedNodes();
-              if (checkedNodes.length === 0) {
-                simpleDialog.showBox({
-                  boxType: "warn",
-                  time: 2000,
-                  text: this.i18n.selectSpot,
-                });
-                return;
-              }
-              this.checkedTreeNode = checkedNodes[0];
-              this.currentElement.key = this.checkedTreeNode.resource_id;
-              this.currentElement.title = this.checkedTreeNode.name;
-              this.currentElement.node = Object.assign(
-                {},
-                this.checkedTreeNode
-              );
-              this.currentElement.options = []; // 选项初始化
-              this.currentElement.value = ""; // 赋值初始化
+                var checkedNodes = treeObj.getCheckedNodes();
+                if (checkedNodes.length === 0) {
+                    simpleDialog.showBox({
+                        boxType: 'warn',
+                        time: 2000,
+                        text: this.i18n.selectSpot
+                    });
+                    return;
+                }
+                this.checkedTreeNode = checkedNodes[0];
+                this.currentElement.key = this.checkedTreeNode.resource_id;
+                this.currentElement.title = this.checkedTreeNode.name;
+                this.currentElement.node = Object.assign({}, this.checkedTreeNode);
+                this.currentElement.options = [] // 选项初始化
+                this.currentElement.value = '' // 赋值初始化
 
-              // 当前选择的有mapper时 需要进行赋值上 options上
-              if (this.checkedTreeNode.mapper) {
-                var options = this.checkedTreeNode.mapper
-                  .split(";")
-                  .map(function (item) {
-                    var strs = item.split("=");
-                    return { label: strs[1], value: strs[0] };
-                  });
-                this.currentElement.options = options;
-              }
-              this.currentElement.node = JSON.parse(
-                JSON.stringify(this.checkedTreeNode)
-              );
-              // 及时清空引用
-              this.checkedTreeNode = null;
-              this.currentElement = null;
-              this.treeModal = false;
+                // 当前选择的有mapper时 需要进行赋值上 options上
+                if (this.checkedTreeNode.mapper) {
+                    var options = this.checkedTreeNode.mapper.split(';').map(function(item) {
+                        var strs = item.split('=');
+                        return { label: strs[1], value: strs[0] };
+                    });
+                    this.currentElement.options = options;
+                }
+                this.currentElement.node = JSON.parse(JSON.stringify(this.checkedTreeNode));
+                // 及时清空引用
+                this.checkedTreeNode = null;
+                this.currentElement = null;
+                this.treeModal = false;
             },
 
             // 初始化树的参数 调用组合成配置树
             initTree: function initTree() {
-                this.getTreeData().then(function (data) {
+                this.getTreeData().then(function(data) {
                     handleTreeData(data);
-                })['catch'](function () {});
+                })['catch'](function() {});
             },
 
             // 请求树参数
             getTreeData: function getTreeData() {
-                return new Promise(function (resolve, reject) {
+                return new Promise(function(resolve, reject) {
                     $.ajax({
                         url: GET_DEVICE_URL,
                         type: 'GET',
@@ -830,17 +825,17 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
             },
 
             /*
-            * @@业务 验证策略参数
-            *
-            * 1. 策略名称长度 <= 32 任意字符
-            *
-            * 2. 条件数组中值都是必填 当type为时间是 输入的value要 符合 hh:mm:ss
-            *
-            * 3. 当组之间是与时，两组都必须符合参数条件
-            *
-            * @Return{ true or string-Error_msg }
-            *
-            * */
+             * @@业务 验证策略参数
+             *
+             * 1. 策略名称长度 <= 32 任意字符
+             *
+             * 2. 条件数组中值都是必填 当type为时间是 输入的value要 符合 hh:mm:ss
+             *
+             * 3. 当组之间是与时，两组都必须符合参数条件
+             *
+             * @Return{ true or string-Error_msg }
+             *
+             * */
             validStorage: function validStorage() {
                 var _this12 = this;
                 var reg = /^[^~`!@$#￥》《%&\^={}\[\]:;'"<>,\?|\/\\]*$/;
@@ -854,13 +849,13 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                 // 策略名不可重复
                 var hasSameName = undefined;
                 if (this.isNew) {
-                    hasSameName = this.listData.some(function (item) {
+                    hasSameName = this.listData.some(function(item) {
                         return item.name === _this12.currentStorage.name;
                     });
                 } else {
-                    hasSameName = this.listData.filter(function (item) {
+                    hasSameName = this.listData.filter(function(item) {
                         return item.name != _this12.beforeUpdate.name;
-                    }).some(function (item) {
+                    }).some(function(item) {
                         return item.name === _this12.currentStorage.name;
                     });
                 }
@@ -1024,7 +1019,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
             var subNode;
             var subsystem_node_status;
 
-            (function () {
+            (function() {
                 if (!config_ui_data) {
                     getConfigUI();
                 }
@@ -1142,7 +1137,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                 }
                 subsystem_node_status = getLinkNodeStatus(subsystem_nodes);
 
-                subsystem_node_status.forEach(function (item, index, array) {
+                subsystem_node_status.forEach(function(item, index, array) {
                     for (var k = 0; k < data.length; k++) {
                         if (data[k].resource_id == item.resource_id && item.status == 0) {
                             data[k].icon = "../../images/treeicon/opc-interrupt.png";
@@ -1226,6 +1221,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
             }
         });
     }
+
     function getLinkNodeStatus(resource_id) {
         if (resource_id.length == 0) {
             return [];
@@ -1250,6 +1246,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
         });
         return status;
     }
+
     function asyncEditDataFilter(treeId, parentNode, childNodes) {
         childNodes = childNodes.data;
         if (childNodes && childNodes.length > 0) {
@@ -1292,7 +1289,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                 if (type == xe.Const.CITYPE_OPC) {
                     node.isParent = true;
                     node.icon = "../../images/treeicon/2.png";
-                    setTimeout(function () {
+                    setTimeout(function() {
                         executeGetCMDB();
                     }, 5000);
                 }
@@ -1304,7 +1301,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
             parentNode.open = false;
             parentNode.zAsync = false;
             treeObj.updateNode(parentNode);
-            setTimeout(function () {
+            setTimeout(function() {
                 treeObj.expandNode(parentNode, false);
             }, 500);
         }
@@ -1325,6 +1322,7 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
             node.icon = "/images/treeicon/6_1.png";
         }
     }
+
     function executeGetCMDB() {
         var _self = this;
         var len = this.cmdbNodes.length;
@@ -1365,17 +1363,19 @@ require(['jquery', 'i18n!page/linkage_storage/nls/vars', 'vue2', 'alert_dialog',
                             }
                         }
                     }
-                    setTimeout(function () {
+                    setTimeout(function() {
                         executeGetCMDB();
                     }, 5000);
-                }, error: function error() {
-                    setTimeout(function () {
+                },
+                error: function error() {
+                    setTimeout(function() {
                         executeGetCMDB();
                     }, 5000);
                 }
             });
         }
     }
+
     function showTreeBySearch(key) {
         var treeArr = treeObj.getNodes();
         var showAll = !key || key.length == 0; // 没有关键字就展示全部

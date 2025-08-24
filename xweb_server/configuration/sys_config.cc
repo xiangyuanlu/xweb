@@ -528,9 +528,39 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
     }
   }
 
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/xtemplate/schema.json  "
+      "/xbrother/app/schema.json.bak");
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/xtemplate/config_ui.json  "
+      "/xbrother/app/config_ui.json.bak");
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/xtemplate/config_ui.xml  "
+      "/xbrother/app/config_ui.xml.bak");
+  Shell::ExecCmdWithoutResult(
+      "cp -f /home/xbrother/app/xtemplate/protocol/modbusTCP/alp-driver.json  "
+      "/xbrother/app/modus-tcp-alp-driver.json.bak");
+  Shell::ExecCmdWithoutResult(
+      "cp -f /home/xbrother/app/xtemplate/protocol/snmp/alp-driver.json  "
+      "/xbrother/app/snmp-alp-driver.json.bak");
   Shell::ExecCmdWithoutResult("tar -zxf /xbrother/app/xtemplate/backup.tgz -C /xbrother/app/xtemplate");
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup.tgz");
-  // xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/schema.json.bak  "
+      "/xbrother/app/xtemplate/schema.json");
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/config_ui.json.bak  "
+      "/xbrother/app/xtemplate/config_ui.json");
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/config_ui.xml.bak  "
+      "/xbrother/app/xtemplate/config_ui.xml");
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/modus-tcp-alp-driver.json.bak  "
+      "/home/xbrother/app/xtemplate/protocol/modbusTCP/alp-driver.json");
+  Shell::ExecCmdWithoutResult(
+      "mv /xbrother/app/snmp-alp-driver.json.bak  "
+      "/home/xbrother/app/xtemplate/protocol/snmp/alp-driver.json");
+  //  xtemplate目录下 的 agents.json 和 plugins 不需要还原，对文件进行备份
   Shell::ExecCmdWithoutResult("mv /xbrother/app/xtemplate/oplog.db /xbrother/data/ ");
   Shell::ExecCmdWithoutResult(
       "if [ -f /xbrother/app/xtemplate/S51setroute ]; then mv /xbrother/app/xtemplate/S51setroute "

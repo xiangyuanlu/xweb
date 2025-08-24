@@ -60,7 +60,7 @@
             <div class="p-unique_right">
                 <form id="linkInfo" :key="linkInfoKey">
                     <div v-for="(item, formIndex) in schemaArrs" class="formDiv" :key="formIndex">
-                        <vue-form  @on-form-mounted="formMountedFun"  :ref="'form'+formIndex" v-model="currentDeviceInfo.formData" :schema="item.schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
+                        <vue-form  @on-form-mounted="formMountedFun"  :ref="'form'+formIndex" v-model="currentDeviceInfoFormData" :schema="item.schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
                     </div>
                     <div class="p-base-item p-base-smart" v-show="showSmartButton">
                         <span class="p-base-title">{{i18n.capacityAdd}}</span>

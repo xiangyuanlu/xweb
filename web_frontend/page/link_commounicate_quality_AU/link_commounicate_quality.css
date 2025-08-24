@@ -1,0 +1,221 @@
+html {
+    height: 100%;
+}
+
+body {
+    font-size: 14px;
+    height: 100%;
+}
+
+[v-cloak] {
+    display: none !important;
+}
+
+#app {
+    padding: 16px;
+    height: 100%;
+    overflow: auto;
+    width: 100%;
+    min-height: 300px;
+}
+
+/* 头部 */
+#app header {
+    display: flex;
+    justify-content: space-between;
+}
+
+#app header .header-public {
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    padding: 28px 24px;
+}
+
+
+#app header .header-public .left {
+    border-radius: 20px;
+    padding: 12px;
+    margin-right: 12px;
+    display: flex;
+    align-items: center;
+}
+
+#app header .header-public .right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+}
+
+#app header .header-public .number {
+    font-size: 20px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 10vw;
+}
+#app header .header-public .blue .number,
+#app header .header-public .green .number,
+#app header .header-public .grey .number {
+    max-width: 6vw;
+}
+#app header .header-public .notEnough .number {
+    max-width: 13vw;
+}
+#app header .header-public .bitsError .number {
+    max-width: 18vw;
+}
+#app header .header-public .otherError .number {
+    max-width: 12vw;
+}
+
+
+#app header .header-public .text {
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-family: 'FontAwesome';
+    font-size: 13px;
+}
+
+#app header .header-public .image {
+    background-image: url(/images/linkicon/upicon.png);
+    background-position: center;
+    background-repeat: no-repeat;
+    width: 40px;
+    height: 40px;
+}
+
+#app header .headerItem {
+    display: flex;
+    margin-right: 10px;
+}
+
+#app header .headerItem:last-child {
+    margin-right: 0;
+}
+
+/* 头部分开颜色样式 */
+#app header .blue .left {
+    background-color: #3C7EFF;
+}
+
+#app header .blue .right .text {
+    background: #E6F2FF;
+    color: #007AFF;
+}
+
+#app header .green .left {
+    background-color: #52C412;
+}
+
+#app header .green .right .text {
+    background: #EEF9E8;
+    color: #52C412;
+}
+
+#app header .grey .left {
+    background-color: #B3BAC2;
+}
+
+#app header .grey .right .text {
+    background: #E6E8EB;
+    color: #405266;
+}
+
+#app header .warning .left {
+    background-color: #FF9626;
+}
+
+#app header .warning .right .text {
+    background: #FEE9E6;
+    color: #F12000;
+}
+
+
+/* 内容 */
+#app .content {
+    margin: 16px 0;
+    /* overflow: auto;
+    height: calc(100% - 120px); */
+}
+
+#app .content .el-collapse {
+    border: 0;
+}
+
+#app .content .el-collapse-item__wrap {
+    border-bottom: 0;
+}
+
+#app .content .el-collapse .newTable .c-table__thead th,
+#app .content .el-collapse .newTable .c-table__tbody tr td {
+    padding: 8px;
+    line-height: 22px;
+    color: #001833;
+    text-align: left;
+}
+
+#app .content .el-collapse .newTable .c-table__tbody tr td {
+    padding-left: 18px;
+}
+
+#app .content .el-collapse .newTable .c-table__thead th {
+    border-color: #D9DDE1;
+    font-weight: bold;
+}
+
+#app .content .el-collapse .newTable .c-table__thead tr,
+#app .content .el-collapse .newTable .c-table__tbody tr {
+    background: transparent;
+    height: auto;
+}
+
+#app .content .el-collapse .newTable .c-table__tbody tr td,
+#app .content .el-collapse .newTable .c-table__thead th {
+    border-left-width: 0;
+    border-right-width: 0;
+}
+
+#app .content .el-collapse .newTable .c-table__tbody tr {
+    border-color: #F3F4F5;
+}
+
+#app .content .el-collapse .newTable .c-table__thead th .addMargin {
+    padding-left: 8px;
+    border-left: 1px solid #D9DDE1;
+    display: inline-block;
+}
+#app .content .el-collapse .el-icon-arrow-right:before {
+    content:'\e78f';
+}
+#app .content .el-collapse .el-collapse-item__arrow.is-active {
+    transform:rotate(0deg);
+    -webkit-transform:rotate(0deg);
+}
+#app .content .el-collapse .el-collapse-item__arrow {
+    transform:rotate(180deg);
+    -webkit-transform:rotate(180deg);
+    vertical-align: text-top;
+}
+#app .content .el-collapse .el-collapse-item__header {
+    display: inline-block;
+    border-bottom: 0;
+}
+#app .content .el-collapse .el-collapse-item>div {
+    width: fit-content;
+}
+#app .content .el-collapse .el-collapse-item .title {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    padding-left: 8px;
+    border-left: 2px solid #007AFF;
+    margin-right: 6px;
+}
+#app .content .el-collapse .el-collapse-item__content {
+    min-height: 100px;
+}
+#app .content .el-collapse .newTable .c-table__tbody tr td.nodata {
+    text-align: center;
+}

@@ -528,11 +528,11 @@ const std::string schemaDefault = R"(
                   }
                 },
                 "retry_times": {
-                  "pattern": "^[1-9][0-9]{0,2}$",
+                    "pattern": "^[1-9][0-9]{0,2}$",
                               "type" : "string",
                                        "title" : "重试次数 ",
                                                  "default" : "3",
-                                                                "description": "通信失败重试次数，原excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那那个值生效",
+                                                                "description": "通信失败重试次数，excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那个值生效",
                                                              "err:pattern" : "重试次数可设置范围为1-100",
                                                                              "err:options" : {
                     "required" : ""
@@ -633,11 +633,11 @@ const std::string schemaDefault = R"(
                   "err:options" : {"required" : "不能为空"}
                 },
                 "retry_times": {
-                  "pattern": "^[1-9][0-9]{0,2}$",
+                    "pattern": "^[1-9][0-9]{0,2}$",
                               "type" : "string",
                                        "title" : "重试次数 ",
                                                  "default" : "3",
-                                                 "description": "通信失败重试次数，原excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那那个值生效",
+                                                 "description": "通信失败重试次数，excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那个值生效",
                                                              "err:pattern" : "重试次数可设置范围为1-100",
                                                                              "err:options" : {
                     "required" : ""
@@ -754,11 +754,11 @@ const std::string schemaDefault = R"(
                   "err:options" : {"required" : "不能为空"}
                 },
                 "retry_times": {
-                  "pattern": "^[1-9][0-9]{0,2}$",
+                    "pattern": "^[1-9][0-9]{0,2}$",
                               "type" : "string",
                                        "title" : "重试次数 ",
                                                  "default" : "3",
-                                                 "description": "通信失败重试次数，原excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那那个值生效",
+                                                 "description": "通信失败重试次数，excel协议点表中的retry_times字段，如果retry_times在点表和界面均配置，取最大的那个值生效",
                                                              "err:pattern" : "重试次数可设置范围为1-100",
                                                                              "err:options" : {
                     "required" : ""

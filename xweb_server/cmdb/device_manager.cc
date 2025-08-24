@@ -1939,6 +1939,7 @@ bool CmdbManager::GetSpotStatus(const string &resourceId,
     int quality;
     uint64 substitute_time;
     std::string substitute_value;
+    uint64 reason;
 
     parser[XwebLabel::DATA][XwebLabel::SPOTS][i].Get(XwebLabel::TIME, time);
     parser[XwebLabel::DATA][XwebLabel::SPOTS][i].Get(XwebLabel::VALUE, value);
@@ -1949,6 +1950,7 @@ bool CmdbManager::GetSpotStatus(const string &resourceId,
     parser[XwebLabel::DATA][XwebLabel::SPOTS][i].Get("quality", quality);
     parser[XwebLabel::DATA][XwebLabel::SPOTS][i].Get("substitute_time", substitute_time);
     parser[XwebLabel::DATA][XwebLabel::SPOTS][i].Get("substitute_value", substitute_value);
+    parser[XwebLabel::DATA][XwebLabel::SPOTS][i].Get("reason", reason);
     CJsonObject obj;
     obj.Set(XwebLabel::TIMESTAMP, time);
     obj.Set(XwebLabel::REAL_VALUE, value);
@@ -1958,6 +1960,7 @@ bool CmdbManager::GetSpotStatus(const string &resourceId,
     obj.Set("quality", quality);
     obj.Set("substitute_time", substitute_time);
     obj.Set("substitute_value", substitute_value);
+    obj.Set("reason", reason);
 
     string value_type;
     //根据0_101_1，获取到的id 1，查找对应测点spot_id 1_1_2

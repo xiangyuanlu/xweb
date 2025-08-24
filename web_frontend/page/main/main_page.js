@@ -251,7 +251,7 @@ require(['vue', 'underscore', 'alert_dialog', 'systemSetting.js', 'js/component/
             window.localStorage.removeItem("mainWarnInfo");
             if (this.menu.allMenu && this.menu.allMenu.length > 0) {
                 // 等待主iframe加载完后再加载event_list
-                $("#right-content").load(function () {
+                $("#right-content").on('load', function () {
                     if (!_selfvm.eventListFrameSrc) {
                         _selfvm.eventListFrameSrc = "../event_list/event_list.html?isBar=1";
                     }

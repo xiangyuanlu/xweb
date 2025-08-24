@@ -17,7 +17,7 @@ require([
     'zTree',
     'zTree-hide',
     'js/ht/util/xeditor.Const'
-], function($, vars, Vue, alertDialog, simpleDialog, iView, locale, Panigition, Loading, getConfig, _) {
+], function ($, vars, Vue, alertDialog, simpleDialog, iView, locale, Panigition, Loading, getConfig, _) {
 
     const GET_CHILD_URL = "/api/v3/project/device/children?resource_id=";
     const GET_DEVICE_URL = "/api/v3/project/device/list";
@@ -82,22 +82,22 @@ require([
         }
     };
 
-    Vue.use(iView, {locale: locale.default});
+    Vue.use(iView, { locale: locale.default });
     let vm = new Vue({
         el: '#app',
         data() {
             return {
                 i18n: vars, // 国际化
-                actionTestValOptions: [{value: 1, label: vars.spotValue}, {value: 2, label: vars.time}],
-                conditionBetweenOptions: [{value: "||", label: vars.or}, {value: "&&", label: vars.and}],
+                actionTestValOptions: [{ value: 1, label: vars.spotValue }, { value: 2, label: vars.time }],
+                conditionBetweenOptions: [{ value: "||", label: vars.or }, { value: "&&", label: vars.and }],
                 selectColumn: [], // 选中的列表项
                 conditionSymbolOptions: [
-                    {value: "==", label: "=="},
-                    {value: "!=", label: "!="},
-                    {value: ">", label: ">"},
-                    {value: ">=", label: ">="},
-                    {value: "<", label: "<"},
-                    {value: "<=", label: "<="}
+                    { value: "==", label: "==" },
+                    { value: "!=", label: "!=" },
+                    { value: ">", label: ">" },
+                    { value: ">=", label: ">=" },
+                    { value: "<", label: "<" },
+                    { value: "<=", label: "<=" }
                 ],
                 treeModal: false,
                 isAction: false,
@@ -140,7 +140,7 @@ require([
         },
 
         beforeDestroy() {
-            window.removeEventListener('resize', () => {})
+            window.removeEventListener('resize', () => { })
         },
         methods: {
             // 页面初始化
@@ -178,7 +178,7 @@ require([
                     data: params,
                     contentType: "*/*;charset=UTF-8",
                     success: (response) => {
-                        const {error_code: code, data} = response;
+                        const { error_code: code, data } = response;
                         if ('00' === code) {
                             this.setTableHeight();
                             this.listData = data.strategy;
@@ -186,14 +186,14 @@ require([
                             if (this.total == 0) {
                                 this.selectColumn = []
                             }
-                            this.paging.update({pageSum: this.pageLength, current: this.currentPageNum});
+                            this.paging.update({ pageSum: this.pageLength, current: this.currentPageNum });
                         }
                     },
                     error: (error) => {
                         simpleDialog.showBox({
                             boxType: 'error',
                             time: 2000,
-                            text: `${this.i18n.listInit} ${error&&error.error_msg? error.error_msg: ''}`
+                            text: `${this.i18n.listInit} ${error && error.error_msg ? error.error_msg : ''}`
                         });
                     }
                 })
@@ -245,9 +245,9 @@ require([
                     confirm: this.i18n.confirm,
                     cancel: this.i18n.cancel,
                     confirmFn: () => {
-                        const params = {name: this.listData[index].name};
+                        const params = { name: this.listData[index].name };
                         this.runAjax(params)
-                            .then( () => {
+                            .then(() => {
                                 simpleDialog.showBox({
                                     boxType: 'ok',
                                     time: 2000,
@@ -264,7 +264,7 @@ require([
                                 this.getData();
                             })
                     },
-                    cancelFn: () => {}
+                    cancelFn: () => { }
                 });
             },
             runAjax(params) {
@@ -330,7 +330,7 @@ require([
                 this.currentStorage.action.options = this.getOptions(data.action.key, this.currentStorage.action);
                 this.currentStorage.groups = [];
                 data.groups.forEach(item => {
-                    const group = {conditions: [], operator: item.operator};
+                    const group = { conditions: [], operator: item.operator };
                     item.conditions.forEach(it => {
                         const option = {
                             type: it.type == 'value' ? '1' : '2',
@@ -383,23 +383,23 @@ require([
                         async: false,
                         processData: false,
                         success: response => {
-                            const {error_code: code, data} = response;
+                            const { error_code: code, data } = response;
                             if ('00' === code) {
                                 if (Array.isArray(data)) {
-                                    const targetSpot = data.filter(spot => {return spot.resource_id === id})[0];
+                                    const targetSpot = data.filter(spot => { return spot.resource_id === id })[0];
                                     item.title = targetSpot.resource_id + ':' + targetSpot.name;
                                     if (targetSpot.mapper) {
                                         options = targetSpot.mapper.split(';').map(item => {
                                             var strs = item.split('=');
-                                            return {label: strs[1], value: strs[0]}
+                                            return { label: strs[1], value: strs[0] }
                                         });
                                     }
                                 }
                             }
                         },
-                        error: () => {}
+                        error: () => { }
                     });
-                } catch(err) {
+                } catch (err) {
                     console.error(err)
                 }
                 return options
@@ -411,14 +411,14 @@ require([
                     $.ajax({
                         type: 'GET',
                         url: GET_STORAGE_INFO_URL,
-                        data: {name: name},
+                        data: { name: name },
                         contentType: "*/*;charset=UTF-8",
                         success: response => {
-                            if (response && '00'=== response.error_code) {
+                            if (response && '00' === response.error_code) {
                                 resolve(response.data)
                             }
                         },
-                        error: err => { reject(err&&err.error_msg ? err.error_msg : '') }
+                        error: err => { reject(err && err.error_msg ? err.error_msg : '') }
                     })
                 })
             },
@@ -468,7 +468,7 @@ require([
                     confirm: this.i18n.confirm,
                     cancel: this.i18n.cancel,
                     confirmFn: () => {
-                        const params = {names: this.selectColumn.map(item => item.name)};
+                        const params = { names: this.selectColumn.map(item => item.name) };
                         this.toRemove(params)
                             .then(() => {
                                 simpleDialog.showBox({
@@ -486,7 +486,7 @@ require([
                                 });
                             });
                     },
-                    cancelFn: () => {}
+                    cancelFn: () => { }
                 })
             },
 
@@ -504,7 +504,7 @@ require([
                     confirm: this.i18n.confirm,
                     cancel: this.i18n.cancel,
                     confirmFn: () => {
-                        const params = {names: [this.listData[index].name]};
+                        const params = { names: [this.listData[index].name] };
                         this.toRemove(params)
                             .then(() => {
                                 simpleDialog.showBox({
@@ -522,7 +522,7 @@ require([
                                 });
                             });
                     },
-                    cancelFn: () => {}
+                    cancelFn: () => { }
                 })
             },
 
@@ -539,15 +539,15 @@ require([
                                 resolve()
                             }
                         },
-                        error: err => { reject(err&&err.error_msg ? err.error_msg : '') }
+                        error: err => { reject(err && err.error_msg ? err.error_msg : '') }
                     })
                 })
             },
 
             // 条件添加一条
             addLine(groupIndex, index) {
-                const item = {type: '1', key: '',title: '', operator: '==', value: '', rel_operator: '||', options: [], node: null };
-                this.currentStorage.groups[groupIndex].conditions.splice(index+1, 0, item)
+                const item = { type: '1', key: '', title: '', operator: '==', value: '', rel_operator: '||', options: [], node: null };
+                this.currentStorage.groups[groupIndex].conditions.splice(index + 1, 0, item)
             },
 
             // 条件删除一条
@@ -653,9 +653,9 @@ require([
              * @Params collect 收集数据 给请求
              */
             collectData() {
-                const params = {name: this.currentStorage.name, groups: [], action: {}};
+                const params = { name: this.currentStorage.name, groups: [], action: {} };
                 this.currentStorage.groups.forEach(item => {
-                    const group = {conditions: [], operator: item.operator};
+                    const group = { conditions: [], operator: item.operator };
                     item.conditions.forEach(it => {
                         const option = {
                             type: it.type == 1 ? 'value' : 'time',
@@ -698,7 +698,7 @@ require([
                                 resolve(response)
                             }
                         },
-                        error: err => { reject(err&&err.error_msg ? err.error_msg : '') }
+                        error: err => { reject(err && err.error_msg ? err.error_msg : '') }
                     })
                 })
             },
@@ -734,7 +734,7 @@ require([
                 if (this.checkedTreeNode.mapper) {
                     var options = this.checkedTreeNode.mapper.split(';').map(item => {
                         var strs = item.split('=');
-                        return {label: strs[1], value: strs[0]}
+                        return { label: strs[1], value: strs[0] }
                     });
                     this.currentElement.options = options
                 }
@@ -751,7 +751,7 @@ require([
                     .then(data => {
                         handleTreeData(data)
                     })
-                    .catch(() => {})
+                    .catch(() => { })
             },
 
             // 请求树参数
@@ -792,7 +792,7 @@ require([
 
             // 时间格式化
             formatDate(datetime) {
-                if (!datetime) {return ''}
+                if (!datetime) { return '' }
                 const is10 = datetime.toString().length === 10;
                 let date = new Date(is10 ? Number(datetime) * 1000 : Number(datetime)); //时间戳为10位需*1000，时间戳为13位的话不需乘1000
                 let year = date.getFullYear(),
@@ -801,7 +801,7 @@ require([
                     hour = ("0" + date.getHours()).slice(-2),
                     minute = ("0" + date.getMinutes()).slice(-2),
                     second = ("0" + date.getSeconds()).slice(-2);
-                let result = year + "-"+ month +"-"+ sdate +" "+ hour +":"+ minute +":" + second;
+                let result = year + "-" + month + "-" + sdate + " " + hour + ":" + minute + ":" + second;
                 return result;
             },
 
@@ -823,14 +823,14 @@ require([
                 // 策略名不可重复
                 let hasSameName;
                 if (this.isNew) {
-                    hasSameName = this.listData.some(item => {return item.name === this.currentStorage.name})
+                    hasSameName = this.listData.some(item => { return item.name === this.currentStorage.name })
                 } else {
-                    hasSameName = this.listData.filter(item => {return item.name != this.beforeUpdate.name})
-                                                     .some(item => {return item.name === this.currentStorage.name})
+                    hasSameName = this.listData.filter(item => { return item.name != this.beforeUpdate.name })
+                        .some(item => { return item.name === this.currentStorage.name })
                 }
                 if (hasSameName) { return this.i18n.hasSameName }
 
-                if (this.currentStorage.name.length >= 32 ) { return this.i18n.lengthLimit }
+                if (this.currentStorage.name.length >= 32) { return this.i18n.lengthLimit }
 
                 // 当组与组之间为 与 关系时，必须要全部填写正确
                 if (this.currentStorage.groups[0].operator == '&&') {
@@ -844,19 +844,19 @@ require([
                             if (!item.key) {
                                 flag = false;
                                 loop = false;
-                                error_str = `${this.i18n.conditionGroup}${i+1} - ${j+1}${this.i18n.nameEmpty}`;
+                                error_str = `${this.i18n.conditionGroup}${i + 1} - ${j + 1}${this.i18n.nameEmpty}`;
                                 break;
                             }
                             if (!item.value) {
                                 flag = false;
                                 loop = false;
-                                error_str = `${this.i18n.conditionGroup}${i+1} - ${j+1}${this.i18n.valueEmpty}`;
+                                error_str = `${this.i18n.conditionGroup}${i + 1} - ${j + 1}${this.i18n.valueEmpty}`;
                                 break;
                             }
                             if (item.type == 2 && !/([0-1]?[0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$/.test(item.value)) {
                                 flag = false;
                                 loop = false;
-                                error_str = `${this.i18n.conditionGroup}${i+1} - ${j+1}${this.i18n.formatError}`;
+                                error_str = `${this.i18n.conditionGroup}${i + 1} - ${j + 1}${this.i18n.formatError}`;
                                 break;
                             }
                         }
@@ -875,17 +875,17 @@ require([
                         const item = this.currentStorage.groups[0].conditions[i];
                         if (!item.key) {
                             flag = false;
-                            error_str = `${this.i18n.conditionGroup} 1 - ${i+1}${this.i18n.nameEmpty}`;
+                            error_str = `${this.i18n.conditionGroup} 1 - ${i + 1}${this.i18n.nameEmpty}`;
                             break;
                         }
                         if (!item.value) {
                             flag = false;
-                            error_str = `${this.i18n.conditionGroup} 1 - ${i+1}${this.i18n.valueEmpty}`;
+                            error_str = `${this.i18n.conditionGroup} 1 - ${i + 1}${this.i18n.valueEmpty}`;
                             break;
                         }
                         if (item.type == 2 && !/([0-1]?[0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$/.test(item.value)) {
                             flag = false;
-                            error_str = `${this.i18n.conditionGroup} 1 - ${i+1}${this.i18n.formatError}`;
+                            error_str = `${this.i18n.conditionGroup} 1 - ${i + 1}${this.i18n.formatError}`;
                             break;
                         }
                     }
@@ -896,12 +896,12 @@ require([
                         const item = this.currentStorage.groups[1].conditions[j];
                         if (item.key && !item.value) {
                             flag = false;
-                            error_str = `${this.i18n.conditionGroup} 2 - ${j+1}${this.i18n.valueEmpty}`;
+                            error_str = `${this.i18n.conditionGroup} 2 - ${j + 1}${this.i18n.valueEmpty}`;
                             break;
                         }
                         if (item.key && item.type == 2 && !/([0-1]?[0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$/.test(item.value)) {
                             flag = false;
-                            error_str = `${this.i18n.conditionGroup} 2 - ${j+1}${this.i18n.formatError}`;
+                            error_str = `${this.i18n.conditionGroup} 2 - ${j + 1}${this.i18n.formatError}`;
                             break;
                         }
                     }
@@ -1182,7 +1182,7 @@ require([
                     status = data.data.resources;
                 }
             },
-            error: function () {}
+            error: function () { }
         });
         return status;
     }
@@ -1311,8 +1311,8 @@ require([
         }
     }
     function showTreeBySearch(key) {
-        var treeArr =  treeObj.getNodes();
-        var showAll = !key || key.length == 0 ; // 没有关键字就展示全部
+        var treeArr = treeObj.getNodes();
+        var showAll = !key || key.length == 0; // 没有关键字就展示全部
         key = key.toLocaleLowerCase(); // 全部转换成小写，用于不区分大小写
         setNodeShowStatus(treeArr, showAll);
         // 设置节点的展示状态

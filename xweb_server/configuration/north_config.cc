@@ -33,12 +33,15 @@ void northConfigHandler(const handy::HttpConnPtr& con) {
       string northName;
       if (!tempNorth.Get("northName", northName)) continue;
       auto cli = cinatra::client_factory::instance().new_client();
-      string uri = "http://" + CmdbManager::Instance()->GetXboardIP() +
-                   "/api/v2/configs/xbroker/xnorth/advanced?protocol=" + northName + "&action=dynamicDefault";
+      string uri =
+          "http://" + CmdbManager::Instance()->GetXboardIP() +
+          "/api/v2/configs/xbroker/xnorth/advanced?protocol=" + northName +
+          "&action=dynamicDefault";
       cinatra::response_data resp = cli->post(uri, "", 10);
       //默认值来源
       CJsonObject defaultValues;
-      if (resp.status == 200 && resp.resp_body.size() > 0 && defaultValues.Parse(resp.resp_body.data())) {
+      if (resp.status == 200 && resp.resp_body.size() > 0 &&
+          defaultValues.Parse(resp.resp_body.data())) {
         //需要填充默认值的properties
         auto& northProperties = tempNorth["schema"]["properties"];
         for (const string& vKey : defaultValues.GetKeyList()) {
@@ -52,7 +55,9 @@ void northConfigHandler(const handy::HttpConnPtr& con) {
     std::string northName;
     tempNorth.Get("northName", northName);
     if (northName == "MqttNorth" && CheckTF()) {
-      tempNorth["schema"]["properties"]["continueTimeObj"]["properties"]["breakPoint"].Replace("default", true, true);
+      tempNorth["schema"]["properties"]["continueTimeObj"]["properties"]
+               ["breakPoint"]
+                   .Replace("default", true, true);
     }
   }
   con.getResponse().body = Slice(respObj.ToString());
@@ -85,7 +90,8 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       float needSpaceMB = (req.getBody().size() >> 20) * 2.5;
       if (freeDiskSpaceMB < needSpaceMB) {
         respObj.SetFail(-99, "剩余磁盘空间不足");
-        Errorf("mount /home free: %f Mb, while northConfigImport need: %f Mb", freeDiskSpaceMB, needSpaceMB);
+        Errorf("mount /home free: %f Mb, while northConfigImport need: %f Mb",
+               freeDiskSpaceMB, needSpaceMB);
         return;
       }
       //直接将二进制流写入文件
@@ -94,7 +100,8 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       string hostArch, tarDirsStr;
       Shell::ExecCmdWithResultNoEndl("arch", hostArch);
       //解压并查找列出目录
-      string tarcmd = "tar -xvf /xbrother/north_tmp.tar -C " + tempDir + " |grep \"/$\" |awk -F\"/\" '{print $1}' ";
+      string tarcmd = "tar -xvf /xbrother/north_tmp.tar -C " + tempDir +
+                      " |grep \"/$\" |awk -F\"/\" '{print $1}' ";
       Shell::ExecCmdWithResultOriginal(tarcmd, tarDirsStr);
       if (tarDirsStr.empty()) {
         respObj.SetFail(-99, "非法的插件包格式");
@@ -108,6 +115,10 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
           targetTarDir = tarDir;
           break;
         }
+        if (hostArch == "armv7l" && tarDir == "armv5") {
+          targetTarDir = tarDir;
+          break;
+        }
       }
       if (targetTarDir.empty()) {
         do {
@@ -115,6 +126,12 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
             //如果是aarch64架构，允许向下兼容找arm的安装包
             for (const auto& tarDir : tarDirs) {
               if (tarDir.substr(0, 3) == "arm") {
+                targetTarDir = tarDir;
+                break;
+              }
+              if ((hostArch.substr(0, tarDir.size()).find("armv7") !=
+                  std::string::npos) &&
+                 (tarDir.find("armv5") != std::string::npos)) {
                 targetTarDir = tarDir;
                 break;
               }
@@ -130,7 +147,9 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       Shell::ExecCmdWithoutResult("rm /xbrother/north_tmp.tar");
     }
     //函数退出前删除临时目录
-    defer __{nullptr, [&](auto&&) { Shell::ExecCmdWithoutResult("rm -rf /xbrother/north_tmp"); }};
+    defer __{nullptr, [&](auto&&) {
+               Shell::ExecCmdWithoutResult("rm -rf /xbrother/north_tmp");
+             }};
 
     // 1--检查各项文件
     CJsonObject mainfestObj;
@@ -235,7 +254,8 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
     schemaObj.Get("version", version);
     if (northName.empty() || title.empty() || version.empty()) {
       respObj.SetFail(-99, "插件配置文件缺失关键key");
-      Errorf("north uiSchema.json get northName:%s, title:%s, version:%s", northName, title, version);
+      Errorf("north uiSchema.json get northName:%s, title:%s, version:%s",
+             northName, title, version);
       return;
     }
     unordered_map<string, string> globalCfg;
@@ -272,9 +292,11 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       }
       //检查是否有schema中没有但对应北向目录下有配置的（来自备份还原
       if (!isUpdate) {
-        if (tempObj.ParseFile(protocolNorthDir + "/mainfest.json") && tempObj.Get("version", temp)) {
+        if (tempObj.ParseFile(protocolNorthDir + "/mainfest.json") &&
+            tempObj.Get("version", temp)) {
           if (String::BigDataCompare(version, temp, ".") < 0) {
-            respObj.SetFail(-99, "系统中存在更高版本" + title + temp + "的配置");
+            respObj.SetFail(-99,
+                            "系统中存在更高版本" + title + temp + "的配置");
             return;
           } else {
             errMsg = "已继承尚未使用的" + title + temp + "插件配置\n";
@@ -297,7 +319,8 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       CJsonObject descObj, northsObj;
       std::string descPath = tempDir + "desc.json";
       auto fileNorths = globalCfg["file_norths"];
-      if (descObj.ParseFile(descPath) && descObj.Get("name", temp) && northsObj.ParseFile(fileNorths)) {
+      if (descObj.ParseFile(descPath) && descObj.Get("name", temp) &&
+          northsObj.ParseFile(fileNorths)) {
         auto& northsArray = northsObj["norths"];
         std::string currNorthName;
         for (int j = 0; j < northsArray.GetArraySize(); j++) {
@@ -321,7 +344,8 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
       Warnf("create north dir: %s", protocolNorthDir);
     }
     //必须移动的：安装文件、UI文件
-    Shell::ExecCmdWithoutResult("mv " + mainfestPath + " " + UIFile + " " + protocolNorthDir);
+    Shell::ExecCmdWithoutResult("mv " + mainfestPath + " " + UIFile + " " +
+                                protocolNorthDir);
     //必须移动的配置文件:latest下的配置文件
     temp = tempDir + "latest";
     if (access(temp.c_str(), F_OK) == F_OK) {
@@ -340,7 +364,8 @@ void northConfigImportHandler(const handy::HttpConnPtr& con) {
     // 6--执行清理指令
     if (withCommand && commandsObj.Get("clean", temp)) system(temp.c_str());
     temp = isUpdate ? "更新插件" : "导入插件";
-    OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接", temp, getClientIp(con), temp + northName + version,
+    OpLog::Instance()->WriteOpLog("admin", "工程配置->北向连接", temp,
+                                  getClientIp(con), temp + northName + version,
                                   "成功");
     // 6--修改了动态库，xboard需要重启
     Warnf("north config update, restart xboard");
@@ -372,20 +397,23 @@ void northConfigDeleteHandler(const handy::HttpConnPtr& con) {
     string mainfestPath = targetDir + "/mainfest.json";
     CJsonObject mainfestObj;
     if (!mainfestObj.ParseFile(mainfestPath)) {
-      Errorf("%s not found, skip delete target north: %s", mainfestPath, targetName);
+      Errorf("%s not found, skip delete target north: %s", mainfestPath,
+             targetName);
       respObj.SetFail(-99, "找不到配置，可能已删除");
       break;
     }
     string libName;
     if (!mainfestObj.Get("sharedLibrary", libName) || libName.empty()) {
       respObj.SetFail(-99, "找不到动态库，可能已删除");
-      Errorf("%s not found, check key: \"shared_library\" in mainfest file: %s", libName, mainfestPath);
+      Errorf("%s not found, check key: \"shared_library\" in mainfest file: %s",
+             libName, mainfestPath);
       break;
     }
     //删除schema
     CJsonObject northCfgObj;
     if (!northCfgObj.ParseFile(globalCfg["file_north_schema"])) {
-      Errorf("%s parse failed, skip delete target north: %s", globalCfg["file_north_schema"], targetName);
+      Errorf("%s parse failed, skip delete target north: %s",
+             globalCfg["file_north_schema"], targetName);
       respObj.SetFail(-99, "找不到配置，可能已删除");
       break;
     }
