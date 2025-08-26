@@ -1,6 +1,6 @@
 'use strict';
 
-require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars', './util.js'], function ($, Vue, base64, i18n, Util) {
+require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars', './util.js'], function($, Vue, base64, i18n, Util) {
     /*var curTheme = document.cookie.match(/THEME=(.+)/);
      if (curTheme && curTheme.length > 1) {
      curTheme = curTheme[1].split(';')[0];
@@ -97,7 +97,7 @@ require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars', './util.js'], fu
                 var self = this;
                 self.showOption = !self.showOption;
 
-                $(document).bind('click', function () {
+                $(document).bind('click', function() {
                     self.showOption = false;
                     $(this).unbind('click');
                 });
@@ -214,7 +214,7 @@ require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars', './util.js'], fu
             pickedSkin: curTheme,
             loginErrorSign: i18n.loginError,
             version: "",
-            versionName:'',
+            versionName: '',
             hardware: "",
             pageInfo: pageInfo, // 页面信息
             loginTitleStyle: {},
@@ -302,14 +302,7 @@ require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars', './util.js'], fu
                             // } else {
                             //     window.location.replace("/page/main/main.html");
                             // }
-                            // 判断是否进入tools页面
-                            let formTools = window.localStorage.getItem('FROM_TOOLS');
-                            if(Boolean(formTools)) {
-                                window.localStorage.removeItem('FROM_TOOLS');
-                                window.location.replace("/page/tools/tools.html");
-                            } else {
-                                window.location.replace("/page/main/main.html");
-                            }
+                            window.location.replace("/page/main/main.html");
                         } else {
                             self.loginErrorSign = i18n.loginError;
                             self.loginError = true;
@@ -356,7 +349,7 @@ require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars', './util.js'], fu
                         vm.hardware = data.data.hardware || '';
                         // 已确认逻辑 取B前面的部分
                         const index = vm.version.indexOf('B');
-                        vm.versionName = index > -1 ? vm.version.slice(0,index) : vm.version;
+                        vm.versionName = index > -1 ? vm.version.slice(0, index) : vm.version;
                     },
                     error: function error() {}
                 });
@@ -459,7 +452,7 @@ require(['jquery', 'vue', 'base64', 'i18n!page/login/nls/vars', './util.js'], fu
             if (x_product == "au") {
                 $("#skin").css("display", "none");
             }
-            this.$nextTick(function () {
+            this.$nextTick(function() {
                 _this.initStyle();
             });
         },
