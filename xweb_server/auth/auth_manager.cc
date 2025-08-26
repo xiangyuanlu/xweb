@@ -72,6 +72,10 @@ bool AuthManager::Login(const string &host, const string &account, const string 
     std::vector<string> delSessions;
     for (auto &iter:m_mSessionMap) {
         if (now - iter.second.first > 3600) {
+            auto it = m_mLocalSessionMap.find(iter.first);
+            if (it != m_mLocalSessionMap.end()) {
+                continue;
+            }
             // 超时
             delSessions.push_back(iter.first);
         }
@@ -83,6 +87,9 @@ bool AuthManager::Login(const string &host, const string &account, const string 
     x.first = now;
     x.second = account;
     m_mSessionMap[session] = x;
+    if (LocalIPChecker::isLocalIP(ip)) {
+        m_mLocalSessionMap[ip] = session;
+    }
     cacheSession();
     m_mt.unlock();
 
@@ -169,7 +176,9 @@ bool AuthManager::CheckAuth(const string &ip, const string &cookie) {
 
     if (time(NULL) - x.first > 3600) {
         //登录超时
-        return false;
+        if (!LocalIPChecker::isLocalIP(ip)) {
+            return false;
+        }
     }
     // 更新时间戳
     m_mt.lock();
