@@ -87,8 +87,8 @@ bool AuthManager::Login(const string &host, const string &account, const string 
     x.first = now;
     x.second = account;
     m_mSessionMap[session] = x;
-    if (LocalIPChecker::isLocalIP(ip)) {
-        m_mLocalSessionMap[ip] = session;
+    if (LocalIPChecker::isLocalIP(host)) {
+        m_mLocalSessionMap[host] = session;
     }
     cacheSession();
     m_mt.unlock();
