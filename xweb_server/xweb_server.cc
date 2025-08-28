@@ -217,6 +217,8 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
   // server.onGet("/", htmlFileHandler("web_frontend/page/login/login.html"));
   redirect("/", "/page/login/login.html");
 
+  redirect("/tools", "/page/tools/tools.html");
+
   // 转发北向接口
   streamRedirect("/api/v2/configs/xbroker/", globalCfg.at("addr_xnorth"));
   //////////////////////////////
