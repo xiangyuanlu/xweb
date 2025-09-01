@@ -68,7 +68,9 @@ define({
         "applyTip": "请选择应用设备",
         "applyItemTip": "请选择相应应用项",
         "applySuccess": "应用成功！",
-        "applyFail": "应用失败！"
+        "applyFail": "应用失败！",
+        "bfs":"并发数",
+        "bscs":"重试次数",
     },
     'en-us': {
         'ljmc': 'Device Name',
@@ -134,6 +136,8 @@ define({
         "applyTip": "Please select devices to apply",
         "applyItemTip": "Please select corresponding items to apply",
         "applySuccess": "Apply successful!",
-        "applyFail": "Apply failed!"
+        "applyFail": "Apply failed!",
+        "bfs": "Concurrency Level",
+        "bscs": "Retry Count",
     }
 });

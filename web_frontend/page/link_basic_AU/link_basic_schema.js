@@ -540,6 +540,8 @@ require([
         const selectLimitInterval = $("#s_limit_interval").is(':checked');
         const selectTimeout = $("#s_timeout").is(':checked');
         const selectStatusRule = $("#s_status_rule").is(':checked');
+        const selectConcurrency = $("#s_concurrency").is(':checked');
+        const selectRetryTimes = $("#s_retry_times").is(':checked');
         const resultIds = checkedNodes.filter(v => v.ci_type === '2').map(v => v.resource_id);
         // 选择的设备
         let devices = window.linkTreeData.filter(v => resultIds.includes(v.resource_id));
@@ -547,12 +549,24 @@ require([
           if (selectLimitInterval) {
             item.limit_interval = _self.currentInfo.limit_interval;
           }
-          if (selectTimeout) {
+          if (selectTimeout || selectRetryTimes) {
             let currentTranfer = formatData(_self.currentInfo.transfer.split(';'));
             let formatTransfer = formatData(item.transfer.split(';'));
-            if (formatTransfer.hasOwnProperty('timeout')) {
+            if (selectTimeout && formatTransfer.hasOwnProperty('timeout') && currentTranfer.hasOwnProperty('timeout')) {
               formatTransfer.timeout = currentTranfer.timeout;
               item.transfer = _self.getStringFromObj(formatTransfer);
+            }
+            if (selectRetryTimes && formatTransfer.hasOwnProperty('retry_times') && currentTranfer.hasOwnProperty('retry_times')) {
+              formatTransfer.retry_times = currentTranfer.retry_times;
+              item.transfer = _self.getStringFromObj(formatTransfer);
+            }
+          }
+          if (selectConcurrency) {
+            let currentProtocol = formatData(_self.currentInfo.protocol.split(';'));
+            let formatProtocol = formatData(item.protocol.split(';'));
+            if (formatProtocol.hasOwnProperty('concurrency') && currentProtocol.hasOwnProperty('concurrency')) {
+              formatProtocol.concurrency = currentProtocol.concurrency;
+              item.protocol = _self.getStringFromObj(formatProtocol);
             }
           }
           if (selectStatusRule) {
