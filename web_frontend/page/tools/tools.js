@@ -31,7 +31,7 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
             i18n: i18n,
             showCommunication: true,
             collectionLimit:50,
-            alreadySetLimit:50,
+            // alreadySetLimit:50,
             hostTitle: '',
             hostLOGO: '',
             currentUser: currentUser,
@@ -57,7 +57,7 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
                             if (xhr.status === 200 && res?.error_code == '00') {
                                 // undefined则取默认值true
                                 _this.collectionLimit = res?.limit_interval;
-                                _this.alreadySetLimit = _this.collectionLimit;
+                                // _this.alreadySetLimit = _this.collectionLimit;
                             } else {
                                 simpleDialog.error(res?.error_msg || i18n.getLimitConfigFailed);
                             }
@@ -143,7 +143,9 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
                             if (!(xhr.status === 200 && res?.error_code == '00')) {
                                 simpleDialog.error(res?.error_msg || i18n.requestError);
                                 _this.showCommunication = !_this.showCommunication;
+                                return
                             }
+                            simpleDialog.success(i18n.setSuccess);
                         } catch (err) {
                             console.error(err);
                             simpleDialog.error(i18n.requestError);
@@ -168,7 +170,9 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
                         try {
                             if (!(xhr.status === 200 && res?.error_code == '00')) {
                                 simpleDialog.error(res?.error_msg || i18n.resetFailed);
+                                return;
                             }
+                            simpleDialog.success(i18n.resetSuccess);
                         } catch (err) {
                             console.error(err);
                             simpleDialog.error(i18n.resetFailed);
@@ -181,8 +185,8 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
             },
             // 限制最小值
             setCommunicationLimit() {
-                // 如果之前存的跟现在的一样 就不发送请求了
-                if(this.collectionLimit === this.alreadySetLimit) return;
+                // 如果之前存的跟现在的一样 就不发送请求了 9.1新增了保存按钮 所以不对旧数据做不发送请求了
+                // if(this.collectionLimit === this.alreadySetLimit) return;
                 let _this = this;
                 $.ajax({
                     url: `${RESET_LIMITINTERVAL}`,
@@ -194,7 +198,8 @@ require(["jquery", 'i18n!page/tools/nls/vars', "alert_dialog", "simple_dialog", 
                     success: function (res, status, xhr) {
                         try {
                             if (xhr.status === 200 && res?.error_code == '00') {
-                                _this.alreadySetLimit = _this.collectionLimit;
+                                // _this.alreadySetLimit = _this.collectionLimit;
+                                simpleDialog.success(i18n.setSuccess);
                             } else {
                                 simpleDialog.error(res?.error_msg || i18n.requestError);
                             }

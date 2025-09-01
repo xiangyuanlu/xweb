@@ -11,6 +11,8 @@ define({
         resetFailed:"重置失败",
         configPage:"配置页面",
         requestError: "请求出错",
+        resetSuccess:'重置成功',
+        setSuccess: '设置成功'
     },
     "en-us": {
         reopen: 'After disabling statistics, the system continues collecting data in the background. Re-enable when needed',
@@ -24,5 +26,7 @@ define({
         resetFailed:"Reset Failed",
         configPage:"Configuration Page",
         requestError: "Request Error",
+        resetSuccess: 'Reset Successfully',
+        setSuccess: 'Setting successfully'
     }
 })
