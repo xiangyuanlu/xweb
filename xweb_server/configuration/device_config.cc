@@ -31,12 +31,14 @@ void applyDeviceHandler(const handy::HttpConnPtr &con) {
     int limit_interval;
     std::string transfer_param;
     std::string statu_rules;
+    std::string protocol_param;
 
     obj[XwebLabel::DEVICES][i].Get(XwebLabel::LIMIT_INTERVAL, limit_interval);
     obj[XwebLabel::DEVICES][i].Get(XwebLabel::TRANSFER, transfer_param);
     obj[XwebLabel::DEVICES][i].Get(XwebLabel::STATUS_RULE, statu_rules);
+    obj[XwebLabel::DEVICES][i].Get(XwebLabel::PROTOCOL, protocol_param);
     transfer_param = String::Replace(transfer_param, "com=COM", "com=/dev/ttyS");
-    if (limit_interval == dev.m_iLimitInterval && transfer_param == dev.m_sTransfer && statu_rules == dev.m_sStatusRule) continue;
+    if (limit_interval == dev.m_iLimitInterval && transfer_param == dev.m_sTransfer && statu_rules == dev.m_sStatusRule && protocol_param == dev.m_sProtocol) continue;
     devJson[XwebLabel::DEVICES].Add(obj[XwebLabel::DEVICES][i]);
   }
   content = String::Replace(devJson.ToString(), "com=COM", "com=/dev/ttyS");
