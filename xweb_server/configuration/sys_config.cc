@@ -465,6 +465,38 @@ struct BackupFile {
     std::string creation_time;
 };
 
+int createDir(const char *new_path, int perms)
+{
+	char *saved_path, *cp;
+	int saved_ch;
+	struct stat st;
+	int rc;
+
+	cp = saved_path = strdup(new_path);
+	while (*cp && *cp == '/') ++cp;
+
+	while (1) {
+		while (*cp && *cp != '/') ++cp;
+		if ((saved_ch = *cp) != 0)
+			*cp = 0;
+
+		// TOCTOU stat/access-mkdir 修复
+		if ( -1 == (rc = mkdir(saved_path, perms)) && errno != EEXIST ) {
+			break;
+		}
+
+		if (saved_ch != 0)
+			*cp = saved_ch;
+
+		while (*cp && *cp == '/') ++cp;
+		if (*cp == 0)
+			break;
+	}
+
+	free(saved_path);
+	return rc;
+}
+
 std::vector<BackupFile> get_backup_files(const std::string& path) {
     std::vector<BackupFile> backup_files;
     if (access(path.c_str(), F_OK) != 0) {
