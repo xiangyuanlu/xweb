@@ -467,6 +467,12 @@ struct BackupFile {
 
 std::vector<BackupFile> get_backup_files(const std::string& path) {
     std::vector<BackupFile> backup_files;
+    if (access(path.c_str(), F_OK) != 0) {
+      if (createDir(path.c_str(), 0755) != 0) {
+        Errorf("% fail to create backup path {}", __FUNCTION__, path);
+        return backup_files;
+      }
+    }
     DIR* dir = opendir(path.c_str());
     
     if (!dir) {
