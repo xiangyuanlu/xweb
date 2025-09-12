@@ -482,6 +482,9 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
   streamRedirectToXboard("/api/v3/xboard/substitute/disable",
                          globalCfg.at("addr_xboard"));
 
+  streamRedirectToXboard("/metrics",
+                         globalCfg.at("addr_xboard"));
+
   onDefault();
   return ret;
 }
