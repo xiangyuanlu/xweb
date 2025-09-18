@@ -216,7 +216,7 @@ require([
               if (json && json.data) {
                 _this6.initDetailInfo();
                 _this6.driverTemplateInfo = json.data;
-                _this6.driverTemplateInfo.limit_interval = _this6.currentInfo.limit_interval.toString();
+                _this6.driverTemplateInfo.limit_interval = parseInt(_this6.currentInfo.limit_interval);
                 _this6.schemaArr = json.data.schema;
                 const transferSchema = _this6.schemaArr.find(
                   (item) => item?.schema?.properties?.transfer_items
