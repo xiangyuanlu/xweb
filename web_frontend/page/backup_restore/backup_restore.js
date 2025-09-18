@@ -251,7 +251,7 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
             },
             // 对文件名称校验
             checkFileName(name) {
-                const regex = /^[a-zA-Z0-9_-]+$/;
+                const regex = /^[\w\u4e00-\u9fff-]+$/u;
                 if (name === '') {
                     simpleDialog.error(i18n.noEmpty);
                     return false
