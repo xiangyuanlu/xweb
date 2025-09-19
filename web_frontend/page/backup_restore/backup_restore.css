@@ -65,6 +65,7 @@ button:disabled {
     padding: 8px 16px;
     border-radius: 4px;
     font-size: 14px;
+    margin-left: 6px;
 }
 
 #app .el-button--primary {
@@ -152,8 +153,9 @@ button:disabled {
 }
 
 #app .backup-dialog footer {
-    display: flex;
-    justify-content: end;
+    /* display: flex;
+    justify-content: end; */
+    text-align: right;
 }
 
 #app .backup-dialog .dialog-body {
