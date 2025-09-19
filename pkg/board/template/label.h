@@ -42,5 +42,7 @@ public:
     constexpr static const char *Label_Field2 = "字段2";
     constexpr static const char *Label_Field3 = "字段3";
     constexpr static const char *Label_Field4 = "字段4";
+    constexpr static const char *Label_Product_ID = "产品ID";
+    constexpr static const char *Label_XBlink_ID = "XBlink物模型ID";
 };
 } // namespace xboard
