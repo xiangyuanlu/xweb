@@ -301,7 +301,8 @@ void recvUpgradeFileHandler(const handy::HttpConnPtr &con) {
 
   //检查系统是否有足够内存
   string res;
-  if (System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FSU-AGO1" || System::GetMachineType() == "RBC02-PHX-CN") {
+  if (System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FSU-AGO1" || System::GetMachineType() == "RBC02-PHX-CN"
+       || System::GetMachineType() == "FAU-C3000-CN") {
     Shell::ExecCmdWithResultOriginal("free | grep Mem | awk '{print $4}'", res);
   } else {
     Shell::ExecCmdWithResultOriginal("free | grep buffers/cache | awk '{print $4}'", res);
@@ -1697,6 +1698,8 @@ void versionHandler(const handy::HttpConnPtr &con) {
     hardware = "彩虹C02-AGO1";
   } else if (System::GetMachineType() == "RBC02-PHX-CN") {
     hardware = "彩虹C02-PHX-CN";
+  } else if (System::GetMachineType() == "FAU-C3000-CN") {
+    hardware = "全志FAU-C3000-CN";
   } else {
     Errorf("wrong hardware info");
   }
@@ -1741,6 +1744,8 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
     hardware = "彩虹C02-AGO1";
   } else if (type == "RBC02-PHX-CN") {
     hardware = "彩虹C02-PHX-CN";
+  } else if (type == "FAU-C3000-CN") {
+    hardware = "全志FAU-C3000-CN";
   } else {
     Errorf("wrong hardware info");
   }
@@ -1878,7 +1883,7 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
 
     strCmd = "sed -i '/sync_time.sh/d'  /xbrother/app/xtemplate/crond/root";
     Shell::ExecCmdWithoutResult(strCmd);
-    if (System::GetMachineType() == "RBC02-PRO") {
+    if (System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FAU-C3000-CN") {
       strCmd = "crontab -u root /xbrother/app/xtemplate/crond/root";
       Shell::ExecCmdWithoutResult(strCmd);
     }
@@ -1905,7 +1910,7 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
           "/xbrother/app/xtemplate/crond/root";
 
       Shell::ExecCmdWithoutResult(strCmd);
-      if (System::GetMachineType() == "RBC02-PRO") {
+      if (System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FAU-C3000-CN") {
         strCmd = "crontab -u root /xbrother/app/xtemplate/crond/root";
         Shell::ExecCmdWithoutResult(strCmd);
       }
@@ -1916,7 +1921,7 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
 #else
     strCmd = "ntpdate -b " + ntpInfo.time_server + " && hwclock -w";
 #endif
-    if (System::GetMachineType() == "RBC02-PRO") {
+    if (System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FAU-C3000-CN") {
       strCmd = "ntpdate -b -u 3883 " + ntpInfo.time_server + " && hwclock -uw";
     }
     Shell::ExecCmdWithResultNoEndl(strCmd, strResult);
