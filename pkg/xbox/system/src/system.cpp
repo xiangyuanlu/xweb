@@ -99,7 +99,7 @@ void System::SetSystemFile() {
         "cp /xbrother/app/xweb/config/menu/navmenu_C02.js "
         "/xbrother/app/xweb/config/menu/navmenu.js");
     Shell::ExecCmdWithoutResult(
-        "sed -i \"s/HARDWARE=.*,AU/HARDWARE=FAU-C3000-CN,AU/g\" "
+        "sed -i \"s/HARDWARE=.*,AU/HARDWARE=rainbowC02-PHX-CN,AU/g\" "
         "/xbrother/app/syswatch/config.ini");
   }
 }

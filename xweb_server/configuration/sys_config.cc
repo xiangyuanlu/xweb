@@ -1699,7 +1699,7 @@ void versionHandler(const handy::HttpConnPtr &con) {
   } else if (System::GetMachineType() == "RBC02-PHX-CN") {
     hardware = "彩虹C02-PHX-CN";
   } else if (System::GetMachineType() == "FAU-C3000-CN") {
-    hardware = "全志FAU-C3000-CN";
+    hardware = "彩虹C02-PHX-CN";
   } else {
     Errorf("wrong hardware info");
   }
@@ -1745,7 +1745,7 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
   } else if (type == "RBC02-PHX-CN") {
     hardware = "彩虹C02-PHX-CN";
   } else if (type == "FAU-C3000-CN") {
-    hardware = "全志FAU-C3000-CN";
+    hardware = "彩虹C02-PHX-CN";
   } else {
     Errorf("wrong hardware info");
   }
