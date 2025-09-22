@@ -43,7 +43,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
             width: '10%',
             render: function render(text, index, record) {
                 if (text) {
-                    return '<a href="#">' + text + '</a>';
+                    return `<a href="#" title="${text}">` + text + '</a>';
                 } else {
                     return '-';
                 }
