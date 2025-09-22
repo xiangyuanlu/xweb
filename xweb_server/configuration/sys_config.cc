@@ -1883,7 +1883,7 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
 
     strCmd = "sed -i '/sync_time.sh/d'  /xbrother/app/xtemplate/crond/root";
     Shell::ExecCmdWithoutResult(strCmd);
-    if (System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FAU-C3000-CN") {
+    if (System::GetMachineType() == "RBC02-PRO") {
       strCmd = "crontab -u root /xbrother/app/xtemplate/crond/root";
       Shell::ExecCmdWithoutResult(strCmd);
     }
@@ -1910,21 +1910,23 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
           "/xbrother/app/xtemplate/crond/root";
 
       Shell::ExecCmdWithoutResult(strCmd);
-      if (System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FAU-C3000-CN") {
+      if (System::GetMachineType() == "RBC02-PRO") {
         strCmd = "crontab -u root /xbrother/app/xtemplate/crond/root";
         Shell::ExecCmdWithoutResult(strCmd);
       }
     }
     //立即同步
 #ifdef ARMV5_GLIBC
-    strCmd = "ntpdate -b " + ntpInfo.time_server + " && hwclock -uw";
+    strCmd = "ntpdate -b " + ntpInfo.time_server + "&& hwclock -uw";
 #else
     strCmd = "ntpdate -b " + ntpInfo.time_server + " && hwclock -w";
 #endif
-    if (System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FAU-C3000-CN") {
+    if (System::GetMachineType() == "RBC02-PRO") {
       strCmd = "ntpdate -b -u 3883 " + ntpInfo.time_server + " && hwclock -uw";
     }
-    Shell::ExecCmdWithResultNoEndl(strCmd, strResult);
+    Errorf("update time cmd %s, result %s", strCmd, strResult);
+    Shell::ExecCmdWithResultOriginal(strCmd, strResult);
+    Errorf("update time cmd %s, result %s", strCmd, strResult);
     if (strResult.find("step time server") != string::npos) {
       bSyncSuccess = true;
       strCmd =
