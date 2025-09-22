@@ -198,6 +198,9 @@ require(['jquery', 'i18n!page/backup_restore/nls/vars', 'alert_dialog', 'simple_
                         try {
                             if (xhr.status === 200 && res?.error_code == '00') {
                                 _this.tableData = res.data || [];
+                                _this.tableData.forEach((item)=> {
+                                    item.backupname = decodeURIComponent(item.backupname)
+                                })
                                 // 按最新时间排序
                                 _this.tableData.sort((a,b)=> new Date(b.backuptime) - new Date(a.backuptime))
                                 _this.instance1.update({
