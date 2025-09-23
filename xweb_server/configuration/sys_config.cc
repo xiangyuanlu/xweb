@@ -1917,16 +1917,15 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
     }
     //立即同步
 #ifdef ARMV5_GLIBC
-    strCmd = "ntpdate -b " + ntpInfo.time_server + "&& hwclock -uw";
+    strCmd = "/usr/bin/ntpdate -b " + ntpInfo.time_server + " && hwclock -uw";
 #else
-    strCmd = "ntpdate -b " + ntpInfo.time_server + " && hwclock -w";
+    strCmd = "/usr/bin/ntpdate -b " + ntpInfo.time_server + " && hwclock -w";
 #endif
     if (System::GetMachineType() == "RBC02-PRO") {
       strCmd = "ntpdate -b -u 3883 " + ntpInfo.time_server + " && hwclock -uw";
     }
-    Errorf("update time cmd %s, result %s", strCmd, strResult);
     Shell::ExecCmdWithResultOriginal(strCmd, strResult);
-    Errorf("update time cmd %s, result %s", strCmd, strResult);
+    Errorf("update time cmd %s, result %s", strCmd.c_str(), strResult.c_str());
     if (strResult.find("step time server") != string::npos) {
       bSyncSuccess = true;
       strCmd =
