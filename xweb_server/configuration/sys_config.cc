@@ -449,6 +449,9 @@ void backupExportHandler(const handy::HttpConnPtr &con) {
   } else {
     //不备份plugins目录，避免还原后使用的是旧的so
     Shell::ExecCmdWithoutResult("cp /xbrother/data/oplog.db /xbrother/app/xtemplate");
+    Shell::ExecCmdWithoutResult("mkdir /xbrother/app/xtemplate/north_plugin");
+    Shell::ExecCmdWithoutResult("cp -f /xbrother/app/xboard.v2/libs/*northor.so /xbrother/app/xtemplate/north_plugin");
+    Shell::ExecCmdWithoutResult("rm -f /xbrother/app/xtemplate/north_plugin/libmqtt_northor.so");
     Shell::ExecCmdWithoutResult(
       "if [ -f /etc/init.d/S51setroute ] ; then cp /etc/init.d/S51setroute /xbrother/app/xtemplate; fi");
     Shell::ExecCmdWithoutResult("cd  /xbrother/app/xtemplate && tar -zcvf backup_" + strExpDate + ".tgz" +
@@ -457,6 +460,8 @@ void backupExportHandler(const handy::HttpConnPtr &con) {
     con.sendFile("/xbrother/app/xtemplate/backup_" + strExpDate + ".tgz");
     Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup_" + strExpDate +
                               ".tgz /xbrother/app/xtemplate/oplog.db");
+
+    Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/north_plugin");
   }
   OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份导出", "成功", "");
 }
@@ -1044,6 +1049,8 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
       "/xbrother/app/snmp-alp-driver.json.bak");
   Shell::ExecCmdWithoutResult("tar -zxf /xbrother/app/xtemplate/backup.tgz -C /xbrother/app/xtemplate");
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup.tgz");
+  Shell::ExecCmdWithoutResult("cp -f /xbrother/app/xtemplate/north_plugin/* /xbrother/app/xboard.v2/libs");
+  Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/north_plugin");
   Shell::ExecCmdWithoutResult(
       "mv /xbrother/app/schema.json.bak  "
       "/xbrother/app/xtemplate/schema.json");
