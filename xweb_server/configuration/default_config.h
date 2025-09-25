@@ -230,6 +230,14 @@ const std::string schemaDefault = R"(
                         "required": "不能为空"
                     }
                 },
+                "dev_model_id": {
+                    "type": "string",
+                    "title": "产品编码",
+                    "default": "0_1",
+                    "err:options": {
+                        "required": "不能为空"
+                    }
+                },
                 "limit_interval": {
                     "type": "integer",
                     "title": "采集间隔(ms) ",
@@ -494,7 +502,8 @@ const std::string schemaDefault = R"(
                 "ip",
                 "port",
                 "timeout",
-                "retry_times"
+                "retry_times",
+                "product_id"
             ],
             "properties": {
                 "transfer": {
@@ -543,6 +552,15 @@ const std::string schemaDefault = R"(
                                                                              "err:options" : {
                     "required" : ""
                   }
+                },
+                "product_id": {
+                    "type": "string",
+                    "title": "产品ID",
+                    "default": "0_1",
+                    "err:pattern": "",
+                    "err:options": {
+                        "required": "不能为空"
+                    }
                 }
             },
             "title": "TCP客户端",
@@ -589,7 +607,7 @@ const std::string schemaDefault = R"(
         },
                                 "com_schema"
             : {
-              "required" : ["timeout", "retry_times"],
+              "required" : ["timeout", "retry_times", "product_id"],
               "properties" : {
                 "transfer" : {
                   "type" : "string",
@@ -648,7 +666,13 @@ const std::string schemaDefault = R"(
                                                                              "err:options" : {
                     "required" : ""
                   }
-                }
+                },
+                "product_id" : {
+                  "type" : "string",
+                  "title" : "产品ID",
+                  "default" : "0_1",
+                  "err:options" : {"required" : "不能为空"}
+                },
               },
               "type" : "object",
               "title" : "串口"
@@ -725,7 +749,7 @@ const std::string schemaDefault = R"(
               },
              "udp_schema": 
              {
-              "required" : [ "ip", "port", "timeout", "retry_times" ],
+              "required" : [ "ip", "port", "timeout", "retry_times", "product_id" ],
               "properties" : {
                 "transfer" : {
                   "type" : "string",
@@ -769,7 +793,13 @@ const std::string schemaDefault = R"(
                                                                              "err:options" : {
                     "required" : ""
                   }
-                }
+                },
+                "product_id" : {
+                  "type" : "string",
+                  "title" : "产品ID",
+                  "default" : "0_1",
+                  "err:options" : {"required" : "不能为空"}
+                },
               },
               "title" : "UDP客户端",
               "type" : "object"

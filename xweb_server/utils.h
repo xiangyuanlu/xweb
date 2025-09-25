@@ -143,6 +143,7 @@ class XwebLabel {
   constexpr static const char *AGENTS = "agents";
   constexpr static const char *DESCRIPTION = "description";
   constexpr static const char *DEVICE_ID = "device_id";  //设备编码
+  constexpr static const char *PRODUCT_ID = "product_id";  //设备编码
   constexpr static const char *DEVICE_IDS = "device_ids";
   constexpr static const char *DEVICE_INFO = "device_info";
   constexpr static const char *VENDOR_INFO = "vendor_info";
