@@ -289,7 +289,8 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
     content += ethr_cfg;
   }
   Shell::ExecCmdWithoutResult("echo \"" + content + "\" > /etc/network/interfaces");
-
+  Shell::ExecCmdWithoutResult("ifdown -a");
+  Shell::ExecCmdWithoutResult("ifup -a bond");
   auto rebootHandler = []() {
     std::this_thread::sleep_for(
         std::chrono::seconds(2));  // 等待2s，足够回复resp给网页的时间
