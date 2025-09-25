@@ -27,6 +27,12 @@ float FormatBlockSize(const string &src, const string &unit) {
 }
 
 string System::GetMachineType() {
+  std::string archResult;
+  Shell::ExecCmdWithResultOriginal("uname -a", archResult);
+  if (archResult.find("FAU-C3000-CN") != std::string::npos) {
+    archResult = "FAU-C3000-CN";
+    return "FAU-C3000-CN";
+  }
   if (File::Exist("/dev/fb0")) {
     return "XBM";
   } else if ((File::Exist("/dev/i2c-1")) && (File::Exist("/dev/i2c-2")) && (File::Exist("/dev/i2c-3")) && !(File::Exist("/dev/i2c-1"))) {
@@ -82,6 +88,13 @@ void System::SetSystemFile() {
         "sed -i \"s/HARDWARE=.*,AU/HARDWARE=FSU-AGO1,AU/g\" "
         "/xbrother/app/syswatch/config.ini");
   } else if (GetMachineType() == "RBC02-PHX-CN") {
+    Shell::ExecCmdWithoutResult(
+        "cp /xbrother/app/xweb/config/menu/navmenu_C02.js "
+        "/xbrother/app/xweb/config/menu/navmenu.js");
+    Shell::ExecCmdWithoutResult(
+        "sed -i \"s/HARDWARE=.*,AU/HARDWARE=rainbowC02-PHX-CN,AU/g\" "
+        "/xbrother/app/syswatch/config.ini");
+  } else if (GetMachineType() == "FAU-C3000-CN") {
     Shell::ExecCmdWithoutResult(
         "cp /xbrother/app/xweb/config/menu/navmenu_C02.js "
         "/xbrother/app/xweb/config/menu/navmenu.js");

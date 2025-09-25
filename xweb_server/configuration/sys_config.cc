@@ -301,7 +301,8 @@ void recvUpgradeFileHandler(const handy::HttpConnPtr &con) {
 
   //检查系统是否有足够内存
   string res;
-  if (System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FSU-AGO1" || System::GetMachineType() == "RBC02-PHX-CN") {
+  if (System::GetMachineType() == "RBC02-PRO" || System::GetMachineType() == "FSU-AGO1" || System::GetMachineType() == "RBC02-PHX-CN"
+       || System::GetMachineType() == "FAU-C3000-CN") {
     Shell::ExecCmdWithResultOriginal("free | grep Mem | awk '{print $4}'", res);
   } else {
     Shell::ExecCmdWithResultOriginal("free | grep buffers/cache | awk '{print $4}'", res);
@@ -448,6 +449,9 @@ void backupExportHandler(const handy::HttpConnPtr &con) {
   } else {
     //不备份plugins目录，避免还原后使用的是旧的so
     Shell::ExecCmdWithoutResult("cp /xbrother/data/oplog.db /xbrother/app/xtemplate");
+    Shell::ExecCmdWithoutResult("mkdir /xbrother/app/xtemplate/north_plugin");
+    Shell::ExecCmdWithoutResult("cp -f /xbrother/app/xboard.v2/libs/*northor.so /xbrother/app/xtemplate/north_plugin");
+    Shell::ExecCmdWithoutResult("rm -f /xbrother/app/xtemplate/north_plugin/libmqtt_northor.so");
     Shell::ExecCmdWithoutResult(
       "if [ -f /etc/init.d/S51setroute ] ; then cp /etc/init.d/S51setroute /xbrother/app/xtemplate; fi");
     Shell::ExecCmdWithoutResult("cd  /xbrother/app/xtemplate && tar -zcvf backup_" + strExpDate + ".tgz" +
@@ -456,6 +460,8 @@ void backupExportHandler(const handy::HttpConnPtr &con) {
     con.sendFile("/xbrother/app/xtemplate/backup_" + strExpDate + ".tgz");
     Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup_" + strExpDate +
                               ".tgz /xbrother/app/xtemplate/oplog.db");
+
+    Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/north_plugin");
   }
   OpLog::Instance()->WriteOpLog("admin", "系统配置", "备份还原", getClientIp(con), "备份导出", "成功", "");
 }
@@ -1043,6 +1049,8 @@ void backupImportHandler(const handy::HttpConnPtr &con) {
       "/xbrother/app/snmp-alp-driver.json.bak");
   Shell::ExecCmdWithoutResult("tar -zxf /xbrother/app/xtemplate/backup.tgz -C /xbrother/app/xtemplate");
   Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/backup.tgz");
+  Shell::ExecCmdWithoutResult("cp -f /xbrother/app/xtemplate/north_plugin/* /xbrother/app/xboard.v2/libs");
+  Shell::ExecCmdWithoutResult("rm -rf /xbrother/app/xtemplate/north_plugin");
   Shell::ExecCmdWithoutResult(
       "mv /xbrother/app/schema.json.bak  "
       "/xbrother/app/xtemplate/schema.json");
@@ -1697,6 +1705,8 @@ void versionHandler(const handy::HttpConnPtr &con) {
     hardware = "彩虹C02-AGO1";
   } else if (System::GetMachineType() == "RBC02-PHX-CN") {
     hardware = "彩虹C02-PHX-CN";
+  } else if (System::GetMachineType() == "FAU-C3000-CN") {
+    hardware = "彩虹C02-PHX-CN";
   } else {
     Errorf("wrong hardware info");
   }
@@ -1740,6 +1750,8 @@ void systemInformationHandler(const handy::HttpConnPtr &con) {
   } else if (type == "FSU-AGO1") {
     hardware = "彩虹C02-AGO1";
   } else if (type == "RBC02-PHX-CN") {
+    hardware = "彩虹C02-PHX-CN";
+  } else if (type == "FAU-C3000-CN") {
     hardware = "彩虹C02-PHX-CN";
   } else {
     Errorf("wrong hardware info");
@@ -1912,14 +1924,15 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
     }
     //立即同步
 #ifdef ARMV5_GLIBC
-    strCmd = "ntpdate -b " + ntpInfo.time_server + " && hwclock -uw";
+    strCmd = "/usr/bin/ntpdate -b " + ntpInfo.time_server + " && hwclock -uw";
 #else
-    strCmd = "ntpdate -b " + ntpInfo.time_server + " && hwclock -w";
+    strCmd = "/usr/bin/ntpdate -b " + ntpInfo.time_server + " && hwclock -w";
 #endif
     if (System::GetMachineType() == "RBC02-PRO") {
       strCmd = "ntpdate -b -u 3883 " + ntpInfo.time_server + " && hwclock -uw";
     }
-    Shell::ExecCmdWithResultNoEndl(strCmd, strResult);
+    Shell::ExecCmdWithResultOriginal(strCmd, strResult);
+    Errorf("update time cmd %s, result %s", strCmd.c_str(), strResult.c_str());
     if (strResult.find("step time server") != string::npos) {
       bSyncSuccess = true;
       strCmd =
