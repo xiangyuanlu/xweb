@@ -192,12 +192,6 @@ int NetManager::SetBond(NetConfig &net_config, int status) {
     if (netconfig_map_.find("eth1") != netconfig_map_.end()) {
       netconfig_map_.erase("eth1");
     }
-    //配置自启动参数
-    if (System::GetMachineType() != "RBC02-PRO") {
-      Shell::ExecCmdWithoutResult("echo \"" + S30bond + "\" > /etc/init.d/S30bond");
-      Shell::ExecCmdWithoutResult("chmod 777 /etc/init.d/S30bond");
-      Shell::ExecCmdWithoutResult("sh /etc/init.d/S30bond");
-    }
 
   } else {
     return -2;
@@ -288,17 +282,10 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
 
     content += ethr_cfg;
   }
+  Shell::ExecCmdWithoutResult("rm -f /etc/init.d/S30bond");
   Shell::ExecCmdWithoutResult("echo \"" + content + "\" > /etc/network/interfaces");
   Shell::ExecCmdWithoutResult("ifdown -a");
-  Shell::ExecCmdWithoutResult("ifup -a bond");
-  auto rebootHandler = []() {
-    std::this_thread::sleep_for(
-        std::chrono::seconds(2));  // 等待2s，足够回复resp给网页的时间
-    system("reboot");
-  };
-  std::thread rebootThread(rebootHandler);
-  rebootThread.detach();
-
+  Shell::ExecCmdWithoutResult("ifup -a");
   return 0;
 }
 
