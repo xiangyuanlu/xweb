@@ -312,7 +312,7 @@ require([
             if (json.error_code === "00") {
               if (json && json.data) {
                 _this6.$set(_this6.$data, 'driverTemplateInfo', json.data);
-                _this6.driverTemplateInfo.limit_interval = _this6.driverTemplateInfo.limit_interval.toString();
+                _this6.driverTemplateInfo.limit_interval = parseInt(_this6.driverTemplateInfo.limit_interval);
                 // _this6.schemaArrs = json.data.schema;
                 _this6.$set(_this6.$data, 'schemaArrs', json.data.schema);
                 _this6.schemaArrs.forEach(function (item) {
