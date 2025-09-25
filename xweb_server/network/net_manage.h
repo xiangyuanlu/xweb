@@ -71,7 +71,15 @@ iface bond0 inet static
 address $0
 netmask $1
 $2
-hwaddress bond0 $3
+
+pre-up ifconfig bond0 hw ether $3
+pre-up echo active-backup >/sys/class/net/bond0/bonding/mode
+pre-up echo 100 >/sys/class/net/bond0/bonding/miimon
+pre-up echo +eth0 >/sys/class/net/bond0/bonding/slaves
+pre-up echo +eth1 >/sys/class/net/bond0/bonding/slaves
+post-down echo -eth0 >/sys/class/net/bond0/bonding/slaves
+post-down echo -eth1 >/sys/class/net/bond0/bonding/slaves
+
 )";
 const std::string BondConfig4Pro = R"(
 auto bond0
@@ -79,11 +87,15 @@ iface bond0 inet static
 address $0
 netmask $1
 $2
-bond-slaves eth0 eth1
-bond-mode active-backup
-bond-miimon 100
+
 pre-up ifconfig bond0 hw ether $3
-post-up /sbin/ethtool -s eth1 speed 100 duplex full autoneg off
+pre-up echo active-backup >/sys/class/net/bond0/bonding/mode
+pre-up echo 100 >/sys/class/net/bond0/bonding/miimon
+pre-up echo +eth0 >/sys/class/net/bond0/bonding/slaves
+pre-up echo +eth1 >/sys/class/net/bond0/bonding/slaves
+post-down echo -eth0 >/sys/class/net/bond0/bonding/slaves
+post-down echo -eth1 >/sys/class/net/bond0/bonding/slaves
+
 )";
 
 class NetManager {
