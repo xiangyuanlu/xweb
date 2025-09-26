@@ -556,6 +556,11 @@ require([
                 i.formData.transfer_items =
                   _updateCurrentDeviceInfo2.transfer_items;
                 i.formData.rule_items = _updateCurrentDeviceInfo2.rule_items;
+                // 删除智能填写后的
+                const validateIndex = _this9.validateErrArr.findIndex(v => v === index);
+                if (validateIndex > -1) {
+                  _this9.validateErrArr.splice(validateIndex, 1);
+                }
               }
             });
             function changeAddr(num, index) {
@@ -577,14 +582,14 @@ require([
       getStringFromObj: function getStringFromObj(obj) {
         let res = "";
         if (typeof obj === "object") {
-          for (let key in obj) {
+          Object.keys(obj).sort().forEach((key)=> {
             if (typeof obj[key] === "object") {
               res += vm.getStringFromObj(obj[key]) + ";";
             } else {
               res += key + "=" + obj[key] + ";";
             }
-          }
-          res = res.substring(0, res.length - 1);
+          });
+          // res = res.substring(0, res.length - 1);
         }
         return res;
       },
