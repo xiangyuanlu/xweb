@@ -582,14 +582,14 @@ require([
       getStringFromObj: function getStringFromObj(obj) {
         let res = "";
         if (typeof obj === "object") {
-          Object.keys(obj).sort().forEach((key)=> {
+          Object.keys(obj).sort((a,b) => b - a).forEach((key)=> {
             if (typeof obj[key] === "object") {
               res += vm.getStringFromObj(obj[key]) + ";";
             } else {
               res += key + "=" + obj[key] + ";";
             }
           });
-          // res = res.substring(0, res.length - 1);
+          res = res.substring(0, res.length - 1);
         }
         return res;
       },
