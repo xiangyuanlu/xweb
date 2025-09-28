@@ -279,7 +279,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                                             });
                                             // 参数列国际化
                                             // item["transferParams"] = item.transfer.split(";").slice(1, 3).join(";");
-                                            item["transferParams"] = item.protocol;
+                                            item["transferParams"] = item.protocol +';';
                                             item["transferParams"] += item.transfer;
                                             groupsMap[id].items.push(item);
                                             groupsMap[id].disable = false;

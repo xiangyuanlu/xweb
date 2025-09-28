@@ -582,7 +582,8 @@ require([
       getStringFromObj: function getStringFromObj(obj) {
         let res = "";
         if (typeof obj === "object") {
-          Object.keys(obj).sort((a,b) => b - a).forEach((key)=> {
+          const keys = Object.keys(obj).sort((a, b) => { return a.length - b.length });
+          keys.forEach((key)=> {
             if (typeof obj[key] === "object") {
               res += vm.getStringFromObj(obj[key]) + ";";
             } else {
