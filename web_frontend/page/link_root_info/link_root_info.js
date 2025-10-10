@@ -29,7 +29,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
         }, {
             title: vars.deviceId,
             dataIndex: 'resource_id',
-            width: '10%',
+            width: '6%',
             render: function render(text) {
                 var params = '-';
                 if (text) {
@@ -40,10 +40,10 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
         }, {
             title: vars.xtmc,
             dataIndex: 'name',
-            width: '10%',
+            width: '19%',
             render: function render(text, index, record) {
                 if (text) {
-                    return '<a href="#">' + text + '</a>';
+                    return `<a href="#" title="${text}">` + text + '</a>';
                 } else {
                     return '-';
                 }
