@@ -74,7 +74,8 @@ require([
 
                                     }
                                 }
-                                return '<label title=' + _text + '>' + _text + '<label>';
+                                // return '<label title=' + _text + '>' + _text + '<label>';
+                                return `<label title='${_text}'>${_text}</label>`
                             }
                         }
                     },
