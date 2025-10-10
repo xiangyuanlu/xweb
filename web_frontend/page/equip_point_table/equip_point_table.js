@@ -1318,7 +1318,7 @@ require([
                 ajax.get("/api/v3/driver/info?device_type=" + this.board_type).then(function (json) {
                     if (json.error_code === "00") {
                         _this6.driverTemplateInfo = json.data;
-                        _this6.driverTemplateInfo.limit_interval = _this6.driverTemplateInfo.limit_interval.toString();
+                        _this6.driverTemplateInfo.limit_interval = parseInt(_this6.driverTemplateInfo.limit_interval);
                         _this6.schemaArr = json.data.schema;
                         _this6.schemaArr.forEach(function (item) {
                           item.formData = {};
