@@ -757,7 +757,9 @@ require([
                     resolve(res.status === 2);
                     return;
                   }
-                  request();
+                  setTimeout(function () {
+                    request();
+                  }, 1000);
                 } else {
                   simpleDialog.error(res.error_msg);
                   setTimeout(() => {
