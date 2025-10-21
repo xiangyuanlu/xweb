@@ -493,7 +493,14 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
 
     if (jsonResp.contains("payload")) {
       string temp = jsonResp["payload"].dump();
-      jsonResp["payload"] = temp;
+
+      nlohmann::json jsonTmp = nlohmann::json::parse(temp);
+      if (!jsonTmp.contains("isStandard")) {
+        jsonTmp["isStandard"] = false;
+      }
+      jsonResp["payload"] = jsonTmp.dump();
+
+      // jsonResp["payload"] = temp;
     }
     resp.body = jsonResp.dump();
 
@@ -563,7 +570,14 @@ void redirectRequest(string &host, unsigned int port, HttpRequest &req, HttpResp
       nlohmann::json jsonResp = nlohmann::json::parse(res_data.resp_body);
       if (jsonResp.contains("payload")) {
         string temp = jsonResp["payload"].dump();
-        jsonResp["payload"] = temp;
+
+        nlohmann::json jsonTmp = nlohmann::json::parse(temp);
+        if (!jsonTmp.contains("isStandard")) {
+          jsonTmp["isStandard"] = false;
+        }
+        jsonResp["payload"] = jsonTmp.dump();
+
+        // jsonResp["payload"] = temp;
       }
       resp.body = jsonResp.dump();
     }
