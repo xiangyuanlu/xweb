@@ -92,7 +92,8 @@ bool CmdbManager::initDB() {
            "file_name varchar(64) NOT NULL DEFAULT '',"
            "status int(11) NOT NULL DEFAULT 0,"
            "attributes text NOT NULL DEFAULT '{}',"
-           "deleted smallint(6) NOT NULL DEFAULT 1"
+           "deleted smallint(6) NOT NULL DEFAULT 1,"
+           "device_id varchar(32) NOT NULL DEFAULT ''"
            ")",
         now;
     tmp << "CREATE INDEX IF NOT EXISTS driver_index ON drivers(device_type)", now;

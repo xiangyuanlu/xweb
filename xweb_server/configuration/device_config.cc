@@ -596,7 +596,7 @@ void getDeviceListFromXboardHandler(const handy::HttpConnPtr &con) {
   for (auto device : devices) {
     CJsonObject deviceObj;
     deviceObj.Set(XwebLabel::RESOURCE_ID, device.m_sResourceId);
-    deviceObj.Set(XwebLabel::DEVICE_ID, device.m_sResourceId);
+    deviceObj.Set(XwebLabel::DEVICE_ID, device.m_sDeviceId);
     deviceObj.Set(XwebLabel::NAME, device.m_sName);
     deviceObj.Set(XwebLabel::BOARD_TYPE, device.m_sDeviceType);
     deviceObj.Set(XwebLabel::IS_COLLECT, device.m_iIsCollect);
