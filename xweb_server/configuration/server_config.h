@@ -58,20 +58,16 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con);
 
 void passThroughHandler(const handy::HttpConnPtr &con);
 
-/*------------------------------------device
- * configuration------------------------------------*/
-
-void applyDeviceHandler(const handy::HttpConnPtr &con);
-void defaultDeviceIDHandler(
-    const handy::HttpConnPtr &con);  //获取即将新增设备的默认设备编码
+/*------------------------------------device configuration------------------------------------*/
 void newDeviceHandler(const handy::HttpConnPtr &con);
 void deleteDeviceHandler(const handy::HttpConnPtr &con);
 void updateDeviceHandler(const handy::HttpConnPtr &con);
 void getDeviceListHandler(const handy::HttpConnPtr &con);
 void getDeviceListFromXboardHandler(const handy::HttpConnPtr &con);
-
+void updateDeviceTypeHandler(const handy::HttpConnPtr &con);
 void getDeviceInfoHandler(const handy::HttpConnPtr &con);  //获取设备信息
-
+void applyDeviceHandler(const handy::HttpConnPtr &con);
+void defaultDeviceIDHandler(const handy::HttpConnPtr &con);
 void getDevicesStatusHandler(const handy::HttpConnPtr &con);     //获取设备当前状态
 void updateDevicesStatusHandler(const handy::HttpConnPtr &con);  //更新设备状态
 

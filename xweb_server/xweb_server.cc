@@ -337,6 +337,9 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
                 authDecorate(updateDeviceHandler));  //修改设备列表
   server.onGet("/api/v3/project/device/list",
                authDecorate(getDeviceListHandler));  //查看设备列表
+               
+  server.onPost("/api/v3/project/device/updateDeviceType",
+                authDecorate(updateDeviceTypeHandler));  //修改设备类型
 
   server.onGet("/api/v3/project/device/info",
                authDecorate(getDeviceInfoHandler));  //获取设备信息

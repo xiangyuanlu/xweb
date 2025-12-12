@@ -169,7 +169,8 @@ bool AuthManager::CheckAuth(const string &ip, const string &cookie) {
     m_mt.lock();
     auto &x = m_mSessionMap[cookieMap["X_GU_SID"]];
     m_mt.unlock();
-    if (x.first == 0) {
+    if ((!LocalIPChecker::isLocalIP(ip)) && x.first == 0) {
+        
         // 未登录过
         return false;
     }

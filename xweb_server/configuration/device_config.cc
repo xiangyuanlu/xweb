@@ -180,6 +180,31 @@ void updateDeviceHandler(const handy::HttpConnPtr &con) {
   con.getResponse().body = Slice(respObj.ToString());
 }
 
+void updateDeviceTypeHandler(const handy::HttpConnPtr &con) {
+  CJsonObject respObj;
+  string content = con.getRequest().getBody().toString();
+  CJsonObject obj(content);
+  Errorf("updateDeviceTypeHandler Content: %s", content.c_str());
+  string rescIds = "";
+  for (int i = 0; i < obj[XwebLabel::DEVICES].GetArraySize(); i++) {
+    string tmp;
+    obj[XwebLabel::DEVICES][i].Get(XwebLabel::RESOURCE_ID, tmp);
+    rescIds += tmp + " ";
+  }
+  string msg;
+  if (!CmdbManager::Instance()->UpdateDeviceListByDeviceType(content, msg)) {
+    respObj.SetFail(-99, msg);
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备",
+                                  "更改设备类型",
+                                  getClientIp(con), rescIds, "失败");
+  } else {
+    respObj.SetSucceed();
+    OpLog::Instance()->WriteOpLog("admin", "设备管理->设备",
+                                  "更改设备类型",
+                                  getClientIp(con), rescIds, "成功");
+  }
+  con.getResponse().body = Slice(respObj.ToString());
+}
 //  [GET]/api/v3/project/device/list?number=1&size=20
 void getDeviceListHandler(const handy::HttpConnPtr &con) {
   string number = con.getRequest().getArg(XwebLabel::NUMBER);

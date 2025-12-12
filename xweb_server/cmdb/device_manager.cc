@@ -1465,6 +1465,83 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg, bool
   return true;
 }
 
+bool CmdbManager::UpdateDeviceListByDeviceType(const string &req_content, string &err_msg) {
+  CJsonObject reqParser(req_content);
+  int array_size = reqParser["devices"].GetArraySize();
+  if (array_size == 0) {
+    Errorf("UpdateDeviceType devices len==0");
+    return false;
+  }
+  //解析出每个device的attribute信息
+  std::vector<S_Device> vctReqDevice;
+  std::vector<string> vctResourceId;
+  for (int i = 0; i < array_size; i++) {
+    // update之前先检查即将使用的COM口是否已经被透传占用
+    //---------------------------------------------
+    S_Device device;
+    if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::RESOURCE_ID,
+                                              device.m_sResourceId)) {
+      Errorf("UpdateDevices device %d not found resource id", i);
+      return false;
+    }
+    if (!reqParser[XwebLabel::DEVICES][i].Get(XwebLabel::DEVICE_TYPE,
+                                              device.m_sDeviceType)) {
+      Errorf("UpdateDeviceType device %d not found device type", i);
+      return false;
+    }
+    device.m_iDeleted = 0;
+    vctResourceId.push_back(device.m_sResourceId);
+    vctReqDevice.push_back(device);
+  }
+
+  //先根据req的resource id列表，寻找到所有的设备列表
+  std::list<S_Device> oldDevices;
+  GetDeviceListByResourceId(vctResourceId, oldDevices);
+
+  enum TypeUpdate { Update_none, Update_group };
+  TypeUpdate type = Update_none;
+  //再将其中每一个device的attribute值覆盖掉
+  for (int reqDevIdx = 0; reqDevIdx < vctReqDevice.size(); reqDevIdx++) {
+    S_Device reqDevice = vctReqDevice[reqDevIdx];
+    string req_attr = vctReqDevice[reqDevIdx].m_sAttributes;
+    for (auto &device : oldDevices) {
+      if (reqDevice.m_sResourceId ==
+          device.m_sResourceId) {  //找到后，更新以下字段
+        if (reqDevice.m_sDeviceType.size() > 0) {
+          device.m_sDeviceType = reqDevice.m_sDeviceType;
+        }
+      }
+    }
+  }
+  //将新的设备列表更新到数据库中
+  updateDevicesToDB(oldDevices);
+
+  //通知采集模块
+  CJsonObject dataObj;
+  dataObj.AddEmptySubArray(XwebLabel::RESOURCE_ID);
+  for (int i = 0; i < array_size; i++) {
+    dataObj[XwebLabel::RESOURCE_ID].Add(vctReqDevice[i].m_sResourceId);
+  }
+  notifyToXboard(HTTP_POST, "/update", dataObj.ToString());
+
+  // POST To xbroker
+  auto fn = [=]() {
+    string msgToXbroker = "";
+    std::lock_guard<std::mutex> lock(m_mt);
+    bizmod::ResourceBundle resourceBundle;
+    for (auto &device : oldDevices) {
+      GetLocalResourceDataByDevice(device, resourceBundle);
+    }
+    resourceBundle.SerializeToString(&msgToXbroker);
+    writeXnorthShm(msgToXbroker);
+    google::protobuf::ShutdownProtobufLibrary();
+  };
+  thread t1(fn);
+  t1.detach();
+
+  malloc_trim(0);
+  return true;
+}
 // UpdateDevicesStatus
 // 启动/停止采集，更改设备状态，根据resource_id列表，找到相关设备，更新状态，再更新到数据库中，over
 bool CmdbManager::UpdateDevicesStatus(
