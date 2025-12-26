@@ -23,6 +23,7 @@
 #include "network/net_manage.h"
 #include "oplog/op_log_manage.h"
 #include "passthrough/passthrough.h"
+#include "pkg/xbox/io_passthrough/inc/common/io_passthrough.h"
 #include "nlohmann/json.hpp"
 
 using namespace handy;
@@ -2032,6 +2033,135 @@ void passThroughPostHandler(const handy::HttpConnPtr &con) {
   respObj.SetSucceed();
   con.getResponse().body = Slice(respObj.ToString());
 }
+
+void ioPassthroughGetHandler(const handy::HttpConnPtr &con) {
+  using namespace xbrother::xboard;
+  string config = IOPassthrough::Inst()->GetConfig();
+  if (config.size() == 0) {
+    Errorf("%s fail", __FUNCTION__);
+    CJsonObject respObj;
+    respObj.SetFail();
+    con.getResponse().body = Slice(respObj.ToString());
+    return;
+  }
+  Infof("%s ioPassthroughGetHandler ok", __FUNCTION__);
+  con.getResponse().body = Slice(config);
+}
+
+void ioPassthroughPostHandler(const handy::HttpConnPtr &con) {
+  using namespace xbrother::xboard;
+  string content = con.getRequest().getBody().toString();
+  Infof("%s, content:%s", __FUNCTION__, content.c_str());
+  CJsonObject req_obj(content);
+  CJsonObject respObj;
+
+  // 只接收port和enabled两个字段
+  int port = 0;
+  int enabled = -1;  // 使用-1表示未提供，0和1表示实际值
+  
+  bool has_port = req_obj.Get("port", port);
+  bool has_enabled = req_obj.Get("enabled", enabled);
+
+  // 至少需要提供port或enabled中的一个
+  if (!has_port && !has_enabled) {
+    Errorf("%s: no port or enabled provided", __FUNCTION__);
+    respObj.SetFail(-99, "参数错误：需要提供port或enabled");
+    con.getResponse().body = Slice(respObj.ToString());
+    return;
+  }
+
+  // 获取旧状态用于操作日志（在更新前获取）
+  int enabled_old = 0;
+  int port_old = 0;
+  auto* io_passthrough = IOPassthrough::Inst();
+  string old_config_str = io_passthrough->GetConfig();
+  CJsonObject old_config_obj(old_config_str);
+  old_config_obj.Get("enabled", enabled_old);
+  old_config_obj.Get("port", port_old);
+
+  // 如果只提供了enabled，需要从当前配置中获取port和client_count
+  // 如果只提供了port，需要从当前配置中获取enabled和client_count
+  int client_count = 5;
+  if (has_enabled && !has_port) {
+    // 只更新enabled，使用当前的port
+    port = port_old;
+    old_config_obj.Get("client_count", client_count);
+  } else if (has_port && !has_enabled) {
+    // 只更新port，使用当前的enabled
+    enabled = enabled_old;
+    old_config_obj.Get("client_count", client_count);
+  } else {
+    // 同时提供了port和enabled
+    old_config_obj.Get("client_count", client_count);
+  }
+
+  // 开启IO透传时，检查是否有设备正在采集（互斥关系：采集和透传不能同时开启）
+  if (has_enabled && enabled == 1 && enabled_old != 1) {
+    // 检查CMDB中是否有设备正在采集
+    std::list<S_Device> all_devices;
+    if (CmdbManager::Instance()->GetDeviceList(all_devices)) {
+      for (const auto& device : all_devices) {
+        if (device.m_iIsCollect == 1) {
+          Errorf("%s: 有设备正在采集，无法开启IO透传。采集与透传是互斥关系，请关闭采集设备", __FUNCTION__);
+          respObj.SetFail(-99, "有设备正在采集，无法开启IO透传。采集与透传是互关系，请先关闭采集设备");
+          con.getResponse().body = Slice(respObj.ToString());
+          return;
+        }
+      }
+    } else {
+      // 获取设备列表失败，记录警告但不阻止（向后兼容）
+      Infof("%s: 获取设备列表失败，跳过采集状态检查", __FUNCTION__);
+    }
+  }
+
+  string err_msg;
+  vector<string> empty_allowed_ips;  // 设置时不更新allowed_ips，传入空列表
+  if (!io_passthrough->UpdateGlobalConfig(port, client_count, empty_allowed_ips, enabled, err_msg)) {
+    Errorf("%s UpdateGlobalConfig fail: %s", __FUNCTION__, err_msg.c_str());
+    respObj.SetFail(-99, err_msg);
+    con.getResponse().body = Slice(respObj.ToString());
+    
+    // 记录操作日志（失败）
+    if (has_enabled) {
+      string op_log = "IO透传";
+      if (enabled_old == 0 && enabled > 0) {
+        OpLog::Instance()->WriteOpLog("admin", "工程配置->IO透传", "启用",
+                                      getClientIp(con), op_log, "失败", "");
+      } else if (enabled_old > 0 && enabled == 0) {
+        OpLog::Instance()->WriteOpLog("admin", "工程配置->IO透传", "停止",
+                                      getClientIp(con), op_log, "失败", "");
+      } else {
+        OpLog::Instance()->WriteOpLog("admin", "工程配置->IO透传", "修改",
+                                      getClientIp(con), op_log, "失败", "");
+      }
+    }
+    return;
+  }
+
+  // 记录操作日志（成功）
+  string op_log = "IO透传";
+  if (has_enabled) {
+    if (enabled_old == 0 && enabled > 0) {
+      OpLog::Instance()->WriteOpLog("admin", "工程配置->IO透传", "启用",
+                                    getClientIp(con), op_log, "成功", "");
+    } else if (enabled_old > 0 && enabled == 0) {
+      OpLog::Instance()->WriteOpLog("admin", "工程配置->IO透传", "停止",
+                                    getClientIp(con), op_log, "成功", "");
+    } else if (enabled_old != enabled) {
+      OpLog::Instance()->WriteOpLog("admin", "工程配置->IO透传", "修改",
+                                    getClientIp(con), op_log, "成功", "");
+    }
+  } else if (has_port && port_old != port) {
+    // 只更新了port
+    OpLog::Instance()->WriteOpLog("admin", "工程配置->IO透传", "修改",
+                                  getClientIp(con), op_log, "成功", "");
+  }
+
+  Errorf("%s update config success", __FUNCTION__);
+  respObj.SetSucceed();
+  con.getResponse().body = Slice(respObj.ToString());
+}
+
 
 void comlistGetHandler(const handy::HttpConnPtr &con) {
   string content = con.getRequest().getBody().toString();

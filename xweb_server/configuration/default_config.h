@@ -1370,6 +1370,14 @@ const std::string ConfigPassthrough = R"(
 	"error_msg": "Succeed"
 }
 )";
+const std::string ConfigIOPassthrough = R"(
+{
+       "data": [],
+       "error_code": "00",
+       "error_msg": "Succeed"
+}
++)";
+
 const std::string SyncTime = R"(
 #!/bin/sh
 

@@ -320,6 +320,10 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
                authDecorate(passThroughGetHandler));
   server.onPost("/api/v2/system/penetrate/serial",
                 authDecorate(passThroughPostHandler));
+  server.onGet("/api/v2/system/penetrate/io",
+               authDecorate(ioPassthroughGetHandler));
+  server.onPost("/api/v2/system/penetrate/io",
+                authDecorate(ioPassthroughPostHandler));
 
   server.onPost("/api/v2/system/op_record", authDecorate(getOperateRecord));
 
