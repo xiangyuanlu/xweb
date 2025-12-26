@@ -406,6 +406,11 @@ html, body {
     box-sizing: border-box;
     border-left: 1px solid #DBE2E8;
     overflow: auto;
+    display: flex;
+    flex-direction: column;
+    .wrapper {
+        flex: 1;
+    }
 }
 .p-reportTemplate__right-title {
     position: relative;
