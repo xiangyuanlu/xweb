@@ -17,6 +17,7 @@
 #include "common/system.h"
 #include "configuration/default_config.h"
 #include "passthrough/passthrough.h"
+#include "pkg/xbox/io_passthrough/inc/common/io_passthrough.h"
 #include "template/loadManage.h"
 #include "upgrade/config_upgrade.h"
 #include "version.h"
@@ -158,6 +159,10 @@ int main(int argc, char **argv) {
   if (File::CheckNullOrEmpty(globalCfg["file_passthrough"])) {
     File::Write(globalCfg["file_passthrough"], ConfigPassthrough);
   }
+  if (File::CheckNullOrEmpty(globalCfg["file_io_passthrough"])) {
+    File::Write(globalCfg["file_io_passthrough"], ConfigIOPassthrough);
+  }
+
   if (File::CheckNullOrEmpty("/xbrother/app/xtemplate/sync_time.sh")) {
     File::Write("/xbrother/app/xtemplate/sync_time.sh", SyncTime);
   }
@@ -168,6 +173,16 @@ int main(int argc, char **argv) {
     PassThrough::Inst()->SetConfigPath(path);
     PassThrough::Inst()->Init();
   }
+
+  //初始化IO透传
+  {
+    using namespace xbrother::xboard;
+    if (JsonConfig::Inst()->GetValue("global", "file_io_passthrough", path)) {
+      IOPassthrough::Inst()->SetConfigPath(path);
+      IOPassthrough::Inst()->Init();
+    }
+  }
+
   //尝试升级旧版协议文件
   upgrade::configUi2AlpUpgrade(globalCfg["dir_xtemplate"]);
   CmdbManager::Instance()->UpgradeProtocolFiles(globalCfg["dir_protocol"],

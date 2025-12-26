@@ -132,6 +132,9 @@ void TopSample(const handy::HttpConnPtr &con);
 void passThroughGetHandler(const handy::HttpConnPtr &con);
 void passThroughPostHandler(const handy::HttpConnPtr &con);
 
+void ioPassthroughGetHandler(const handy::HttpConnPtr &con);
+void ioPassthroughPostHandler(const handy::HttpConnPtr &con);
+
 void comlistGetHandler(const handy::HttpConnPtr &con);
 /*------------------------------------north
  * configuration------------------------------------*/
