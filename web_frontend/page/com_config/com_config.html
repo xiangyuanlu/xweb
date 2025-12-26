@@ -1,26 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>串口配置</title>
-    <link rel="stylesheet" href="com_config.css">
+  <head>
+    <meta charset="UTF-8" />
+    <title>端口配置</title>
+    <link rel="stylesheet" href="com_config.css" />
     <script src="../../js/plugin/require/require.js"></script>
     <script src="com_config.js"></script>
-</head>
-<body>
-<section id="app"
-         class="p-reportTemplate"
-         transition="p-reportTemplate">
-    <div class="p-reportTemplate__right">
-        <div class="p-reportTemplate__right-title u-clearfix" :data-title="i18n.comList">
+  </head>
+  <body>
+    <section id="app" class="p-reportTemplate" transition="p-reportTemplate">
+      <div class="p-reportTemplate__right">
+        <div class="wrapper">
+          <div
+            class="p-reportTemplate__right-title u-clearfix"
+            :data-title="i18n.comList"
+          >
             <label class="p-reportTemplate__table-sum">{{tableSum}}</label>
-        </div>
-        <div class="p-reportTemplate__right-content">
+          </div>
+          <div class="p-reportTemplate__right-content">
             <div class="p-reportTemplate__table">
-                <div v-el:table></div>
+              <div v-el:table></div>
             </div>
+          </div>
         </div>
-    </div>
-</section>
-</body>
+        <div class="wrapper">
+          <div
+            class="p-reportTemplate__right-title u-clearfix"
+            :data-title="i18n.IOList"
+          >
+            <label class="p-reportTemplate__table-sum"></label>
+          </div>
+          <div class="status-bar">
+            <div class="status-bar__item">
+              <div class="status-bar__label">{{i18n.tczt}}：</div>
+              <div
+                class="status-bar__value"
+                :title="enableStatus ? i18n.enable : i18n.close"
+              >
+                {{enableStatus ? i18n.enable : i18n.close}}
+              </div>
+            </div>
+            <template v-if="enableStatus">
+              <div class="status-bar__item">
+                <div class="status-bar__label">{{i18n.tcpPort}}：</div>
+                <div class="status-bar__value" :title="ioData.port">
+                  {{ioData.port}}
+                </div>
+              </div>
+              <div class="status-bar__item">
+                <div class="status-bar__label">{{i18n.connectIp}}：</div>
+                <div class="status-bar__value" :title="connectIp">
+                  {{connectIp}}
+                </div>
+              </div>
+            </template>
+            <div class="status-bar__button">
+              <button class="enable-btn" @click="toggleIOList">
+                {{ enableStatus ? i18n.close : i18n.enable }}
+              </button>
+            </div>
+          </div>
+          <div class="p-reportTemplate__right-content">
+            <div class="p-reportTemplate__table">
+              <div v-el:table2></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
 </html>

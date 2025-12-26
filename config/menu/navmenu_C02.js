@@ -61,7 +61,7 @@ define({
                 "id": "projectConfiguration.portTransmission.serialPortConfiguration",
                 "name": "serialPortConfiguration",
                 "url": "../com_config/com_config.html",
-                "title": "串口配置",
+                "title": "端口配置",
                 "target": "appzone",
                 "mode": 0,
                 "type": 0,

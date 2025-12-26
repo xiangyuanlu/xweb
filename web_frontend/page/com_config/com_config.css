@@ -2,11 +2,6 @@
 article, aside, details, figcaption, figure, footer, header, hgroup, main, nav, section, summary {
   display: block; }
 
-audio, canvas, video {
-  display: inline-block;
-  *display: inline;
-  *zoom: 1; }
-
 audio:not([controls]) {
   display: none;
   height: 0; }
@@ -341,11 +336,70 @@ html, body {
   float: right; }
 
 .p-reportTemplate__right {
+  display: flex;
+  flex-direction: column;
   position: relative;
   height: 100%;
   box-sizing: border-box;
   border-left: 1px solid #DBE2E8;
   overflow: auto; }
+.p-reportTemplate__right .wrapper {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.p-reportTemplate__right .status-bar {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  margin-bottom: 10px;
+  gap: 16px;
+}
+.status-bar__item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.status-bar__value {
+  max-width: 800px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status-bar__button {
+  margin-left: 16px;
+}
+.enable-btn {
+  padding: 6px 16px;
+  background: #4EA6ED;
+  color: #fff;
+  border: 0;
+  border-radius: 5px;
+}
+.c-table .c-table__thead {
+  position: sticky;
+  top: 0;
+}
+.io-list-dialog {
+  height: 100%;
+}
+.io-list-dialog__form {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.io-list-dialog input {
+  height: 30px;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid #BCBCBC;
+}
+.not-null {
+  color: #ED1827;
+  font-size: 1.4rem;
+}
 
 .p-reportTemplate__right-title {
   position: relative;
@@ -359,7 +413,9 @@ html, body {
   font-size: 1.4rem; }
 
 .p-reportTemplate__right-content {
-  height: calc(100% - 50px); }
+  flex: 1;
+  overflow: auto;
+}
 
 .p-reportTemplate__table {
   height: 100%; }

@@ -122,7 +122,23 @@ define(['jquery','fetch','alert_dialog', 'underscore', 'util', 'table',  'i18n!p
         }
     }
 
-    return renderTable;
+    var IOListTableOption = {
+        order: { startIndex: 1 },
+        columns:[
+            {title: i18n.mc, dataIndex: 'name'},
+            {title: i18n.dzw, dataIndex: 'modbus_address'},
+        ],
+    };
+    /** 渲染IO口列表 */
+    function renderIOListTable(oTable) {
+        var instance = Table(oTable, IOListTableOption);
+        return instance;
+    }
+
+    return {
+        renderSerialTable: renderTable,
+        renderIOListTable: renderIOListTable
+    };
 });
 
 //# sourceMappingURL=renderTable.js.map
