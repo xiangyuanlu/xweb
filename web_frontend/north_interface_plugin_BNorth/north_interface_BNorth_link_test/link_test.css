@@ -1,0 +1,341 @@
+.loading {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 999;
+  background-color: rgba(50, 47, 47, 0.5);
+}
+
+.loading > div {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: 250%;
+  height: 250%;
+}
+
+.loading > div span {
+  position: absolute;
+  width: 5px;
+  height: 15px;
+  border-radius: 2px;
+  background-color: #52e5e8;
+  -webkit-animation-fill-mode: both;
+  animation-fill-mode: both;
+}
+
+.loading > div span:nth-child(1) {
+  top: 10%;
+  left: 0;
+  -webkit-transform: rotate(0deg);
+  -ms-transform: rotate(0deg);
+  transform: rotate(0deg);
+  -webkit-animation: loading-spin 1.2s 0.12s infinite ease-in-out;
+  animation: loading-spin 1.2s 0.12s infinite ease-in-out;
+}
+
+.loading > div span:nth-child(2) {
+  top: 6.81818%;
+  left: 6.81818%;
+  -webkit-transform: rotate(-45deg);
+  -ms-transform: rotate(-45deg);
+  transform: rotate(-45deg);
+  -webkit-animation: loading-spin 1.2s 0.24s infinite ease-in-out;
+  animation: loading-spin 1.2s 0.24s infinite ease-in-out;
+}
+
+.loading > div span:nth-child(3) {
+  top: 0;
+  left: 10%;
+  -webkit-transform: rotate(90deg);
+  -ms-transform: rotate(90deg);
+  transform: rotate(90deg);
+  -webkit-animation: loading-spin 1.2s 0.36s infinite ease-in-out;
+  animation: loading-spin 1.2s 0.36s infinite ease-in-out;
+}
+
+.loading > div span:nth-child(4) {
+  top: -6.81818%;
+  left: 6.81818%;
+  -webkit-transform: rotate(45deg);
+  -ms-transform: rotate(45deg);
+  transform: rotate(45deg);
+  -webkit-animation: loading-spin 1.2s 0.48s infinite ease-in-out;
+  animation: loading-spin 1.2s 0.48s infinite ease-in-out;
+}
+
+.loading > div span:nth-child(5) {
+  top: -10%;
+  left: 0;
+  -webkit-transform: rotate(0deg);
+  -ms-transform: rotate(0deg);
+  transform: rotate(0deg);
+  -webkit-animation: loading-spin 1.2s 0.6s infinite ease-in-out;
+  animation: loading-spin 1.2s 0.6s infinite ease-in-out;
+}
+
+.loading > div span:nth-child(6) {
+  top: -6.81818%;
+  left: -6.81818%;
+  -webkit-transform: rotate(-45deg);
+  -ms-transform: rotate(-45deg);
+  transform: rotate(-45deg);
+  -webkit-animation: loading-spin 1.2s 0.72s infinite ease-in-out;
+  animation: loading-spin 1.2s 0.72s infinite ease-in-out;
+}
+
+.loading > div span:nth-child(7) {
+  top: 0;
+  left: -10%;
+  -webkit-transform: rotate(90deg);
+  -ms-transform: rotate(90deg);
+  transform: rotate(90deg);
+  -webkit-animation: loading-spin 1.2s 0.84s infinite ease-in-out;
+  animation: loading-spin 1.2s 0.84s infinite ease-in-out;
+}
+
+.loading > div span:nth-child(8) {
+  top: 6.81818%;
+  left: -6.81818%;
+  -webkit-transform: rotate(45deg);
+  -ms-transform: rotate(45deg);
+  transform: rotate(45deg);
+  -webkit-animation: loading-spin 1.2s 0.96s infinite ease-in-out;
+  animation: loading-spin 1.2s 0.96s infinite ease-in-out;
+}
+
+.my-btn-hide {
+  display: none;
+}
+
+@-webkit-keyframes loading-spin {
+  50% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes loading-spin {
+  50% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.loading-enter {
+  animation: bounce-in 0.5s;
+}
+.loading-leave {
+  animation: bounce-out 0.5s;
+}
+@keyframes bounce-in {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(0);
+  }
+}
+@keyframes bounce-out {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+body {
+  font-family: "Microsoft YaHei";
+  font-size: 14px;
+  list-style: none;
+}
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+}
+.loading-box {
+  position: absolute;
+  height: 46px;
+  width: 50px;
+  left: 20px;
+  bottom: 0;
+}
+
+[v-cloak] {
+  display: none;
+}
+
+.loading {
+  background: transparent;
+}
+
+.loading > div span {
+  height: 10px;
+}
+
+.p-link-test-title {
+  width: 100%;
+  height: 40px;
+  padding: 10px;
+  font-size: 1.4rem;
+  color: #666666;
+  font-weight: bolder;
+}
+
+.p-link-test-consle-board {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 90px);
+  padding: 5px;
+}
+
+.p-link-test-consle-board ul {
+  height: 100%;
+  overflow: auto;
+  padding: 10px 10px 30px 10px;
+  background: #f7ffde;
+  border: 1px solid #dad5d5;
+}
+
+.p-link-test-item {
+  position: relative;
+  padding: 5px 0;
+  font-size: 0;
+  /*height: 31px;*/
+}
+
+.p-link-test-label {
+  position: absolute;
+  top: 5px;
+  display: inline-block;
+  width: 40px;
+  font-weight: bolder;
+  font-size: 1.4rem;
+}
+
+.p-link-test-content {
+  min-height: 21px;
+  position: relative;
+  left: 40px;
+  display: inline-block;
+  width: calc(100% - 40px);
+  font-size: 1.4rem;
+}
+
+.p-link-test-command {
+  color: #ff6664;
+  font-weight: bolder;
+  font-size: 1.4rem;
+}
+
+.p-link-test-send {
+  color: #69d174;
+}
+
+.p-link-test-receive {
+  color: #0bbcf7;
+}
+
+.p-btn-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  text-align: right;
+  padding: 20px;
+}
+.p-btn-box .instructs-box {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 20px;
+}
+.p-btn-box .btns {
+  display: flex;
+  justify-content: space-around;
+  gap: 20px;
+}
+.debug-info-box {
+  position: relative;
+  padding: 0 20px;
+  overflow: hidden;
+  flex: 1;
+  padding-bottom: 20px;
+}
+.p-link-test-counter {
+  font-size: 1.4rem;
+  font-weight: bolder;
+  display: inline-block;
+  height: 50px;
+  width: 50px;
+  text-align: center;
+  vertical-align: middle;
+  line-height: 3;
+}
+
+button {
+  width: auto;
+  font-size: 14px;
+  min-width: 100px;
+}
+
+.disable-btn {
+  background-color: #e0e0e0 !important;
+  outline-color: #e0e0e0 !important;
+}
+
+.enable-btn {
+  background-color: #4ea6ed;
+  outline-color: #4ea6ed;
+}
+
+.theme-black body button {
+  background-color: #4ea6ed;
+  outline-color: #4ea6ed;
+}
+
+.theme-black2 body button {
+  background-color: #30b578;
+  outline-color: #30b578;
+}
+
+.theme-orange body button {
+  background-color: #30b287;
+  outline-color: #30b287;
+}
+
+.theme-red body button {
+  background-color: #c4261d;
+  outline-color: #c4261d;
+}
+
+.p-link-test-packet {
+  left: 0;
+}
+.p-link-test-code {
+  font-weight: bolder;
+  font-size: 1.4rem;
+  vertical-align: top;
+}
+.p-link-test-msg {
+  display: inline-block;
+  width: calc(100% - 100px);
+  font-size: 1.4rem;
+  margin-left: 5px;
+  word-break: break-all;
+}
+.el-textarea, .el-textarea textarea {
+  height: 100%;
+}
+.el-textarea .el-textarea__inner {
+  /* padding-bottom: 50px; */
+  background-color: #f7ffde;
+}

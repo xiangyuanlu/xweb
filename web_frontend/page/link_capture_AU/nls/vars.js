@@ -26,7 +26,18 @@ define({
         all: '全部',
         stop: '停止',
         valid: '请完善抓包参数，方可操作。',
-        message: '错误信息:'
+        message: '错误信息:',
+        storageLocation: '存储位置',
+        onlyAbnormal: '仅抓异常包',
+        loopCapture: '循环抓包',
+        qqcc: '请求出错',
+        export: '导出',
+        storageLocationTip: '支持远端和本地存储，本地存储需依赖TF卡',
+        ipTip: '远端存储的机器IP地址',
+        portTip: '远端存储的机器端口',
+        captureTimeTip: '持续抓包时间',
+        onlyAbnormalTip: '异常包包含不回包、关键帧异常、包长度不对',
+        loopCaptureTip: '按配置的文件大小保存抓包数据，保证数据的有效性'
     },
     'en-us': {
         address: 'IP Address',
@@ -55,7 +66,17 @@ define({
         all: 'All',
         stop: 'Stop',
         valid: 'Please fulfill capture params then operate.',
-        message: 'Error message:'
-        
+        message: 'Error message:',
+        storageLocation: 'Storage Location',
+        onlyAbnormal: 'Only Catch Abnormal Packets',
+        loopCapture: 'Loop Packet Capture',
+        qqcc: 'Bad request',
+        export: 'Export',
+        storageLocationTip: 'Supports remote and local storage,local storage relies on TF cards',
+        ipTip: 'Remote storage machine IP address',
+        portTip: 'Remote storage machine port',
+        captureTimeTip: 'Continuous packet capture time',
+        onlyAbnormalTip: 'Abnormal package includes non return package,abnormal keyframe,and incorrect package length',
+        loopCaptureTip: 'Save packet capture data according to the confiured file size to ensure data validity'
     }
 });

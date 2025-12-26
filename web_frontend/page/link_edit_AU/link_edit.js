@@ -34,18 +34,40 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
             showExportBtn: false,
             showStartCaptureBtn: false,
             showStopCaptureBtn: false,
+            showDownloadPackets:false,
             dataCaptrueConfig: {},
             // 采集状态
             is_collect:1,
             showDeleteDeviceBtn : false,
             showSuspend: false,
-            suspend: 0
+            suspend: 0,
+            activeTabName: vars.ssz,
+            disabledExport: false,
+            disabledDownload:false,
         },
         ready: function () {
             // if(resource_id && resource_id.indexOf("0_") == 0){
             //     this.getDataCaptrueStatus(resource_id);
             // }
             this.showDeleteDeviceBtn = Boolean(hasDelete) ;
+            window.addEventListener('message', (e) => {
+                if (vm.activeTabName === vars.sjzb) {
+                    const { status, showExportBtn } = JSON.parse(e.data);
+                    if (status === 1) {
+                        vm.showStartCaptureBtn = false;
+                        vm.showStopCaptureBtn = true;
+                    } else if (status === 0) {
+                        vm.showStartCaptureBtn = true;
+                        vm.showStopCaptureBtn = false;
+                    }
+                    vm.showExportBtn = showExportBtn;
+                } else {
+                    vm.showStartCaptureBtn = false;
+                    vm.showStopCaptureBtn = false;
+                    vm.showExportBtn = false;
+                    vm.showDownloadPackets = false;
+                }
+            });
         },
         methods: {
             getCItem: function (resource_id) {
@@ -115,151 +137,15 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
             //     });
             // },
             startDataCaptrue: function () {
-                // 获取采集状态
-                this.getCItem(resource_id);
-                if(this.is_collect == 1){
-                    simpleDialog.showBox({
-                        boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                        time: 2000,
-                        text: vars.tzcjzt
-                    });
-                    return;
-                }
-                if(this.dataCaptrueConfig.status == 2){
-                    alertDialog.confirmBox({
-                        title: vars.warning,
-                        detail: vars.startComfirm,
-                        confirm: vars.comfirm,
-                        cancel: vars.cancel,
-                        confirmFn: function () {
-                            restartDataCapture();
-                        },
-                        cancelFn: function () {
-
-                        }
-                    });
-                } else{
-                    restartDataCapture();
-                }
-                var _self = this;
-                function restartDataCapture() {
-                    var data = {
-                        resource_id:resource_id,
-                        file_size:"",
-                        commands:"",
-                        status:1
-                    };
-                    if(window.frames[0]){
-                        data.file_size = Number(window.frames[0].vm.selectFileSize);
-                        data.commands = window.frames[0].vm.tree.treeObj.getCheckedNodes().filter(function (item, index, array) {
-                            return item.id != "root";
-                        }).map(function (item, index, array) {
-                            return item.id.split('_')[1];
-                        }).toString();
-                    }
-                    if(!data.file_size || !data.commands){
-                        simpleDialog.showBox({
-                            boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                            time: 2000,
-                            text: vars.csbwz
-                        });
-                        return;
-                    }
-                    $.ajax({
-                        url: "/api/v2/driver/task",
-                        type: "POST",
-                        contentType: "*/*;charset=UTF-8",
-                        data: JSON.stringify(data),
-                        async: true,
-                        processData: false,
-                        success: function (data) {
-                            if (data.error_code == "00") {
-                                simpleDialog.showBox({
-                                    boxType: 'ok',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                                    time: 2000,
-                                    text: vars.qdcg
-                                });
-                                // 启动状态
-                                _self.showStartCaptureBtn = false;
-                                _self.showStopCaptureBtn = true;
-                                _self.showExportBtn = false;
-                            }else{
-                                simpleDialog.showBox({
-                                    boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                                    time: 2000,
-                                    text: data.error_msg
-                                });
-                            }
-                        },
-                        error: function (err) {
-                            simpleDialog.showBox({
-                                boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                                time: 2000,
-                                text: vars.qqcc
-                            });
-                        }
-                    });
-                }
+                window.frames[0]?.vm.handleStart();
             },
             stopDataCaptrue: function () {
-                var data = {
-                    resource_id:resource_id,
-                    file_size:"",
-                    commands:"",
-                    status:0
-                };
-                if(window.frames[0]){
-                    data.file_size = Number(window.frames[0].vm.selectFileSize);
-                    data.commands = window.frames[0].vm.tree.treeObj.getCheckedNodes().filter(function (item, index, array) {
-                        return item.id != "root";
-                    }).map(function (item, index, array) {
-                        return item.id.split('_')[1];
-                    }).toString();
-                }
-                if(!data.file_size || !data.commands){
-                    simpleDialog.showBox({
-                        boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                        time: 2000,
-                        text: vars.csbwz
-                    });
-                    return;
-                }
-                $.ajax({
-                    url: "/api/v2/driver/task",
-                    type: "POST",
-                    contentType: "*/*;charset=UTF-8",
-                    data: JSON.stringify(data),
-                    async: true,
-                    processData: false,
-                    success: function (data) {
-                        if (data.error_code == "00") {
-                            simpleDialog.showBox({
-                                boxType: 'ok',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                                time: 2000,
-                                text: vars.tzcg
-                            });
-                            vm.showStartCaptureBtn = true;
-                            vm.showStopCaptureBtn = false;
-                            vm.showExportBtn = true;
-                        }else{
-                            simpleDialog.showBox({
-                                boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                                time: 2000,
-                                text: data.error_msg
-                            });
-                        }
-                    },
-                    error: function (err) {
-                        simpleDialog.showBox({
-                            boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
-                            time: 2000,
-                            text: vars.qqcc
-                        });
-                    }
-                });
+                window.frames[0]?.vm.handleStart();
             },
             exportDataCaptrue: function () {
                 // 导出操作
+                let _this = this;
+                this.disabledExport = true;
                 $.ajax({
                     url: "/api/v2/driver/task/export?resource_id="+ resource_id,
                     type: "GET",
@@ -267,6 +153,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                     async: true,
                     processData: false,
                     success: function (data) {
+                        _this.disabledExport = false;
                         if (data.error_code == "00") {
                             window.open(data.data.filename);
                         }else{
@@ -278,6 +165,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                         }
                     },
                     error: function (err) {
+                        _this.disabledExport = false;
                         simpleDialog.showBox({
                             boxType: 'error',//取值范围为：['ok', 'warn', 'confirm', 'error']
                             time: 2000,
@@ -343,6 +231,39 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                         }
                     }
                 })
+            },
+            // 下载异常收发包
+            downloadAbnormalPackets: function() {
+                vm.disabledDownload = true;
+                let _vm = vm;
+                $.ajax({
+                    url: '/api/v3/project/device/communication/export',
+                    type: "GET",
+                    contentType: "*/*;charset=UTF-8",
+                    async: true,
+                    processData: false,
+                    success: function (data) {
+                        _vm.disabledDownload = false;
+                        if (data.error_code == "00" && data?.data && data?.data?.filename) {
+                            // window.open不能识别下载txt等文件 
+                            // 该方法跨域的情况依旧是浏览文件 download失效
+                            let a = document.createElement('a');
+                            a.style = 'display:none';
+                            const urlParts = data.data.filename.split('/');
+                            const name = urlParts.pop();
+                            a.setAttribute("download", name);
+                            a.href = data.data.filename;
+                            a.click();
+                            document.body.removeChild(a);
+                        }else{
+                            simpleDialog.error(vars.downloadFailed + data.error_msg);
+                        }
+                    },
+                    error: function (err) {
+                        _vm.disabledDownload = false;
+                        simpleDialog.error(vars.downloadFailed);
+                    }
+                });
             }
         }
     });
@@ -350,7 +271,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
     if(resource_id && resource_id.indexOf("0_") == 0){
         //以0_打头的是本系统连接，本系统连接tag为连接参数、实时值、调试连接
         var param = {
-            tabNames : [vars.ssz,vars.ljcs,vars.tslj,vars.sjzb, vars.gjsz],
+            tabNames : [vars.ssz,vars.ljcs,vars.tslj,vars.sjzb, vars.txzltj, vars.gjsz],
             tabContent : [
                 {
                     contentType : "url",
@@ -367,6 +288,11 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
                 {
                     contentType : "url",
                     content : '../link_capture_AU/link_capture.html?resource_id='+resource_id
+                },
+                // 当/page/tools/tools.html配置展示该页面时出现此页面
+                {
+                    contentType : "url",
+                    content : '../link_communicate_quality_AU/link_communicate_quality.html?resource_id='+resource_id
                 },
                 { // 当 link_basic_AU/link_basic.html 中 协议类型为 虚拟设备时， 此页面出现
                     contentType : "url",
@@ -414,6 +340,7 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
     new tab(param);
     $(".pointButton").appendTo($(".c-tab__title"));
     $(".c-tab__title").css("height","50px");
+    $(".contShowClass").css("height", "calc(100% - 50px)");
 
     $(".toTop").click(function(){
         parent.vm.prevLinkTreeNode(resource_id);
@@ -423,14 +350,20 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
         parent.vm.nextLinkTreeNode(resource_id);
     });
     $(".tabName").click(function () {
+        vm.activeTabName = $(this).text();
         vm.showExportBtn = false;
         vm.showStopCaptureBtn = false;
         vm.showStartCaptureBtn = false;
+        vm.showDownloadPackets = false;
+        if(vm.activeTabName === vars.txzltj) {
+            vm.showDownloadPackets = true;
+        }
     });
 
-    // 暴露给 link_base.js 虚拟设备使用 
-    window.togglePrivateDevice = function  (show) {
-        let item = $('.tabName').get(4);
+    // 暴露给 link_base.js 虚拟设备和link_communicate_quality.html通信质量统计页面显隐控制使用 
+    window.togglePrivateDevice = function  (show, number) {
+        const index = (number === undefined ? 5 : number);
+        let item = $('.tabName').get(index);
         if (show) {
             $(item).show();
         } else {
@@ -438,6 +371,8 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
         }
     }
     window.togglePrivateDevice(false);
+    // 复用逻辑
+    window.togglePrivateDevice(false, 4);
     var GET_DEVICE_STATUS_URL = "/api/v3/project/device/status?resource_id="; // 获取设备状态
     // 获取当前设备的状态
     function getDeviceStatus() {
@@ -477,4 +412,32 @@ require(['jquery','tab','i18n!page/link_edit_AU/nls/vars','vue','alert_dialog','
         })
     }
     getDeviceInfo();
+
+    // 获取通信质量统计页面显隐配置
+    const CHECK_COMMUNICATION_STATUS = '/api/v3/communication/status' //检测设备是否有正在进行的操作
+    function getCommuncateConfig() {
+        $.ajax({
+            url: CHECK_COMMUNICATION_STATUS,
+            type: "GET",
+            success: function (data) {
+                try {
+                    if (data.error_code === "00") {
+                        if (data?.status !== undefined) {
+                            window.togglePrivateDevice(Boolean(data.status), 4);
+                        } else {
+                            window.togglePrivateDevice(true, 4);
+                        }
+                    }
+                } catch(err) {
+                    console.error(err);
+                    window.togglePrivateDevice(true, 4);
+                }
+            },
+            error: function (err) {
+                console.error(err);
+                window.togglePrivateDevice(true, 4);
+            }
+        })
+    }
+    getCommuncateConfig();
 });

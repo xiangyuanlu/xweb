@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgrpc_cli_libs.a  CMakeFiles/grpc_cli_libs.dir/test/cpp/util/cli_call.cc.o CMakeFiles/grpc_cli_libs.dir/test/cpp/util/cli_credentials.cc.o CMakeFiles/grpc_cli_libs.dir/test/cpp/util/grpc_tool.cc.o CMakeFiles/grpc_cli_libs.dir/test/cpp/util/proto_file_parser.cc.o CMakeFiles/grpc_cli_libs.dir/test/cpp/util/service_describer.cc.o CMakeFiles/grpc_cli_libs.dir/gens/src/proto/grpc/reflection/v1alpha/reflection.pb.cc.o CMakeFiles/grpc_cli_libs.dir/gens/src/proto/grpc/reflection/v1alpha/reflection.grpc.pb.cc.o
+/usr/bin/ranlib libgrpc_cli_libs.a

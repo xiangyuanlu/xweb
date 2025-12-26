@@ -36,7 +36,6 @@ var _slicedToArray = (function () {
 })();
 
 require([
-    'vue2',
     'iview',
     'iview/locale',
     'jquery',
@@ -51,7 +50,7 @@ require([
     'base64',
     'i18n!page/equip_point_table/nls/vars',
     'loading'
-    , 'input_select_box', 'jquery-form'], function (Vue, iview, locale, $, table, ajax, tip, Pagination, commandTree, cTreeUtil, alertDialog, ValidationEngine, base64, i18n, loading, inputSelectBox, jqueryForm) {
+    , 'input_select_box', 'jquery-form'], function (iview, locale, $, table, ajax, tip, Pagination, commandTree, cTreeUtil, alertDialog, ValidationEngine, base64, i18n, loading, inputSelectBox, jqueryForm) {
     //返回的实时数据是一个数组，定义一个全局的变量，记录打印到第几个数组元素，下次请求重新从该标志之后遍历，一直到成功为止
     var appliedItem = 0; //5秒内是能够打印完毕的
     var timer = undefined; //计时器
@@ -177,6 +176,7 @@ require([
         }
     };
     var loadingInstance = new loading();
+    Vue.use(ELEMENT);
     window.vm = new Vue({
         el: '#app',
         data: function data() {
@@ -328,7 +328,14 @@ require([
                     list: [],
                     current: 0
                 }, // 设备信息
-                showProtocol: true, // 是否展示协议参数列表
+                showProtocol: true, // 是否展示协议参数列表,
+                schemaArr: [],
+                formProps: {
+                    // form的样式初始化配置
+                    labelPosition: "right",
+                    labelWidth: "148px",
+                },
+                defaultObj: {}
             };
         },
         computed: {
@@ -354,7 +361,12 @@ require([
                 this.currentPageNum = 1;
                 this.getTableData();
             },
-
+            'paramsConfigModal': function paramsConfigModal(newVal,oldVal) {
+                if (!newVal) {
+                    vm.schemaArr = [];
+                    vm.defaultObj = {};
+                }
+            }
             // 'connectType': function connectType() {
             //     if (!this.connectType) {
             //         this.connectParams = '';
@@ -384,6 +396,31 @@ require([
             // this.connectWS();
         },
         methods: {
+            formMountedFun: function formMountedFun(formRef, data) {
+                for(let key in vm.defaultObj) {
+                    if(data.formData.hasOwnProperty(key)) {
+                        data.formData[key] = vm.defaultObj[key];
+                    }
+                }
+                document
+                    .querySelectorAll(".el-select-dropdown__item")
+                    .forEach((item) => {
+                        item.addEventListener("click", function () {
+                        $('.genFromComponent .genFormIcon-qs').attr('tabindex','-1');
+                        });
+                    });
+                $('.genFromComponent .genFormIcon-qs').attr('tabindex','-1');
+            },
+            getStringFromObj: function getStringFromObj(obj) {
+                let res = "";
+                if (typeof obj === "object") {
+                  for (let key in obj) {
+                    res += key + "=" + obj[key] + ";";
+                  }
+                  res = res.substring(0, res.length - 1);
+                }
+                return res;
+            },
             getTableData: function getTableData() {
                 var _this2 = this;
 
@@ -1118,64 +1155,127 @@ require([
                 this.getDeviceInfo();
             },
 
-            updateParams: function updateParams() {
+            updateParams: async function updateParams() {
                 var _this8 = this;
-                if (this.paramsConfigModal && $('#' + this.connectType + '-form').validationEngine('validate')) {
-                    // this.paramsConfigModal = false;
+                // if (this.paramsConfigModal && $('#' + this.connectType + '-form').validationEngine('validate')) {
+                //     // this.paramsConfigModal = false;
+                // }
+                // if($('#linkInfo').validationEngine('validate')){
+                    // var protocolIndex = _.findIndex(this.configInfo.groups, {
+                    //     id: "protocol"
+                    // });
+                    // var transferIndex = _.findIndex(this.configInfo.groups, {
+                    //     id: "transfer"
+                    // });
+                    // if (transferIndex == -1) {
+                    //     tip.error(i18n.cjsb);
+                    //     return;
+                    // }
+                    // var protocolDialogs = protocolIndex > -1 ? this.configInfo.groups[protocolIndex].dialogs : [{
+                    //     id: this.driverTemplateInfo.protocol,
+                    //     params: [newProtocol(this.driverTemplateInfo.protocol)]
+                    // }];
+                    // var transferDialogs = this.configInfo.groups[transferIndex].dialogs;
+                    // this.updateCurrentDeviceInfo();
+                    // this.connectParams = this.deviceInfo.list[0].protocol + ';' + this.deviceInfo.list[0].transfer + 'limit_interval=' + this.limit_interval;
+                    // // 校验每一个必填项是否都已经输入完成
+                    // var checkResult = _this8.checkRequire(this.deviceInfo.list[0].protocol.split(";"), protocolDialogs) && _this8.checkRequire(this.deviceInfo.list[0].transfer.split(";"), transferDialogs);
+                    // if (!checkResult) {
+                    //     return;
+                    // }
+                // 校验schema的几个分段表单
+                var validateArr = [];
+                var validateResult;
+                for (let i = 0; i < this.schemaArr.length; i++) {
+                    validateArr.push(this.$refs["form" + i][0].$$uiFormRef.validate());
                 }
-                if($('#linkInfo').validationEngine('validate')){
-                    var protocolIndex = _.findIndex(this.configInfo.groups, {
-                        id: "protocol"
-                    });
-                    var transferIndex = _.findIndex(this.configInfo.groups, {
-                        id: "transfer"
-                    });
-                    if (transferIndex == -1) {
-                        tip.error(i18n.cjsb);
-                        return;
+                await Promise.all(validateArr)
+                .then(function (value) {
+                    validateResult = true;
+                })
+                .catch(function (err) {
+                    validateResult = false;
+                });
+                if (!validateResult) {
+                return;
+                }
+                var _this8 = this;
+                // obj临时对象包含所有分段表单的属性与值
+                const obj = {};
+                _this8.schemaArr.forEach(function (item) {
+                    Object.assign(obj, item.formData);
+                });
+                _this8.deviceInfo.list[0] = obj; 
+                const protocolPropsObj = this.schemaArr.find(function (item) {
+                    return item?.schema?.title === "协议参数";
+                })?.schema?.properties;
+                const deviceInfoListTemp = JSON.parse(JSON.stringify(_this8.deviceInfo));
+                deviceInfoListTemp.list = deviceInfoListTemp.list.map(function (item) {
+                    const protocolObj = { protocol: item.protocol };
+                    if (protocolPropsObj) {
+                        Object.keys(protocolPropsObj).forEach(function (key) {
+                        protocolObj[key] = item[key];
+                        });
                     }
-                    var protocolDialogs = protocolIndex > -1 ? this.configInfo.groups[protocolIndex].dialogs : [{
-                        id: this.driverTemplateInfo.protocol,
-                        params: [newProtocol(this.driverTemplateInfo.protocol)]
-                    }];
-                    var transferDialogs = this.configInfo.groups[transferIndex].dialogs;
-                    this.updateCurrentDeviceInfo();
-                    this.connectParams = this.deviceInfo.list[0].protocol + ';' + this.deviceInfo.list[0].transfer + 'limit_interval=' + this.limit_interval;
-                    // 校验每一个必填项是否都已经输入完成
-                    var checkResult = _this8.checkRequire(this.deviceInfo.list[0].protocol.split(";"), protocolDialogs) && _this8.checkRequire(this.deviceInfo.list[0].transfer.split(";"), transferDialogs);
-                    if (!checkResult) {
-                        return;
+                    item.device_id = item.device_id.trim();
+                    item.protocol = _this8.getStringFromObj(protocolObj);
+                    item.limit_interval = parseInt(item.limit_interval);
+                    item.transfer = _this8.getStringFromObj(
+                        item.transfer_items
+                    );
+                    item.status_rule = _this8.getStringFromObj(
+                        item.rule_items
+                    );
+                    for (let key in protocolObj) {
+                        if (key !== "protocol") delete item[key];
                     }
-
-                    let params = {
-                        "board_type" : this.board_type,
-                        "transfer": this.deviceInfo.list[0].transfer,
-                        "protocol": this.deviceInfo.list[0].protocol,
-                        "limit_interval": this.limit_interval
-                    };
-                    let self = this;
-                    ajax.postAsync("/api/v2/driver/setting" , params, 20000).then(function (json) {
-                        if (json.error_code === "00") {
-                            if (json && json.data) {
-                                var defaultSetting = treeUtil.getCTreeDefaultSetting(self.board_type , '/api/v2/driver/debug' ,json.data.commands);
-                                var $tree = $("#commandTree");
-                                // $tree.empty();
-                                self.debug_id = json.data.debug_id;
-                                self.treeInstance = $.fn.xbTree.init($tree, defaultSetting);
-                                if(json.data.commands){
-                                    self.noCommand = false;
-                                }
-                                //设置参数以后应该 变为开启调试
-                                self.status = true;
+                    delete item.transfer_items;
+                    delete item.rule_items;
+                    return item;
+                });
+                // _this8.deviceInfo.list = _this8.deviceInfo.list.map(function(item) {
+                //     item.protocol = _this8.getStringFromObj({
+                //         protocol: item.protocol,
+                //         addr: item.addr
+                //     });
+                //     item.limit_interval = parseInt(item.limit_interval);
+                //     item.transfer = _this8.getStringFromObj(item.transfer_items);
+                //     item.status_rules  =_this8.getStringFromObj(item.rule_items);
+                //     delete item.addr;
+                //     delete item.transfer_items;
+                //     delete item.rule_items;
+                //     return item; 
+                // })
+                this.connectParams = deviceInfoListTemp.list[0].protocol + ';' + deviceInfoListTemp.list[0].transfer + 'limit_interval=' + deviceInfoListTemp.list[0].limit_interval;
+                let params = {
+                    "board_type" : deviceInfoListTemp.list[0].device_type,
+                    "transfer": deviceInfoListTemp.list[0].transfer,
+                    "protocol": deviceInfoListTemp.list[0].protocol,
+                    "limit_interval": deviceInfoListTemp.list[0].limit_interval
+                };
+                let self = this;
+                ajax.postAsync("/api/v2/driver/setting" , params, 20000).then(function (json) {
+                    if (json.error_code === "00") {
+                        if (json && json.data) {
+                            var defaultSetting = treeUtil.getCTreeDefaultSetting(self.board_type , '/api/v2/driver/debug' ,json.data.commands);
+                            var $tree = $("#commandTree");
+                            // $tree.empty();
+                            self.debug_id = json.data.debug_id;
+                            self.treeInstance = $.fn.xbTree.init($tree, defaultSetting);
+                            if(json.data.commands){
+                                self.noCommand = false;
                             }
-                        } else {
-                            tip.error(json.error_msg);
+                            //设置参数以后应该 变为开启调试
+                            self.status = true;
                         }
-                        self.paramsConfigModal = false;
-                    })['catch'](function (err) {
-                        tip.error(i18n.getDataFailed);
-                    });
-                }
+                    } else {
+                        tip.error(json.error_msg);
+                    }
+                    self.paramsConfigModal = false;
+                })['catch'](function (err) {
+                    tip.error(i18n.getDataFailed);
+                });
+                // }
             },
             //解析参数
             configTransfer: function configTransfer(data) {
@@ -1218,16 +1318,27 @@ require([
                 ajax.get("/api/v3/driver/info?device_type=" + this.board_type).then(function (json) {
                     if (json.error_code === "00") {
                         _this6.driverTemplateInfo = json.data;
-                        var defaultObj = {
-                            device_type: _this6.driverTemplateInfo.device_type,
-                            name: _this6.driverTemplateInfo.name,
-                            protocol: 'protocol=' + _this6.driverTemplateInfo.protocol,
-                            transfer: 'transfer=' + _this6.driverTemplateInfo.transfer[0],
-                            limit_interval: parseInt(_this6.driverTemplateInfo.limit_interval)
-                        };
-                        _this6.limit_interval =  _this6.connectParams.indexOf('limit_interval')>-1 ? _this6.connectParams.substr(_this6.connectParams.indexOf('limit_interval')+15) : _this6.driverTemplateInfo.limit_interval;
-                        _this6.deviceInfo.list[0] = DeviceItem(defaultObj);
+                        _this6.driverTemplateInfo.limit_interval = parseInt(_this6.driverTemplateInfo.limit_interval);
+                        _this6.schemaArr = json.data.schema;
+                        _this6.schemaArr.forEach(function (item) {
+                          item.formData = {};
+                        });
+                        for (let key in _this6.driverTemplateInfo) {
+                          if (key !== "schema") {
+                            _this6.defaultObj[key] = _this6.driverTemplateInfo[key];
+                          }
+                        }
+                        // var defaultObj = {
+                        //     device_type: _this6.driverTemplateInfo.device_type,
+                        //     name: _this6.driverTemplateInfo.name,
+                        //     protocol: 'protocol=' + _this6.driverTemplateInfo.protocol,
+                        //     transfer: 'transfer=' + _this6.driverTemplateInfo.transfer[0],
+                        //     limit_interval: parseInt(_this6.driverTemplateInfo.limit_interval)
+                        // };
+                        // _this6.limit_interval =  _this6.connectParams.indexOf('limit_interval')>-1 ? _this6.connectParams.substr(_this6.connectParams.indexOf('limit_interval')+15) : _this6.driverTemplateInfo.limit_interval;
+                        // _this6.deviceInfo.list[0] = DeviceItem(defaultObj);
                         _this6.initDetailInfo();
+                        // _this6.paramsConfigModal = true;
                     } else {
                        tip.error(json.error_msg);
                     }
@@ -1242,58 +1353,58 @@ require([
 
                 var _this = this;
                 this.connectMethod.list = [];
-                // 解析通信参数
-                var transferIndex = _.findIndex(this.configInfo.groups, {
-                    id: "transfer"
-                });
-                if (transferIndex > -1) {
-                    var transferDialog = _this.configInfo.groups[transferIndex].dialogs;
-                    this.driverTemplateInfo.transfer.forEach(function (i) {
-                        var _index = _.findIndex(transferDialog, {
-                            id: i
-                        });
-                        _index > -1 ? _this.connectMethod.list.push(transferDialog[_index]) : null;
-                    });
-                }
-                if (this.connectMethod.list.length > 0) {
-                    this.createParam(".connect_param", this.connectMethod.list[0].params);
-                    this.connectMethod.current = this.connectMethod.list[0].id;
+                // // 解析通信参数
+                // var transferIndex = _.findIndex(this.configInfo.groups, {
+                //     id: "transfer"
+                // });
+                // if (transferIndex > -1) {
+                //     var transferDialog = _this.configInfo.groups[transferIndex].dialogs;
+                //     this.driverTemplateInfo.transfer.forEach(function (i) {
+                //         var _index = _.findIndex(transferDialog, {
+                //             id: i
+                //         });
+                //         _index > -1 ? _this.connectMethod.list.push(transferDialog[_index]) : null;
+                //     });
+                // }
+                // if (this.connectMethod.list.length > 0) {
+                //     this.createParam(".connect_param", this.connectMethod.list[0].params);
+                //     this.connectMethod.current = this.connectMethod.list[0].id;
 
-                    setTimeout(function () {
-                        var _updateCurrentDeviceInfo = _this7.updateCurrentDeviceInfo();
+                //     setTimeout(function () {
+                //         var _updateCurrentDeviceInfo = _this7.updateCurrentDeviceInfo();
 
-                        var protocolParam = _updateCurrentDeviceInfo.protocolParam;
-                        var transferParam = _updateCurrentDeviceInfo.transferParam;
+                //         var protocolParam = _updateCurrentDeviceInfo.protocolParam;
+                //         var transferParam = _updateCurrentDeviceInfo.transferParam;
 
-                        _this7.deviceInfo.list[0].protocol = protocolParam;
-                        _this7.deviceInfo.list[0].transfer = transferParam;
-                        _this7.currentInfo =  _this7.deviceInfo.list[0];
-                    }, 0);
-                } else {
-                    this.connectMethod.current = '';
-                }
+                //         _this7.deviceInfo.list[0].protocol = protocolParam;
+                //         _this7.deviceInfo.list[0].transfer = transferParam;
+                //         _this7.currentInfo =  _this7.deviceInfo.list[0];
+                //     }, 0);
+                // } else {
+                //     this.connectMethod.current = '';
+                // }
 
-                // 解析协议参数
-                var protocolIndex = _.findIndex(this.configInfo.groups, {
-                    id: "protocol"
-                });
-                var params = [];
-                if (protocolIndex > -1) {
-                    var dialogs = this.configInfo.groups[protocolIndex].dialogs;
-                    // 找到对应的参数列表
-                    var paramIndex = _.findIndex(dialogs, {
-                        id: this.driverTemplateInfo.protocol
-                    });
-                    params =  paramIndex > -1 ? dialogs[paramIndex].params : [newProtocol(this.driverTemplateInfo.protocol)];
-                } else {
-                    params = [newProtocol(this.driverTemplateInfo.protocol)];
-                }
-                if (params.length > 0) {
-                    this.createParam(".protocol-param", params);
-                    this.showProtocol = true;
-                } else {
-                    this.showProtocol = false;
-                }
+                // // 解析协议参数
+                // var protocolIndex = _.findIndex(this.configInfo.groups, {
+                //     id: "protocol"
+                // });
+                // var params = [];
+                // if (protocolIndex > -1) {
+                //     var dialogs = this.configInfo.groups[protocolIndex].dialogs;
+                //     // 找到对应的参数列表
+                //     var paramIndex = _.findIndex(dialogs, {
+                //         id: this.driverTemplateInfo.protocol
+                //     });
+                //     params =  paramIndex > -1 ? dialogs[paramIndex].params : [newProtocol(this.driverTemplateInfo.protocol)];
+                // } else {
+                //     params = [newProtocol(this.driverTemplateInfo.protocol)];
+                // }
+                // if (params.length > 0) {
+                //     this.createParam(".protocol-param", params);
+                //     this.showProtocol = true;
+                // } else {
+                //     this.showProtocol = false;
+                // }
             },
             // 生成通信参数模块的展示项
             createParam: function createParam(el, params, data) {

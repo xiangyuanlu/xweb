@@ -6,15 +6,21 @@
     <link rel="stylesheet" href="../../css/common/common.css">
     <link rel="stylesheet" href="storage_setting.css">
     <title>storage_setting</title>
+    <style>
+        button[disabled] {
+            background-color: #ddd;
+            border-color: #ddd;
+        }
+    </style>
 </head>
 <body>
 <div id="app" v-cloak>
-    <div class="p-header">{{ i18n.storageConfig }} <button type="button" @click="save">{{ i18n.save }}</button></div>
+    <div class="p-header">{{ i18n.storageConfig }} <button type="button" @click="save" :disabled="tf_volume === 0">{{ i18n.save }}</button></div>
     <div class="p-link-capture nbt">
         <div class="capture-item nbb">
             <div class="item-label">{{ i18n.isOpen }}</div>
             <div class="item-content">
-                <select v-model="storageWith" >
+                <select v-model="storageWith" :disabled="tf_volume === 0">
                     <option v-for="item in storageWithArr" :value="item.value"> {{item.label}}</option>
                 </select>
             </div>
@@ -44,6 +50,18 @@
             </div>
             <div class="item-content" v-show="tf_volume === 0">
                 <span >{{ i18n.noTf}}</span>
+            </div>
+        </div>
+    </div>
+    <div class="p-header">{{ i18n.maxEventSetting }}</div>
+    <div class="p-link-capture nbt">
+        <div class="capture-item nbb">
+            <div class="item-label">{{ i18n.maxEvent }}</div>
+            <div class="item-content">
+                <select v-model="max_event">
+                    <option v-for="item in max_event_arr" :value="item"> {{item}}</option>
+                </select>
+                {{ i18n.strip }}
             </div>
         </div>
     </div>

@@ -1,0 +1,30 @@
+﻿生成启动时间为 2019/5/7 16:09:15。
+     1>项目“D:\work\c++\glog\vsbuild\logging_unittest.vcxproj”在节点 2 上(build 个目标)。
+     1>InitializeBuildStatus:
+         正在创建“logging_unittest.dir\Debug\logging_unittest.unsuccessfulbuild”，因为已指定“AlwaysCreate”。
+       CustomBuild:
+         Building Custom Rule D:/work/c++/glog/CMakeLists.txt
+         CMake does not need to re-run because D:/work/c++/glog/vsbuild/CMakeFiles/generate.stamp is up-to-date.
+       ClCompile:
+         d:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\bin\CL.exe /c /ID:\work\c++\glog\vsbuild /ID:\work\c++\glog\src /ID:\work\c++\glog\src\windows /Zi /nologo /W3 /WX- /Od /Ob0 /Oy- /D WIN32 /D _WINDOWS /D GLOG_NO_ABBREVIATED_SEVERITIES /D GOOGLE_GLOG_DLL_DECL= /D "CMAKE_INTDIR=\"Debug\"" /D _MBCS /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /GR /Fo"logging_unittest.dir\Debug\\" /Fd"logging_unittest.dir\Debug\vc100.pdb" /Gd /TP /analyze- /errorReport:prompt ..\src\logging_unittest.cc
+         logging_unittest.cc
+       ManifestResourceCompile:
+         C:\Program Files (x86)\Microsoft SDKs\Windows\v7.0A\bin\rc.exe /nologo /fo"logging_unittest.dir\Debug\logging_unittest.exe.embed.manifest.res" logging_unittest.dir\Debug\logging_unittest_manifest.rc 
+       Link:
+         d:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\bin\link.exe /ERRORREPORT:PROMPT /OUT:"D:\work\c++\glog\vsbuild\Debug\logging_unittest.exe" /INCREMENTAL /NOLOGO Debug\glogd.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /ManifestFile:"logging_unittest.dir\Debug\logging_unittest.exe.intermediate.manifest" /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /DEBUG /PDB:"D:/work/c++/glog/vsbuild/Debug/logging_unittest.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"D:/work/c++/glog/vsbuild/Debug/logging_unittest.lib" /MACHINE:X86 logging_unittest.dir\Debug\logging_unittest.exe.embed.manifest.res
+         logging_unittest.dir\Debug\logging_unittest.obj  /machine:X86
+       Manifest:
+         C:\Program Files (x86)\Microsoft SDKs\Windows\v7.0A\bin\mt.exe /nologo /verbose /out:"logging_unittest.dir\Debug\logging_unittest.exe.embed.manifest" /manifest logging_unittest.dir\Debug\logging_unittest.exe.intermediate.manifest
+         C:\Program Files (x86)\Microsoft SDKs\Windows\v7.0A\bin\rc.exe /nologo /fo"logging_unittest.dir\Debug\logging_unittest.exe.embed.manifest.res" logging_unittest.dir\Debug\logging_unittest_manifest.rc 
+       LinkEmbedManifest:
+         d:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\bin\link.exe /ERRORREPORT:PROMPT /OUT:"D:\work\c++\glog\vsbuild\Debug\logging_unittest.exe" /INCREMENTAL /NOLOGO Debug\glogd.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /ManifestFile:"logging_unittest.dir\Debug\logging_unittest.exe.intermediate.manifest" /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /DEBUG /PDB:"D:/work/c++/glog/vsbuild/Debug/logging_unittest.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"D:/work/c++/glog/vsbuild/Debug/logging_unittest.lib" /MACHINE:X86 logging_unittest.dir\Debug\logging_unittest.exe.embed.manifest.res
+         logging_unittest.dir\Debug\logging_unittest.obj  /machine:X86
+         logging_unittest.vcxproj -> D:\work\c++\glog\vsbuild\Debug\logging_unittest.exe
+       FinalizeBuildStatus:
+         正在删除文件“logging_unittest.dir\Debug\logging_unittest.unsuccessfulbuild”。
+         正在对“logging_unittest.dir\Debug\logging_unittest.lastbuildstate”执行 Touch 任务。
+     1>已完成生成项目“D:\work\c++\glog\vsbuild\logging_unittest.vcxproj”(build 个目标)的操作。
+
+生成成功。
+
+已用时间 00:00:01.80

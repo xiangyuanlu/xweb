@@ -24,7 +24,10 @@ define([
                     this.linkTreeObj = linkTree;
                     this.treeObj = linkTree.createLinkTree(data);
                     linkTree.options.openWindow = function (url) {
-                        self.$dispatch('LINK-TREE-OPEN-URL', url);
+                        if (!window.disabledOpenWindow) {
+                            self.$dispatch('LINK-TREE-OPEN-URL', url);
+                        }
+                        window.disabledOpenWindow = false;
                     }
                 },
                 methods: {

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>Title</title>
     <link rel="stylesheet" href="equip_point_table.css">
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
 </head>
 <body>
     <section id="app" v-cloak>
@@ -192,22 +193,28 @@
 
         </Modal>
         <!--设置参数的 modal -->
-        <Modal :title="vars.setParameter" :auto="false" v-model="paramsConfigModal" class-name="paramsConfigModal" width="400" @on-ok="updateParams">
-            <form id="linkInfo" class="com-form form-horizontal clearfix">
+        <Modal :title="vars.setParameter" :auto="false" v-model="paramsConfigModal" class-name="paramsConfigModal" width="600" @on-ok="updateParams">
+            <!-- <iframe src="../equip_add/equip_add.html?parent_id=project_root" frameborder="0"></iframe> -->
+            <form :key="paramsConfigModal" id="linkInfo" class="com-form form-horizontal clearfix">
+                <div v-for="(item, index) in schemaArr" :key="index" class="formDiv">
+                    <vue-form :ref="'form'+index" @on-form-mounted="formMountedFun" v-model="item.formData" :schema="item.schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
+                </div>
+            </form>
+            <!-- <form id="linkInfo" class="com-form form-horizontal clearfix">
                 <div class="setParmsTitle">{{ vars.jbxx}}</div>
                 <div class="base-info">
                     <div class="p-base-item">
                         <span class="p-base-title"><i class="not-null">* </i> {{vars.cjjg}}(ms)： </span>
                         <input v-model="limit_interval" type="text" class="p-base-input validate[required,custom[integer]]">
                     </div>
-                </div>
+                </div> -->
                 <!--协议参数-->
-                <div class="setParmsTitle">{{ vars.protoParam}}</div>
+                <!-- <div class="setParmsTitle">{{ vars.protoParam}}</div>
                 <div class="protocol-param" v-if="showProtocol">
 
-                </div>
+                </div> -->
             <!--通信参数-->
-                <div class="setParmsTitle">{{ vars.txcs}}</div>
+                <!-- <div class="setParmsTitle">{{ vars.txcs}}</div>
                     <div class="p-base-item">
                         <span class="p-base-title"><i class="not-null">* </i> {{vars.txfs}}： </span>
                         <span>
@@ -219,9 +226,12 @@
                     <div class="connect_param">
 
                     </div>
-                </form>
+                </form> -->
         </Modal>
     </section>
+    <script src="../../js/plugin/vue2/vue.min.js"></script>
+    <script src="../../js/plugin/elementUi/elementUi.js"></script>
+    <script src="../../js/plugin/vueJsonSchemaForm/vueJsonSchemaForm.umd.min.js"></script>
     <script src="../../js/plugin/require/require.js"></script>
     <script src="equip_point_table.js"></script>
 </body>

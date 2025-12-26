@@ -1,0 +1,76 @@
+html {
+    height: 100%;
+}
+
+body {
+    font-size: 14px;
+    height: 100%;
+}
+
+[v-cloak] {
+    display: none !important;
+}
+
+#app {
+    height: 100%;
+    overflow: auto;
+    width: 100%;
+    background: #F5F6FA;
+}
+
+#app .p-main__header,
+#app .p-main__header .p-main__header__logo,
+#app .p-main__header .p-main__header__option-up {
+    height: 60px;
+}
+#app .p-main__header .p-main__header__logo {
+    padding-top: 0;
+    line-height: 60px;
+}
+#app .p-main__header .p-main__header__option-up__admin {
+    cursor: auto;
+}
+
+#app .content {
+    margin: 16px;
+    background: #fff;
+    border-radius: 8px;
+    height: calc(100% - 96px);
+    padding: 16px 0;
+}
+
+#app .content .set {
+    margin-bottom: 36px;
+}
+
+#app .content .set .tips {
+    padding: 8px;
+    background: #e6f2ff;
+    border-top: 1px solid #91c6ff;
+    border-bottom: 1px solid #91c6ff;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+}
+
+#app .content .set .tips .el-icon-warning-outline {
+    font-size: 20px;
+    color: #1786ff;
+}
+
+#app .content .set .tips .info {
+    padding-left: 8px;
+}
+
+#app .content .set .operate {
+    margin: 16px 0 0 16px;
+}
+
+#app .content .set .el-button--primary {
+    background: #007aff;
+    border-color: #007aff;
+}
+#app .content .set .operate .el-input-number {
+    width: 80px;
+    margin: 0 8px;
+}

@@ -1,82 +1,88 @@
 <!DOCTYPE html>
+<meta http-equiv="Cache-Control" content="no-cache">
 <html lang="en" class="link_add">
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="../../css/common/normalize.css">
     <link rel="stylesheet" href="../../css/common/common.css">
-    <link rel="stylesheet" href="link_basic.css">
     <link rel="stylesheet" href="../../js/component/checkbox/checkbox.css">
     <link rel="stylesheet" href="../../css/component/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
+    <script>
+        const STATIC_VERSION = new Date().getTime();
+        document.write(`<link rel="stylesheet" href="link_basic.css?v=${STATIC_VERSION}">`);
+    </script>
     <title>link_add</title>
 </head>
 <body>
 <div class="link-add-basic_box" id="app" v-cloak>
     <div class="createLinkTitle add_link" style="display:none"><label>{{i18n.cjlj}}</label></div>
-
     <form id="linkInfo">
-        <p class="p-base-header">{{ i18n.baseInfo}}</p>
-        <div class="p-base-item">
-            <span class="p-base-title">{{i18n.boardType}}<span class="colon">:</span></span>
-            <input type="text" v-model="driverTemplateInfo.device_type" class="p-base-input-disabled" disabled>
+        <div v-for="(item, index) in schemaArr" :key="index" class="formDiv">
+            <vue-form :ref="'form'+index" @on-form-mounted="formMountedFun" v-model="item.formData" :schema="item.schema" :form-props="formProps" :form-footer="{show: false}"></vue-form>
         </div>
-        <div class="p-base-item">
-            <span class="p-base-title">{{i18n.deviceDesc}}<span class="colon">:</span></span>
-            <input type="text" v-model="driverTemplateInfo.desc" class="p-base-input-disabled" disabled>
-        </div>
-        <div class="p-base-item">
-            <span class="p-base-title"><i class="not-null">* </i>{{i18n.deviceName}}<span class="colon">:</span></span>
-            <input type="text" v-model="currentInfo.name" class="p-base-input validate[required,maxSize[128],custom[normal]]" maxlength="128" >
-        </div>
-        <div class="p-base-item">
-            <span class="p-base-title"><i class="not-null">* </i>{{i18n.cjjg}}<span class="colon">:</span></span>
-            <input type="number" v-model="currentInfo.limit_interval"  class="p-base-input validate[required, custom[onlyNumber]]">
-        </div>
-        <p class="p-base-header" v-if="showProtocol">{{ i18n.protoParam}}</p>
-        <div class="protocol-param" v-if="showProtocol">
-
-        </div>
-        <p class="p-base-header">{{i18n.connectParam}}</p>
-        <div class="p-base-item">
-            <span class="p-base-title"><i class="not-null">* </i>{{i18n.txfs}}<span class="colon">:</span></span>
-            <select v-model="connectMethod.current" filterable  class="p-base-input validate[required]" id="deviceNumber" @change="changeConnectMethod">
-                <Option v-for="item in connectMethod.list" :value="item.id" :key="item.id">{{ item.title }}</Option>
-            </select>
-        </div>
-        <div class="connect_param">
-
-        </div>
-        <p class="p-base-header" v-if="ruleTitle.length > 0">{{ruleTitle}}</p>
-        <div class="p-base-item">
-            <span class="p-base-title"><i class="not-null">* </i>{{rule.list[0] && rule.list[0].params[0].title}}<span class="colon">:</span></span>
-            <select v-model="rule.current"  class="p-base-input validate[required]" id="rule" @change="changeRule">
-                <Option v-for="item in rule.list" :value="item.id" :key="item.id">{{ item.title }}</Option>
-            </select>
-        </div>
-        <div class="status_rule">
-
-        </div>
-        <!--<p class="p-base-header">{{i18n.txztlj}}</p>-->
-        <!--<div class="p-base-item">-->
-        <!--<span class="p-base-title">{{i18n.lxyccs}}</span>-->
-        <!--</div>-->
-        <!--<div class="p-base-item">-->
-        <!--<span class="p-base-title">{{i18n.gzmc}}</span>-->
-        <!--</div>-->
-        <!--<div class="p-base-item">-->
-        <!--<span class="p-base-title">{{i18n.gzdj}}</span>-->
-        <!--<select name="" id="alarmLevel">-->
-        <!--<option :value="level.level" v-for="level in alarmLevel">{{level.name}}</option>-->
-        <!--</select>-->
-        <!--</div>-->
     </form>
     <div class="p-btn-box">
-        <!--<button id="applyother" class="btn-save" @click="applyToOtherDevice">{{ i18n.applyto }}</button>-->
-        <button class="p-link-add-test btn-save" :disabled="testDisabled" :class="testDisabled?'disable-btn':'enable-btn'" @click="testEvent">{{ i18n.cslj }}</button>
+        <button id="applyother" class="btn-save" @click="applyToOtherDevice">{{ i18n.applyto }}</button>
+        <button class="p-link-add-test btn-save" :disabled="isCollect" :class="isCollect?'disable-btn':'enable-btn'" @click="testEvent">{{ i18n.cslj }}</button>
         <!--<button class="p-link-add-option btn-save" data-i18n="hqpz">{{ i18n.hqpz }}</button>-->
-        <button class="p-link-add-save btn-save" :disabled="saveDisabled" :class="saveDisabled?'disable-btn':'enable-btn'"  @click="completeEvent">{{ i18n.bc }}</button>
+        <button class="p-link-add-save btn-save" :disabled="isCollect || saveDisabled" :class="isCollect || saveDisabled?'disable-btn':'enable-btn'"  @click="completeEvent">{{ i18n.bc }}</button>
     </div>
+    <template v-if="maskFlag">
+        <div class="wrapmask">
+            <div class="mask">
+                <div class="title">
+                    <h3>{{i18n.applyto}}</h3>
+                    <span @click="cancelApply()">X</span>
+                </div>
+                <div class="tree spotTree">
+                    <div class="titlediv">
+                        <span class="selectspan">{{i18n.selectItem}}</span>
+                        <span class="selectpoint">{{i18n.selectConnection}}</span>
+                    </div>
+                    <div class="selectdiv">
+                        <ul style="padding-left:5px">
+                            <li class="selectli"><input id="s_limit_interval" type="checkbox" name="selectItem"><label for="s_limit_interval">{{i18n.cjjg}}</label></li>
+                            <li class="selectli"><input id="s_timeout" type="checkbox" name="selectItem"><label for="s_timeout">{{i18n.timeOutTime}}</label></li>
+                            <li class="selectli"><input id="s_status_rule" type="checkbox" name="selectItem"><label for="s_status_rule">{{i18n.statusRule}}</label></li>
+                            <li class="selectli"><input id="s_concurrency" type="checkbox" name="selectItem"><label for="s_concurrency">{{i18n.bfs}}</label></li>
+                            <li class="selectli"><input id="s_retry_times" type="checkbox" name="selectItem"><label for="s_retry_times">{{i18n.bscs}}</label></li>
+                        </ul>
+                    </div>
+                    <div class="tree-box">
+                        <div class="select-filter">
+                            <ul>
+                                <li class="check-li">
+                                    <input type="checkbox" v-model="sameType" id="sameType" name="sameType" @change="selectFilterChange"/>
+                                    <label for="sameType">{{i18n.sameType}}</label>
+                                </li>
+                                <li class="check-li">
+                                    <input type="checkbox" v-model="sameTransfer" id="sameTransfer" name="sameTransfer" @change="selectFilterChange"/>
+                                    <label for="sameTransfer">{{i18n.sameTransfer}}</label>
+                                </li>
+                                <!-- 加了同通信方式设备筛选 -->
+                            </ul>
+                        </div>
+                        <div class="space-tree-box">
+                            <xv-link-tree ref="linktree"></xv-link-tree>
+                            <!-- <xv-space-tree :tree-setting="spaceTreeSetting" v-ref:spacetree></xv-space-tree> -->
+                        </div>
+                    </div>
+                </div>
+                <div class="button">
+                    <button type="button" class="btn" @click="confirmApply()">{{i18n.confirm}}</button>
+                </div>
+            </div>
+        </div>
+    </template>
 </div>
+<script src="../../js/plugin/vue2/vue.min.js"></script>
+<script src="../../js/plugin/elementUi/elementUi.js"></script>
+<script src="../../js/plugin/vueJsonSchemaForm/vueJsonSchemaForm.umd.min.js"></script>
 <script src="../../js/plugin/require/require.js"></script>
-<script src="link_basic.js"></script>
+<script src="../../js/ht/util/pointsort.js"></script>
+<script>
+    document.write(`<script src="link_basic_schema.js?v=${STATIC_VERSION}"><\/script>`);
+</script>
 </body>
 </html>

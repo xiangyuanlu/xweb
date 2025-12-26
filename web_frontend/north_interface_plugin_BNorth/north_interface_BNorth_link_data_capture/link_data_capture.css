@@ -1,0 +1,15 @@
+[v-cloak] {
+  display: none !important;
+}
+body {
+  font-size: 14px;
+  overflow: auto;
+  padding: 20px;
+}
+.row {
+    margin-bottom: 20px;
+}
+.row .label {
+    display: inline-block;
+    width: 100px;
+}

@@ -348,6 +348,75 @@ select {
 .p-select-type{
   margin-left: 15px;
 }
+.el-form .el-form-item {
+  border-bottom: 1px solid #BAC1C3;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 0;
+}
+.el-form .el-form-item:last-child {
+  display: none;
+}
+.el-form-item__label {
+  height: 55px;
+  line-height: 55px!important;
+  background: #EFF5F9;
+  border-bottom: 1px solid #BAC1C3;
+  padding: 0 5px!important;
+}
+/* .el-form-item__label span {
+  display: inline-block;
+  white-space: break-spaces;
+  width: 100%;
+  height: 100%;
+  line-height: 27px;
+} */
+.el-form-item__content {
+  width: 30%;
+  height: 100%;
+  line-height: 55px!important;
+  margin-left: 10px!important;
+}
+.el-form-item__content .el-select {
+  width: 100%;
+}
+.el-form .fieldGroupWrap .fieldGroupWrap_title {
+  height: 40px;
+  line-height: 30px;
+  text-align: center;
+  font-size: 1.4rem;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  background: #ddd;
+  margin-bottom: 0;
+  font-weight: normal;
+}
+.el-form .el-form-item .formItemErrorBox {
+  top: 35%;
+  left: 103%;
+  white-space: pre;
+}
+.el-form .el-form-item .el-input .el-input__inner {
+  height: 30px;
+}
+#linkInfo .el-form .el-form-item__content>.el-input input[readonly="readonly"] {
+  background-color: rgba(59, 59, 59, 0.1);
+}
+.el-form .el-form-item .el-form-item__content .el-input-number {
+    width: 100%;
+}
+.el-form .el-form-item .el-form-item__content .el-input-number.is-without-controls .el-input__inner {
+    text-align: left;
+}
+.el-popper[x-placement^=bottom] {
+  margin-top: -7px!important;
+}
+.formDiv .genFromComponent .appendCombining_box {
+  padding: 0!important;
+  margin-bottom: 0!important;
+  background: none!important;
+}
 @media screen and (max-width: 1440px) {
   body {
     font-size: 1rem !important;

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/common/normalize.css">
+    <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="link_data_capture.css">
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
+    <script src="../../path.config.js"></script>
+    <title>north_interface_B_link_data_capture</title>
+</head>
+<body>
+    <div id="app" v-cloak>
+        <div class="row">
+            <span class="label">接口：</span>
+            <el-select v-model="selectInterface" size="small">
+                <el-option v-for="item in interface" :key="item.value" :label="item.label" :value="item.value"></el-option>
+            </el-select>
+        </div>
+        <div class="row">
+            <span class="label">文件大小：</span>
+            <el-select v-model="selectFileSize" size="small">
+                <el-option v-for="item in fileSize" :key="item.value" :label="item.label" :value="item.value"></el-option>
+            </el-select>
+        </div>
+        <div class="row">
+            <button @click="startAndDownload">{{ startFlag ? "启动" : "下载" }}</button>
+        </div>
+    </div>
+    <script src="../../js/plugin/vue2/vue.min.js"></script>
+<script src="../../js/plugin/elementUi/elementUi.js"></script>
+<script src="../../js/plugin/require/require.js"></script>
+<script src="link_data_capture.js"></script>
+</body>
+</html>

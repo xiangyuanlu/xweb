@@ -17,12 +17,18 @@ require([
     var CONTROL_SPOT_URL = '/api/v3/project/device/spot/control'; // 设备测点控制
     var GET_SPOT_STATUS_URL = "/api/v3/project/device/spots/value"; // 获取指定测点状态
 
+    function addTooltipDom(record) {
+        const reasonValList = [1, 3, 4, 5, 6];
+        return reasonValList.includes(record.reason) ? `</span><i tooltip-status="${record.reason}" class="p-link-edit-spot-tooltip-content "></i>` : '';
+    };
+
     var vm = new Vue({
         el: "#app",
         data: function data() {
             return {
                 i18n: i18n,
                 tableInstance: null,
+                tooltipContent:'',
                 columns: [
                     {
                         title: i18n.no,
@@ -52,7 +58,7 @@ require([
                         //render: function(text){return '<a href="#">' + text + '</a>';}//自定义该列每行数据显示逻辑，默认显示数据文本
                         render: function (text, index, record) {
                             if (text == i18n.txzd || text == i18n.gj || text == i18n.getDataFailed) {
-                                return '<label title=' + text + ' style="color:red">' + text + '<label>';
+                                return '<label title=' + text + ' style="color:red">' + text + '</label>';
                             } else {
                                 var _text = text;
                                 // 拿到对应的mapper值，展示匹配的映射值
@@ -68,7 +74,8 @@ require([
 
                                     }
                                 }
-                                return '<label title=' + _text + '>' + _text + '<label>';
+                                // return '<label title=' + _text + '>' + _text + '</label>';
+                                return `<label title='${_text}'>${_text}</label>`
                             }
                         }
                     },
@@ -86,29 +93,105 @@ require([
                                 case 1:
                                     _text = i18n.zc;
                                     break;
+                                case 2:
+                                    _text = i18n.ggbj;
+                                    break;
+                                case 3:
+                                    _text = i18n.bzcz;
+                                    break;
+                                case 4:
+                                    _text = i18n.gdbj;
+                                    break;
+                                case 5:
+                                    _text = i18n.cwsj;
+                                    break;
+                                case 6:
+                                    _text = i18n.qr;
+                                    break;
+                                case 7:
+                                    _text = i18n.sj;
+                                    break;
                                 case 30:
                                     _text = i18n.tzcj;
                                     break;
                                 case 31:
                                     _text = i18n.loadFail;
                                     break;
+                                case 999:
+                                    _text = '-';
+                                    break;
                                 default:
                                     _text = i18n.tzcj;
                                     break;
                             }
-                            return '<label title=' + _text + ' class="spot-state-' + text +'" >' + _text + '<label>'
+                            return '<label title=' + _text + ' class="spot-state-' + text +'" >' + _text + '</label>' + (text === 1 ? '' : addTooltipDom(record));
                         }//自定义该列每行数据显示逻辑，默认显示数据文本
+                    },
+                    {
+                        title: i18n.quality,
+                        dataIndex: 'quality',
+                        width: '25%',
+                        render: function(text, index, record){
+                            var _text = "-";
+                            var _bgColor = "";
+                            switch (text) {
+                                case 0:
+                                    _text = i18n.goodValue;
+                                    break;
+                                case 1:
+                                    _text = i18n.invaild;
+                                    _bgColor = "#FFFF80";
+                                    break;
+                                case 2:
+                                    _text = i18n.oldData;
+                                    _bgColor = "#FFFF80";
+                                    break;
+                                case 3:
+                                    _text = i18n.outOfRange;
+                                    _bgColor = "#FFFF80";
+                                    break;
+                                case 4:
+                                    _text = i18n.inconsist;
+                                    _bgColor = "#FFFF80";
+                                    break;
+                                default:
+                                    break;
+                                }
+                                return _bgColor ? `<div style="background-color: ${_bgColor};line-height: 4;cursor: default;" title="${_text}">${_text}</div>` : _text;
+                        }
                     },
                     {
                         title: i18n.sjsj,
                         dataIndex: 'time',
                         width: '25%',//当标题th的宽度
-                        render: this.dataTime//自定义该列每行数据显示逻辑，默认显示数据文本
+                        render: (text) => this.dataTime(text, true)//自定义该列每行数据显示逻辑，默认显示数据文本
+                    },
+                    {
+                        title: i18n.collectTime,
+                        dataIndex: 'collect_time',
+                        width: '25%',
+                        render: (text) =>  this.dataTime(text, false)
+                    },
+                    {
+                        title: i18n.substituteValue,
+                        dataIndex: 'substitute_value',
+                        width: '25%'
+                    },
+                    {
+                        title: i18n.substituteTime,
+                        dataIndex: 'substitute_time',
+                        width: '25%',
+                        render: (text, index, record) => {
+                            if (record.substitute_time === -1 || record.substitute_value === '-') {
+                                return '-'
+                            }
+                            return this.dataTime(record.substitute_time, false);
+                        }
                     },
                     {
                         title: i18n.operation,
                         dataIndex: 'spot_type',
-                        width: '20%',//当标题th的宽度
+                        width: "30%",//当标题th的宽度
                         render: function render(text, index, record) {
                             if (["1","2"].indexOf(record.spot_type) > -1) {
                                 return '-';
@@ -232,7 +315,29 @@ require([
                 intervalInstance: null, // 定时器
                 loadingInstance :　new Loading(),
                 isCollect: true, // 是否是开启采集状态
-                isControlling: false // 用于标识是否正在设置中
+                isControlling: false, // 用于标识是否正在设置中
+                reasonList:[
+                    {
+                        value:1,
+                        content:i18n.reasonListOne,
+                    },
+                    {
+                        value:3,
+                        content:i18n.reasonListThree,
+                    },
+                    {
+                        value:4,
+                        content:i18n.reasonListFour,
+                    },
+                    {
+                        value:5,
+                        content:i18n.reasonListFive,
+                    },
+                    {
+                        value:6,
+                        content:i18n.reasonListSix,
+                    }
+                ]
             };
         },
         // 存放驱动模板信息
@@ -275,10 +380,70 @@ require([
             });
             // 滚动时实时获取可视区对应的数据
             $("#link-edit-spot-table .c-table__tbody").scroll(function(){
-                if(_this.isCollect == 1){
-                    _this.throttle(_this.updateCurrentData);
+                _this.throttle(_this.updateCurrentData);
+            });
+            // 事件委托生成tooltip 只要我名字取的够长 其他情况就拿不到我.jpg
+            $("#link-edit-spot-table").on("mouseenter", ".p-link-edit-spot-tooltip-content",
+                function (e) {
+                    try {
+                        // 获取节点属性
+                        const dom = e.target.getBoundingClientRect();
+                        const reason = Number(e.target.getAttribute("tooltip-status"));
+                        const reasonVal =  _this.reasonList.find((item) => { return item.value === reason });
+                        if(reasonVal) {
+                            _this.tooltipContent = reasonVal.content;
+                            // 默认tooltip是向上指 当top值计算为负时 改成右边展示
+                            _this.$nextTick(()=> {
+                                const tooltipHeight = $(".p-link-edit-spot-tooltip-tips").height();
+                                let top = dom.top - 10 - tooltipHeight;
+                                let left = dom.left - 24;
+                                if(top < 0) {
+                                    top = dom.top - dom.height - 2;
+                                    left = dom.left + dom.width + 4;
+                                    $(".p-link-edit-spot-tooltip-tips").addClass('p-link-edit-spot-tooltip-tips-right');
+                                } else {
+                                    $(".p-link-edit-spot-tooltip-tips").removeClass('p-link-edit-spot-tooltip-tips-right');
+                                }
+                                $(".p-link-edit-spot-tooltip-tips").css({
+                                    left: left,
+                                    display: "block",
+                                    top: top,
+                                });
+                            })
+                        }
+                    }
+                    catch(err) {
+                        console.warn(err);
+                    }
                 }
-            })
+            );
+            $("#link-edit-spot-table").on("mouseleave", ".p-link-edit-spot-tooltip-content",
+                function (e) {
+                    $(".p-link-edit-spot-tooltip-tips").css({
+                        display: "none",
+                    });
+                }
+            );
+            $(".p-link-edit-spot-tooltip-tips").on("mouseenter",
+                function (e) {
+                    $(".p-link-edit-spot-tooltip-tips").css({
+                        display: "block",
+                    });
+                }
+            );
+            $(".p-link-edit-spot-tooltip-tips").on("mouseleave",
+                function (e) {
+                    $(".p-link-edit-spot-tooltip-tips").css({
+                        display: "none",
+                    });
+                }
+            );
+            $(window).on("beforeunload", function () {
+                $(".p-template-status-item_table").off("mouseenter");
+                $(".p-template-status-item_table").off("mouseleave");
+                $(".p-link-root-info-tooltip-tips").off("mouseenter");
+                $(".p-link-root-info-tooltip-tips").off("mouseleave");
+            });
         },
         computed: {},
         watch: {},
@@ -306,23 +471,29 @@ require([
                                     mapper: item.mapper,
                                     spot_type: item.spot_type,
                                     value_type: item.value_type,
+                                    quality: '-',
+                                    collect_time: '-',
+                                    substitute_value: '-',
+                                    substitute_time: '-'
                                 };
                                 _this.dataList.push(spot);
                             }
                         }
                         _this.tableInstance.update({dataSource: _this.dataList});
-                        if(_this.isCollect == 1){
-                            _this.updateCurrentData(); // 请求一次当前值
-                            if (_this.intervalInstance) {
-                                _this.intervalInstance = null;
-                            }
+                        _this.updateCurrentData(); // 请求一次当前值
+                        if (_this.intervalInstance) {
+                            _this.intervalInstance = null;
+                        }
+                        function fn() {
                             // 定时器去更新数据
-                            _this.intervalInstance = setInterval(function () {
+                            _this.intervalInstance = setTimeout(function () {
                                 if(!_this.isControlling){
                                     _this.updateCurrentData();
                                 }
-                            }, 10000);
+                                fn();
+                            }, 1000);
                         }
+                        fn();
                         //页码处理
                         _this.spotTotalCount = data ? data.length : 0;
                         // Panigition(document.querySelector('#spot-panigition'), Math.ceil(_this.spotTotalCount / _this.pageSize), _this.changeData);
@@ -351,14 +522,23 @@ require([
                 ajaxService.post(GET_SPOT_STATUS_URL, param).then(function (json) {
                     if (json.error_code == "00") {
                         json = json.data ? json.data : [];
+                        _this.dataList.forEach((i,index) => {
+                            _this.dataList[index].status = 999;
+                            _this.dataList[index].reason = 0;
+                        })
                         json.forEach(function (j) {
                             var _index = _.findIndex(_this.dataList, {
                                 resource_id: j.resource_id
                             });
                             if (_index > -1) {
                                 _this.dataList[_index].value = j.real_value;
-                                _this.dataList[_index].time = j.timestamp;
+                                _this.dataList[_index].time = j.time_ms / 1000;
                                 _this.dataList[_index].status = j.status;
+                                _this.dataList[_index].quality = j.quality;
+                                _this.dataList[_index].collect_time = j.timestamp;
+                                _this.dataList[_index].substitute_value = j.substitute_value;
+                                _this.dataList[_index].substitute_time = j.substitute_time;
+                                _this.dataList[_index].reason = j?.reason || null;
                             }
                         });
                         _this.tableInstance.update({dataSource: _this.dataList});
@@ -366,6 +546,8 @@ require([
                         _this.dataList.forEach(function(i){
                             i.value = i18n.getDataFailed;
                             i.time = "-";
+                            i.collect_time = "-";
+                            i.substitute_time = "-";
                         });
                         _this.tableInstance.update({dataSource: _this.dataList});
                     }
@@ -373,33 +555,28 @@ require([
                     _this.dataList.forEach(function(i){
                         i.value = i18n.getDataFailed;
                         i.time = "-";
+                        i.collect_time = "-";
+                        i.substitute_time = "-";
                     });
                     _this.tableInstance.update({dataSource: _this.dataList});
                 });
             },
             // 时间格式转换
-            dataTime: function dataTime(text) {
+            dataTime: function dataTime(text, ms_show) {
                 var returnText = '-';
-                if (text == "-") {
+                if (text == 0 || isNaN(text)) {
                     return returnText;
                 }
                 var d = new Date(text * 1000);
                 var y = d.getFullYear();
                 var M = d.getMonth() + 1;
                 var D = d.getDate();
-                var h = d.getHours();
-                var m = d.getMinutes();
-                var s = d.getSeconds();
-                if (h < 10) {
-                    h = "0" + h;
-                }
-                if (m < 10) {
-                    m = "0" + m;
-                }
-                if (s < 10) {
-                    s = "0" + s;
-                }
-                returnText = y + "-" + M + "-" + D + " " + h + ":" + m + ":" + s;
+                var h = d.getHours().toString().padStart(2, '0');
+                var m = d.getMinutes().toString().padStart(2, '0');
+                var s = d.getSeconds().toString().padStart(2, '0');
+                var ms = d.getMilliseconds().toString().padStart(2, '0');
+                ms = ms_show ? "." + ms : "";
+                returnText = y + "-" + M + "-" + D + " " + h + ":" + m + ":" + s + ms;
                 return returnText;
             },
             // 查询url中的数据接口
@@ -538,7 +715,7 @@ require([
                         return '<option value="' + arr[0] + '" ' + selected + '>' + arr[1] + '</option>';
                     });
                 return '<select class="p-control__select">' + options.join('') + '</select>';
-            }
+            },
         }
     });
 });

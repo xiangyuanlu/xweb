@@ -19,7 +19,8 @@ define({
         cksz: 'Serial port settings',
         enable: 'Enable',
         disable: 'Disable',
-        szsb: 'Set fail com got equipment'
+        szsb: 'Set fail com got equipment',
+        timeoutEmpty: 'Timeout can not be empty'
     },
     'root': {
         comList: '串口列表',
@@ -41,6 +42,7 @@ define({
         cksz: '串口设置',
         enable: '启用',
         disable: '未启用',
-        szsb: '设置失败，该串口下已接入设备'
+        szsb: '设置失败，该串口下已接入设备',
+        timeoutEmpty: '超时不能为空'
     }
 });

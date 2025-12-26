@@ -10,11 +10,15 @@
 </head>
 <body>
 <div id="app" v-cloak>
-    <div class="p-header">
-        <div style="display: inline-block;">{{ i18n.ipbonding}}</div>
+    <div class="p-header" v-if="showIpbonding">
+        <div style="display: inline-block;">{{i18n.ipbonding}}</div>
+        <div class="info-tip-container">
+            <span class="info-tip"></span>
+            <div class="info-tip-content">{{i18n.ipbondingTip}}</div>
+        </div>
         <div style="display: inline-block;margin-left: 20px">
-            <label style="display: inline-block;height: 30px;line-height: 30px;padding: 0 10px"><input value="1" type="radio" name="ipbonding" @click="changeIPBondingFn" :checked="!!status" /> {{i18n.open}}</label>
-            <label style="display: inline-block;height: 30px;line-height: 30px;padding: 0 10px"><input value="0" type="radio" name="ipbonding" @click="changeIPBondingFn" :checked="!status" /> {{i18n.close}}</label>
+            <label style="display: inline-block;height: 30px;line-height: 30px;padding: 0 10px"><input value="1" type="radio" name="ipbonding" @click="changeIPBondingFn" :checked="specStatus(true)"/> {{i18n.open}}</label>
+            <label style="display: inline-block;height: 30px;line-height: 30px;padding: 0 10px"><input value="0" type="radio" name="ipbonding" @click="changeIPBondingFn" :checked="specStatus(false)"/> {{i18n.close}}</label>
         </div>
     </div>
     <div>

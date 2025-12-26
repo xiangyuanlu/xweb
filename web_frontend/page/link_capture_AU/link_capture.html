@@ -9,14 +9,27 @@
 </head>
 <body >
 <div id="app" v-cloak>
-
     <div class="p-link-capture">
         <i-form :model="pageModel"
                 ref="form"
                 :rules="ruleValidate"
                 label-position="left"
-                :label-width="0">
+                :label-width="0"
+                :key="pageModel.mode">
         <div class="capture-item nbb">
+            <div class="item-label"><span style="color: red;">*</span> {{i18n.storageLocation}} :</div>
+            <div class="item-content">
+                <Form-item :label="i18n.terminal" prop="mode">
+                    <i-select
+                            class="i-form-input"
+                            v-model="pageModel.mode">
+                            <i-option v-for="item in storageLocationOpts" :value="item.value">{{item.label}}</i-option>
+                    </i-select>
+                    <Tooltip :content="i18n.storageLocationTip" placement="right"><Icon type="help-circled"></Icon></Tooltip>
+                </Form-item>
+            </div>
+        </div>
+        <div v-if="pageModel.mode === 1" class="capture-item nbb">
             <div class="item-label"><span style="color: red;">*</span> {{i18n.address}} :</div>
             <div class="item-content">
                 <Form-item :label="i18n.terminal" prop="ip">
@@ -25,10 +38,11 @@
                             v-model="pageModel.ip"
                             :placeholder="i18n.inputIPTip"
                     ></i-input>
+                    <Tooltip :content="i18n.ipTip" placement="right"><Icon type="help-circled"></Icon></Tooltip>
                 </Form-item>
             </div>
         </div>
-        <div class="capture-item nbb">
+        <div v-if="pageModel.mode === 1" class="capture-item nbb">
             <div class="item-label"><span style="color: red;">*</span> {{i18n.port}} :</div>
             <div class="item-content">
                 <Form-item :label="i18n.port" prop="port">
@@ -37,6 +51,7 @@
                             v-model="pageModel.port"
                             :placeholder="i18n.inputPortTip"
                     ></i-input>
+                    <Tooltip :content="i18n.portTip" placement="right"><Icon type="help-circled"></Icon></Tooltip>
                 </Form-item>
             </div>
         </div>
@@ -49,6 +64,25 @@
                             v-model="pageModel.duration"
                             :placeholder="i18n.inputTime"
                     ></i-input> <span style="margin-left: 10px;">{{i18n.hour}}</span>
+                    <Tooltip :content="i18n.captureTimeTip" placement="right"><Icon type="help-circled"></Icon></Tooltip>
+                </Form-item>
+            </div>
+        </div>
+        <div class="capture-item nbb">
+            <div class="item-label">{{i18n.onlyAbnormal}} :</div>
+            <div class="item-content">
+                <Form-item :label="i18n.onlyAbnormal" prop="only_abnormal">
+                    <Checkbox v-model="pageModel.only_abnormal" :true-value="1" :false-value="0"></Checkbox>开启
+                    <Tooltip :content="i18n.onlyAbnormalTip" placement="right"><Icon type="help-circled"></Icon></Tooltip>
+                </Form-item>
+            </div>
+        </div>
+        <div v-if="pageModel.mode === 0" class="capture-item nbb">
+            <div class="item-label">{{i18n.loopCapture}} :</div>
+            <div class="item-content">
+                <Form-item :label="i18n.loopCapture" prop="recycle_capture">
+                    <Checkbox v-model="pageModel.recycle_capture" :true-value="1" :false-value="0"></Checkbox>开启
+                    <Tooltip :content="i18n.loopCaptureTip" placement="right"><Icon type="help-circled"></Icon></Tooltip>
                 </Form-item>
             </div>
         </div>
@@ -83,10 +117,11 @@
             </div>
         </div>
     </div>
-    <div class="op-btn">
+    <!-- <div class="op-btn">
         <i-button class="primary"
                   @click="handleStart">{{pageModel.status === 1 ? i18n.stop : i18n.start}}</i-button>
-    </div>
+        <i-button class="primary" @click="exportDataCapture" v-show="showExportBtn && taskMode === 0">{{ i18n.export }}</i-button>
+    </div> -->
 </div>
 <script src="../../path.config.js"></script>
 <script src="../../js/plugin/require/require.js"></script>

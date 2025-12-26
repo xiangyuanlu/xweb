@@ -8,8 +8,8 @@
 #include "template/loadManage.h"
 
 using namespace xbrother;
-
-void protocolListHandler(const HttpConnPtr &con) {
+using namespace handy;
+void protocolListHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   S_Page page;
   string number = con.getRequest().getArg(XwebLabel::NUMBER);
@@ -74,7 +74,7 @@ bool moveToProtocolPath(std::vector<string> &files, const string &protoPath) {
 }
 
 //导入协议文件：导入协议组态输出的tar包或lua脚本或json文件
-void protocolImportHandler(const HttpConnPtr &con) {
+void protocolImportHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
 
@@ -101,129 +101,103 @@ void protocolImportHandler(const HttpConnPtr &con) {
     if (fileName.empty()) {
       continue;
     }
-    // /tmp/临时文件目录，系统重启后会清空
-    string fpath = "/tmp/" + fileName;
 
-    File::Write(fpath, parser->Content());
-    auto ppos = fileName.rfind(".");  //决定文件类型的"."的索引
-    const string suffix = fileName.substr(ppos + 1);  //文件名后缀
-    //协议名，可以是modbus，也可以是modbus.lua，需要与lua脚本和.json文件名对应
-    string protocolName, desc, agent, version;
-    // 1解析协议信息json文件并移动相关文件到指定目录
+    // tar包?
+    bool withCfg = false;
+    //文件名后缀
+    const string suffix = fileName.substr(fileName.rfind(".") + 1);
+
+    // 1解压,指定协议文件位置
     if ("tar" == suffix || "TAR" == suffix) {
+      withCfg = true;
+      File::Write("/tmp/driver.tar", parser->Content());
       // 使用协议组态输出的tar包
       /*
-      tar包：协议名_export.tar
+      tar包：xxx.tar
       |-- alp-driver.json 协议详细信息
       |-- main.gen.lua 驱动脚本
-      |-- main.dsl.json 原始dsl文件(暂不使用)
+      |-- main.dsl.json 原始dsl文件
       |-- manifest.json 驱动描述信息(暂不使用)
       */
       // 解压.tar
-      Shell::ExecCmdWithoutResult("tar -xvf " + fpath + " -C /tmp/");
-      const string sourceDescPath = "/tmp/alp-driver.json",
-                   sourceLuaPath = "/tmp/main.gen.lua";
-      if (!File::Exist(sourceDescPath) || !File::Exist(sourceLuaPath)) {
+      Shell::ExecCmdWithoutResult("tar -xvf /tmp/driver.tar -C /tmp/");
+      Shell::ExecCmdWithoutResult("rm /tmp/driver.tar /tmp/manifest.json");
+
+      if (!File::Exist("/tmp/alp-driver.json")) {
         Errorf("the tar packget is half-baked");
         respObj.SetFail(-99, "half-baked packget");
         resp.body = Slice(respObj.ToString());
         return;
       }
-      CJsonObject alpDriverObj;
-      if (!alpDriverObj.ParseFile(sourceDescPath)) {
-        Errorf("the json file from protocol configuration format error");
-        respObj.SetFail();
-        resp.body = Slice(respObj.ToString());
-        return;
-      }
-      alpDriverObj.Get(XwebLabel::DESCRIPTION, desc);
-      alpDriverObj.Get(XwebLabel::VERSION, version);
-      //新旧协议配置中json的key不同
-      alpDriverObj.Get("name", protocolName);
-      alpDriverObj.Get("tlp_driver_name", agent);
-      // 映射通信配置(validate_tlp_names中使用的是ke平台配置的写法
-      CJsonObject transferObj;
-      const std::map<std::string, std::string> transfersMap = {
-          {"embedded-serial", "ComTransfer"},
-          {"embedded-tcp", "TcpTransfer"},
-          {"embedded-udp", "UdpTransfer"},
-          {"unspecified", "VirtualTransfer"}};
-      string transfer;
-      auto transferList = alpDriverObj["validate_tlp_names"];
-      for (int i = 0, n = transferList.GetArraySize(); i < n; i++) {
-        transferList.Get(i, transfer);
-        transferObj.Add(transfersMap.at(transfer));
-      }
-      //直接添加k-v
-      alpDriverObj.Add(XwebLabel::PROTOCOL, protocolName);
-      alpDriverObj.Add(XwebLabel::AGENT, agent);
-      alpDriverObj.Add(XwebLabel::TRANSFER, transferObj);
-      // 移动到xxx/protocol/下
-      const string targetLuaPath =
-          globalCfg["dir_protocol"] + "/" + protocolName;
-      const string targetDescPath = targetLuaPath + ".json";
-      alpDriverObj.SaveFile(targetDescPath);
-      Shell::ExecCmdWithoutResult("mv " + sourceLuaPath + " " + targetLuaPath);
-      // 不处理协议参数ui配置
-      // const string cfgFilePath = "/tmp/cfgui.json";
-      // if (!CmdbManager::Instance()->DealConfigUiJson(
-      //         cfgFilePath, globalCfg["file_config_ui"], "merge")) {
-      //   Errorf("DealConfigUiJson fail");
-      // }
     } else {
-      //保留旧的协议配置导入功能
-      if ("lua" == suffix || "LUA" == suffix) {
-        //只有lua文件，则协议名为文件名
-        protocolName = fileName;
-      } else if ("json" == suffix || "JSON" == suffix) {
-        //只有.json文件
-        protocolName = fileName.substr(0, ppos);
-      } else {
+      //保留协议文件导入功能,但需要按新的格式
+      if ("json" != suffix && "JSON" != suffix) {
         Errorf("wrong protocol suffix");
         respObj.SetFail(-99, "wrong protocol suffix");
         resp.body = Slice(respObj.ToString());
         return;
       }
-      //移动到protocol目录
-      Shell::ExecCmdWithoutResult("mv " + fpath + " " +
-                                  globalCfg["dir_protocol"]);
-      // 描述信息.json文件
-      const string descPath =
-          globalCfg["dir_protocol"] + "/" + protocolName + ".json";
-      if (!File::Exist(descPath)) {
-        //定义协议描述文件.json，使用默认的配置
-        CJsonObject luaObj;
-        luaObj.Set(XwebLabel::PROTOCOL, protocolName);
-        luaObj.Set(XwebLabel::DESCRIPTION, protocolName + " protocol");
-        luaObj.Set(XwebLabel::VERSION, "0.0.1");
-        luaObj.Set(XwebLabel::AGENT, "UniverseAgent");
-        CJsonObject arr;
-        arr.Add("TcpTransfer");
-        arr.Add("ComTransfer");
-        luaObj.Set(XwebLabel::TRANSFER, arr);
-        luaObj.SaveFile(descPath);
-      }
-      //协议详细描述
-      CJsonObject descObj;
-      if (!descObj.ParseFile(descPath)) {
-        Errorf("json file miss,but it should not happend");
-        respObj.SetFail();
-        resp.body = Slice(respObj.ToString());
-        return;
-      }
-      descObj.Get(XwebLabel::PROTOCOL, protocolName);
-      descObj.Get(XwebLabel::DESCRIPTION, desc);
-      descObj.Get(XwebLabel::VERSION, version);
-      descObj.Get(XwebLabel::AGENT, agent);
-      if (protocolName == "" || desc == "" || version == "" || agent == "") {
-        Errorf("json file format error");
-        respObj.SetFail();
-        resp.body = Slice(respObj.ToString());
-        return;
-      }
+      File::Write("/tmp/alp-driver.json", parser->Content());
     }
-    // 2将协议基本信息写入protocols.json
+    // 2基本信息校验
+    CJsonObject alpDriverObj;
+    bool parseRes = alpDriverObj.ParseFile("/tmp/alp-driver.json");
+    Shell::ExecCmdWithoutResult("rm /tmp/alp-driver.json");
+    if (!parseRes) {
+      Errorf("json file format error");
+      respObj.SetFail();
+      resp.body = Slice(respObj.ToString());
+      return;
+    }
+    string protocolName, desc, agent, version;
+    CJsonObject transferList;
+    alpDriverObj.Get(XwebLabel::DESCRIPTION, desc);
+    alpDriverObj.Get(XwebLabel::VERSION, version);
+    alpDriverObj.Get("name", protocolName);
+    alpDriverObj.Get("tlp_driver_name", agent);
+    alpDriverObj.Get("validate_tlp_names", transferList);
+    if (protocolName == "" || version == "" || agent == "" ||
+        transferList.IsEmpty()) {
+      Errorf("key information not found");
+      respObj.SetFail();
+      resp.body = Slice(respObj.ToString());
+      return;
+    }
+    //创建协议目录
+    auto targetDir = globalCfg["dir_protocol"] + "/" + protocolName;
+    if (!File::Exist(targetDir))
+      Shell::ExecCmdWithoutResult("mkdir " + targetDir);
+    // 3如果是导入的tar包
+    if (withCfg) {
+      //映射通信配置(validate_tlp_names中使用的是ke平台配置的写法
+      CJsonObject transferObj;
+      const std::map<std::string, std::string> transfersMap = {
+          {"embedded-serial", "ComTransfer"},
+          {"embedded-tcp", "TcpTransfer"},
+          {"embedded-udp", "UdpTransfer"},
+          {"embedded-tcpServer","TcpServerTransfer"},
+          {"unspecified", "VirtualTransfer"}};
+      string transfer;
+      for (int i = 0, n = transferList.GetArraySize(); i < n; i++) {
+        transferList.Get(i, transfer);
+        try {
+          transferObj.Add(transfersMap.at(transfer));
+        } catch (const std::exception &e) {
+          Errorf("can not mapping transfer,%s ,use origin", e.what());
+          transferObj.Add(transfer);
+        }
+      }
+      alpDriverObj.Replace("validate_tlp_names", transferObj);
 
+      //驱动脚本和dsl文件
+      Shell::ExecCmdWithoutResult("mv /tmp/main.gen.lua /tmp/main.dsl.json " +
+                                  targetDir);
+    }
+
+    // 4移动到protocol/xxx/下
+    alpDriverObj.SaveFile(targetDir + "/alp-driver.json");
+
+    // 5将协议基本信息写入protocols.json
     // proObj: protocols.json：所有协议的描述
     // newObj：protocols.json中的子json
     CJsonObject proObj, newObj;
@@ -273,7 +247,7 @@ void protocolImportHandler(const HttpConnPtr &con) {
 }
 
 //删除协议文件
-void protocolDeleteHandler(const HttpConnPtr &con) {
+void protocolDeleteHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
   CJsonObject respObj;
@@ -297,15 +271,10 @@ void protocolDeleteHandler(const HttpConnPtr &con) {
     resp.body = Slice(respObj.ToString());
     return;
   }
-
-  // 再删除protocol文件夹下的真正的协议文件
-  if (!cmdb->RemoveProtoFile(globalCfg["dir_protocol"], protoName)) {
-    Errorf("protocolDeleteHandler Remove ProtoFile fail");
-    respObj.SetFail();
-    resp.body = Slice(respObj.ToString());
-    OpLog::Instance()->WriteOpLog("admin", "工程配置->协议描述文件管理", "删除",
-                                  getClientIp(con), oplog, "失败");
-    return;
+  //删除协议目录下的所有文件
+  const string protocolDir = globalCfg["dir_protocol"] + "/" + protoName;
+  if (File::Exist(protocolDir)) {
+    Shell::ExecCmdWithoutResult("rm -r " + protocolDir);
   }
   //如果有lua文件，一并删除
   const string luaFilePath = globalCfg["dir_protocol"] + "/" + protoName;
@@ -321,7 +290,7 @@ void protocolDeleteHandler(const HttpConnPtr &con) {
 }
 
 //获取采集组件列表
-void pluginListHandler(const HttpConnPtr &con) {
+void pluginListHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   S_Page page;
   string number = con.getRequest().getArg(XwebLabel::NUMBER);
@@ -369,7 +338,7 @@ void pluginListHandler(const HttpConnPtr &con) {
 }
 
 //导入采集组件
-void pluginImportHandler(const HttpConnPtr &con) {
+void pluginImportHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
 
@@ -413,85 +382,70 @@ void pluginImportHandler(const HttpConnPtr &con) {
       resp.body = Slice(respObj.ToString());
       return;
     }
-    if (descObj[XwebLabel::AGENTS].GetArraySize() <= 0) {
+    std::string platform = "";
+    descObj.Get(XwebLabel::PLATFORM, platform);
+    if (descObj[XwebLabel::AGENTS].GetArraySize() <= 0 || platform != "armv5") {
       Errorf("desc.json file format error");
       respObj.SetFail();
       resp.body = Slice(respObj.ToString());
       return;
     }
 
-    //根据 dealConfig 开始处理config_ui.json文件
-    string dealConfig = "";
-    descObj.Get(XwebLabel::CONFIG_UI, dealConfig);
-    if (dealConfig.size() != 0) {
-      Errorf("DealConfigUiJson start");
-      if (!CmdbManager::Instance()->DealConfigUiJson(
-              "/tmp/config_ui.json", globalCfg["file_config_ui"], dealConfig)) {
-        Errorf("DealConfigUiJson fail");
-      }
-      Errorf("DealConfigUiJson end");
-    }
-    //删除desc.json里的config_ui键值
-    descObj.Delete(XwebLabel::CONFIG_UI);
-    descObj.SaveFile("/tmp/desc.json");
-    descObj.ParseFile("/tmp/desc.json");
     string strPlugins = "|plugins:";
     for (int i = 0; i < descObj[XwebLabel::AGENTS].GetArraySize(); i++) {
-      string src_md5, name, dest_md5, srcName, version, desc, platForm;
-      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PLUGIN, name);
+      string name, desc, plugin, version, updated_at, path, builtin;
+      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::NAME, name);
+      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::DESC, desc);
+      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PLUGIN, plugin);
       strPlugins = strPlugins + name;
       if (i != descObj[XwebLabel::AGENTS].GetArraySize() - 1) {
         strPlugins = strPlugins + ",";
       }
-      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::NAME, srcName);
+
       descObj[XwebLabel::AGENTS][i].Get(XwebLabel::VERSION, version);
-      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::DESC, desc);
-      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PLATFORM, platForm);
-      if (name == "" || srcName == "" || version == "" || desc == "") {
+      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::UPDATED_AT, updated_at);
+      auto timestamp = std::time(0);
+      descObj[XwebLabel::AGENTS][i].Set(XwebLabel::UPDATED_AT,
+                                        std::to_string(timestamp));
+      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PATH, path);
+      descObj[XwebLabel::AGENTS][i].Get(XwebLabel::PATH, builtin);
+      auto len =
+          descObj[XwebLabel::AGENTS][i][XwebLabel::PROTOCOLS].GetArraySize();
+      if (name == "" || plugin == "" || version == "" || desc == "" ||
+          path == "" || builtin == "" || len == 0) {
         Errorf(
-            "desc.json file format error, name:%s, srcName:%s, version:%s, "
-            "desc:%s",
-            name.c_str(), srcName.c_str(), version.c_str(), desc.c_str());
+            "desc.json file format error, name:%s, plugin:%s, version:%s, "
+            "desc:%s,path:%s,updated_at:%s,builtin:%s,protocols.len:%d",
+            name.c_str(), plugin.c_str(), version.c_str(), desc.c_str(),
+            path.c_str(), updated_at.c_str(), builtin.c_str(), len);
         respObj.SetFail();
-        resp.body = Slice(respObj.ToString());
-        return;
-      }
-      if (platForm != "armv5") {
-        Errorf("%s import wrong platform file", __FUNCTION__);
-        respObj.SetFail(-99, "Wrong platform file");
         resp.body = Slice(respObj.ToString());
         return;
       }
     }
 
     if (!File::Exist(globalCfg["file_agents"])) {
-      Shell::ExecCmdWithoutResult("cp /tmp/desc.json " +
-                                  globalCfg["file_agents"]);
+      Errorf("agents.json dosen't exist!");
+      respObj.SetFail();
+      resp.body = Slice(respObj.ToString());
+      return;
     } else {
       CJsonObject agentObj;
       agentObj.ParseFile(globalCfg["file_agents"]);
+      std::string temAgentName;
+      std::string descAgentName;
       for (int i = 0; i < descObj[XwebLabel::AGENTS].GetArraySize(); i++) {
-        int index = -1;
-        string desc_so_name;
-        descObj[XwebLabel::AGENTS][i].Get(XwebLabel::NAME, desc_so_name);
-        for (int j = 0; j < agentObj[XwebLabel::AGENTS].GetArraySize(); j++) {
-          string so_name;
-          agentObj[XwebLabel::AGENTS][j].Get(XwebLabel::NAME, so_name);
-          if (so_name.compare(desc_so_name) == 0) {
-            index = j;
-            CJsonObject tempObj;
-            tempObj = descObj[XwebLabel::AGENTS][i];
-            tempObj.Set(XwebLabel::UPDATE_AT, Time::GetSystemTimeCount());
-            agentObj[XwebLabel::AGENTS].Replace(index, tempObj);
-            break;
+        for (int j = 0; j < agentObj["agents"].GetArraySize(); j++) {
+          agentObj["agents"][j].Get(XwebLabel::NAME, temAgentName);
+          descObj[XwebLabel::AGENTS][i].Get(XwebLabel::NAME, descAgentName);
+          if (temAgentName == descAgentName) {
+            agentObj["agents"].Delete(j);
           }
         }
-        if (index == -1) {
-          agentObj[XwebLabel::AGENTS].Add(descObj[XwebLabel::AGENTS][i]);
-        }
+        agentObj["agents"].Add(descObj[XwebLabel::AGENTS][i]);
       }
       agentObj.SaveFile(globalCfg["file_agents"]);
-      oplog = oplog + strPlugins + "|config_ui:" + dealConfig;
+      oplog = oplog + strPlugins;
       OpLog::Instance()->WriteOpLog("admin", "工程配置->采集组件管理", "新增",
                                     getClientIp(con), oplog, "成功");
     }
@@ -509,7 +463,7 @@ void pluginImportHandler(const HttpConnPtr &con) {
 }
 
 //删除拓展代理
-void pluginDeleteHandler(const HttpConnPtr &con) {
+void pluginDeleteHandler(const handy::HttpConnPtr &con) {
   HttpRequest &req = con.getRequest();
   HttpResponse &resp = con.getResponse();
   CJsonObject respObj;
@@ -550,5 +504,13 @@ void pluginDeleteHandler(const HttpConnPtr &con) {
                                 getClientIp(con), oplog, "成功");
 
   respObj.SetSucceed();
+  resp.body = Slice(respObj.ToString());
+}
+void keepaliveHandler(const handy::HttpConnPtr &con) {
+  HttpResponse &resp = con.getResponse();
+
+  CJsonObject respObj;
+  respObj.SetSucceed();
+  respObj.Set("error_msg", "success");
   resp.body = Slice(respObj.ToString());
 }

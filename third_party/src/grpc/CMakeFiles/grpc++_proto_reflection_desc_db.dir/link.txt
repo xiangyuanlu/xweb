@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgrpc++_proto_reflection_desc_db.a  CMakeFiles/grpc++_proto_reflection_desc_db.dir/test/cpp/util/proto_reflection_descriptor_database.cc.o CMakeFiles/grpc++_proto_reflection_desc_db.dir/gens/src/proto/grpc/reflection/v1alpha/reflection.pb.cc.o CMakeFiles/grpc++_proto_reflection_desc_db.dir/gens/src/proto/grpc/reflection/v1alpha/reflection.grpc.pb.cc.o
+/usr/bin/ranlib libgrpc++_proto_reflection_desc_db.a

@@ -350,3 +350,311 @@ select:disabled{
   cursor: auto;
   background-color: #ebebe4;
 }
+
+.el-form .el-form-item {
+  border-bottom: 1px solid #BAC1C3;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 0;
+}
+.el-form .el-form-item:last-child {
+  display: none;
+}
+.el-form-item__label {
+  height: 55px;
+  line-height: 55px!important;
+  background: #EFF5F9;
+  border-bottom: 1px solid #BAC1C3;
+  padding: 0 5px!important;
+}
+/* .el-form-item__label span {
+  display: inline-block;
+  white-space: break-spaces;
+  width: 100%;
+  height: 100%;
+  line-height: 27px;
+} */
+.el-form-item__content {
+  width: 30%;
+  height: 100%;
+  line-height: 55px!important;
+  margin-left: 10px!important;
+}
+.el-form-item__content .el-select {
+  width: 100%;
+}
+.genFromComponent .fieldGroupWrap+.fieldGroupWrap .fieldGroupWrap_title {
+  margin: 0!important;
+}
+.el-form > .fieldGroupWrap > .fieldGroupWrap_title {
+  height: 40px;
+  line-height: 30px;
+  text-align: center;
+  font-size: 1.4rem;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  background: #ddd;
+  margin-bottom: 0;
+  font-weight: normal;
+}
+.el-form > .fieldGroupWrap .fieldGroupWrap_box > .objectField {
+  margin: 10px;
+  border: 1px solid #ddd;
+}
+.el-form .el-form-item .formItemErrorBox {
+  top: 35%;
+  left: 103%;
+  white-space: pre;
+}
+.el-form .el-form-item .el-input .el-input__inner {
+  height: 30px;
+}
+.el-form .el-form-item .el-form-item__content .el-input-number {
+    width: 100%;
+}
+.el-form .el-form-item .el-form-item__content .el-input-number.is-without-controls .el-input__inner {
+    text-align: left;
+}
+#linkInfo .el-form .el-form-item__content>.el-input input[readonly="readonly"] {
+  background-color: rgba(59, 59, 59, 0.1);
+}
+.el-popper[x-placement^=bottom] {
+  margin-top: -7px!important;
+}
+.formDiv .genFromComponent .appendCombining_box {
+  padding: 0!important;
+  margin-bottom: 0!important;
+  background: none!important;
+}
+/*wrap mask css*/
+.wrapmask {
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  position: absolute;
+  top: 0; }
+
+.mask {
+  width: 700px;
+  height: 525px;
+  position: absolute;
+  border: 1px solid #057BDD;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  background-color: #fff; }
+
+.mask .title {
+  width: 100%;
+  height: 30px; }
+
+.mask .button {
+  width: 100%;
+  height: 50px; }
+
+.spotTree {
+  position: relative;
+  overflow: hidden !important; }
+
+.mask .tree {
+  flex: 1;
+  overflow: hidden;
+  overflow-y: auto; }
+
+.mask .title {
+  background-color: #F0F5F9;
+  vertical-align: middle; }
+
+.mask .tree-box {
+  display: inline-block;
+  width: calc(100% - 214px);
+  height: 400px;
+  margin: 5px 0px 0px 5px;
+  border: 1px solid #CDD7D9; }
+  .mask .tree-box .select-filter {
+    height: 50px;
+    width: 100%;
+    /* background-color: #e3e8ea; */
+    padding: 12px 0 12px 15px;
+    box-sizing: border-box; }
+    .mask .tree-box .select-filter ul {
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+      display: flex;
+      justify-content: flex-start;
+      gap: 15px;}
+    .mask .tree-box .select-filter .check-li {
+      height: 25px;
+      line-height: 25px;
+      list-style-type: none;
+      font-size: 14px; }
+      .mask .tree-box .select-filter .check-li input {
+        vertical-align: sub;
+        outline: none;
+        width: 16px;
+        height: 16px; }
+      .mask .tree-box .select-filter .check-li label {
+        user-select: none; }
+  .mask .tree-box .search-box {
+    padding: 9px;
+    height: 50px;
+    width: 100%;
+    box-sizing: border-box;
+    border-bottom: 1px solid #CDD7D9;
+    position: relative; }
+    .mask .tree-box .search-box input {
+      width: 100%;
+      height: 32px;
+      font-size: 12px;
+      padding: 0 38px 0 8px;
+      outline: none;
+      box-sizing: border-box;
+      border-radius: 5px;
+      border: 1px solid #CDD7D9; }
+    .mask .tree-box .search-box img {
+      position: absolute;
+      right: 10px;
+      top: 9px;
+      z-index: 102;
+      cursor: pointer;
+      display: block; }
+    .mask .tree-box .search-box ul {
+      position: absolute;
+      width: calc(100% - 16px);
+      top: 45px;
+      left: 8px;
+      min-height: 80px;
+      max-height: 280px;
+      background-color: #eeeeee;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      overflow-y: auto;
+      z-index: 2; }
+      .mask .tree-box .search-box ul li {
+        list-style: none;
+        width: 100%;
+        height: 32px;
+        line-height: 32px;
+        display: inline-block;
+        padding: 0 5px;
+        box-sizing: border-box;
+        cursor: pointer; }
+      .mask .tree-box .search-box ul li:hover {
+        background-color: #9CD2ED; }
+      .mask .tree-box .search-box ul .result-item p:first-child {
+        width: auto;
+        float: left;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        font-size: 12px;
+        color: #333333;
+        display: block; }
+      .mask .tree-box .search-box ul .result-item p:last-child {
+        margin-left: 20px;
+        width: auto;
+        color: #999;
+        text-align: left;
+        float: left;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        font-size: 12px;
+        display: block; }
+      .mask .tree-box .search-box ul .text-center {
+        text-align: center;
+        cursor: default; }
+      .mask .tree-box .search-box ul .empty:hover, .mask .tree-box .search-box ul .loading:hover {
+        background-color: #eeeeee; }
+      .mask .tree-box .search-box ul .empty, .mask .tree-box .search-box ul .loading {
+        height: 80px;
+        line-height: 80px; }
+      .mask .tree-box .search-box ul .loading img {
+        left: 40%;
+        top: 20px; }
+  .mask .tree-box .expand-transition {
+    transition: all .3s ease; }
+  .mask .tree-box .expand-enter, .mask .tree-box .expand-leave {
+    opacity: 0; }
+  .mask .tree-box .space-tree-box {
+    height: calc(100% - 50px);
+    box-sizing: border-box;
+    padding: 0 10px 10px 10px;
+    position: relative;
+    overflow: auto; }
+
+.mask .title h3 {
+  float: left;
+  margin-left: 10px;
+  line-height: 30px;
+  font-weight: normal;
+  font-size: 14px; }
+
+.mask .title span {
+  float: right;
+  line-height: 30px;
+  font-weight: bolder;
+  width: 30px;
+  height: 30px;
+  background-color: #4EA6ED;
+  color: #fff;
+  text-align: center;
+  cursor: pointer; }
+
+.mask .tree {
+  margin: 5px 10px;
+  border: 1px solid #CDD7D9; }
+
+.mask .button button {
+  float: right;
+  margin-right: 20px; }
+
+/*wrap mask css end*/
+.selectli {
+  height: 25px;
+  line-height: 25px; }
+
+.selectli > input {
+  width: 15px;
+  height: 15px;
+  vertical-align: sub; }
+
+.selectli > label {
+  padding-left: 4px;}
+
+.selectdiv {
+  width: 200px;
+  height: 400px;
+  display: inline-block;
+  position: relative;
+  float: left;
+  margin: 5px 0px 0px 5px;
+  border: 1px solid #CDD7D9; }
+
+.titlediv {
+  width: 100%;
+  height: 20px;
+  display: inline-block; }
+
+.selectspan {
+  width: 200px;
+  line-height: 20px;
+  margin-left: 5px;
+  display: inline-block; }
+
+.selectpoint {
+  line-height: 20px;
+  margin-left: 4px; }
+
+  .xv-link-tree {
+    height: 100%;
+    position: relative; }
+  
+  .xv-link-tree .ztree {
+    min-width: 250px;
+    overflow: auto;}

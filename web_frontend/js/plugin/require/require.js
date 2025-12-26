@@ -4,7 +4,7 @@ var requirejs,require,define;(function(global){var req,s,head,baseElement,dataMa
     var requireObj = requirejs.config({
         baseUrl: typeof(window.REQUIRE_BASE_URL) != 'undefined' ? window.REQUIRE_BASE_URL : '../../',
         paths: {
-            "jquery": "js/plugin/jquery/jquery-1.9.1.min",
+            "jquery": "js/plugin/jquery/jquery.min",
             "jquery-form": "js/plugin/jquery/jquery.form",
             "react": "js/plugin/react/react-with-addons",
             "react-dom": "js/plugin/react/react-dom",
@@ -60,7 +60,8 @@ var requirejs,require,define;(function(global){var req,s,head,baseElement,dataMa
             'iview/locale': isEnglish? '/js/plugin/iview/locale/en-US':'/js/plugin/iview/locale/zh-CN',
             'v-form': '/js/component/v-Form/v-form',
             'Panigition':"/js/component/panigition/panigition",
-            'md5': "js/plugin/md5.min"
+            'md5': "js/plugin/md5.min",
+            'crypto': "js/util/crypto-js",
         },
         shim: {
             'jquery': {

@@ -1,21 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Title</title>
     <link rel="stylesheet" href="../../css/common/normalize.css">
     <link rel="stylesheet" href="../../css/common/common.css">
+    <link rel="stylesheet" href="../../js/plugin/elementUi/elementUi.css">
     <link rel="stylesheet" href="backup_restore.css">
 </head>
+
 <body>
     <div id="app" v-cloak>
-        <div class="p-header">{{i18n.title}}</div>
-        <div class="p-button">
-            <button @click="backupEvent">{{i18n.backup}}</button>
+        <div class="p-header">
+            <span>{{i18n.title}}</span>
+            <div v-if="isC02Pro">
+                <el-button size="small" type="primary" @click="openDialog('backup')"
+                    :disabled="onlyOneIsContinue">{{i18n.backupN}}</el-button>
+                <el-button size="small" type="primary" @click="openDialog('upload')">{{i18n.uploadBackup}}</el-button>
+            </div>
+        </div>
+        <div class="content" v-if="isC02Pro">
+            <div ref="table" class="newTable" :class="onlyOneIsContinue ? 'disabled':''"></div>
+        </div>
+        <div class="p-button" v-else>
+            <button @click="downloadBackupEvent">{{i18n.backup}}</button>
             <button @click="restoreEvent">{{i18n.restore}}</button>
         </div>
+        <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="30%" custom-class="backup-dialog" :close-on-click-modal="false" :close-on-press-escape="false">
+            <div class="dialog-body" v-loading="dialogLoading" :element-loading-text="loadingText">
+                <div v-if="operateType === 'backup'" class="backupDialog">
+                    <span class="label">{{i18n.backupName}}</span>
+                    <el-input size="small" maxlength="32" :placeholder="i18n.enter" v-model="backupName">
+                </div>
+                <form v-else-if="operateType === 'upload'" id="form1" method="post" enctype="multipart/form-data"
+                    class="uploadDialog">
+                    <span class="label">{{i18n.path}}</span>
+                    <div class="uploadContent">
+                        <div class="path" @click.pervent="openUploadFile">{{filePath}}</div>
+                        <div class="outer">
+                            ...
+                            <input class="inside" type="file" id="uploadFileUpload" name="upload_file"
+                                accept="application/x-gzip" @input="changeFile" />
+                        </div>
+                    </div>
+                </form>
+                <div class="publicDialog" v-else>{{`${i18n.identifyA}${operateType === 'delete' ? i18n.deleteN :i18n.restoreN}${i18n.identifyB}`}}</div>
+                <footer>
+                    <el-button size="small" type="primary" @click.prevent="conFirm">{{i18n.ok}}</el-button>
+                    <el-button size="small" @click.prevent="dialogVisible = false">{{i18n.cancel}}</el-button>
+                </footer>
+            </div>
+        </el-dialog>
     </div>
+    <script src="../../js/plugin/vue2/vue.min.js"></script>
+    <script src="../../js/plugin/elementUi/elementUi.js"></script>
     <script src="../../js/plugin/require/require.js"></script>
     <script src="backup_restore.js"></script>
 </body>
+
 </html>

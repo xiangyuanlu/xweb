@@ -2,8 +2,9 @@ require(['jquery',
     'vue2',
     'i18n!page/network_parameters/nls/vars',
     'simple_dialog',
+    "alert_dialog",
     'ajax_service',
-], function ($, Vue, i18n, simpleDialog, ajax) {
+], function ($, Vue, i18n, simpleDialog, AlertDialog, ajax) {
     var GET_INFO = '/api/v2/system/network_addr';
 
     /**
@@ -84,6 +85,7 @@ require(['jquery',
             '</div>' +
             '</div>' +
             '<span class="newLogin">{{i18n.newIpLogin}}</span>' +
+            '<div class="newLogin">* {{ i18n.ipbondingTip}}</div>' +
             '<div class="button">' +
             '<button class="btn btn-cancel" type="button" @click="close()" >{{i18n.cancel}}</button>' +
             '<button class="btn" type="button" @click="confirm()">{{i18n.confirm}}</button>' +
@@ -422,6 +424,12 @@ require(['jquery',
                                 simpleDialog.warning(i18n.ipWarn);
                                 return;
                             }
+                            if (!_gatewayFlag) { // 网关要么不填，填的话就必须同一个网段
+                                if (!self.isEqualIPAddress(self._ip, self._geteway, self._mask)) {
+                                    simpleDialog.error(i18n.isEqualIPAddress);
+                                    return;
+                                }
+                            }
                             $.ajax({
                                 url: ctx + "/api/v2/system/network_addr",
                                 type: "POST",
@@ -459,6 +467,9 @@ require(['jquery',
                                         self.gateway3 = self._gateway3;
                                         simpleDialog.error(i18n.dkszsb);
                                     }
+                                },
+                                error: function error() {
+                                    simpleDialog.error(i18n.dkszsb);
                                 }
                             });
                         } else {
@@ -518,6 +529,35 @@ require(['jquery',
                     result = '0' + result;
                 }
                 return result;
+            },
+            /**
+            * [isEqualIPAddress 判断两个IP地址是否在同一个网段]
+            * @param {[String]} addr1 [地址一]
+            * @param {[String]} addr2 [地址二]
+            * @param {[String]} mask [子网掩码]
+            * @return {Boolean} [true or false]
+            */
+            isEqualIPAddress (addr1,addr2,mask){
+                if(!addr1 || !addr2 || !mask){
+                    // 各参数不能为空
+                    return false;
+                }
+                let res1 = [],
+                    res2 = [];
+                let _addr1 = addr1.split(".");
+                let _addr2 = addr2.split(".");
+                let _mask = mask.split(".");
+                for(let i = 0; i < _addr1.length; i++){
+                    res1.push(parseInt(_addr1[i]) & parseInt(_mask[i]));
+                    res2.push(parseInt(_addr2[i]) & parseInt(_mask[i]));
+                }
+                if(res1.join(".") === res2.join(".")){
+                    // 在同一个网段
+                    return true;
+                }else{
+                    // 不在同一个网段
+                    return false;
+                }
             }
         }
     });
@@ -534,11 +574,25 @@ require(['jquery',
                     0: i18n.manual,
                     1: i18n.auto
                 },
-                nextStatus: 0
+                nextStatus: 0,
+                isToggleIPBonding: false, // 是通过打开/关闭IPBonding打开的弹框
+                showIpbonding: true
             }
+        },
+        computed: {
+            specStatus() {
+                return open => {
+                    if (this.status === undefined) { // 初始加上未知状态，获取接口参数后再显示check状态
+                        return false
+                    } else {
+                        return open ? !!this.status : !this.status
+                    }
+                }
+            },
         },
         created () {
             this.getInfo();
+            this.showIpbonding = !/AGO/gi.test(this.getHardware());
         },
         methods: {
             getInfo: function getInfo(status, isUpdate) {
@@ -561,18 +615,40 @@ require(['jquery',
                 });
             },
             updata() {
-                var status = this.status === 1 ? 0 : 1;
+                var status = 0;
+                if (this.isToggleIPBonding) {
+                    status = this.status === 1 ? 0 : 1;
+                } else {
+                    status = this.status;
+                }
                 this.getInfo(status, true);
             },
             changeIPBondingFn (e) {
                 var _self = this;
                 let status = Number(e.target.value);
                 if (status === _self.status) return;
-                let cInterface = JSON.parse(JSON.stringify(_self.interfaces[0]));
-                cInterface.interface_id = status ? 'bond0' : 'eth';
-                _self.currentInterface = cInterface;
-                _self.showEditBox = true;
-                this.nextStatus = this.status ? 0 : 1;
+                if (status === 0) {
+                    $("input[name='ipbonding'][value='"+ _self.status + "']").get(0).checked = true;
+                    AlertDialog.confirmBox({
+                        title: i18n.confirm,
+                        detail: i18n.confirmDetailText,
+                        confirm: i18n.confirm,
+                        cancel: i18n.cancel,
+                        confirmFn: function() {
+                            startChange();
+                        }
+                    })
+                } else {
+                    startChange();
+                }
+                function startChange() {
+                    let cInterface = JSON.parse(JSON.stringify(_self.interfaces[0]));
+                    cInterface.interface_id = status ? 'bond0' : 'eth';
+                    _self.currentInterface = cInterface;
+                    _self.isToggleIPBonding = true;
+                    _self.showEditBox = true;
+                    _self.nextStatus = _self.status ? 0 : 1;
+                }
             },
             editItem: function editItem(index) {
                 this.showEditBox = true;
@@ -581,12 +657,29 @@ require(['jquery',
             },
             cancelEditEvent: function cancelEditEvent() {
                 this.showEditBox = false;
+                if (this.isToggleIPBonding) {
+                    this.isToggleIPBonding = false;
+                } 
             },
             getShowItem: function getShowItem(value, key) {
                 if (key != 'dhcp') {
                     return value && value.length > 0 ? value : '-';
                 }
                 return this.method[value];
+            },
+            getHardware() {
+                var hardware = '';
+                var url = "/api/v2/system/info/version";
+                $.ajax({
+                    type: 'GET',
+                    url: url,
+                    async: false,
+                    success: function success(data) {
+                        hardware = data.data.hardware || '';
+                    },
+                    error: function error() {}
+                });
+                return hardware;
             }
         }
     });

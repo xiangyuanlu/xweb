@@ -1,0 +1,44 @@
+﻿生成启动时间为 2019/5/7 16:08:46。
+     1>项目“D:\work\c++\glog\vsbuild\glog.vcxproj”在节点 2 上(build 个目标)。
+     1>InitializeBuildStatus:
+         正在创建“glog.dir\Debug\glog.unsuccessfulbuild”，因为已指定“AlwaysCreate”。
+       CustomBuild:
+         所有输出均为最新。
+       ClCompile:
+         所有输出均为最新。
+         d:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\bin\CL.exe /c /ID:\work\c++\glog\src /ID:\work\c++\glog\vsbuild /ID:\work\c++\glog\src\windows /Zi /nologo /W3 /WX- /Od /Ob0 /Oy- /D WIN32 /D _WINDOWS /D GLOG_NO_ABBREVIATED_SEVERITIES /D GOOGLE_GLOG_DLL_DECL= /D "CMAKE_INTDIR=\"Debug\"" /D _WIN32 /D _MBCS /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /GR /Fo"glog.dir\Debug\\" /Fd"glog.dir\Debug\vc100.pdb" /Gd /TP /analyze- /errorReport:prompt ..\src\demangle.cc ..\src\logging.cc ..\src\raw_logging.cc ..\src\symbolize.cc ..\src\utilities.cc ..\src\vlog_is_on.cc ..\src\signalhandler.cc ..\src\windows\port.cc
+         demangle.cc
+         logging.cc
+         raw_logging.cc
+         symbolize.cc
+         utilities.cc
+         vlog_is_on.cc
+         signalhandler.cc
+     1>d:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\include\xutility(2227): warning C4996: 'std::_Copy_impl': Function call with parameters that may be unsafe - this call relies on the caller to check that the passed values are correct. To disable this warning, use -D_SCL_SECURE_NO_WARNINGS. See documentation on how to use Visual C++ 'Checked Iterators'
+                 d:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\include\xutility(2212) : 参见“std::_Copy_impl”的声明
+                 ..\src\signalhandler.cc(135): 参见对正在编译的函数 模板 实例化“_OutIt std::copy<char*,char*>(_InIt,_InIt,_OutIt)”的引用
+                 with
+                 [
+                     _OutIt=char *,
+                     _InIt=char *
+                 ]
+         port.cc
+         正在生成代码...
+       Lib:
+         d:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\bin\Lib.exe /OUT:"D:\work\c++\glog\vsbuild\Debug\glogd.lib" /NOLOGO glog.dir\Debug\demangle.obj
+         glog.dir\Debug\logging.obj
+         glog.dir\Debug\raw_logging.obj
+         glog.dir\Debug\symbolize.obj
+         glog.dir\Debug\utilities.obj
+         glog.dir\Debug\vlog_is_on.obj
+         glog.dir\Debug\signalhandler.obj
+         glog.dir\Debug\port.obj  /machine:X86
+         glog.vcxproj -> D:\work\c++\glog\vsbuild\Debug\glogd.lib
+       FinalizeBuildStatus:
+         正在删除文件“glog.dir\Debug\glog.unsuccessfulbuild”。
+         正在对“glog.dir\Debug\glog.lastbuildstate”执行 Touch 任务。
+     1>已完成生成项目“D:\work\c++\glog\vsbuild\glog.vcxproj”(build 个目标)的操作。
+
+生成成功。
+
+已用时间 00:00:03.64

@@ -1,0 +1,14 @@
+body {
+  font-size: 14px;
+  overflow: auto;
+  padding: 20px;
+}
+[v-cloak] {
+  display: none !important;
+}
+#app {
+  height: 100%;
+  overflow: hidden;
+  min-width: 1028px;
+  min-height: 300px;
+}

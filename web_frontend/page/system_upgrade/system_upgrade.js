@@ -6,6 +6,7 @@ require(['vue2', 'jquery', 'jquery-form', 'i18n!page/system_upgrade/nls/vars', '
         var loading = new Loading();
         var UPLOAD_URL = '/api/v3/system/sysfile_upload';
         var UPGRADE_URL = '/api/v3/system/upgrade';
+        var DIALOG_TIMEOUT = 3600000; // 提示框的保持展示时间
 
         var vm = new Vue({
             el: '#app',
@@ -108,14 +109,16 @@ require(['vue2', 'jquery', 'jquery-form', 'i18n!page/system_upgrade/nls/vars', '
                     if (json.error_code === "00") {
                         ret = 'ok';
                     } else {
-                        SimpleDialog.warning(json.error_msg);
+                        SimpleDialog.warning(json.error_msg, DIALOG_TIMEOUT);
+                        loading.stopLoading();
                     }
                 }, error: function error(json) {
-                    if (err.statusText == "timeout") {
-                        SimpleDialog.error(i18n.timeout);
+                    if (json.statusText == "timeout") {
+                        SimpleDialog.error(i18n.timeout, DIALOG_TIMEOUT);
                     } else {
-                        SimpleDialog.error(i18n.upgradeFailed);
+                        SimpleDialog.error(i18n.upgradeFailed, DIALOG_TIMEOUT);
                     }
+                    loading.stopLoading();
                 }
             });
             return ret;
@@ -126,9 +129,10 @@ require(['vue2', 'jquery', 'jquery-form', 'i18n!page/system_upgrade/nls/vars', '
             ajaxService.get(UPGRADE_URL, 180000).then(function (json) {
                 if (json.error_code === "00") {
                     loading.stopLoading();
-                    SimpleDialog.success(i18n.upgradeSuccess);
+                    SimpleDialog.success(i18n.upgradeSuccess, DIALOG_TIMEOUT);
                 } else {
-                    SimpleDialog.warning(i18n.upgradeFailed);
+                    loading.stopLoading();
+                    SimpleDialog.warning(i18n.upgradeFailed, DIALOG_TIMEOUT);
                 }
             })['catch'](function (err) {
                 var errText = '';
@@ -140,6 +144,7 @@ require(['vue2', 'jquery', 'jquery-form', 'i18n!page/system_upgrade/nls/vars', '
                     errText = JSON.parse(err.responseText).error_msg;
                 }
                 SimpleDialog.error(errText, MAX_TIME);
+                loading.stopLoading();
             });
         }
     });

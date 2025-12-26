@@ -2,6 +2,7 @@ define({
     'root' : {
         'netParams': '网络参数',
         'ipbonding': 'IP Bonding',
+        'ipbondingTip': 'IP Bonding仅对LAN1和LAN2生效',
         'open': '打开',
         'close': '关闭',
         'netset': '网络配置',
@@ -18,6 +19,7 @@ define({
         'settingserver' : '网络配置',
         'cancel': '取消',
         'confirm': '确定',
+        'confirmDetailText': '因远程关闭IP Bonding可能存在IP无法访问，确定当前是否可直连机器？',
         'hardname'  : '端口名称',
         'qsrzqsj' : '请输入正确配置',
         'operationFail':'操作失败！',
@@ -40,11 +42,13 @@ define({
         'fwqsjtbcg' : '服务器时间同步成功！',
         'fwqsjtbsb' : '服务器时间同步失败！',
         'portname'  : '端口名称',
-        operate: '操作'
+        operate: '操作',
+        isEqualIPAddress: '网关需与IP地址是同一网段'
     },
     'en-us' : {
         'netParams': 'Network Param',
         'ipbonding': 'IP Bonding',
+        'ipbondingTip': 'Ip Bonding is only effctive for LAN1 and LAN2',
         'open': 'OPEN',
         'close': 'CLOSE',
         'netset': 'Network config',
@@ -61,6 +65,7 @@ define({
         'settingserver': 'Setting Server',
         'cancel': 'Cancel',
         'confirm': 'OK',
+        'confirmDetailText': 'Is it possible to directly connect to the machine due to remote shutdown of IPBonding, which may result in IP being inaccessible?',
         'hardname': 'Port name:',
         "qsrzqsj": 'Please input right setting params!',
         'operationFail':'Operate failed!',
@@ -83,6 +88,7 @@ define({
         'fwqsjtbcg': 'Server sync success!',
         'fwqsjtbsb': 'Server sync failed!',
         'portname': 'Port name',
-        operate: 'operate'
+        operate: 'operate',
+        isEqualIPAddress: 'Gateway needs be in the same network segment as the ip'
     }
 });

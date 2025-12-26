@@ -1,6 +1,6 @@
 #include "com_io_manage.h"
 
-#include "actions/check_func.h"
+#include "check_func.h"
 #include "common/com.h"
 
 using namespace xbrother::action;
@@ -42,8 +42,7 @@ bool TtySManager::BindParam(const string &param) {
   reset();
 
   CJsonObject paramObj(param);
-  string baudrate, databits, stopbits, parity, flow_control, timeout,
-      send_code_type, recv_code_type, msg;
+  string baudrate, databits, stopbits, parity, flow_control, timeout, send_code_type, recv_code_type, msg;
   bool ret = paramObj.Get("com", m_sCom);
   ret &= paramObj.Get("baudrate", m_sBaudrate);
   ret &= paramObj.Get("databits", m_sDataBits);
@@ -79,7 +78,8 @@ int TtySManager::Send(string &outputStr) {
   if (File::IsUsed(m_sCom)) {
     int xboard_id = Shell::ProcessId("\"xboard.v2 -f\"");
     string res;
-    Shell::ExecCmdWithResultOriginal("fuser " + m_sCom, res);
+    string cmd = "fuser " + m_sCom;
+    Shell::ExecCmdWithResultOriginal(cmd, res);
     if (String::Contain(res, to_string(xboard_id))) {
       // Errorf("%s it is xboard use %s", __FUNCTION__,
       // mapTransfer["com"].c_str());
@@ -102,10 +102,8 @@ int TtySManager::Send(string &outputStr) {
   map_parity["Mark"] = 3;
   map_parity["Space"] = 4;
 
-  Com com(m_sCom, String::DecStringToInt(m_sBaudrate), map_parity[m_sParity],
-          "12", String::DecStringToInt(m_sDataBits),
-          String::DecStringToInt(m_sStopBits), map_flowcontrol[m_sFlowControl],
-          String::DecStringToInt(m_sTimeout));
+  Com com(m_sCom, String::DecStringToInt(m_sBaudrate), map_parity[m_sParity], "12", String::DecStringToInt(m_sDataBits),
+          String::DecStringToInt(m_sStopBits), map_flowcontrol[m_sFlowControl], String::DecStringToInt(m_sTimeout));
 
   int ret = com.Connect();
   if (ret < 0) {
@@ -161,7 +159,7 @@ int TtySManager::Send(string &outputStr) {
   if (buf.size() != 0) {
     char *s = new char[sendLength + buf.size()];
     memcpy((unsigned char *)s, pMsgSend, sendLength);
-    for (int i = 0; i < buf.size(); i++) {
+    for (int i = 0, n = buf.size(); i < n; i++) {
       *(s + sendLength + i) = buf[i];
     }
     sendLength += buf.size();
@@ -305,8 +303,8 @@ bool ComIoManager::WriteAiMode(const string &ai, const string &mode) {
   Infof("%s \n", strCmd.c_str());
   Shell::ExecCmdWithoutResult(strCmd);
   //写入系统初始化的脚本（用于保存至下次启动）
-  strCmd = "sed -i -e 's@echo . > " + strAiPath + "@echo " + mode + " > " +
-           strAiPath + "@g' " + string(GPIO_EXPORT_FILE);
+  strCmd =
+      "sed -i -e 's@echo . > " + strAiPath + "@echo " + mode + " > " + strAiPath + "@g' " + string(GPIO_EXPORT_FILE);
   Infof("%s \n", strCmd.c_str());
   Shell::ExecCmdWithoutResult(strCmd);
 #endif
@@ -350,8 +348,8 @@ bool ComIoManager::WriteComMode2File(const string &com, const string &mode) {
     strComPath = string(GPIO_SW2) + "/value";
   }
   //写入系统初始化的脚本（用于保存至下次启动）
-  strCmd = "sed -i -e 's@echo . > " + strComPath + "@echo " + mode + " > " +
-           strComPath + "@g' " + string(GPIO_EXPORT_FILE);
+  strCmd =
+      "sed -i -e 's@echo . > " + strComPath + "@echo " + mode + " > " + strComPath + "@g' " + string(GPIO_EXPORT_FILE);
   Shell::ExecCmdWithoutResult(strCmd);
 #endif
   return true;

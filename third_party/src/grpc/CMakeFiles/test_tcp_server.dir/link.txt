@@ -1,0 +1,2 @@
+/usr/bin/ar qc libtest_tcp_server.a  CMakeFiles/test_tcp_server.dir/test/core/util/test_tcp_server.cc.o
+/usr/bin/ranlib libtest_tcp_server.a

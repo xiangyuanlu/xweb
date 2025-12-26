@@ -12,19 +12,18 @@
     <div class="link-add-basic_box">
         <form id="linkInfo">
             <header>
-                <div class="link-basic-item mt10" id="p-link-way" v-for="item in config" v-if="$index !== 7">
+                <div class="link-basic-item mt10" id="p-link-way" v-for="item in config" v-if="$index !== 6 && $index !== 8 && $index !== 9">
                     <span class="p-basic-item_label">
                         <i class="not-null" v-if="$index !== 0">*</i>
                         <label >{{ i18n[item.key]}}</label>
                         <label class="colon">:</label>
                     </span>
                     <span class="p-basic-item_input" style="border: 0px;line-height: 30px"  v-if="$index === 0">{{ item.value }}</span>
-                    <input class="validate[required, custom[integer],min[1024],max[65535]] p-basic-item_input" data-prompt-position="topLeft" v-model="item.value" v-if="$index === 4" style="padding-left: 5px">
-                    <input class="validate[required, custom[integer],min[0]] p-basic-item_input" data-prompt-position="topLeft" v-model="item.value" v-if="$index === 9" style="padding-left: 5px">
-                    <span name="" :id="item.key"  class="p-basic-item_select " v-if="$index != 0 && $index != 4 && $index != 9"></span>
+                    <span name="" :id="item.key"  class="p-basic-item_select " v-if="$index !== 0 && $index !== 7"></span>
+                    <input class="validate[required, custom[integer],min[0]] p-basic-item_input" data-prompt-position="topLeft" v-model="item.value" v-if="$index === 7" style="padding-left: 5px">
                 </div>
 
-                <div class="link-basic-item mt10" v-for="item in config" v-if="$index === 7">
+                <div class="link-basic-item mt10" v-for="item in config" v-if="$index === 6">
                    <span class="p-basic-item_label"></span>
                     <span class="p-basic-item_input" style="border: 0px;line-height: 30px">
                         <label class="p-warnStrategy__left-item__option-checkbox">
@@ -35,6 +34,17 @@
                         </span>
                         <!--<input  class="c-checkbox" type="checkbox" v-model="item.value" style=" margin-right: 5px">{{ i18n[item.key]}}</span>-->
                 </div>
+
+                <div class="link-basic-item mt10" id="p-link-way" v-for="item in config" v-show="($index === 8 || $index === 9) && config[6].value">
+                    <span class="p-basic-item_label">
+                        <i class="not-null" v-if="$index !== 0">*</i>
+                        <label >{{ i18n[item.key]}}</label>
+                        <label class="colon">:</label>
+                    </span>
+                    <input class="validate[required, custom[integer],min[1024],max[65535]] p-basic-item_input" data-prompt-position="topLeft" v-model="item.value" v-if="$index === 8" style="padding-left: 5px">
+                    <span name="" :id="item.key"  class="p-basic-item_select " v-if="$index === 9"></span>
+                </div>
+
             </header>
         </form>
         <div class="p-btn-box">
