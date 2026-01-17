@@ -104,7 +104,9 @@ define({
         'linkPlaceHolder':"Search Device",
         startFail: "Fail to start to collect",
         stopFail:"Fail to stop to collect",
-        getDataFail: "Get data failed"
+        getDataFail: "Get data failed",
+        startBatch: "Batch start",
+        startBatchDetail: "Confirm to start to collect?",
     },
     'root': {
         'spaceConfig': '空间视图',
@@ -208,6 +210,8 @@ define({
         'linkPlaceHolder': "搜索设备",
         startFail: "启动采集失败",
         stopFail:"停止采集失败",
-        getDataFail: "获取数据失败"
+        getDataFail: "获取数据失败",
+        startBatch: "批量启动",
+        startBatchDetail: "确认启动采集？",
     }
 });
