@@ -35,6 +35,7 @@ define({
         disableSuccess: 'Disable Success',
         disableFail: 'Disable Fail',
         confirm: 'Confirm',
+        tip: 'Tip',
     },
     'root': {
         comList: '串口列表',
@@ -72,5 +73,6 @@ define({
         disableSuccess: '关闭成功',
         disableFail: '关闭失败',
         confirm: '确认',
+        tip: '提示',
     }
 });

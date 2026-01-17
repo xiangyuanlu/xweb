@@ -127,11 +127,29 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                                     parent.parent.vm.refreshLinkTreeNodes();
                                     //vm.sortGroups();
                                 }, function (error) {
-                                    SimpleDialog.showBox({
-                                        boxType: 'warn',
-                                        time: 2000,
-                                        text: vars.qdsb
-                                    });
+                                    if (error.error_code === '-99') {
+                                        const resource_ids = JSON.parse(error.error_msg || '[]');
+                                        AlertDialog.confirmBox({
+                                            title: '提示',
+                                            detail: `
+                                            <div class="enable-io-fail-detail">
+                                                <p>采集开启失败，以下设备所需端口已开启IO透传：</p>
+                                                <p>[ ${resource_ids.join("、")} ]</p>
+                                                <p class="enable-io-fail-detail__desc">
+                                                请前往 [<a href="/page/main/main.html?_k=projectConfiguration&_menu=${encodeURIComponent('../com_config/com_config.html')}" target="_blank">端口配置</a>] 停止IO透传功能后，再重新开启采集。
+                                                </p>
+                                            </div>
+                                            `,
+                                            size: [500, 250],
+                                            confirm: '关闭',
+                                        });
+                                    } else {
+                                        SimpleDialog.showBox({
+                                            boxType: 'warn',
+                                            time: 2000,
+                                            text: vars.qdsb
+                                        });
+                                    }
                                 });
                             } else {
                                 SimpleDialog.showBox({
@@ -157,6 +175,7 @@ require(['jquery', 'vue', 'i18n!page/link_root_info/nls/vars', 'alert_dialog', '
                             parent.parent.vm.refreshLinkTreeNodes();
                             //vm.sortGroups();
                         }, function (error) {
+                            console.log("error", error);
                             SimpleDialog.showBox({
                                 boxType: 'warn',
                                 time: 2000,

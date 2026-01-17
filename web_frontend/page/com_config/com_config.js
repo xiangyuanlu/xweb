@@ -24,6 +24,7 @@ require([
   SimpleDialog
 ) {
   var oTable = null;
+  var ioListTable = null;
   var vm = new Vue({
     el: "#app",
     data: {
@@ -40,8 +41,8 @@ require([
       this.mounted = true;
       const { renderSerialTable, renderIOListTable } = renderTable;
       oTable = renderSerialTable(this.$els.table);
-      const ioListTable = renderIOListTable(this.$els.table2);
-      this.updateIOListTable(ioListTable);
+      ioListTable = renderIOListTable(this.$els.table2);
+      this.updateIOListTable();
       $("body").validationEngine({
         validationEventTrigger: "keyup blur",
       });
@@ -62,6 +63,22 @@ require([
         }
         this.enableIOList();
       },
+      onEnableIOFail: function (resource_ids = []) {
+        AlertDialog.confirmBox({
+          title: this.i18n.tip,
+          detail: `
+            <div class="enable-io-fail-detail">
+              <p>透传开启失败，IO口正在被以下${resource_ids.length}个设备占用：</p>
+              <p>[ ${resource_ids.join("、")} ]</p>
+              <p class="enable-io-fail-detail__desc">
+                请前往 [<a href="/page/main/main.html?_k=xbTool" target="_blank">设备管理</a>] 停止上述设备的采集任务后，再重新开启透传。
+              </p>
+            </div>
+          `,
+          size: [500, 250],
+          confirm: this.i18n.close,
+        });
+      },
       confirmEnableOrDisableIOList: function (port, enabled) {
         const that = this;
         const data = {
@@ -74,13 +91,17 @@ require([
           contentType: "application/json",
           data: JSON.stringify(data),
           success: function (res) {
-            if (res.error_code !== "00") {
+            if (res.error_code === "-80") {
+              that.onEnableIOFail(JSON.parse(res.error_msg || '[]'));
+              return;
+            } else if (res.error_code !== "00") {
               SimpleDialog.error(res.error_msg);
               return;
             }
             SimpleDialog.success(
               enabled ? that.i18n.enableSuccess : that.i18n.disableSuccess
             );
+            that.updateIOListTable();
           },
           error: function (err) {
             console.error(err);
@@ -135,7 +156,7 @@ require([
           },
         });
       },
-      updateIOListTable: function (ioListTable) {
+      updateIOListTable: function () {
         const that = this;
         $.ajax({
           url: "/api/v2/system/penetrate/io",
@@ -145,10 +166,10 @@ require([
               ioListTable.update({
                 dataSource: res.data,
               });
-              const { port, client_count, allow_ips, data, enabled } = res.data;
+              const { port, client_count, allow_ips, data, enabled } = res;
             that.ioData.port = port;
             that.ioData.client_count = client_count;
-            that.ioData.allow_ips = allow_ips;
+            that.ioData.allow_ips = allow_ips || [];
             that.ioData.data = data;
             that.ioData.enabled = enabled;
             } else {

@@ -32,7 +32,11 @@ require(['vue', 'underscore', 'alert_dialog', 'systemSetting.js', 'js/component/
     var sock = null;
     var AUTH_SSO_LOGOUT_URL = '/api/v2/auth/sso/logout';
     var userGusid = getCookie("X_GU_SID");
-    var currentMenu = window.location.search.match(/_k=(.*)/) ? window.location.search.match(/_k=(.*)/)[1] : '';
+    function getSearchParam(param) {
+        const params = new URLSearchParams(window.location.search);
+        return params.get(param) || '';
+    }
+    var currentMenu = getSearchParam('_k');
     var menuNum = parseInt((window.innerWidth - 320) / 150);
     var websocketConfig = null;
     renderMenuName(Menu.TOP_MENU);
@@ -79,6 +83,49 @@ require(['vue', 'underscore', 'alert_dialog', 'systemSetting.js', 'js/component/
     window.onbeforeunload = function () {
         vm.closeWebSocket();
     };
+    /**
+     * 根据url去跳转到当前菜单
+     * @param list 菜单列表
+     * @param parentItem 父菜单数据
+     * @param url 需要跳转的url
+     */
+    window.showPageByUrl  = function showPageByUrl(list, parentItem, url, _vm) {
+        var _this = _vm || vm;
+
+        if (list && list.length > 0) {
+            var _loop = function (i) {
+                var menu = list[i]; // 获取当前项
+                // 找到相同的url，表明存在可跳转菜单
+                if (menu.url == url) {
+                    var idArr = menu.id.split("."); // 菜单id是由父菜单id.自己本身的id
+                    // 先渲染一级菜单，可以直接跳转
+                    _this.toggleRightMenu(_this, idArr[0]);
+                    // 跳到二级菜单，点击二级菜单(无三级菜单)
+                    if (idArr.length == 2) {
+                        _this.$nextTick(function () {
+                            _this.menuInstance.toggleLevel1(menu.name, true, menu);
+                        });
+                    } else if (idArr.length == 3) {
+                        // 跳到三级菜单，先展开二级菜单，再选中三级菜单
+                        _this.$nextTick(function () {
+                            _this.menuInstance.toggleLevel1(parentItem.name, true, parentItem);
+                            _this.menuInstance.toggleLevel2(menu.name, parentItem.name, menu);
+                        });
+                    }
+                    return {
+                        v: undefined
+                    };
+                }
+                showPageByUrl(menu.subMenu, menu, url, _this);
+            };
+
+            for (var i = 0; i < list.length; i++) {
+                var _ret = _loop(i);
+
+                if (typeof _ret === 'object') return _ret.v;
+            }
+        }
+    }
 
     window.vm = new Vue({
         el: 'html',
@@ -258,6 +305,10 @@ require(['vue', 'underscore', 'alert_dialog', 'systemSetting.js', 'js/component/
                 });
             } else {
                 _selfvm.eventListFrameSrc = "../event_list/event_list.html?isBar=1";
+            }
+            const menu = getSearchParam('_menu');
+            if (menu) {
+                window.top.showPageByUrl(this.menu.allMenu,'', decodeURIComponent(menu), this);
             }
         },
         methods: {
@@ -790,7 +841,7 @@ require(['vue', 'underscore', 'alert_dialog', 'systemSetting.js', 'js/component/
                     _this.showRestoreProgressBox = false;
                 });
 
-            }
+            },
         },
         watch: {
             'eventBar': function eventBar(val) {

@@ -1363,17 +1363,26 @@ define(
           if(collectArr.length == 0){
               setNodes( _self.treeObj.getNodes(), 1);
           }else{
-              if(changeLinkArrayCollect(collectArr, 1)){
-                  for (var i = 0; i < collectArr.length; i++) {
-                      var treeNode = _self.treeObj.getNodeByParam("resource_id", collectArr[i]);
-                      if (treeNode) {
-                          setDeviceNodeParam(treeNode, 1);
-                      }
-                  }
-                  dialog.floatTips(i18n.allcan);
-              }else{
-                  dialog.floatTips(i18n.startFail);
+              function confirmFn() {
+                if(changeLinkArrayCollect(collectArr, 1)){
+                    for (var i = 0; i < collectArr.length; i++) {
+                        var treeNode = _self.treeObj.getNodeByParam("resource_id", collectArr[i]);
+                        if (treeNode) {
+                            setDeviceNodeParam(treeNode, 1);
+                        }
+                    }
+                    dialog.floatTips(i18n.allcan);
+                }else{
+                    dialog.floatTips(i18n.startFail);
+                }
               }
+              AlertDialog.confirmBox({
+                title: i18n.startBatch,
+                detail: i18n.startBatchDetail,
+                confirm: i18n.confirmBtn,
+                cancel: i18n.cancel,
+                confirmFn: confirmFn,
+              })
           }
           $("#linkMenu").hide();
       });
@@ -1579,8 +1588,28 @@ define(
                 "../link_edit_child_AU/link_edit_child.html?resource_id=project_root"
               );
             }
+          } else if (data.error_code === "-99") {
+            removeAlertDialog();
+            const resource_ids = JSON.parse(data.error_msg || '[]');
+            AlertDialog.confirmBox({
+              title: '提示',
+              detail: `
+                <div class="enable-io-fail-detail">
+                  <p>采集开启失败，以下设备所需端口已开启IO透传：</p>
+                  <p>[ ${resource_ids.join("、")} ]</p>
+                  <p class="enable-io-fail-detail__desc">
+                    请前往 [<a href="/page/main/main.html?_k=projectConfiguration&_menu=${encodeURIComponent('../com_config/com_config.html')}" target="_blank">端口配置</a>] 停止IO透传功能后，再重新开启采集。
+                  </p>
+                </div>
+              `,
+              size: [500, 250],
+              confirm: '关闭',
+            });
           }
         },
+        error: function (err) {
+          console.log("err", err);
+        }
       });
       return result;
     }

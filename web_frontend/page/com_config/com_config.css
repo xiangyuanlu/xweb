@@ -465,6 +465,25 @@ html, body {
 .bounce-leave {
   animation: bounce-out .5s; }
 
+.enable-io-fail-detail {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px;
+  overflow: auto;
+}
+.enable-io-fail-detail p {
+  margin: 0;
+  line-height: 32px;
+  text-align: left;
+}
+.enable-io-fail-detail p.enable-io-fail-detail__desc {
+  margin-top: 16px;
+}
+.enable-io-fail-detail__desc a {
+  color: #4EA6ED;
+}
 @keyframes bounce-in {
   from {
     transform: scale(1); }
