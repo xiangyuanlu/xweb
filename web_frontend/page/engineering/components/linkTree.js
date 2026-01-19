@@ -1589,7 +1589,9 @@ define(
               );
             }
           } else if (data.error_code === "-99") {
-            removeAlertDialog();
+            if (typeof removeAlertDialog === 'function') {
+              removeAlertDialog();
+            }
             const resource_ids = JSON.parse(data.error_msg || '[]');
             AlertDialog.confirmBox({
               title: '提示',
