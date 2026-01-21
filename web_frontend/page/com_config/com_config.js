@@ -32,7 +32,7 @@ require([
       ioData: {
         port: "",
         client_count: 0,
-        allow_ips: [],
+        connected_ips: [],
         data: [],
         enabled: 0,
       },
@@ -52,7 +52,7 @@ require([
         return this.ioData.enabled === 1;
       },
       connectIp: function () {
-        return this.ioData.allow_ips.join("; ");
+        return this.ioData.connected_ips.join("; ");
       },
     },
     methods: {
@@ -166,10 +166,10 @@ require([
               ioListTable.update({
                 dataSource: res.data,
               });
-              const { port, client_count, allow_ips, data, enabled } = res;
+              const { port, client_count, connected_ips, data, enabled } = res;
             that.ioData.port = port;
             that.ioData.client_count = client_count;
-            that.ioData.allow_ips = allow_ips || [];
+            that.ioData.connected_ips = connected_ips || [];
             that.ioData.data = data;
             that.ioData.enabled = enabled;
             } else {
@@ -183,7 +183,7 @@ require([
           //     error_msg: "succeed",
           //     port: 22001,
           //     client_count: 5,
-          //     allow_ips: [
+          //     connected_ips: [
           //       "198.168.1.100",
           //       "198.168.1.101",
           //       "198.168.1.102",
