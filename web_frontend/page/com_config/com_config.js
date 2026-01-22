@@ -68,7 +68,9 @@ require([
           title: this.i18n.tip,
           detail: `
             <div class="enable-io-fail-detail">
-              <p>透传开启失败，IO口正在被以下${resource_ids.length}个设备占用：</p>
+              <p>透传开启失败，IO口正在被以下${
+                resource_ids.length
+              }个设备占用：</p>
               <p>[ ${resource_ids.join("、")} ]</p>
               <p class="enable-io-fail-detail__desc">
                 请前往 [<a href="/page/main/main.html?_k=xbTool" target="_blank">设备管理</a>] 停止上述设备的采集任务后，再重新开启透传。
@@ -92,7 +94,7 @@ require([
           data: JSON.stringify(data),
           success: function (res) {
             if (res.error_code === "-80") {
-              that.onEnableIOFail(JSON.parse(res.error_msg || '[]'));
+              that.onEnableIOFail(JSON.parse(res.error_msg || "[]"));
               return;
             } else if (res.error_code !== "00") {
               SimpleDialog.error(res.error_msg);
@@ -122,7 +124,7 @@ require([
                             <label>${this.i18n.tcpPort}：</label>
                         </div>
                         <div class="io-list-dialog__value">
-                            <input type="text" id="tcpPort" class="io-list-dialog__value-input validate[required, custom[integer],min[0],max[65535]]" data-prompt-position="topLeft" />
+                            <input value="21101" type="text" id="tcpPort" class="io-list-dialog__value-input validate[required, custom[integer],min[1],max[65535]]" data-prompt-position="topLeft" />
                         </div>
                     </form>
                   </div>`,
@@ -167,41 +169,41 @@ require([
                 dataSource: res.data,
               });
               const { port, client_count, connected_ips, data, enabled } = res;
-            that.ioData.port = port;
-            that.ioData.client_count = client_count;
-            that.ioData.connected_ips = connected_ips || [];
-            that.ioData.data = data;
-            that.ioData.enabled = enabled;
+              that.ioData.port = port;
+              that.ioData.client_count = client_count;
+              that.ioData.connected_ips = connected_ips || [];
+              that.ioData.data = data;
+              that.ioData.enabled = enabled;
             } else {
               console.error(res.error_msg);
             }
           },
           error: function (err) {
             console.error(err);
-          //   const mockData = {
-          //     error_code: "00",
-          //     error_msg: "succeed",
-          //     port: 22001,
-          //     client_count: 5,
-          //     connected_ips: [
-          //       "198.168.1.100",
-          //       "198.168.1.101",
-          //       "198.168.1.102",
-          //       "198.168.1.103",
-          //       "198.168.1.104",
-          //       "198.168.1.105",
-          //     ],
-          //     enabled: 1,
-          //     data: [
-          //       {
-          //         name: "DI1",
-          //         modbus_address: 1,
-          //       },
-          //     ],
-          //   };
-          //   ioListTable.update({
-          //     dataSource: mockData.data,
-          //   });
+            //   const mockData = {
+            //     error_code: "00",
+            //     error_msg: "succeed",
+            //     port: 22001,
+            //     client_count: 5,
+            //     connected_ips: [
+            //       "198.168.1.100",
+            //       "198.168.1.101",
+            //       "198.168.1.102",
+            //       "198.168.1.103",
+            //       "198.168.1.104",
+            //       "198.168.1.105",
+            //     ],
+            //     enabled: 1,
+            //     data: [
+            //       {
+            //         name: "DI1",
+            //         modbus_address: 1,
+            //       },
+            //     ],
+            //   };
+            //   ioListTable.update({
+            //     dataSource: mockData.data,
+            //   });
           },
         });
       },
