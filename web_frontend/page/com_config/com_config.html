@@ -40,20 +40,18 @@
                 {{enableStatus ? i18n.enable : i18n.close}}
               </div>
             </div>
-            <template v-if="enableStatus">
-              <div class="status-bar__item">
-                <div class="status-bar__label">{{i18n.tcpPort}}：</div>
-                <div class="status-bar__value" :title="ioData.port">
-                  {{ioData.port}}
-                </div>
+            <div class="status-bar__item">
+              <div class="status-bar__label">{{i18n.tcpPort}}：</div>
+              <div class="status-bar__value" :title="ioData.port">
+                {{ioData.port}}
               </div>
-              <div class="status-bar__item">
-                <div class="status-bar__label">{{i18n.connectIp}}：</div>
-                <div class="status-bar__value" :title="connectIp">
-                  {{connectIp}}
-                </div>
+            </div>
+            <div class="status-bar__item">
+              <div class="status-bar__label">{{i18n.connectIp}}：</div>
+              <div class="status-bar__value" :title="connectIp">
+                {{connectIp}}
               </div>
-            </template>
+            </div>
             <div class="status-bar__button">
               <button class="enable-btn" @click="toggleIOList">
                 {{ enableStatus ? i18n.close : i18n.enable }}
