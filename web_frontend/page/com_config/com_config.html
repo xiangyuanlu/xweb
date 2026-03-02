@@ -46,7 +46,7 @@
                 {{ioData.port}}
               </div>
             </div>
-            <div class="status-bar__item">
+            <div v-if="enableStatus" class="status-bar__item">
               <div class="status-bar__label">{{i18n.connectIp}}：</div>
               <div class="status-bar__value" :title="connectIp">
                 {{connectIp}}
