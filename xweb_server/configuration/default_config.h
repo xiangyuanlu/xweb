@@ -1372,11 +1372,54 @@ const std::string ConfigPassthrough = R"(
 )";
 const std::string ConfigIOPassthrough = R"(
 {
-       "data": [],
-       "error_code": "00",
-       "error_msg": "Succeed"
+  "port": 5020,
+  "client_count": 5,
+  "enabled": 0,
+  "connected_ips": [],
+  "data": [
+    {
+      "name": "DI1",
+      "modbus_address": 0
+    },
+    {
+      "name": "DI2",
+      "modbus_address": 1
+    },
+    {
+      "name": "DI3",
+      "modbus_address": 2
+    },
+    {
+      "name": "DI4",
+      "modbus_address": 3
+    },
+    {
+      "name": "DI5",
+      "modbus_address": 4
+    },
+    {
+      "name": "DI6",
+      "modbus_address": 5
+    },
+    {
+      "name": "DI7",
+      "modbus_address": 6
+    },
+    {
+      "name": "DI8",
+      "modbus_address": 7
+    },
+    {
+      "name": "DO1",
+      "modbus_address": 8
+    },
+    {
+      "name": "DO2",
+      "modbus_address": 9
+    }
+  ]
 }
-+)";
+)";
 
 const std::string SyncTime = R"(
 #!/bin/sh

@@ -2,7 +2,7 @@
 
 #include <cinatra.hpp>
 #include <regex>
-
+#include <nlohmann/json.hpp>
 #include "Poco/Data/SQLChannel.h"
 #include "Poco/Data/SQLite/Connector.h"
 #include "Poco/Data/Statement.h"
@@ -23,7 +23,7 @@ using namespace xbrother;
 using namespace Poco::Data::Keywords;
 
 using Poco::Data::Session;
-
+int checkIOPassthrough();
 // 0:成功 大于1：该index冲突 -1：其他错误
 int CmdbManager::uniqueCheckInDB(const std::vector<std::string> &values,
                                  const std::string &field,
@@ -862,6 +862,7 @@ bool CmdbManager::NewDevices(const string &req_content,
   CJsonObject reqContentParser(req_content);
   int device_cnt = reqContentParser[XwebLabel::DEVICES].GetArraySize();
   std::vector<std::string> device_ids;
+  bool ioTransferStat = checkIOPassthrough();
   for (int i = 0; i < device_cnt; i++) {
     //获取device_id
     string device_id = "";
@@ -872,6 +873,15 @@ bool CmdbManager::NewDevices(const string &req_content,
       return false;
     }
     device_ids.push_back(device_id);
+    string protocol = "";
+    reqContentParser[XwebLabel::DEVICES][i].Get(XwebLabel::PROTOCOL,
+                                                protocol);
+    if ((ioTransferStat == false) && 
+      ((strncmp(protocol.c_str(), "protocol=rainbowC02glibc", strlen("protocol=rainbowC02glibc")) == 0) || 
+      (strncmp(protocol.c_str(), "protocol=rainbowA02", strlen("protocol=rainbowA02")) == 0))) {
+      err_msg = "创建失败，IO口被占用";
+      return false;
+    }
     //检查通信参数
     string transfer;
     reqContentParser["devices"][i].Get("transfer", transfer);
@@ -895,6 +905,7 @@ bool CmdbManager::NewDevices(const string &req_content,
       return false;
     }
   }
+
   if (device_ids.size() > 1) {
     //去重
     auto device_idsCopy = device_ids;
@@ -1465,10 +1476,37 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg, bool
   return true;
 }
 
+int checkIOPassthrough() {
+  try {
+    // IO透传配置文件路径
+    std::string io_passthrough_config_path = "/xbrother/app/xtemplate/config_io_passthrough.json";
+    std::ifstream config_file(io_passthrough_config_path);
+    if (config_file.is_open()) {
+      nlohmann::json config_json;
+      config_file >> config_json;
+      config_file.close();
+      
+      // 检查enabled字段，如果已启用则阻止开启采集
+      if (config_json.contains("enabled")) {
+        int enabled = config_json.value("enabled", 0);
+        if (enabled == 1) {
+          Errorf("IO透传已启用，无法开启采集设备。采集与透传是互斥关系，请先关闭IO透传");
+          return false;
+        }
+      }
+    }
+  } catch (const std::exception& e) {
+    // 解析配置文件失败，记录警告但不阻止采集（向后兼容）
+    Infof("检查IO透传状态失败: %s, 跳过IO透传状态检查", e.what());
+  }
+
+  return true;
+}
+
 // UpdateDevicesStatus
 // 启动/停止采集，更改设备状态，根据resource_id列表，找到相关设备，更新状态，再更新到数据库中，over
 bool CmdbManager::UpdateDevicesStatus(
-    const std::vector<string> &vctReqResourceId, int is_collect) {
+    const std::vector<string> &vctReqResourceId, int is_collect, string &err_msg) {
   if (vctReqResourceId.size() == 0) {
     return false;
   }
@@ -1478,8 +1516,34 @@ bool CmdbManager::UpdateDevicesStatus(
     Errorf("UpdateDevicesStatus get none device");
     return false;
   }
+  bool ioTransferStat = checkIOPassthrough();
+  bool excludeFlag = false;
+  std::vector<std::string> board_io_deviceId;
   for (auto &device : devices) {
+    if ((is_collect == 1) && (ioTransferStat == false) && 
+    ((strncmp(device.m_sProtocol.c_str(), "protocol=rainbowC02glibc", strlen("protocol=rainbowC02glibc")) == 0) || 
+    (strncmp(device.m_sProtocol.c_str(), "protocol=rainbowA02", strlen("protocol=rainbowA02")) == 0))) {
+      excludeFlag = true;
+      board_io_deviceId.push_back(device.m_sResourceId);
+      continue;
+    }
     device.m_iIsCollect = is_collect;
+  }
+
+  if (excludeFlag == true) {
+    err_msg = "";
+    if (!board_io_deviceId.empty()) {
+      try {
+        nlohmann::json devInfoJson = nlohmann::json::array();
+        for (size_t i = 0; i < board_io_deviceId.size(); i++) {
+          devInfoJson.push_back(board_io_deviceId[i]);
+        }
+        err_msg = devInfoJson.dump();
+      } catch (const std::exception& e) {
+        // 解析IO占用设备信息处理
+        Errorf("IO占用设备信息处理报 %s", e.what());
+      }
+    }
   }
 
   bool ec = updateDevicesToDB(devices);
@@ -1491,12 +1555,23 @@ bool CmdbManager::UpdateDevicesStatus(
   CJsonObject dataObj;
   dataObj.AddEmptySubArray(XwebLabel::RESOURCE_ID);
   for (auto &device : devices) {
+    if ((is_collect == 1) && (ioTransferStat == false) && 
+    ((strncmp(device.m_sProtocol.c_str(), "protocol=rainbowC02glibc", strlen("protocol=rainbowC02glibc")) == 0) || 
+    (strncmp(device.m_sProtocol.c_str(), "protocol=rainbowA02", strlen("protocol=rainbowA02")) == 0))) {
+      continue;
+    }
     dataObj[XwebLabel::RESOURCE_ID].Add(device.m_sResourceId);
   }
   dataObj.Set(XwebLabel::IS_COLLECT, is_collect);
-  notifyToXboard(HTTP_POST, "/status", dataObj.ToString());
-
-  return true;
+  if (!dataObj[XwebLabel::RESOURCE_ID].IsEmpty()) {
+    notifyToXboard(HTTP_POST, "/status", dataObj.ToString());
+  }
+  if (excludeFlag == true) {
+    return false;
+  } else {
+    return true;
+  }
+  
 }
 
 // GetDeviceReadSpotList 根据resourceid

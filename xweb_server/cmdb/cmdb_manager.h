@@ -116,7 +116,7 @@ class CmdbManager {
 
   bool UpdateDevices(const string &req_content, string &err_msg, bool push_resource = true);
 
-  bool UpdateDevicesStatus(const std::vector<string> &vctResourceId, int is_collect);
+  bool UpdateDevicesStatus(const std::vector<string> &vctResourceId, int is_collect, string &err_msg);
 
   bool UpdateTransfer(const S_Device &reqDevice, S_Device &oldDevice);
   /*设备列表*/

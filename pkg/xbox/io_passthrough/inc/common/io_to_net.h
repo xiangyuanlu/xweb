@@ -9,6 +9,9 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
 
 // 前向声明
 class XTcpServer;
@@ -59,6 +62,7 @@ struct IOCommand {
   int client_fd;           // 客户端文件描述符
   uint8_t function_code;   // Modbus功能码（用于构建响应）
   uint8_t slave_addr;       // Modbus从机地址（用于构建响应）
+  uint16_t transaction_id; // ModbusTCP事务ID（用于构建响应）
 };
 
 // TCP服务器接口（简化版，实际需要根据项目中的TCP服务器实现）
@@ -86,7 +90,7 @@ class IOToNet {
   bool SetIOMappings(const std::map<std::string, IOMapping>& io_mappings);
   
   // 设置IO映射配置（通过Modbus地址）
-  bool SetIOMappingsByModbus(const std::map<uint16_t, IOMapping>& modbus_io_map);
+  bool SetIOMappingsByModbus(const std::map<uint16_t, std::vector<IOMapping>>& modbus_io_map);
 
   // 启动服务
   bool Start(std::string& err_msg);
@@ -96,6 +100,9 @@ class IOToNet {
 
   // 改变状态
   bool ChangeStatus(bool status, std::string& err_msg);
+
+  // 获取当前已连接的客户端IP列表
+  std::vector<std::string> GetConnectedIPs();
 
  private:
   // TCP接收处理
@@ -113,37 +120,41 @@ class IOToNet {
   // 发送响应
   void sendResponse(int client_fd, bool success, const std::string& io_name,
                     int value, const std::string& error_msg = "", uint16_t modbus_address = 0xFFFF,
-                    uint8_t function_code = 0x03, uint8_t slave_addr = 0x01);
+                    uint8_t function_code = 0x03, uint8_t slave_addr = 0x01, uint16_t transaction_id = 0x0000);
 
-  // 解析命令（Modbus RTU格式）
+  // 解析命令（ModbusTCP格式）
   bool parseCommand(const std::vector<uint8_t>& data, IOCommand& cmd);
 
-  // 构造响应（Modbus RTU格式）
+  // 构造响应（ModbusTCP格式）
   std::vector<uint8_t> buildResponse(bool success, const std::string& io_name,
                                      int value, const std::string& error_msg = "",
                                      uint16_t modbus_address = 0xFFFF,
                                      uint8_t function_code = 0x03,
-                                     uint8_t slave_addr = 0x01);
-
-  // 计算Modbus RTU CRC16校验
-  uint16_t calculateCRC16(const uint8_t* data, size_t length);
-
-  // 验证Modbus RTU CRC16校验
-  bool verifyCRC16(const std::vector<uint8_t>& data);
+                                     uint8_t slave_addr = 0x01,
+                                     uint16_t transaction_id = 0x0000);
 
  private:
-  // 根据Modbus地址查找IO名称
-  std::string findIONameByModbusAddress(uint16_t modbus_addr);
+  // 根据Modbus地址查找IO名称列表（支持多个IO对应同一地址）
+  std::vector<std::string> findIONamesByModbusAddress(uint16_t modbus_addr);
   
   // 根据IO名称查找Modbus地址
   uint16_t findModbusAddressByIOName(const std::string& io_name);
 
+  // 从client_fd获取客户端IP地址
+  std::string getClientIP(int client_fd);
+
+  // 更新连接的客户端IP列表
+  void updateConnectedIPs(int client_fd, bool is_connect);
+
  private:
   std::mutex mtx_;
+  std::mutex ips_mtx;
   class XTcpServer* tcp_server_;
   std::map<std::string, IOMapping> io_mappings_;  // IO名称到映射的配置
-  std::map<uint16_t, std::string> modbus_to_name_;  // Modbus地址到IO名称的映射
+  std::map<uint16_t, std::vector<std::string>> modbus_to_names_;  // Modbus地址到IO名称列表的映射（支持多个IO对应同一地址）
   std::map<std::string, uint16_t> name_to_modbus_;  // IO名称到Modbus地址的映射
+  std::map<int, std::string> client_fd_to_ip_;  // client_fd到IP地址的映射
+  std::set<std::string> connected_ips_;  // 当前已连接的IP地址集合
   std::atomic<IOToNetStatus> status_;
   std::string io_name_;  // 当前实例的IO名称（用于日志）
   int server_port_;

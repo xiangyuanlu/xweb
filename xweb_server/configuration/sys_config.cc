@@ -2058,9 +2058,11 @@ void ioPassthroughPostHandler(const handy::HttpConnPtr &con) {
   // 只接收port和enabled两个字段
   int port = 0;
   int enabled = -1;  // 使用-1表示未提供，0和1表示实际值
+  bool enableStat;
   
   bool has_port = req_obj.Get("port", port);
-  bool has_enabled = req_obj.Get("enabled", enabled);
+  bool has_enabled = req_obj.Get("enabled", enableStat);
+  enabled = (enableStat == true) ? 1 : 0;
 
   // 至少需要提供port或enabled中的一个
   if (!has_port && !has_enabled) {
@@ -2099,14 +2101,35 @@ void ioPassthroughPostHandler(const handy::HttpConnPtr &con) {
   if (has_enabled && enabled == 1 && enabled_old != 1) {
     // 检查CMDB中是否有设备正在采集
     std::list<S_Device> all_devices;
+    bool excludeFlag = false;
+    vector<std::string> board_io_deviceId;
     if (CmdbManager::Instance()->GetDeviceList(all_devices)) {
       for (const auto& device : all_devices) {
-        if (device.m_iIsCollect == 1) {
-          Errorf("%s: 有设备正在采集，无法开启IO透传。采集与透传是互斥关系，请关闭采集设备", __FUNCTION__);
-          respObj.SetFail(-99, "有设备正在采集，无法开启IO透传。采集与透传是互关系，请先关闭采集设备");
-          con.getResponse().body = Slice(respObj.ToString());
-          return;
+        if ((device.m_iIsCollect == 1) && 
+          ((strncmp(device.m_sProtocol.c_str(), "protocol=rainbowC02glibc", strlen("protocol=rainbowC02glibc")) == 0) || 
+          (strncmp(device.m_sProtocol.c_str(), "protocol=rainbowA02", strlen("protocol=rainbowA02")) == 0))) {
+          board_io_deviceId.push_back(device.m_sResourceId);
+          excludeFlag = true;
         }
+      }
+      if (excludeFlag == true) {
+        std::string err_msg = "";
+        if (!board_io_deviceId.empty()) {
+          try {
+            nlohmann::json devInfoJson = nlohmann::json::array();
+            for (size_t i = 0; i < board_io_deviceId.size(); i++) {
+              devInfoJson.push_back(board_io_deviceId[i]);
+            }
+            err_msg = devInfoJson.dump();
+          } catch (const std::exception& e) {
+            // 解析IO占用设备信息处理
+            Errorf("IO占用设备信息处理报 %s", e.what());
+          }
+        }
+        Errorf("%s: 有设备正在采集，无法开启IO透传。采集与透传是互斥关系，请关闭采集设备", err_msg);
+        respObj.SetFail(-80, err_msg);
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
       }
     } else {
       // 获取设备列表失败，记录警告但不阻止（向后兼容）
@@ -2115,8 +2138,7 @@ void ioPassthroughPostHandler(const handy::HttpConnPtr &con) {
   }
 
   string err_msg;
-  vector<string> empty_allowed_ips;  // 设置时不更新allowed_ips，传入空列表
-  if (!io_passthrough->UpdateGlobalConfig(port, client_count, empty_allowed_ips, enabled, err_msg)) {
+  if (!io_passthrough->UpdateGlobalConfig(port, client_count, enabled, err_msg)) {
     Errorf("%s UpdateGlobalConfig fail: %s", __FUNCTION__, err_msg.c_str());
     respObj.SetFail(-99, err_msg);
     con.getResponse().body = Slice(respObj.ToString());

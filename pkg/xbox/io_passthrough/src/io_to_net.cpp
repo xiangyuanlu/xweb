@@ -272,28 +272,6 @@ std::pair<int, float> GetRBBAV(const std::string& path, const std::string& chann
   return {0, 0.0f};
 }
 
-// 电池读取（参考IOUtils::GetBattery）
-std::pair<int, float> GetBattery(const std::string& path, const std::string& channelTxt,
-                                 const std::string& modePath) {
-  int channel = 0;
-  absl::SimpleAtoi(channelTxt, &channel);
-  SetIO(modePath, channel);
-  std::this_thread::sleep_for(std::chrono::milliseconds(50));
-  std::ifstream adc(path);
-  if (!adc) {
-    return {-1, 0.0f};  // 打开设备失败
-  }
-  std::string line;
-  for (int i = 1; std::getline(adc, line); i++) {
-    if (i == channel + 1) {
-      int adVal;
-      absl::SimpleAtoi(absl::string_view(line.data() + 2), &adVal);
-      return {0, adVal / 33.67f};
-    }
-  }
-  return {-2, 0.0f};
-}
-
 // IO读取实现（参考iio实现，支持不同采集器类型）
 std::pair<int, int> ReadIOByType(const IOMapping& mapping) {
   switch (mapping.type) {
@@ -322,14 +300,6 @@ std::pair<int, int> ReadIOByType(const IOMapping& mapping) {
 
     case IOType::RBB_AV: {
       auto result = GetRBBAV(mapping.path, mapping.channel, mapping.mode_path);
-      if (result.first == 0) {
-        return {0, static_cast<int>(result.second * 1000)};
-      }
-      return {result.first, 0};
-    }
-
-    case IOType::BATTERY: {
-      auto result = GetBattery(mapping.path, mapping.channel, mapping.mode_path);
       if (result.first == 0) {
         return {0, static_cast<int>(result.second * 1000)};
       }
@@ -443,7 +413,7 @@ IOToNet::~IOToNet() {
 
 bool IOToNet::SetTcpServerParam(int server_port, int client_count) {
   server_port_ = server_port;
-  max_clients_ = (client_count > 0 && client_count <= 10) ? client_count : 5;
+  max_clients_ = (client_count > 0 && client_count <= 100) ? client_count : 100;
   return true;
 }
 
@@ -454,30 +424,48 @@ bool IOToNet::SetIOMappings(const std::map<std::string, IOMapping>& io_mappings)
   return true;
 }
 
-bool IOToNet::SetIOMappingsByModbus(const std::map<uint16_t, IOMapping>& modbus_io_map) {
+bool IOToNet::SetIOMappingsByModbus(const std::map<uint16_t, std::vector<IOMapping>>& modbus_io_map) {
   std::lock_guard<std::mutex> lock(mtx_);
-  
+  try {
   // 清空现有映射
   io_mappings_.clear();
-  modbus_to_name_.clear();
+  modbus_to_names_.clear();
   name_to_modbus_.clear();
   
-  // 建立双向映射
+  // 建立双向映射（支持多个IO对应同一个modbus地址）
   for (const auto& iter : modbus_io_map) {
     uint16_t modbus_addr = iter.first;
-    const IOMapping& mapping = iter.second;
+    const std::vector<IOMapping>& mappings = iter.second;
     
-    // 使用IO名称作为key（如果没有名称，使用Modbus地址作为名称）
-    std::string io_name = mapping.name.empty() ? 
-                          ("modbus_" + std::to_string(modbus_addr)) : 
-                          mapping.name;
-    
-    io_mappings_[io_name] = mapping;
-    modbus_to_name_[modbus_addr] = io_name;
-    name_to_modbus_[io_name] = modbus_addr;
+    for (const auto& mapping : mappings) {
+      // 使用IO名称作为key（如果没有名称，使用Modbus地址作为名称）
+      std::string io_name = mapping.name.empty() ? 
+                            ("modbus_" + std::to_string(modbus_addr)) : 
+                            mapping.name;
+      
+      io_mappings_[io_name] = mapping;
+      // 支持多个IO对应同一个modbus地址
+      if (modbus_addr != 0) {
+        modbus_to_names_[0].push_back(io_name);
+      }
+      modbus_to_names_[modbus_addr].push_back(io_name);
+      name_to_modbus_[io_name] = modbus_addr;
+    }
   }
   
-  Infof("IOToNet: Set %zu Modbus IO mappings", modbus_io_map.size());
+  // 统计有多少个modbus地址有多个IO映射
+  size_t multi_io_count = 0;
+  for (const auto& iter : modbus_to_names_) {
+    if (iter.second.size() > 1) {
+      multi_io_count++;
+    }
+  }
+  
+  Infof("IOToNet: Set %zu Modbus IO mappings (%zu addresses with multiple IOs)", 
+        modbus_io_map.size(), multi_io_count);
+  } catch (const std::exception& e) {
+    Errorf("IOToNet::SetIOMappingsByModbus %s", e.what());
+  }
   return true;
 }
 
@@ -492,12 +480,10 @@ bool IOToNet::Start(std::string& err_msg) {
     Errorf("IOToNet: %s", err_msg.c_str());
     return false;
   }
-
   // 创建TCP服务器
   if (tcp_server_ == nullptr) {
     tcp_server_ = new XTcpServer();
   }
-  
   // 设置TCP服务器参数
   tcp_server_->SetParam(server_port_, max_clients_);
   
@@ -505,14 +491,12 @@ bool IOToNet::Start(std::string& err_msg) {
   TcpRecvProcess recv_process = 
       std::bind(&IOToNet::tcpRecvProcess, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3);
   tcp_server_->SetCallback(recv_process);
-
   // 启动TCP服务器
   if (!tcp_server_->Start()) {
     err_msg = "Failed to start TCP server on port " + std::to_string(server_port_);
     Errorf("IOToNet: %s", err_msg.c_str());
     return false;
   }
-
   status_ = IOToNetStatus::Started;
 
   Infof("IOToNet: Started on port %d, %zu IO mappings", server_port_, io_mappings_.size());
@@ -526,13 +510,28 @@ void IOToNet::Stop() {
 
   status_ = IOToNetStatus::Stopping;
 
-  // 停止TCP服务器
+  // 停止TCP服务器（使用异步停止，避免长时间等待）
   if (tcp_server_) {
-    tcp_server_->Stop();
+    // 在独立线程中停止，避免阻塞
+    std::thread stop_thread([this]() {
+      try {
+        tcp_server_->Stop();
+      } catch (const std::exception& e) {
+        Errorf("IOToNet: Exception in Stop thread: %s", e.what());
+      }
+    });
+    
+    // 等待停止线程完成，但设置超时（最多等待2秒）
+    if (stop_thread.joinable()) {
+      // 使用detach让线程在后台完成，避免阻塞
+      stop_thread.detach();
+      // 给一个短暂延迟，让停止操作开始
+      std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
   }
 
   status_ = IOToNetStatus::Stopped;
-  Infof("IOToNet: Stopped");
+  Infof("IOToNet: Stopped (async)");
 }
 
 bool IOToNet::ChangeStatus(bool status, std::string& err_msg) {
@@ -545,6 +544,18 @@ bool IOToNet::ChangeStatus(bool status, std::string& err_msg) {
 }
 
 void IOToNet::tcpRecvProcess(int client_fd, int port, const std::string& msg) {
+  // 检查连接是否仍然有效
+  struct sockaddr_in addr;
+  socklen_t addr_len = sizeof(addr);
+  if (getpeername(client_fd, (struct sockaddr*)&addr, &addr_len) != 0) {
+    // 连接已断开，清理IP记录
+    updateConnectedIPs(client_fd, false);
+    Errorf("IOToNet: Client %d disconnected, skipping message processing", client_fd);
+    return;
+  }
+  
+  // 更新连接的客户端IP列表（首次收到消息时记录）
+  updateConnectedIPs(client_fd, true);
   std::vector<uint8_t> data(msg.begin(), msg.end());
   IOCommand cmd;
   cmd.client_fd = client_fd;
@@ -552,81 +563,133 @@ void IOToNet::tcpRecvProcess(int client_fd, int port, const std::string& msg) {
   cmd.use_modbus_address = false;
   cmd.function_code = 0x00;
   cmd.slave_addr = 0x01;
+  cmd.transaction_id = 0x0000;
   
+  // 尝试提取事务ID（即使解析失败也需要）
+  if (data.size() >= 2) {
+    cmd.transaction_id = (data[0] << 8) | data[1];
+  }
   if (!parseCommand(data, cmd)) {
     Errorf("IOToNet: Failed to parse command from client %d", client_fd);
-    // 构建错误响应（需要知道原始功能码，这里使用默认值）
-    sendResponse(client_fd, false, "", 0, "Invalid command format", 0xFFFF, 0x03, 0x01);
+    // 构建错误响应（使用提取的事务ID和默认值）
+    // 尝试提取功能码（如果MBAP头有效）
+    uint8_t real_function_code = 0x03;  // 默认功能码
+    uint8_t real_slave_addr = 0x01;     // 默认从机地址
+    if (data.size() >= 7) {
+      real_slave_addr = data[6];  // 单元ID
+      if (data.size() >= 8) {
+        real_function_code = data[7];  // 功能码
+      }
+    }
+    sendResponse(client_fd, false, "", 0, "Invalid command format", 0xFFFF, 
+                 real_function_code, real_slave_addr, cmd.transaction_id);
     return;
   }
-
   processIOCommand(cmd);
 }
 
 bool IOToNet::parseCommand(const std::vector<uint8_t>& data, IOCommand& cmd) {
-  // Modbus RTU格式解析
-  // 最小长度：地址(1) + 功能码(1) + 数据(2) + CRC16(2) = 6字节
-  if (data.size() < 6) {
-    Errorf("IOToNet: Modbus RTU message too short: %zu bytes", data.size());
+  // ModbusTCP格式解析
+  // MBAP头（7字节）：事务ID(2) + 协议ID(2) + 长度(2) + 单元ID(1)
+  // PDU：功能码(1) + 数据(可变)
+  // 最小长度：MBAP头(7) + 功能码(1) = 8字节
+  if (data.size() < 8) {
+    Errorf("IOToNet: ModbusTCP message too short: %zu bytes", data.size());
     return false;
   }
 
-  // 验证CRC16校验
-  if (!verifyCRC16(data)) {
-    Errorf("IOToNet: Modbus RTU CRC16 check failed");
+  // 解析MBAP头
+  uint16_t transaction_id = (data[0] << 8) | data[1];  // 事务ID（大端序）
+  uint16_t protocol_id = (data[2] << 8) | data[3];      // 协议ID（大端序，应为0x0000）
+  uint16_t length = (data[4] << 8) | data[5];           // PDU长度（大端序）
+  uint8_t unit_id = data[6];                            // 单元ID（从机地址）
+
+  // 验证协议ID
+  if (protocol_id != 0x0000) {
+    Errorf("IOToNet: Invalid ModbusTCP protocol ID: 0x%04X (expected 0x0000)", protocol_id);
     return false;
   }
 
-  uint8_t slave_addr = data[0];
-  uint8_t function_code = data[1];
+  // 验证长度字段
+  if (length < 1 || length > 253) {  // PDU最小1字节（功能码），最大253字节
+    Errorf("IOToNet: Invalid ModbusTCP length: %u", length);
+    return false;
+  }
+  Errorf("IOToNet: ModbusTCP parseCommand: %u", data.size());
+  // 验证实际数据长度
+  if (data.size() < 6 + length) {
+    Errorf("IOToNet: ModbusTCP message length mismatch: expected %zu bytes, got %zu bytes", 
+           6 + length, data.size());
+    return false;
+  }
 
-  // 保存从机地址和功能码
-  cmd.slave_addr = slave_addr;
+  // 解析PDU（从第7字节开始）
+  uint8_t function_code = data[7];
+  
+  // 保存解析结果
+  cmd.transaction_id = transaction_id;
+  cmd.slave_addr = unit_id;
   cmd.function_code = function_code;
   
   // 功能码03：读保持寄存器
   if (function_code == 0x03) {
-    if (data.size() < 8) {  // 地址(1) + 功能码(1) + 起始寄存器(2) + 数量(2) + CRC16(2) = 8
-      Errorf("IOToNet: Read command too short");
+    if (length < 5) {  // 功能码(1) + 起始寄存器(2) + 数量(2) = 5
+      Errorf("IOToNet: Read command PDU too short: %u bytes", length);
       return false;
     }
     
     cmd.type = IOCommandType::READ;
     // 读取起始寄存器地址（大端序）
-    uint16_t start_register = (data[2] << 8) | data[3];
+    uint16_t start_register = (data[8] << 8) | data[9];
+    // 读取寄存器数量（大端序）
+    uint16_t register_count = (data[10] << 8) | data[11];
+    
     cmd.modbus_address = start_register;
     cmd.use_modbus_address = true;
-    cmd.io_name = findIONameByModbusAddress(cmd.modbus_address);
+    // 查找所有对应的IO名称（可能多个）
+    std::vector<std::string> io_names = findIONamesByModbusAddress(cmd.modbus_address);
     
-    if (cmd.io_name.empty()) {
+    if (io_names.empty()) {
       Errorf("IOToNet: Modbus address %u not found", cmd.modbus_address);
       return false;
+    }
+    
+    // 如果有多个IO，使用第一个作为主要名称（用于日志）
+    cmd.io_name = io_names[0];
+    
+    // 保存寄存器数量（用于响应）
+    if (register_count > 1) {
+      Infof("IOToNet: Reading %u registers starting from %u", register_count, start_register);
     }
     
     return true;
   }
   // 功能码06：写单个寄存器
   else if (function_code == 0x06) {
-    if (data.size() < 8) {  // 地址(1) + 功能码(1) + 寄存器地址(2) + 值(2) + CRC16(2) = 8
-      Errorf("IOToNet: Write command too short");
+    if (length < 5) {  // 功能码(1) + 寄存器地址(2) + 值(2) = 5
+      Errorf("IOToNet: Write command PDU too short: %u bytes", length);
       return false;
     }
     
     cmd.type = IOCommandType::WRITE;
     // 读取寄存器地址（大端序）
-    uint16_t register_addr = (data[2] << 8) | data[3];
+    uint16_t register_addr = (data[8] << 8) | data[9];
     // 读取寄存器值（大端序）
-    uint16_t register_value = (data[4] << 8) | data[5];
+    uint16_t register_value = (data[10] << 8) | data[11];
     
     cmd.modbus_address = register_addr;
     cmd.use_modbus_address = true;
     cmd.value = register_value;
-    cmd.io_name = findIONameByModbusAddress(cmd.modbus_address);
+    // 查找所有对应的IO名称（可能多个）
+    std::vector<std::string> io_names = findIONamesByModbusAddress(cmd.modbus_address);
     
-    if (cmd.io_name.empty()) {
+    if (io_names.empty()) {
       Errorf("IOToNet: Modbus address %u not found", cmd.modbus_address);
       return false;
     }
+    
+    // 如果有多个IO，使用第一个作为主要名称（用于日志）
+    cmd.io_name = io_names[0];
     
     return true;
   }
@@ -643,61 +706,97 @@ bool IOToNet::parseCommand(const std::vector<uint8_t>& data, IOCommand& cmd) {
 
 void IOToNet::processIOCommand(const IOCommand& cmd) {
   std::lock_guard<std::mutex> lock(mtx_);
-
-  // 如果使用Modbus地址但找不到对应的IO名称，尝试直接查找
-  std::string actual_io_name = cmd.io_name;
-  if (cmd.use_modbus_address && actual_io_name.empty()) {
-    auto it = modbus_to_name_.find(cmd.modbus_address);
-    if (it != modbus_to_name_.end()) {
-      actual_io_name = it->second;
-    } else {
+  // 如果使用Modbus地址，获取所有对应的IO名称
+  std::vector<std::string> io_names;
+  if (cmd.use_modbus_address) {
+    io_names = findIONamesByModbusAddress(cmd.modbus_address);
+    if (io_names.empty()) {
       sendResponse(cmd.client_fd, false, "", 0, 
-                   "Modbus address " + std::to_string(cmd.modbus_address) + " not found");
+                   "Modbus address " + std::to_string(cmd.modbus_address) + " not found",
+                   cmd.modbus_address, cmd.function_code, cmd.slave_addr, cmd.transaction_id);
+      return;
+    }
+  } else {
+    // 使用IO名称
+    if (!cmd.io_name.empty()) {
+      io_names.push_back(cmd.io_name);
+    } else {
+      sendResponse(cmd.client_fd, false, "", 0, "IO name not specified",
+                   cmd.modbus_address, cmd.function_code, cmd.slave_addr, cmd.transaction_id);
       return;
     }
   }
-
-  if (io_mappings_.find(actual_io_name) == io_mappings_.end()) {
-    sendResponse(cmd.client_fd, false, actual_io_name, 0, "IO not found");
-    return;
+  // 验证所有IO名称都存在
+  for (const auto& io_name : io_names) {
+    if (io_mappings_.find(io_name) == io_mappings_.end()) {
+      sendResponse(cmd.client_fd, false, io_name, 0, "IO not found",
+                   cmd.modbus_address, cmd.function_code, cmd.slave_addr, cmd.transaction_id);
+      return;
+    }
   }
-
+  
   switch (cmd.type) {
     case IOCommandType::READ: {
-      std::pair<int, int> io_result = readIOValue(actual_io_name);
-      int err = io_result.first;
-      int value = io_result.second;
-      if (err == 0) {
-        sendResponse(cmd.client_fd, true, actual_io_name, value, "", cmd.modbus_address, 
-                     cmd.function_code, cmd.slave_addr);
+      // 读取所有IO口的值并组合
+      int combined_value = 0;
+      bool has_error = false;
+      std::string error_msg;
+      for (size_t i = 0; i < io_names.size(); i++) {
+        std::pair<int, int> io_result = readIOValue(io_names[i]);
+        int err = io_result.first;
+        int value = io_result.second;
+        
+        if (err != 0) {
+          has_error = true;
+          error_msg = "Read IO failed: " + io_names[i];
+          break;
+        }
+        // 按位组合：每个IO占一位（从低位开始）
+        // 例如：DI1=bit0, DI2=bit1, ..., DI8=bit7
+        combined_value |= (value & 0x01) << i;
+      }
+      if (has_error) {
+        sendResponse(cmd.client_fd, false, io_names[0], 0, error_msg, cmd.modbus_address,
+                     cmd.function_code, cmd.slave_addr, cmd.transaction_id);
       } else {
-        sendResponse(cmd.client_fd, false, actual_io_name, 0, "Read IO failed", cmd.modbus_address,
-                     cmd.function_code, cmd.slave_addr);
+        sendResponse(cmd.client_fd, true, io_names[0], combined_value, "", cmd.modbus_address, 
+                     cmd.function_code, cmd.slave_addr, cmd.transaction_id);
       }
       break;
     }
 
     case IOCommandType::WRITE: {
-      int err = writeIOValue(actual_io_name, cmd.value);
-      if (err == 0) {
-        sendResponse(cmd.client_fd, true, actual_io_name, cmd.value, "", cmd.modbus_address,
-                     cmd.function_code, cmd.slave_addr);
+      // 写入所有IO口（使用相同的值）
+      bool has_error = false;
+      std::string error_msg;
+      
+      for (const auto& io_name : io_names) {
+        int err = writeIOValue(io_name, cmd.value);
+        if (err != 0) {
+          has_error = true;
+          error_msg = "Write IO failed: " + io_name;
+          break;
+        }
+      }
+      if (has_error) {
+        sendResponse(cmd.client_fd, false, io_names[0], cmd.value, error_msg, cmd.modbus_address,
+                     cmd.function_code, cmd.slave_addr, cmd.transaction_id);
       } else {
-        sendResponse(cmd.client_fd, false, actual_io_name, cmd.value, "Write IO failed", cmd.modbus_address,
-                     cmd.function_code, cmd.slave_addr);
+        sendResponse(cmd.client_fd, true, io_names[0], cmd.value, "", cmd.modbus_address,
+                     cmd.function_code, cmd.slave_addr, cmd.transaction_id);
       }
       break;
     }
   }
 }
 
-std::string IOToNet::findIONameByModbusAddress(uint16_t modbus_addr) {
-  std::lock_guard<std::mutex> lock(mtx_);
-  auto it = modbus_to_name_.find(modbus_addr);
-  if (it != modbus_to_name_.end()) {
+std::vector<std::string> IOToNet::findIONamesByModbusAddress(uint16_t modbus_addr) {
+  //std::lock_guard<std::mutex> lock(mtx_);
+  auto it = modbus_to_names_.find(modbus_addr);
+  if (it != modbus_to_names_.end()) {
     return it->second;
   }
-  return "";
+  return std::vector<std::string>();
 }
 
 uint16_t IOToNet::findModbusAddressByIOName(const std::string& io_name) {
@@ -729,9 +828,19 @@ int IOToNet::writeIOValue(const std::string& io_name, int value) {
 
 void IOToNet::sendResponse(int client_fd, bool success, const std::string& io_name,
                             int value, const std::string& error_msg, uint16_t modbus_address,
-                            uint8_t function_code, uint8_t slave_addr) {
+                            uint8_t function_code, uint8_t slave_addr, uint16_t transaction_id) {
+  // 检查连接是否仍然有效
+  struct sockaddr_in addr;
+  socklen_t addr_len = sizeof(addr);
+  if (getpeername(client_fd, (struct sockaddr*)&addr, &addr_len) != 0) {
+    // 连接已断开，清理IP记录
+    updateConnectedIPs(client_fd, false);
+    Errorf("IOToNet: Client %d disconnected, cannot send response", client_fd);
+    return;
+  }
+  
   std::vector<uint8_t> response = buildResponse(success, io_name, value, error_msg, modbus_address,
-                                                 function_code, slave_addr);
+                                                 function_code, slave_addr, transaction_id);
   std::string response_str(response.begin(), response.end());
   // XTcpServer没有SendToClient方法，需要通过其他方式发送
   // 暂时使用BroadcastMsg，实际应该实现SendToClient功能
@@ -743,16 +852,31 @@ std::vector<uint8_t> IOToNet::buildResponse(bool success, const std::string& io_
                                             int value, const std::string& error_msg,
                                             uint16_t modbus_address,
                                             uint8_t function_code,
-                                            uint8_t slave_addr) {
+                                            uint8_t slave_addr,
+                                            uint16_t transaction_id) {
   std::vector<uint8_t> response;
   
-  // Modbus RTU响应格式
-  // 从机地址
+  // ModbusTCP响应格式
+  // MBAP头（7字节）
+  // 事务ID（大端序）
+  response.push_back((transaction_id >> 8) & 0xFF);  // 高字节
+  response.push_back(transaction_id & 0xFF);          // 低字节
+  // 协议ID（固定为0x0000，大端序）
+  response.push_back(0x00);
+  response.push_back(0x00);
+  // 长度字段（PDU长度，不包括MBAP头，大端序）- 先占位，后面更新
+  size_t length_pos = response.size();
+  response.push_back(0x00);  // 长度高字节（占位）
+  response.push_back(0x00);  // 长度低字节（占位）
+  // 单元ID（从机地址）
   response.push_back(slave_addr);
+  
+  // PDU部分
+  size_t pdu_start = response.size();
   
   if (success) {
     if (function_code == 0x03) {
-      // 读响应：地址(1) + 功能码03(1) + 数据长度(1) + 数据(2) + CRC16(2) = 7字节
+      // 读响应：功能码03(1) + 数据长度(1) + 数据(2) = 4字节
       response.push_back(0x03);  // 功能码：读保持寄存器
       response.push_back(0x02);  // 数据长度：2字节（1个寄存器）
       // 寄存器值（大端序）
@@ -760,7 +884,7 @@ std::vector<uint8_t> IOToNet::buildResponse(bool success, const std::string& io_
       response.push_back((reg_value >> 8) & 0xFF);  // 高字节
       response.push_back(reg_value & 0xFF);          // 低字节
     } else if (function_code == 0x06) {
-      // 写响应：地址(1) + 功能码06(1) + 寄存器地址(2) + 寄存器值(2) + CRC16(2) = 8字节
+      // 写响应：功能码06(1) + 寄存器地址(2) + 寄存器值(2) = 5字节
       response.push_back(0x06);  // 功能码：写单个寄存器
       // 寄存器地址（大端序）
       uint16_t reg_addr = modbus_address;
@@ -772,7 +896,7 @@ std::vector<uint8_t> IOToNet::buildResponse(bool success, const std::string& io_
       response.push_back(reg_value & 0xFF);          // 低字节
     }
   } else {
-    // 错误响应：地址(1) + 功能码+0x80(1) + 异常码(1) + CRC16(2) = 5字节
+    // 错误响应：功能码+0x80(1) + 异常码(1) = 2字节
     uint8_t error_function = function_code | 0x80;  // 功能码 + 0x80
     response.push_back(error_function);
     
@@ -788,35 +912,111 @@ std::vector<uint8_t> IOToNet::buildResponse(bool success, const std::string& io_
     response.push_back(exception_code);
   }
   
-  // 计算并添加CRC16校验（小端序）
-  uint16_t crc = calculateCRC16(response.data(), response.size());
-  response.push_back(crc & 0xFF);        // CRC低字节
-  response.push_back((crc >> 8) & 0xFF); // CRC高字节
+  // 更新长度字段（PDU长度，不包括MBAP头）
+  size_t pdu_length = response.size() - pdu_start;
+  response[length_pos] = (pdu_length >> 8) & 0xFF;      // 长度高字节
+  response[length_pos + 1] = pdu_length & 0xFF;          // 长度低字节
   
   return response;
 }
 
-uint16_t IOToNet::calculateCRC16(const uint8_t* data, size_t length) {
-  using namespace xbrother::action;
-  std::vector<unsigned char> crc_buf;
-  GetCRC16_MODBUS(data, length, "L", crc_buf);
-  // "L"表示小端序，返回低字节在前，即crc_buf[0]是低字节，crc_buf[1]是高字节
-  return (crc_buf[1] << 8) | crc_buf[0];
-}
-
-bool IOToNet::verifyCRC16(const std::vector<uint8_t>& data) {
-  if (data.size() < 3) {  // 至少需要地址+功能码+CRC(2字节)
-    return false;
+std::string IOToNet::getClientIP(int client_fd) {
+  struct sockaddr_in addr;
+  socklen_t addr_len = sizeof(addr);
+  
+  if (getpeername(client_fd, (struct sockaddr*)&addr, &addr_len) == 0) {
+    return std::string(inet_ntoa(addr.sin_addr));
   }
   
-  // 提取数据和CRC
-  size_t data_len = data.size() - 2;
-  uint16_t received_crc = (data[data.size() - 1] << 8) | data[data.size() - 2];
+  return "";
+}
+
+void IOToNet::updateConnectedIPs(int client_fd, bool is_connect) {
+  std::lock_guard<std::mutex> lock(ips_mtx);
   
-  // 计算CRC
-  uint16_t calculated_crc = calculateCRC16(data.data(), data_len);
+  if (is_connect) {
+    // 检查是否已经记录过这个fd
+    if (client_fd_to_ip_.find(client_fd) == client_fd_to_ip_.end()) {
+      // 获取客户端IP
+      std::string client_ip = getClientIP(client_fd);
+      if (!client_ip.empty()) {
+        client_fd_to_ip_[client_fd] = client_ip;
+        connected_ips_.insert(client_ip);
+        Infof("IOToNet: New client connected: %s (fd: %d)", client_ip.c_str(), client_fd);
+      }
+    }
+  } else {
+    // 连接断开，移除IP
+    auto it = client_fd_to_ip_.find(client_fd);
+    if (it != client_fd_to_ip_.end()) {
+      std::string client_ip = it->second;
+      client_fd_to_ip_.erase(it);
+      
+      // 检查是否还有其他连接使用这个IP
+      bool ip_still_connected = false;
+      for (const auto& pair : client_fd_to_ip_) {
+        if (pair.second == client_ip) {
+          ip_still_connected = true;
+          break;
+        }
+      }
+      
+      if (!ip_still_connected) {
+        connected_ips_.erase(client_ip);
+        Infof("IOToNet: Client disconnected: %s (fd: %d)", client_ip.c_str(), client_fd);
+      }
+    }
+  }
+}
+
+std::vector<std::string> IOToNet::GetConnectedIPs() {
+  std::lock_guard<std::mutex> lock(ips_mtx);
+  // 清理无效的fd（检查fd是否仍然有效）
+  std::vector<int> invalid_fds;
+  for (const auto& pair : client_fd_to_ip_) {
+    int fd = pair.first;
+    // 使用getpeername检查连接是否有效（更可靠的方法）
+    struct sockaddr_in addr;
+    socklen_t addr_len = sizeof(addr);
+    if (getpeername(fd, (struct sockaddr*)&addr, &addr_len) != 0) {
+      // getpeername失败，说明连接已断开
+      invalid_fds.push_back(fd);
+    } else {
+      // 额外检查：尝试使用getsockopt检查socket错误状态
+      int error = 0;
+      socklen_t len = sizeof(error);
+      if (getsockopt(fd, SOL_SOCKET, SO_ERROR, &error, &len) != 0 || error != 0) {
+        invalid_fds.push_back(fd);
+      }
+    }
+  }
   
-  return received_crc == calculated_crc;
+  // 移除无效的fd
+  for (int fd : invalid_fds) {
+    auto it = client_fd_to_ip_.find(fd);
+    if (it != client_fd_to_ip_.end()) {
+      std::string client_ip = it->second;
+      client_fd_to_ip_.erase(it);
+      
+      // 检查是否还有其他连接使用这个IP
+      bool ip_still_connected = false;
+      for (const auto& pair : client_fd_to_ip_) {
+        if (pair.second == client_ip) {
+          ip_still_connected = true;
+          break;
+        }
+      }
+      
+      if (!ip_still_connected) {
+        connected_ips_.erase(client_ip);
+        Infof("IOToNet: Removed invalid connection: %s (fd: %d)", client_ip.c_str(), fd);
+      }
+    }
+  }
+  
+  // 返回当前已连接的IP列表
+  std::vector<std::string> result(connected_ips_.begin(), connected_ips_.end());
+  return result;
 }
 
 

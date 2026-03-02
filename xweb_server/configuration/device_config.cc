@@ -350,11 +350,11 @@ void updateDevicesStatusHandler(const handy::HttpConnPtr &con) {
     con.getResponse().body = Slice(respObj.ToString());
     return;
   }
-
+  string err_msg;
   if (!CmdbManager::Instance()->UpdateDevicesStatus(vctResourceId,
-                                                    is_collect)) {
+                                                    is_collect, err_msg)) {
     Errorf("UpdateDevicesStatus fail");
-    respObj.SetFail();
+    respObj.SetFail(-99, err_msg);
     OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",
                                   getClientIp(con), rescIds, "失败", "");
   } else {
@@ -1006,8 +1006,8 @@ void newWebDeviceEnable(const handy::HttpConnPtr &con, std::string res_id) {
       rescIds += ",";
     }
   }
-
-  if (!CmdbManager::Instance()->UpdateDevicesStatus({res_id}, 1)) {
+  string err_msg;
+  if (!CmdbManager::Instance()->UpdateDevicesStatus({res_id}, 1, err_msg)) {
     Errorf("UpdateDevicesStatus fail");
     // respObj.SetFail();
     OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",
@@ -1028,8 +1028,8 @@ void newWebDeviceDisable(const handy::HttpConnPtr &con, std::string res_id) {
       rescIds += ",";
     }
   }
-
-  if (!CmdbManager::Instance()->UpdateDevicesStatus({res_id}, 0)) {
+  string err_msg;
+  if (!CmdbManager::Instance()->UpdateDevicesStatus({res_id}, 0, err_msg)) {
     Errorf("UpdateDevicesStatus fail");
     // respObj.SetFail();
     OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",
@@ -1190,8 +1190,8 @@ void newWebBatchDeviceEnable(const handy::HttpConnPtr &con) {
       rescIds += ",";
     }
   }
-
-  if (!CmdbManager::Instance()->UpdateDevicesStatus({id_vec}, 1)) {
+  string err_msg;
+  if (!CmdbManager::Instance()->UpdateDevicesStatus({id_vec}, 1, err_msg)) {
     Errorf("UpdateDevicesStatus fail");
     // respObj.SetFail();
     OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",
@@ -1245,8 +1245,8 @@ void newWebBatchDeviceDisable(const handy::HttpConnPtr &con) {
       rescIds += ",";
     }
   }
-
-  if (!CmdbManager::Instance()->UpdateDevicesStatus({id_vec}, 0)) {
+  string err_msg;
+  if (!CmdbManager::Instance()->UpdateDevicesStatus({id_vec}, 0, err_msg)) {
     Errorf("UpdateDevicesStatus fail");
     // respObj.SetFail();
     OpLog::Instance()->WriteOpLog("admin", "设备管理->设备", "更改设备状态",

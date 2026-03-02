@@ -1,10 +1,15 @@
 #include "common/io_passthrough.h"
 
 #include <fstream>
+#include <set>
+#include <vector>
+#include <thread>
+#include <chrono>
 #include <nlohmann/json.hpp>
 
 #include "common/log.h"
 #include "common/system.h"
+#include "common/file.h"
 
 namespace xbrother {
 namespace xboard {
@@ -21,8 +26,8 @@ static IOMapping RBC02_Read_IO_Mapping[] = {
   { IOType::GPIO_FILE,  "/sys/class/xbrother/gpio/di06/value",  "6", "", "DI6" },
   { IOType::GPIO_FILE,  "/sys/class/xbrother/gpio/di07/value",  "7", "", "DI7" },
   { IOType::GPIO_FILE,  "/sys/class/xbrother/gpio/di08/value",  "8", "", "DI8" },
-  { IOType::GPIO_FILE,  "/sys/class/xbrother/gpio/dO01/value",  "9", "", "DO1" },
-  { IOType::GPIO_FILE,  "/sys/class/xbrother/gpio/dO02/value",  "10", "", "DO2" }
+  { IOType::GPIO_FILE,  "/sys/class/xbrother/gpio/do01/value",  "9", "", "DO1" },
+  { IOType::GPIO_FILE,  "/sys/class/xbrother/gpio/do02/value",  "10", "", "DO2" }
 };
 
 static IOMapping RBC02_Write_IO_Mapping[] = {
@@ -91,19 +96,12 @@ bool IOPassthrough::configFileToMemory() {
       return false;
     }
 
-    // 从顶层读取port、client_count、allowed_ips、enabled
+    // 从顶层读取port、client_count、enabled
     port_ = root.value("port", 0);
-    client_count_ = root.value("client_count", 5);
+    client_count_ = root.value("client_count", 100);
     // 从顶层读取enabled，如果不存在则默认为0
     enabled_ = root.value("enabled", 0);
-    allowed_ips_.clear();
-    if (root.contains("allowed_ips") && root["allowed_ips"].is_array()) {
-      for (const auto& ip_item : root["allowed_ips"]) {
-        if (ip_item.is_string()) {
-          allowed_ips_.push_back(ip_item.get<std::string>());
-        }
-      }
-    }
+    // 不再读取allowed_ips，改为从实际连接中获取
 
     // 向后兼容：如果顶层没有enabled，尝试从第一个数组元素中读取
     if (!root.contains("enabled") && root["data"].is_array() && root["data"].size() > 0) {
@@ -165,15 +163,21 @@ bool IOPassthrough::configMemoryToFile() {
     root["error_code"] = "00";
     root["error_msg"] = "Succeed";
     
-    // 将port、client_count、allowed_ips、enabled放在顶层
+    // 将port、client_count、enabled放在顶层
     root["port"] = port_;
     root["client_count"] = client_count_;
     root["enabled"] = enabled_;
-    root["allowed_ips"] = nlohmann::json::array();
-    for (const auto& ip : allowed_ips_) {
-      root["allowed_ips"].push_back(ip);
+
+    // 获取当前已连接的IP列表
+    std::vector<std::string> connected_ips = GetConnectedIPs();
+    root["connected_ips"] = nlohmann::json::array();
+    if (!connected_ips.empty()) {
+      for (const auto& ip : connected_ips) {
+        root["connected_ips"].push_back(ip);
+      }
+    } else {
+      root["connected_ips"].push_back("");
     }
-    
     root["data"] = nlohmann::json::array();
 
     for (const auto& iter : configs_) {
@@ -223,10 +227,13 @@ bool IOPassthrough::configMemoryToFile() {
     file << root.dump(2);
     file.close();
 
-    Infof("IOPassthrough: Saved config to %s", config_path_.c_str());
+    Errorf("IOPassthrough: Saved config to %s", config_path_.c_str());
     return true;
   } catch (const std::exception& e) {
     Errorf("IOPassthrough: Failed to save config: %s", e.what());
+    return false;
+  } catch (...) {
+    Errorf("IOPassthrough: Failed to save config: unknown error");
     return false;
   }
 }
@@ -235,21 +242,21 @@ void IOPassthrough::Init() {
   if (configs_.empty()) {
     configFileToMemory();
   }
-
+  try {
   // 如果端口有效且全局enabled为1，创建一个IOToNet实例
   if (port_ > 0 && enabled_ == 1) {
     // 收集所有配置的Modbus地址映射（当全局enabled为1时，所有配置都启用）
-    std::map<uint16_t, IOMapping> modbus_io_map;
+    std::map<uint16_t, std::vector<IOMapping>> modbus_io_map;
     std::vector<std::pair<std::string, std::shared_ptr<IOPassthroughConfig>>> enabled_configs;
-
     for (const auto& iter : configs_) {
       const std::string& name = iter.first;
       const auto& config = iter.second;
       // 全局enabled为1时，所有配置都启用
       if (enabled_ == 1) {
+        Errorf("IOPassthrough: Created IOToNet step4 modbus_address in %u", config->modbus_address);
         enabled_configs.push_back({name, config});
         if (config->modbus_address != 0xFFFF) {
-          modbus_io_map[config->modbus_address] = config->io_mapping;
+          modbus_io_map[config->modbus_address].push_back(config->io_mapping);
         }
         // 记录配置名称到端口的映射
         name_to_port_[name] = port_;
@@ -296,7 +303,9 @@ void IOPassthrough::Init() {
       Infof("IOPassthrough: Port %d server already exists", port_);
     }
   }
-
+  } catch (const std::exception& e) {
+    Errorf("IOPassthrough::Init %s", e.what());
+  }
   configMemoryToFile();
 }
 
@@ -367,7 +376,6 @@ bool IOPassthrough::UpdateConfig(const IOPassthroughConfig& config, std::string&
 }
 
 bool IOPassthrough::UpdateGlobalConfig(int port, int client_count, 
-                                       const std::vector<std::string>& allowed_ips,
                                        int enabled, std::string& err_msg) {
   if (config_path_.empty()) {
     err_msg = "IO透传配置文件不存在";
@@ -379,7 +387,7 @@ bool IOPassthrough::UpdateGlobalConfig(int port, int client_count,
     return false;
   }
 
-  if (client_count <= 0 || client_count > 10) {
+  if (client_count <= 0 || client_count > 100) {
     err_msg = "IO透传，客户端数量异常: " + std::to_string(client_count);
     return false;
   }
@@ -389,22 +397,18 @@ bool IOPassthrough::UpdateGlobalConfig(int port, int client_count,
   port_ = port;
   client_count_ = client_count;
   enabled_ = (enabled >= 1) ? 1 : 0;  // 确保只有0和1两种值
-  // 如果传入的allowed_ips为空，不更新allowed_ips（保留原有值）
-  if (!allowed_ips.empty()) {
-    allowed_ips_ = allowed_ips;
-  }
-
+  Errorf("UpdateGlobalConfig enabled_ %d", enabled);
   // 保存配置
   configMemoryToFile();
-
   // 如果端口改变或enabled状态改变，需要重新初始化服务
   if (old_port != port_ || old_enabled != enabled_) {
-    // 停止旧端口的服务器
+    // 停止旧端口的服务器（异步停止，避免长时间等待）
     if (port_servers_.find(old_port) != port_servers_.end()) {
+      auto old_server = port_servers_[old_port];
       port_servers_[old_port]->Stop();
       port_servers_.erase(old_port);
     }
-    
+
     // 重新初始化所有服务
     try {
       Init();
@@ -425,7 +429,7 @@ bool IOPassthrough::UpdateGlobalConfig(int port, int client_count,
       }
     }
   }
-
+  Errorf("UpdateGlobalConfig step 3");
   return true;
 }
 
@@ -437,6 +441,7 @@ bool IOPassthrough::updateIOToNetStatus(const std::string& name, std::string& er
 
 std::string IOPassthrough::GetConfig() {
   if (configs_.empty()) {
+    Errorf("GetConfig empty %d", configs_.empty());
     configFileToMemory();
   }
 
@@ -448,12 +453,20 @@ std::string IOPassthrough::GetConfig() {
   root["port"] = port_;
   root["client_count"] = client_count_;
   root["enabled"] = enabled_;
-  root["allowed_ips"] = nlohmann::json::array();
-  for (const auto& ip : allowed_ips_) {
-    root["allowed_ips"].push_back(ip);
-  }
-  
+  Errorf("GetConfig enabled %d", enabled_);
+  // 不再保存allowed_ips，改为从实际连接中获取connected_ips
   root["data"] = nlohmann::json::array();
+
+  std::vector<std::string> connected_ips = GetConnectedIPs();
+  root["connected_ips"] = nlohmann::json::array();
+  Errorf("IOPassthrough::GetConfig connected_ips size %d", connected_ips.size());
+  if (!connected_ips.empty()) {
+    for (const auto& ip : connected_ips) {
+      root["connected_ips"].push_back(ip);
+    }
+  } else {
+    root["connected_ips"].push_back("");
+  }
 
   for (const auto& iter : configs_) {
     const std::string& name = iter.first;
@@ -468,6 +481,31 @@ std::string IOPassthrough::GetConfig() {
   }
 
   return root.dump();
+}
+
+std::vector<std::string> IOPassthrough::GetConnectedIPs() {
+  std::vector<std::string> all_connected_ips;
+  std::set<std::string> unique_ips;
+  try {
+    // 从所有端口的服务器中收集已连接的IP
+    for (const auto& pair : port_servers_) {
+      if (pair.second) {
+        std::vector<std::string> ips = pair.second->GetConnectedIPs();
+        for (const auto& ip : ips) {
+          if (unique_ips.find(ip) == unique_ips.end()) {
+            unique_ips.insert(ip);
+            all_connected_ips.push_back(ip);
+          }
+        }
+      }
+    }
+  } catch (const std::exception& e) {
+    Errorf("IOPassthrough::GetConnectedIPs: %s", e.what());
+  } catch (...) {
+    Errorf("IOPassthrough::GetConnectedIPs: unknown error");
+  }
+  
+  return all_connected_ips;
 }
 
 }  // namespace xboard

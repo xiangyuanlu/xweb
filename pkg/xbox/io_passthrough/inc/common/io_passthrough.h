@@ -4,6 +4,8 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
+#include <chrono>
 
 #include "io_to_net.h"
 
@@ -47,12 +49,14 @@ class IOPassthrough {
   bool UpdateConfig(const IOPassthroughConfig& config, std::string& err_msg,
                     const handy::HttpConnPtr* con = nullptr);
   
-  // 更新全局配置（port、client_count、allowed_ips、enabled）
-  bool UpdateGlobalConfig(int port, int client_count, const std::vector<std::string>& allowed_ips, 
-                          int enabled, std::string& err_msg);
+  // 更新全局配置（port、client_count、enabled）
+  bool UpdateGlobalConfig(int port, int client_count, int enabled, std::string& err_msg);
 
   // 获取配置
   std::string GetConfig();
+
+  // 获取当前已连接的客户端IP列表
+  std::vector<std::string> GetConnectedIPs();
 
   // 检查IO透传是否已启用
   bool IsEnabled() const { return enabled_ == 1; }
@@ -63,20 +67,40 @@ class IOPassthrough {
 
   IOPassthrough() {
     port_ = 0;
-    client_count_ = 5;
+    client_count_ = 100;
     enabled_ = 0;
-    allowed_ips_.clear();
     configs_.clear();
     port_servers_.clear();
     name_to_port_.clear();
   }
 
   ~IOPassthrough() {
+    // 异步停止所有服务器，避免析构时长时间等待join
+    std::vector<std::thread> stop_threads;
     for (auto& iter : port_servers_) {
       if (iter.second) {
-        iter.second->Stop();
+        // 在独立线程中停止，避免阻塞析构
+        auto server = iter.second;
+        stop_threads.emplace_back([server]() {
+          try {
+            server->Stop();
+          } catch (...) {
+            // 析构函数中静默处理异常，避免日志系统已关闭的问题
+          }
+        });
       }
     }
+    
+    // 使用detach让线程在后台完成，避免阻塞析构
+    for (auto& t : stop_threads) {
+      if (t.joinable()) {
+        t.detach();
+      }
+    }
+    
+    // 给一个短暂延迟，让停止操作开始
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    
     configs_.clear();
     port_servers_.clear();
     name_to_port_.clear();
@@ -96,7 +120,6 @@ class IOPassthrough {
   int port_;                              // TCP监听端口（全局唯一）
   int client_count_;                      // 最大客户端连接数
   int enabled_;                           // 全局启用状态 (0/1)
-  std::vector<std::string> allowed_ips_;  // 允许连接的IP地址列表（空列表表示允许所有IP）
   std::map<std::string, std::shared_ptr<IOPassthroughConfig>> configs_;  // name to config
   std::map<int, std::shared_ptr<IOToNet>> port_servers_;                 // port to IOToNet (一个端口对应一个实例)
   std::map<std::string, int> name_to_port_;                             // name to port (配置名称到端口的映射)
