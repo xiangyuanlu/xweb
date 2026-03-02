@@ -32,6 +32,7 @@
         "file_north_schema": "/xbrother/app/xtemplate/north_schema.json",
         "file_agents": "/xbrother/app/xtemplate/agents.json",
         "file_passthrough": "/xbrother/app/xtemplate/config_passthrough.json",
+        "file_io_passthrough": "/xbrother/app/xtemplate/config_io_passthrough.json",
         "addr_xnorth": "127.0.0.1:6100",
         "addr_xboard": "127.0.0.1:6100",
         "show": "true"
