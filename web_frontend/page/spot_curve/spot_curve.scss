@@ -1,0 +1,197 @@
+@import "../../css/util/themeVar";
+
+$border: 1px solid #cdd6d9;
+[v-cloak] {
+  display: none !important;
+}
+
+html,
+body,
+#spotCurve {
+  font-family: Microsoft Yahei;
+  font-size: 14px;
+  color: var(--XB-Main-Font, #001833);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+#spotCurve {
+  display: flex;
+  flex-direction: column;
+  background: var(--XB-Layout-Card-bg, #ffffff);
+  background-repeat: repeat;
+  background-position: center;
+  background-size: auto;
+}
+
+.p-dataSearch__left-item__option .Wdate {
+  width: 150px;
+  height: 18px;
+  border: 1px solid #bcbcbc;
+  border-radius: 3px;
+}
+
+.btn {
+  width: auto;
+  height: 32px;
+  border: none;
+  background: var(--XB-Main-Button-bg, #007aff);;
+  color: var(--XB-Main-Button-Font, #ffffff);;
+  border-radius: var(--XB-border-radius-small, 4px);
+  cursor: pointer;
+  margin-right: 16px;
+  padding: 0 16px;
+  &:hover {
+    color: var(--XB-Main-Button-Font, #ffffff);
+    background-color: var(--XB-Main-Button-Hover-bg, #409bff);
+  }
+  &-disabled {
+    cursor: auto;
+    background: var(--XB-Main-Button-Disable-bg, #8dc4ff);
+    color: var(--XB-Main-Button-Disable-Font, #bfdeff);
+    &:hover {
+      background: var(--XB-Main-Button-Disable-bg, #8dc4ff);
+      color: var(--XB-Main-Button-Disable-Font, #bfdeff);
+    }
+  }
+}
+
+.query-box {
+  padding: 16px;
+}
+
+.query-item {
+  width: 90px;
+  margin-right: 16px;
+  height: 30px;
+  border-radius: 4px;
+}
+
+.query-time {
+  position: relative;
+  margin-right: 30px;
+  .myInput {
+    width: 100% !important;
+  }
+}
+
+.curve-box {
+  width: 100%;
+  // height: calc(100% - 63px);
+  flex: 1;
+}
+
+.tip {
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--XB-ICON-Button-4, #b3bac2);
+}
+
+.back {
+  font-size: 20px;
+  cursor: pointer;
+  background: var(--XB-Main-Button-bg, #007aff);
+  color: var(--XB-ICON-Button-1, #ffffff);
+  padding: 5px 8px;
+  border-radius: 4px;
+  float: right;
+  &-disabeld {
+    cursor: auto;
+    color: var(--XB-ICON-Button-4, #b3bac2);
+    background: transparent;
+  }
+}
+input,select {
+  outline: none;
+}
+
+// @mixin page-colors($map) {
+//   .p-dataSearch__left-item__option {
+//     color: map-get($map, select-color);
+//     input {
+//       background: map-get($map, input-select-normal-background);
+//       border: 1px solid map-get($map, input-select-normal-border-color);
+//       color: map-get($map, input-select-normal-color);
+//     }
+//   }
+//   select {
+//     background: map-get($map, select-background);
+//     color: map-get($map, select-color);
+//   }
+//   button {
+//     color: map-get($map, button-color);
+//     background: map-get($map, button-background-color);
+//     outline-color: map-get($map, btn-outline-color);
+//   }
+//   button.btn-disabled {
+//     background: map-get($map, button-invalid-background);
+//   }
+//   .back {
+//     background: map-get($map, button-background-color);
+//   }
+//   .back-disabled {
+//     background: map-get($map, button-invalid-background);
+//   }
+// }
+
+// $themes-list-replenish: (
+//   black: (
+//     select-background: #13191c,
+//     select-color: #a0a1a2,
+//     page-button-normal-background: #1485eb,
+//     page-dropdown-open-option-normal-background: #303238,
+//     page-input-select-normal-border-color: #3d3d3d,
+//     page-dropdown-open-option-press-background: #1485eb,
+//     page-dropdown-open-press-color: #fff,
+//   ),
+//   black2: (
+//     select-background: #13191c,
+//     select-color: #a0a1a2,
+//     page-button-normal-background: #30b578,
+//     page-dropdown-open-option-normal-background: #303238,
+//     page-input-select-normal-border-color: #3d3d3d,
+//     page-dropdown-open-option-press-background: #30b578,
+//     page-dropdown-open-press-color: #fff,
+//     button-background-color: #30b578,
+//     btn-outline-color: #30b578,
+//     history-title-color: #fff,
+//   ),
+//   orange: (
+//     select-background: #fff,
+//     select-color: #333,
+//     button-background-color: #30b287,
+//     btn-outline-color: #30b287,
+//     page-input-select-normal-border-color: #bcbcbc,
+//   ),
+// );
+// $current-list-black: map_merge(
+//   map-get($themes-list, black),
+//   map-get($themes-list-replenish, black)
+// );
+// $current-list-orange: map_merge(
+//   map-get($themes-list, orange),
+//   map-get($themes-list-replenish, orange)
+// );
+// $current-list-black2: map_merge(
+//   map_get($themes-list, black2),
+//   map-get($themes-list-replenish, black2)
+// );
+// $current-list: (
+//   black: (
+//     $current-list-black,
+//   ),
+//   orange: (
+//     $current-list-orange,
+//   ),
+//   black2: (
+//     $current-list-black2,
+//   ),
+// );
+// $themes-list: map_merge($themes-list, $current-list);
+// @each $key, $map in $themes-list {
+//   .theme-#{$key} {
+//     @include page-colors($map);
+//   }
+// }
