@@ -12,6 +12,8 @@
 #include <netdb.h>
 #include <ifaddrs.h>
 #include <unistd.h>
+#include <atomic>
+#include <unordered_set>
 
 using namespace std;
 
@@ -39,8 +41,18 @@ public:
 
     bool ChangePassword(const string &session, const string &oldPassword, const string &newPassword);
 
+    // 备机接收主机会话同步
+    bool ApplySessionSync(const string &op, const string &session, int timestamp, const string &account,
+                          const string &authKey);
+    const string &GetSyncAuthKey() const { return m_sSyncAuthKey; }
+
 private:
     bool cacheSession();
+    bool loadHaSyncConfig();
+    void loadIpWhitelistConfig();
+    void syncSessionToPeer(const string &op, const string &session, int timestamp, const string &account);
+    bool isSyncEnabled() const { return m_bSyncEnabled.load(); }
+    bool isWhitelistedIp(const string &ip) const;
 
 private:
     AuthManager();
@@ -53,6 +65,12 @@ private:
     unordered_map<string, string> m_mAccountMap;
     unordered_map<string, std::pair<int, string>> m_mSessionMap;
     unordered_map<string, string> m_mLocalSessionMap;
+    std::atomic<bool> m_bSyncEnabled{false};
+    string m_sPeerIp;
+    int m_nPeerPort{18080};
+    string m_sSyncAuthKey;
+    bool m_ipWhitelistEnabled{false};
+    std::unordered_set<string> m_ipWhitelist;
 };
 
 class LocalIPChecker {

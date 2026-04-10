@@ -9,6 +9,7 @@ void snHandler(const handy::HttpConnPtr &con);
 void licenseUploadHandler(const handy::HttpConnPtr &con);
 void loginHandler(const handy::HttpConnPtr &con);
 void logoutHandler(const handy::HttpConnPtr &con);
+void sessionSyncHandler(const handy::HttpConnPtr &con);
 void changePasswordHandler(const handy::HttpConnPtr &con);
 
 void whiteListHandler(const handy::HttpConnPtr &con);

@@ -35,6 +35,12 @@
         "file_io_passthrough": "/xbrother/app/xtemplate/config_io_passthrough.json",
         "addr_xnorth": "127.0.0.1:6100",
         "addr_xboard": "127.0.0.1:6100",
+        "ha_session_sync_enable": "true",
+        "ha_session_sync_peer_ip": "192.168.1.100",
+        "ha_session_sync_peer_port": "18080",
+        "ha_session_sync_auth_key": "HA_SYNC_SECRET_KEY_CHANGE_ME_IN_PRODUCTION",
+        "auth_ip_whitelist_enable": "false",
+        "auth_ip_whitelist": "127.0.0.1",
         "show": "true"
     },
     "xcmdb": {

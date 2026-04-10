@@ -257,114 +257,115 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
   server.onPost("/api/v2/system/authorization", decorate(licenseUploadHandler));
 
   server.onPost("/api/v2/auth/sso/login", decorate(loginHandler));
-  server.onPost("/api/v2/auth/sso/logout", authDecorate(logoutHandler));
+  server.onPost("/api/v2/auth/sso/logout", decorate(logoutHandler));
+  server.onPost("/api/v2/auth/sso/session_sync", decorate(sessionSyncHandler));
   server.onPost("/api/v2/auth/employee/change_password",
-                authDecorate(changePasswordHandler));
+                decorate(changePasswordHandler));
 
-  server.onPost("/api/v2/sys/whitelist", authDecorate(whiteListHandler));
-  server.onGet("/api/v2/sys/version/info", authDecorate(sysVersionInfoHandler));
+  server.onPost("/api/v2/sys/whitelist", decorate(whiteListHandler));
+  server.onGet("/api/v2/sys/version/info", decorate(sysVersionInfoHandler));
   server.onPost("/api/v3/system/sysfile_upload",
-                authDecorate(recvUpgradeFileHandler));
-  server.onGet("/api/v3/system/upgrade", authDecorate(upgradeHandler));
+                decorate(recvUpgradeFileHandler));
+  server.onGet("/api/v3/system/upgrade", decorate(upgradeHandler));
 
   server.onGet("/api/v3/system/backup/export",
                authEmptyDecorate(backupExportHandler));
   server.onPost("/api/v3/system/backup/import",
-                authDecorate(backupImportHandler));
-  server.onGet("/api/v3/system/backup/list", authDecorate(backupListHandler));
+                decorate(backupImportHandler));
+  server.onGet("/api/v3/system/backup/list", decorate(backupListHandler));
   server.onDelete("/api/v3/system/backup/delete",
-                  authDecorate(backupDeleteHandler));
+                  decorate(backupDeleteHandler));
   server.onPost("/api/v3/system/backup/restore",
-                authDecorate(backupRestoreHandler));
+                decorate(backupRestoreHandler));
   server.onPost("/api/v3/system/backup/backup",
-                authDecorate(backupBackupHandler));
+                decorate(backupBackupHandler));
   server.onPost("/api/v3/communication/show",
-                authDecorate(communicationShowHandler));
+                decorate(communicationShowHandler));
   server.onGet("/api/v3/system/backup/status",
-               authDecorate(backupStatusHandler));
+               decorate(backupStatusHandler));
   server.onPost("/api/v3/communication/reset",
-                authDecorate(communicationResetHandler));
+                decorate(communicationResetHandler));
   server.onGet("/api/v3/communication/status",
-               authDecorate(communicationStatusHandler));
+               decorate(communicationStatusHandler));
   server.onGet("/api/v3/system/limitinterval/info",
-               authDecorate(GetLimitIntervalHandler));
+               decorate(GetLimitIntervalHandler));
   server.onPost("/api/v3/system/limitinterval/reset",
-                authDecorate(ResetLimitIntervalHandler));
+                decorate(ResetLimitIntervalHandler));
 
-  server.onPost("/api/v2/system/reboot_system", authDecorate(sysRebootHandler));
+  server.onPost("/api/v2/system/reboot_system", decorate(sysRebootHandler));
 
-  server.onGet("/api/v2/system/time_info", authDecorate(getSysTimeHandler));
-  server.onPost("/api/v2/system/time_info", authDecorate(setSysTimeHandler));
+  server.onGet("/api/v2/system/time_info", decorate(getSysTimeHandler));
+  server.onPost("/api/v2/system/time_info", decorate(setSysTimeHandler));
 
   server.onPost("/api/v2/system/time_sync",
-                authDecorate(systemTimeSyncHandler));
+                decorate(systemTimeSyncHandler));
 
   server.onGet("/api/v2/system/network_addr",
-               authDecorate(getNetworkInfoHandler));
+               decorate(getNetworkInfoHandler));
   server.onPost("/api/v2/system/network_addr",
-                authDecorate(setNetworkInfoHandler));
+                decorate(setNetworkInfoHandler));
 
   server.onPost("/api/v2/system/network_route",
-                authDecorate(setNetworkRouteHandler));
+                decorate(setNetworkRouteHandler));
   server.onGet("/api/v2/system/network_route",
-               authDecorate(getNetworkRouteHandler));
-  server.onGet("/api/v2/system/mode", authDecorate(getHardwareConfigHandler));
-  server.onPut("/api/v2/system/mode", authDecorate(setHardwareConfigHandler));
+               decorate(getNetworkRouteHandler));
+  server.onGet("/api/v2/system/mode", decorate(getHardwareConfigHandler));
+  server.onPut("/api/v2/system/mode", decorate(setHardwareConfigHandler));
 
-  server.onGet("/api/v2/system/comlist", authDecorate(getComlistHandler));
+  server.onGet("/api/v2/system/comlist", decorate(getComlistHandler));
   // server.onGet("/api/v2/system/comlist",
   // jsonFileHandler(globalCfg["dir_xtemplate"] + "/" + "config_sys_com.json"));
-  server.onPost("/api/v2/tools/com/msg", authDecorate(comMsgHandler));
+  server.onPost("/api/v2/tools/com/msg", decorate(comMsgHandler));
 
   server.onGet("/api/v2/system/penetrate/serial",
-               authDecorate(passThroughGetHandler));
+               decorate(passThroughGetHandler));
   server.onPost("/api/v2/system/penetrate/serial",
-                authDecorate(passThroughPostHandler));
+                decorate(passThroughPostHandler));
   server.onGet("/api/v2/system/penetrate/io",
-               authDecorate(ioPassthroughGetHandler));
+               decorate(ioPassthroughGetHandler));
   server.onPost("/api/v2/system/penetrate/io",
-                authDecorate(ioPassthroughPostHandler));
+                decorate(ioPassthroughPostHandler));
 
-  server.onPost("/api/v2/system/op_record", authDecorate(getOperateRecord));
+  server.onPost("/api/v2/system/op_record", decorate(getOperateRecord));
 
   /////////////////////////////////////////////////////////////////////////
   // 设备操作
   server.onPost("/api/v3/project/device/apply",
-                authDecorate(applyDeviceHandler));  //新增设备列表
+                decorate(applyDeviceHandler));  //新增设备列表
   server.onGet("/api/v3/project/device/device_id",
-               authDecorate(defaultDeviceIDHandler));  //默认设备编码列表
+               decorate(defaultDeviceIDHandler));  //默认设备编码列表
   server.onPost("/api/v3/project/device/new",
-                authDecorate(newDeviceHandler));  //新增设备列表
+                decorate(newDeviceHandler));  //新增设备列表
   server.onDelete("/api/v3/project/device/delete",
-                  authDecorate(deleteDeviceHandler));  //删除设备列表
+                  decorate(deleteDeviceHandler));  //删除设备列表
   server.onPost("/api/v3/project/device/update",
-                authDecorate(updateDeviceHandler));  //修改设备列表
+                decorate(updateDeviceHandler));  //修改设备列表
   server.onGet("/api/v3/project/device/list",
-               authDecorate(getDeviceListHandler));  //查看设备列表
+               decorate(getDeviceListHandler));  //查看设备列表
 
   server.onGet("/api/v3/project/device/info",
-               authDecorate(getDeviceInfoHandler));  //获取设备信息
+              decorate(getDeviceInfoHandler));  //获取设备信息
 
   server.onPut("/api/v3/project/device/status/control",
-               authDecorate(updateDevicesStatusHandler));  //获取设备信息
+               decorate(updateDevicesStatusHandler));  //获取设备信息
 
   server.onGet("/api/v3/project/device/children",
-               authDecorate(getDeviceSpotListInfoHandler));  //获取设备测点信息
+               decorate(getDeviceSpotListInfoHandler));  //获取设备测点信息
   server.onGet(
       "/api/v3/project/device/children/status",
-      authDecorate(getDeviceSpotListStatusHandler));  //获取设备测点状态
+      decorate(getDeviceSpotListStatusHandler));  //获取设备测点状态
 
   server.onPost(
       "/api/v3/project/device/spots/value",
-      authDecorate(getSpotStatusValuesHandler));  //获取指定测点状态 guanty
+      decorate(getSpotStatusValuesHandler));  //获取指定测点状态 guanty
   // server.onPost("/api/v3/project/device/spots/status",
-  // authDecorate(getDeviceSpotStatusHandler));//获取设备测点状态
+  // decorate(getDeviceSpotStatusHandler));//获取设备测点状态
   server.onPost("/api/v3/project/device/spot/control",
-                authDecorate(spotCtrlHandler));  //控制设备测点状态
+                decorate(spotCtrlHandler));  //控制设备测点状态
   server.onGet("/api/v3/project/device/count",
-               authDecorate(deviceCountHandler));  //获取设备数量
+               decorate(deviceCountHandler));  //获取设备数量
   server.onGet("/api/v3/project/spots/count",
-               authDecorate(spotCountHandler));  //获取设备数量
+               decorate(spotCountHandler));  //获取设备数量
 
   server.onGet("/api/v3/xboard/device/list",
                decorate(getDeviceListFromXboardHandler));  //查看设备列表
@@ -385,8 +386,12 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
   streamRedirectToXboard("/api/v3/project/device/local_storage",
                          globalCfg.at("addr_xboard"));
 
+  // 历史数据查询 → 转发到 xboard /offline_sync
+  streamRedirectToXboard("/api/v3/project/device/history_data",
+                         globalCfg.at("addr_xboard"));
+
   server.onGet("/api/v3/project/device/test",
-               authDecorate(deviceConnectionTestHandler));  //获取设备信息
+               decorate(deviceConnectionTestHandler));  //获取设备信息
 
   // cmdb
   server.onPost("/xcmdb.Cmdb/ListGetLocalResources",
@@ -398,11 +403,11 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
                 decorate(xnorthRefreshHandler));  //刷新北向
 
   // 驱动操作
-  server.onPost("/api/v2/driver/query", authDecorate(driverQueryHandler));
-  server.onPost("/api/v2/driver/import", authDecorate(driverImportHandler));
-  server.onGet("/api/v3/driver/info", authDecorate(driverInfoHandler));
-  server.onGet("/api/v3/driver/groups", authDecorate(groupHandler));
-  server.onDelete("/api/v2/driver/del", authDecorate(driverDeleteHandler));
+  server.onPost("/api/v2/driver/query", decorate(driverQueryHandler));
+  server.onPost("/api/v2/driver/import", decorate(driverImportHandler));
+  server.onGet("/api/v3/driver/info", decorate(driverInfoHandler));
+  server.onGet("/api/v3/driver/groups", decorate(groupHandler));
+  server.onDelete("/api/v2/driver/del", decorate(driverDeleteHandler));
 
   streamRedirectToXboard("/api/v2/driver/setting", globalCfg.at("addr_xboard"));
   streamRedirectToXboard("/api/v2/driver/debug", globalCfg.at("addr_xboard"));
@@ -412,10 +417,10 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
                          globalCfg.at("addr_xboard"));
 
   //协议描述文件管理 add by guanty
-  server.onGet("/api/v3/protocol/list", authDecorate(protocolListHandler));
-  server.onPost("/api/v3/protocol/import", authDecorate(protocolImportHandler));
+  server.onGet("/api/v3/protocol/list", decorate(protocolListHandler));
+  server.onPost("/api/v3/protocol/import", decorate(protocolImportHandler));
   server.onDelete("/api/v3/protocol/delete",
-                  authDecorate(protocolDeleteHandler));
+                  decorate(protocolDeleteHandler));
   //北向配置和插件管理
   server.onGet("/api/v2/plugin/north/config", decorate(northConfigHandler));
   server.onPost("/api/v2/plugin/north/import",
@@ -423,9 +428,9 @@ int XWebServer::ServerBind(const std::string &ip, int port) {
   server.onDelete("/api/v2/plugin/north/delete",
                   decorate(northConfigDeleteHandler));
   //采集组件管理
-  server.onGet("/api/v3/plugin/list", authDecorate(pluginListHandler));
-  server.onPost("/api/v3/plugin/import", authDecorate(pluginImportHandler));
-  server.onDelete("/api/v3/plugin/delete", authDecorate(pluginDeleteHandler));
+  server.onGet("/api/v3/plugin/list", decorate(pluginListHandler));
+  server.onPost("/api/v3/plugin/import", decorate(pluginImportHandler));
+  server.onDelete("/api/v3/plugin/delete", decorate(pluginDeleteHandler));
 
   // 增加探活接口
   server.onGet("/keep_alive", decorate(keepaliveHandler));
@@ -668,7 +673,10 @@ void redirectRequestToXboard(string &host, unsigned int port, HttpRequest &req,
   std::vector<string> vctUri = String::Split(req.uri, "/");
   string uri = "/" + vctUri[vctUri.size() - 1];
   int vSize = vctUri.size();
-  if (req.uri.find("/task/command") != string::npos ||
+  if (req.uri.find("/device/history_data") != string::npos) {
+    // 历史数据查询：映射到 xboard /offline_sync
+    uri = "/offline_sync";
+  } else if (req.uri.find("/task/command") != string::npos ||
       req.uri.find("driver") != string::npos ||
       req.uri.find("/device/private") != string::npos ||
       req.uri.find("strategy") != string::npos ||

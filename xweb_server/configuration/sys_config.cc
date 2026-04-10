@@ -210,10 +210,41 @@ void logoutHandler(const handy::HttpConnPtr &con) {
     return;
   }
 
+  auto auth = AuthManager::Instance();
+  auth->Logout(session);
+
   respObj.SetSucceed();
   con.getResponse().body = Slice(respObj.ToString());
 
   OpLog::Instance()->WriteOpLog("admin", "系统配置", "注销", getClientIp(con), "用户注销成功", "成功", "");
+}
+
+void sessionSyncHandler(const handy::HttpConnPtr &con) {
+  Errorf("sessionSyncHandler sync session");
+  HttpRequest &req = con.getRequest();
+  CJsonObject respObj;
+  string authKey = req.getHeader("x-ha-sync-auth");
+  string content = req.getBody().toString();
+  CJsonObject body(content);
+  string op, session, account;
+  int timestamp = 0;
+  body.Get("op", op);
+  body.Get("session", session);
+  body.Get("timestamp", timestamp);
+  body.Get("account", account);
+
+  auto auth = AuthManager::Instance();
+  Errorf("sessionSyncHandler sync op %s, session %s", op.c_str(), session.c_str());
+  bool ok = auth->ApplySessionSync(op, session, timestamp, account, authKey);
+  if (!ok) {
+    Errorf("sessionSyncHandler sync status %d", ok);
+    setResponse(con, HTTP_FORBIDDEN, "session sync failed");
+    respObj.SetFail();
+    con.getResponse().body = Slice(respObj.ToString());
+    return;
+  }
+  respObj.SetSucceed();
+  con.getResponse().body = Slice(respObj.ToString());
 }
 
 void changePasswordHandler(const handy::HttpConnPtr &con) {
