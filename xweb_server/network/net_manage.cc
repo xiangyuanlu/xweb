@@ -149,39 +149,26 @@ int NetManager::SetBond(NetConfig &net_config, int status) {
   std::string write_gateway;
 
   if (status == 0 && (net_config.interface_name_ == "eth" || net_config.interface_name_ == "bond0")) {
-    //关闭bond模式
-    std::string temp = "";
-    Shell::ExecCmdWithResultNoEndl(
-        "cat /proc/net/bonding/bond0 | grep \"Currently Active Slave\" | awk "
-        "-F ' ' '{print $4}'",
-        temp);
+    //关闭bond模式，用户配置始终分配给 eth0，eth1 使用默认 IP
+    net_config.interface_name_ = "eth0";
+    netconfig_map_["eth0"].ip_ = net_config.ip_;
+    netconfig_map_["eth0"].netmask_ = net_config.netmask_;
+    netconfig_map_["eth1"].ip_ = "192.168.88.249";
+    netconfig_map_["eth1"].netmask_ = "255.255.255.0";
 
-    if (temp.find("eth0") != string::npos) {
-      net_config.interface_name_ = "eth0";
-      netconfig_map_["eth1"].ip_ = "192.168.88.249";
-      netconfig_map_["eth1"].netmask_ = "255.255.255.0";
-
-    } else {
-      net_config.interface_name_ = "eth1";
-      netconfig_map_["eth0"].ip_ = "192.168.5.249";
-      netconfig_map_["eth0"].netmask_ = "255.255.255.0";
-    }
-    netconfig_map_[net_config.interface_name_].ip_ = net_config.ip_;
-    netconfig_map_[net_config.interface_name_].netmask_ = net_config.netmask_;
-
-    // 优先使用用户请求中的 gateway，其次从 bond0 继承
+    // gateway 始终分配给 eth0，优先用户请求，其次从 bond0 继承
     if (net_config.gateway_.size() >= 7) {
-      netconfig_map_[net_config.interface_name_].gateway_ = net_config.gateway_;
+      netconfig_map_["eth0"].gateway_ = net_config.gateway_;
     } else if (auto kv = netconfig_map_.find("bond0"); kv != netconfig_map_.end() &&
                kv->second.gateway_.size() >= 7) {
-      netconfig_map_[net_config.interface_name_].gateway_ = netconfig_map_["bond0"].gateway_;
+      netconfig_map_["eth0"].gateway_ = netconfig_map_["bond0"].gateway_;
     }
     netconfig_map_.erase("bond0");
     Shell::ExecCmdWithoutResult("rm -rf /etc/init.d/S30bond");
 
-    write_interface_id = net_config.interface_name_;
-    write_gateway = netconfig_map_[net_config.interface_name_].gateway_;
-    Errorf("SetBond close: active=%s gw=%s", write_interface_id.c_str(), write_gateway.c_str());
+    write_interface_id = "eth0";
+    write_gateway = netconfig_map_["eth0"].gateway_;
+    Errorf("SetBond close: active=eth0 gw=%s", write_gateway.c_str());
   } else if (status == 1 && net_config.interface_name_ == "bond0") {
     //打开bond模式
     if (auto kv = netconfig_map_.find("bond0"); kv == netconfig_map_.end()) {
