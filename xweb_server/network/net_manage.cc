@@ -126,6 +126,10 @@ void NetManager::SearchNetConfig() {
     }
     net_config.dhcp_ = "0";
 
+    Infof("SearchNetConfig: iface=%s ip=%s mask=%s mac=%s gw=%s",
+          net_config.interface_name_.c_str(), net_config.ip_.c_str(),
+          net_config.netmask_.c_str(), net_config.mac_addr_.c_str(),
+          net_config.gateway_.c_str());
     netconfig_map_.emplace(net_config.interface_name_, net_config);
   }
   if_freenameindex(if_ni);
@@ -202,21 +206,43 @@ int NetManager::SetBond(NetConfig &net_config, int status) {
 }
 //修改网卡参数
 int NetManager::SetNetConfig(NetConfig &net_config, int status) {
+  Infof("SetNetConfig: iface=%s ip=%s mask=%s gw=%s status=%d",
+        net_config.interface_name_.c_str(), net_config.ip_.c_str(),
+        net_config.netmask_.c_str(), net_config.gateway_.c_str(), status);
   SearchNetConfig();
   //校验ip
   if (netconfig_map_.find(net_config.interface_name_) == netconfig_map_.end()) {
+    Infof("SetNetConfig: interface %s not found in netconfig_map_, return -3",
+          net_config.interface_name_.c_str());
     return -3;
   }
 
   for (auto &cfg : netconfig_map_) {
     //不可有相同的ip
     if (net_config.interface_name_ != cfg.second.interface_name_ && net_config.ip_ == cfg.second.ip_) {
+      Infof("SetNetConfig: duplicate ip %s on %s, return -4",
+            net_config.ip_.c_str(), cfg.second.interface_name_.c_str());
       return -4;
     }
   }
+
+  // bond 模式下，slave 接口不应作为独立接口写入 interfaces 文件
+  if (net_config.interface_name_ == "bond0") {
+    Infof("SetNetConfig: bond mode, removing slave interfaces from map");
+    netconfig_map_.erase("eth0");
+    netconfig_map_.erase("eth1");
+  }
+
   netconfig_map_[net_config.interface_name_].ip_ = net_config.ip_;
   netconfig_map_[net_config.interface_name_].netmask_ = net_config.netmask_;
   netconfig_map_[net_config.interface_name_].gateway_ = net_config.gateway_;
+
+  Infof("SetNetConfig: updated map for %s -> ip=%s mask=%s gw=%s",
+        net_config.interface_name_.c_str(),
+        netconfig_map_[net_config.interface_name_].ip_.c_str(),
+        netconfig_map_[net_config.interface_name_].netmask_.c_str(),
+        netconfig_map_[net_config.interface_name_].gateway_.c_str());
+
   int res = 0;
   if (net_config.gateway_.size() >= 7) {
     //参数包含网关必须传递网关参数
@@ -224,11 +250,6 @@ int NetManager::SetNetConfig(NetConfig &net_config, int status) {
   } else {
     res = WriteInterfacesFile(net_config.interface_name_);
   }
-  // if (System::GetMachineType() == "RBC02-PRO") {
-  //   Shell::ExecCmdWithoutResult("systemctl restart networking");
-  // } else {
-  //   Shell::ExecCmdWithoutResult("/etc/init.d/S40network restart");
-  // }
   return res;
 }
 
@@ -239,14 +260,20 @@ int NetManager::GetBondStatus() {
 }
 
 int NetManager::WriteInterfacesFile(std::string interface_id, std::string gateway) {
+  Infof("WriteInterfacesFile: interface_id=%s gateway=%s", interface_id.c_str(), gateway.c_str());
   //lo
   std::string content = "";
   content += EthConfigHead;
 
+  bool is_bond_mode = false;
   bool has_set_gateway = false;
   for (auto &cfg : netconfig_map_) {
     if (cfg.second.interface_name_ == "lo") continue;
     if (cfg.second.ip_.size() < 7) continue;
+    Infof("WriteInterfacesFile: processing iface=%s ip=%s mask=%s gw=%s mac=%s",
+          cfg.second.interface_name_.c_str(), cfg.second.ip_.c_str(),
+          cfg.second.netmask_.c_str(), cfg.second.gateway_.c_str(),
+          cfg.second.mac_addr_.c_str());
     if (cfg.second.interface_name_ == "bond0" && cfg.second.ip_.size() >= 7) {
       std::string bond_cfg = "";
       if (System::GetMachineType() == "RBC02-PRO") {
@@ -258,6 +285,7 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
       bond_cfg = absl::Substitute(bond_cfg, cfg.second.ip_, cfg.second.netmask_, "gateway " + cfg.second.gateway_, cfg.second.mac_addr_);
       content += bond_cfg;
       has_set_gateway = true;
+      is_bond_mode = true;
       continue;
     }
 
@@ -283,9 +311,36 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
     content += ethr_cfg;
   }
   Shell::ExecCmdWithoutResult("rm -f /etc/init.d/S30bond");
+  Infof("WriteInterfacesFile: writing interfaces file:\n%s", content.c_str());
   Shell::ExecCmdWithoutResult("echo \"" + content + "\" > /etc/network/interfaces");
-  Shell::ExecCmdWithoutResult("ifdown -a");
-  Shell::ExecCmdWithoutResult("ifup -a");
+
+  if (is_bond_mode) {
+    // bond 模式下直接修改 IP，避免 ifdown/ifup 拆解 bond 导致网络不可达
+    auto &bond_cfg = netconfig_map_["bond0"];
+    std::string cmd = "ifconfig bond0 " + bond_cfg.ip_ + " netmask " + bond_cfg.netmask_ + " up";
+    std::string result;
+    Shell::ExecCmdWithResultOriginal(cmd + " 2>&1", result);
+    Infof("WriteInterfacesFile: bond ifconfig cmd=%s result=%s", cmd.c_str(), result.c_str());
+
+    if (!gateway.empty() && gateway.size() >= 7) {
+      cmd = "ip route replace default via " + gateway + " dev bond0";
+    } else if (bond_cfg.gateway_.size() >= 7) {
+      cmd = "ip route replace default via " + bond_cfg.gateway_ + " dev bond0";
+    } else {
+      cmd = "";
+    }
+    if (!cmd.empty()) {
+      result = "";
+      Shell::ExecCmdWithResultOriginal(cmd + " 2>&1", result);
+      Infof("WriteInterfacesFile: bond route cmd=%s result=%s", cmd.c_str(), result.c_str());
+    }
+  } else {
+    std::string ifdown_result, ifup_result;
+    Shell::ExecCmdWithResultOriginal("ifdown -a 2>&1", ifdown_result);
+    Infof("WriteInterfacesFile: ifdown -a result=%s", ifdown_result.c_str());
+    Shell::ExecCmdWithResultOriginal("ifup -a 2>&1", ifup_result);
+    Infof("WriteInterfacesFile: ifup -a result=%s", ifup_result.c_str());
+  }
   return 0;
 }
 

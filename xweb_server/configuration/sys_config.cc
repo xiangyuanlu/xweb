@@ -1293,6 +1293,29 @@ void setNetworkInfoHandler(const handy::HttpConnPtr &con) {
   NetManager netManager;
   int cur_status = netManager.GetBondStatus();
   int res = 0;
+
+  // bond 模式下只改 IP：先回复 response，再异步执行网络变更
+  // 因为 ifconfig 立即生效会断开当前 HTTP 连接，导致客户端超时
+  if (cur_status == 1 && (status == -1 || status == cur_status) &&
+      netConfig.interface_name_ == "bond0") {
+    Infof("setNetworkInfoHandler: bond mode ip change, respond first then apply async");
+    OpLog::Instance()->WriteOpLog("admin", "系统配置", "网络", getClientIp(con), "更改网络", "成功", netConfig.interface_name_);
+    respObj.SetSucceed();
+    con.getResponse().body = Slice(respObj.ToString());
+
+    NetConfig cfgCopy = netConfig;
+    auto asyncApply = [cfgCopy]() {
+      Time::msleep(1000);
+      NetManager mgr;
+      NetConfig cfg = cfgCopy;
+      int r = mgr.SetNetConfig(cfg, -1);
+      Infof("setNetworkInfoHandler async: SetNetConfig result=%d", r);
+    };
+    std::thread t(asyncApply);
+    t.detach();
+    return;
+  }
+
   if (status > -1 && status != cur_status) {
     res = netManager.SetBond(netConfig, status);
   } else {
