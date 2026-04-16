@@ -142,7 +142,7 @@ void NetManager::SearchNetConfig() {
 
 int NetManager::SetBond(NetConfig &net_config, int status) {
   SearchNetConfig();
-  if (status == 0 && net_config.interface_name_ == "eth") {
+  if (status == 0 && (net_config.interface_name_ == "eth" || net_config.interface_name_ == "bond0")) {
     //关闭bond模式
     std::string temp = "";
     Shell::ExecCmdWithResultNoEndl(
