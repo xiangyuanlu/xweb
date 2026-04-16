@@ -121,7 +121,7 @@ class NetManager {
   void DelRoutendWriteFile(const RouteConfig &routeCfg,const handy::HttpConnPtr &con);
   int AddRouteAndWriteFile(const RouteConfig &routeCfg, std::vector<std::tuple<string, string>> &errList,const handy::HttpConnPtr &con);
 
-  int WriteInterfacesFile(std::string interface_id, std::string gateway = "");
+  int WriteInterfacesFile(std::string interface_id, std::string gateway = "", bool bond_ip_only = false);
 
  private:
   std::map<std::string, NetConfig> netconfig_map_;  //eth0:config
