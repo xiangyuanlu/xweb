@@ -173,9 +173,12 @@ int NetManager::SetBond(NetConfig &net_config, int status) {
     //打开bond模式
     if (auto kv = netconfig_map_.find("bond0"); kv == netconfig_map_.end()) {
       NetConfig temp;
+      temp.interface_name_ = "bond0";
+      temp.hardware_name_ = "bond0";
       netconfig_map_.emplace("bond0", temp);
     }
 
+    netconfig_map_["bond0"].interface_name_ = "bond0";
     netconfig_map_["bond0"].ip_ = net_config.ip_;
     netconfig_map_["bond0"].netmask_ = net_config.netmask_;
 
@@ -233,11 +236,18 @@ int NetManager::SetNetConfig(NetConfig &net_config, int status) {
     }
   }
 
-  // bond 模式下，slave 接口不应作为独立接口写入 interfaces 文件
+  // 根据当前配置的 bond 状态，过滤互斥的接口
   if (net_config.interface_name_ == "bond0") {
+    // bond 模式下，slave 接口不应作为独立接口写入 interfaces 文件
     Errorf("SetNetConfig: bond mode, removing slave interfaces from map");
     netconfig_map_.erase("eth0");
     netconfig_map_.erase("eth1");
+  } else {
+    // 非 bond 模式下，内核残留的 bond0 不应写入 interfaces 文件
+    if (netconfig_map_.count("bond0") && GetBondStatus() == 0) {
+      Errorf("SetNetConfig: non-bond mode, removing stale bond0 from map");
+      netconfig_map_.erase("bond0");
+    }
   }
 
   netconfig_map_[net_config.interface_name_].ip_ = net_config.ip_;
@@ -292,7 +302,8 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
         bond_cfg = BondConfig;
       }
 
-      bond_cfg = absl::Substitute(bond_cfg, cfg.second.ip_, cfg.second.netmask_, "gateway " + cfg.second.gateway_, cfg.second.mac_addr_);
+      std::string gw_line = cfg.second.gateway_.size() >= 7 ? "gateway " + cfg.second.gateway_ : "";
+      bond_cfg = absl::Substitute(bond_cfg, cfg.second.ip_, cfg.second.netmask_, gw_line, cfg.second.mac_addr_);
       content += bond_cfg;
       has_set_gateway = true;
       is_bond_mode = true;
@@ -322,10 +333,10 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
   }
   Shell::ExecCmdWithoutResult("rm -f /etc/init.d/S30bond");
   Errorf("WriteInterfacesFile: writing interfaces file:\n%s", content.c_str());
-  Shell::ExecCmdWithoutResult("echo \"" + content + "\" > /etc/network/interfaces");
 
   if (is_bond_mode && bond_ip_only) {
     // bond 已激活，仅修改 IP，直接 ifconfig 不拆解 bond
+    Shell::ExecCmdWithoutResult("echo \"" + content + "\" > /etc/network/interfaces");
     auto &bond_cfg = netconfig_map_["bond0"];
     std::string cmd = "ifconfig bond0 " + bond_cfg.ip_ + " netmask " + bond_cfg.netmask_ + " up";
     std::string result;
@@ -345,10 +356,20 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
       Errorf("WriteInterfacesFile: bond route cmd=%s result=%s", cmd.c_str(), result.c_str());
     }
   } else {
-    // bond 状态变更（开启/关闭）或非 bond 模式：需要 ifdown/ifup 执行 pre-up 脚本
+    // 先用旧文件 ifdown（正确关闭当前配置），再写新文件，再 ifup
     std::string ifdown_result, ifup_result;
     Shell::ExecCmdWithResultOriginal("ifdown -a 2>&1", ifdown_result);
-    Infof("WriteInterfacesFile: ifdown -a result=%s", ifdown_result.c_str());
+    Errorf("WriteInterfacesFile: ifdown -a result=%s", ifdown_result.c_str());
+
+    if (is_bond_mode) {
+      // 开启 bond：确保 slave 接口已 down，加载 bonding 模块
+      Shell::ExecCmdWithoutResult("ifconfig eth0 down 2>/dev/null");
+      Shell::ExecCmdWithoutResult("ifconfig eth1 down 2>/dev/null");
+      Shell::ExecCmdWithoutResult("modprobe bonding 2>/dev/null");
+      Errorf("WriteInterfacesFile: bond setup - eth0/eth1 down, bonding module loaded");
+    }
+
+    Shell::ExecCmdWithoutResult("echo \"" + content + "\" > /etc/network/interfaces");
     Shell::ExecCmdWithResultOriginal("ifup -a 2>&1", ifup_result);
     Errorf("WriteInterfacesFile: ifup -a result=%s", ifup_result.c_str());
   }

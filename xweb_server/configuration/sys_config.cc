@@ -1227,10 +1227,18 @@ void getNetworkInfoHandler(const handy::HttpConnPtr &con) {
   NetManager netManager;
   netManager.SearchNetConfig();
   auto vctNetConfig = netManager.GetNetConfigs();
+  int bond_status = netManager.GetBondStatus();
   CJsonObject respObj, dataObj;
   dataObj.AddEmptySubArray("interfaces");
   for (auto &config : vctNetConfig) {
     if (config.second.ip_.size() == 0) {
+      continue;
+    }
+    // bond 模式下只返回 bond0，非 bond 模式下不返回 bond0
+    if (bond_status == 1 && config.second.interface_name_ != "bond0") {
+      continue;
+    }
+    if (bond_status == 0 && config.second.interface_name_ == "bond0") {
       continue;
     }
     CJsonObject infObj;
@@ -1246,7 +1254,7 @@ void getNetworkInfoHandler(const handy::HttpConnPtr &con) {
 
     dataObj["interfaces"].Add(infObj);
   }
-  dataObj.Set("status", netManager.GetBondStatus());
+  dataObj.Set("status", bond_status);
   respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
   con.getResponse().body = Slice(respObj.ToString());
 }
@@ -1293,12 +1301,15 @@ void setNetworkInfoHandler(const handy::HttpConnPtr &con) {
   NetManager netManager;
   int cur_status = netManager.GetBondStatus();
   int res = 0;
+  Infof("setNetworkInfoHandler: iface=%s status=%d cur_status=%d",
+        netConfig.interface_name_.c_str(), status, cur_status);
 
-  // bond 模式下只改 IP：先回复 response，再异步执行网络变更
-  // 因为 ifconfig 立即生效会断开当前 HTTP 连接，导致客户端超时
-  if (cur_status == 1 && (status == -1 || status == cur_status) &&
-      netConfig.interface_name_ == "bond0") {
-    Infof("setNetworkInfoHandler: bond mode ip change, respond first then apply async");
+  // 只改 IP（不改 bond 状态）：先回复 response，再异步执行网络变更
+  // 因为 IP 变更会断开当前 HTTP 连接，导致客户端超时
+  bool bond_status_changing = (status > -1 && status != cur_status);
+  if (!bond_status_changing) {
+    Infof("setNetworkInfoHandler: ip change only, respond first then apply async, iface=%s",
+          netConfig.interface_name_.c_str());
     OpLog::Instance()->WriteOpLog("admin", "系统配置", "网络", getClientIp(con), "更改网络", "成功", netConfig.interface_name_);
     respObj.SetSucceed();
     con.getResponse().body = Slice(respObj.ToString());
