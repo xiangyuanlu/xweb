@@ -1,0 +1,2 @@
+/usr/bin/ar qc libcom.a  CMakeFiles/com.dir/src/com.cpp.o CMakeFiles/com.dir/src/WzSerialPort.cpp.o
+/usr/bin/ranlib libcom.a

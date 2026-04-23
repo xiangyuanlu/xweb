@@ -1,0 +1,2 @@
+/usr/bin/ar qc libserial_to_net.a  CMakeFiles/serial_to_net.dir/src/serial_to_net.cpp.o
+/usr/bin/ranlib libserial_to_net.a

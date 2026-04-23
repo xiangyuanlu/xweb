@@ -1,0 +1,2 @@
+/usr/bin/ar qc libshell.a  CMakeFiles/shell.dir/src/shell.cpp.o
+/usr/bin/ranlib libshell.a

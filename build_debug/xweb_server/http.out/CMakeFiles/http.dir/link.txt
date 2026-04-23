@@ -1,0 +1,2 @@
+/usr/bin/ar qc libhttp.a  CMakeFiles/http.dir/src/multipart_parser.cpp.o
+/usr/bin/ranlib libhttp.a

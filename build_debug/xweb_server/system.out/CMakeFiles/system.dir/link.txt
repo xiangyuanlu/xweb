@@ -1,0 +1,2 @@
+/usr/bin/ar qc libsystem.a  CMakeFiles/system.dir/src/system.cpp.o
+/usr/bin/ranlib libsystem.a

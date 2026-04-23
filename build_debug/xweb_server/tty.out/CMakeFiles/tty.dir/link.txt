@@ -1,0 +1,2 @@
+/usr/bin/ar qc libtty.a  CMakeFiles/tty.dir/src/tty.cpp.o
+/usr/bin/ranlib libtty.a

@@ -1,0 +1,32 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+../pkg/xbox/http/inc/common/multipart_parser.h
+list
+-
+common/string.h
+../pkg/xbox/http/inc/common/common/string.h
+
+../pkg/xbox/string/inc/common/string.h
+string.h
+-
+iostream
+-
+map
+-
+vector
+-
+algorithm
+-
+
+/home/xbrother/project_cloud2/au02/xweb/pkg/xbox/http/src/multipart_parser.cpp
+iostream
+-
+common/multipart_parser.h
+/home/xbrother/project_cloud2/au02/xweb/pkg/xbox/http/src/common/multipart_parser.h
+

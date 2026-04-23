@@ -1,0 +1,2 @@
+/usr/bin/ar qc libjson.a  CMakeFiles/json.dir/src/cJSON.c.o CMakeFiles/json.dir/src/CJsonObject.cpp.o
+/usr/bin/ranlib libjson.a

@@ -1,0 +1,42 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+../pkg/xbox/file/inc/common/file.h
+stdarg.h
+-
+string
+-
+vector
+-
+
+../pkg/xbox/shell/inc/common/shell.h
+string
+-
+
+../pkg/xbox/system/inc/common/system.h
+string
+-
+
+/home/xbrother/project_cloud2/au02/xweb/pkg/xbox/system/src/system.cpp
+common/system.h
+/home/xbrother/project_cloud2/au02/xweb/pkg/xbox/system/src/common/system.h
+stdlib.h
+-
+string.h
+-
+sys/statfs.h
+-
+fstream
+-
+iostream
+-
+common/file.h
+/home/xbrother/project_cloud2/au02/xweb/pkg/xbox/system/src/common/file.h
+common/shell.h
+/home/xbrother/project_cloud2/au02/xweb/pkg/xbox/system/src/common/shell.h
+

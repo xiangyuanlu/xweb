@@ -67,7 +67,7 @@ void snHandler(const handy::HttpConnPtr &con) {
       Errorf("s_key_bk: %s", s_key_bk.c_str());
       if (File::Exist(s_key_bk)) {
         Shell::ExecCmdWithoutResult("cp " + s_key_bk + " " + s_key);
-        Shell::ExecCmdWithoutResult("sync");
+        Shell::ExecSyncCmdWithoutResult(s_key);
         Errorf("restore license:%s.key", sn.c_str());
       } else {
         Errorf("license %s.key-bk not exist", sn.c_str());
@@ -105,11 +105,11 @@ void licenseUploadHandler(const handy::HttpConnPtr &con) {
         tempkeyname = parser->FileName();
       }
     }
-    Shell::ExecCmdWithoutResult("sync");
     string key_path = globalCfg["dir_license"] + "/" + tempkeyname;
+    Shell::ExecSyncCmdWithoutResult(key_path);
     string key_bk_path = key_path + "-bk";
     Shell::ExecCmdWithoutResult("cp " + key_path + " " + key_bk_path);
-    Shell::ExecCmdWithoutResult("sync");
+    Shell::ExecSyncCmdWithoutResult(key_bk_path);
     if (File::Size(key_path) == 0 || !File::Exist(key_path)) {
       Errorf("license upload fail size:%d, %s", File::Size(key_path), key_path.c_str());
       respObj.SetFail();
@@ -351,7 +351,7 @@ void recvUpgradeFileHandler(const handy::HttpConnPtr &con) {
         file_name += "-" + file_index;
         File::Write("/xbrother/app/" + file_name, parser->Content());
         Errorf("recv file part:%s", file_index.c_str());
-        Shell::ExecCmdWithoutResult("sync");
+        Shell::ExecSyncCmdWithoutResult("/xbrother/app/" + file_name);
       } else if (parser->GetPartType() == Part_End) {
         Infof("part %d type:end", i);
         File::Merge("/xbrother/app/", "upgrade.tgz");
