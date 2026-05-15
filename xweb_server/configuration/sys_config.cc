@@ -1329,6 +1329,23 @@ void setNetworkInfoHandler(const handy::HttpConnPtr &con) {
 
   if (status > -1 && status != cur_status) {
     res = netManager.SetBond(netConfig, status);
+
+    if (res == 0 && status == 1) {
+      // 开启 bond：先回复成功，再 reboot 使 bond 生效
+      Infof("setNetworkInfoHandler: bond open, respond then reboot");
+      OpLog::Instance()->WriteOpLog("admin", "系统配置", "网络", getClientIp(con), "打开IP Bonding", "成功", netConfig.interface_name_);
+      respObj.SetSucceed();
+      con.getResponse().body = Slice(respObj.ToString());
+
+      auto rebootHandler = []() {
+        Infof("setNetworkInfoHandler: reboot for bond open");
+        Time::msleep(2000);
+        Shell::ExecCmdWithoutResult("reboot");
+      };
+      std::thread rebootThread(rebootHandler);
+      rebootThread.detach();
+      return;
+    }
   } else {
     // set single ethr param
     res = netManager.SetNetConfig(netConfig, status);

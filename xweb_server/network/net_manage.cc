@@ -355,19 +355,15 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
       Shell::ExecCmdWithResultOriginal(cmd + " 2>&1", result);
       Errorf("WriteInterfacesFile: bond route cmd=%s result=%s", cmd.c_str(), result.c_str());
     }
+  } else if (is_bond_mode) {
+    // 开启 bond：只写文件，由调用方 reboot 使其生效
+    Shell::ExecCmdWithoutResult("echo \"" + content + "\" > /etc/network/interfaces");
+    Errorf("WriteInterfacesFile: bond mode, file written, waiting for reboot");
   } else {
-    // 先用旧文件 ifdown（正确关闭当前配置），再写新文件，再 ifup
+    // 非 bond 模式：先用旧文件 ifdown，再写新文件，再 ifup
     std::string ifdown_result, ifup_result;
     Shell::ExecCmdWithResultOriginal("ifdown -a 2>&1", ifdown_result);
     Errorf("WriteInterfacesFile: ifdown -a result=%s", ifdown_result.c_str());
-
-    if (is_bond_mode) {
-      // 开启 bond：确保 slave 接口已 down，加载 bonding 模块
-      Shell::ExecCmdWithoutResult("ifconfig eth0 down 2>/dev/null");
-      Shell::ExecCmdWithoutResult("ifconfig eth1 down 2>/dev/null");
-      Shell::ExecCmdWithoutResult("modprobe bonding 2>/dev/null");
-      Errorf("WriteInterfacesFile: bond setup - eth0/eth1 down, bonding module loaded");
-    }
 
     Shell::ExecCmdWithoutResult("echo \"" + content + "\" > /etc/network/interfaces");
     Shell::ExecCmdWithResultOriginal("ifup -a 2>&1", ifup_result);
