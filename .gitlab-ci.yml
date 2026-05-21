@@ -13,8 +13,6 @@ variables:
   BUILD_JOBS: "8"
 
 .default_job:
-  tags:
-    - build-check-runner
   before_script:
     - set -euo pipefail
     - export CI_VERSION="${CI_COMMIT_TAG:-$(git describe --tags --abbrev=0 2>/dev/null || echo "$CI_COMMIT_SHORT_SHA")}"
@@ -32,7 +30,7 @@ validate_environment:
   script:
     - |
       missing=0
-      for tool in git cmake make gcc g++ strip arm-linux-gcc arm-linux-g++ arm-linux-strip arm-linux-gnueabihf-gcc arm-linux-gnueabihf-g++ arm-linux-gnueabihf-strip uglifyjs; do
+      for tool in git cmake make arm-linux-gcc arm-linux-g++ arm-linux-strip arm-linux-gnueabihf-gcc arm-linux-gnueabihf-g++ arm-linux-gnueabihf-strip uglifyjs; do
         if command -v "$tool"; then
           :
         else
@@ -47,7 +45,6 @@ validate_environment:
     - test -d pkg/board
     - test -d pkg/xbox
     - test -d build/third_party
-    - test -d third_party/libs/amd64
     - test -d third_party/libs/arm32
 
 .build_template:
@@ -71,13 +68,6 @@ validate_environment:
     expire_in: 14 days
     paths:
       - "artifacts/${TARGET_ARCH}/"
-
-build_x86:
-  extends: .build_template
-  variables:
-    TARGET_ARCH: x86
-    CMAKE_OPTIONS: ""
-    STRIP_CMD: "strip"
 
 build_armv5:
   extends: .build_template
