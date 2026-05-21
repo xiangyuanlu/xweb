@@ -112,7 +112,7 @@ class CmdbManager {
 
   bool NewDevices(const string &req_content, CJsonObject &device_array, string &err_msg);
 
-  bool DeleteDevices(const std::vector<string> &vctDeviceId);
+  bool DeleteDevices(const std::vector<string> &vctDeviceId, bool waitPushResource = false);
 
   bool UpdateDevices(const string &req_content, string &err_msg, bool push_resource = true);
 

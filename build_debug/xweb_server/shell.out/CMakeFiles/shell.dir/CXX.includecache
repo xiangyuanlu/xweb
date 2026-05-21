@@ -105,6 +105,10 @@ iostream
 -
 vector
 -
+fcntl.h
+-
+unistd.h
+-
 common/log.h
 /home/xbrother/project_cloud2/au02/xweb/pkg/xbox/shell/src/common/log.h
 common/string.h

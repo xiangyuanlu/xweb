@@ -1026,7 +1026,6 @@ bool CmdbManager::NewDevices(const string &req_content,
     for (auto &device : devices) {
       WriteDeviceAndSpot(device, msgsize, "");
     }
-    google::protobuf::ShutdownProtobufLibrary();
     Infof("NewDevices end, msg size:%d", msgsize);
   };
   thread t1(fn);
@@ -1035,7 +1034,7 @@ bool CmdbManager::NewDevices(const string &req_content,
 }
 
 //根据resource id，找到符合的设备列表，依次将设备的deleted设为YES
-bool CmdbManager::DeleteDevices(const std::vector<string> &vctReqResourceId) {
+bool CmdbManager::DeleteDevices(const std::vector<string> &vctReqResourceId, bool waitPushResource) {
   std::list<S_Device> oldDevices;
   GetDeviceListByResourceId(vctReqResourceId, oldDevices);
   if (oldDevices.size() == 0) {
@@ -1070,10 +1069,13 @@ bool CmdbManager::DeleteDevices(const std::vector<string> &vctReqResourceId) {
       WriteDeviceAndSpot(device, msgsize, "");
     }
     Infof("DeleteDevices end, msg size:%d", msgsize);
-    google::protobuf::ShutdownProtobufLibrary();
   };
   thread t1(fn);
-  t1.detach();
+  if (waitPushResource) {
+    t1.join();
+  } else {
+    t1.detach();
+  }
 
   return true;
 }
@@ -1106,10 +1108,18 @@ bool CmdbManager::WriteDeviceAndSpot(const S_Device &device, int &msgsize,
   pOneResource->set_attributes(attrParser.ToString());
   //再取设备的各个测点
   string spotJsonPath = "";
-  GetDriverSpotsCJsonObject(device.m_sDeviceType, spotJsonPath);
+  bool getSpotJsonPath = GetDriverSpotsCJsonObject(device.m_sDeviceType, spotJsonPath);
   CJsonObject resultObj;
-  if (!resultObj.ParseFile(spotJsonPath)) {
+  if (!getSpotJsonPath || !resultObj.ParseFile(spotJsonPath)) {
     Errorf("GetLocalResourceByDevice cannot found %s", spotJsonPath.c_str());
+    if (result.ByteSizeLong() > 0) {
+      std::string data;
+      result.SerializeToString(&data);
+      msgsize += data.size();
+      writeXnorthShm(data, token);
+      Infof("=======>the deleted device:%s fallback push without spots",
+            device.m_sResourceId.c_str());
+    }
     return false;
   }
   int spot_size = resultObj[XwebLabel::DATA].GetArraySize();
@@ -1452,7 +1462,6 @@ bool CmdbManager::UpdateDevices(const string &req_content, string &err_msg, bool
     }
     resourceBundle.SerializeToString(&msgToXbroker);
     writeXnorthShm(msgToXbroker);
-    google::protobuf::ShutdownProtobufLibrary();
   };
   if (push_resource) {
     thread t1(fn);
@@ -1534,7 +1543,6 @@ bool CmdbManager::UpdateDeviceListByDeviceType(const string &req_content, string
     }
     resourceBundle.SerializeToString(&msgToXbroker);
     writeXnorthShm(msgToXbroker);
-    google::protobuf::ShutdownProtobufLibrary();
   };
   thread t1(fn);
   t1.detach();
