@@ -12,6 +12,26 @@
 using namespace xbrother;
 using namespace handy;
 
+namespace {
+void AppendTransferParamIfMissing(string &transfer, const string &key,
+                                  const string &value) {
+  if (transfer.find(key + "=") == string::npos) {
+    transfer += ";" + key + "=" + value;
+  }
+}
+
+string FillDoubleTcpTransferDefaultsForDisplay(string transfer) {
+  if (transfer.find("transfer=DoubleTcpTransfer") == string::npos) {
+    return transfer;
+  }
+
+  AppendTransferParamIfMissing(transfer, "connectTimeout", "2000");
+  AppendTransferParamIfMissing(transfer, "reconnectRetries", "2");
+  AppendTransferParamIfMissing(transfer, "reconnectInterval", "500");
+  return transfer;
+}
+}  // namespace
+
 void applyDeviceHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj;
   string content = con.getRequest().getBody().toString();
@@ -242,8 +262,10 @@ void getDeviceListHandler(const handy::HttpConnPtr &con) {
     deviceObj.Set(XwebLabel::NAME, device.m_sName);
     deviceObj.Set(XwebLabel::DEVICE_TYPE, device.m_sDeviceType);
     deviceObj.Set(XwebLabel::PROTOCOL, device.m_sProtocol);
-    deviceObj.Set(XwebLabel::TRANSFER,
-                  String::Replace(device.m_sTransfer, "/dev/ttyS", "COM"));
+    deviceObj.Set(
+        XwebLabel::TRANSFER,
+        String::Replace(FillDoubleTcpTransferDefaultsForDisplay(device.m_sTransfer),
+                        "/dev/ttyS", "COM"));
     deviceObj.Set(XwebLabel::STATUS_RULE, device.m_sStatusRule);
 
     respObj[XwebLabel::DATA][XwebLabel::DEVICES].Add(deviceObj);
@@ -287,7 +309,8 @@ void getDeviceInfoHandler(const handy::HttpConnPtr &con) {
     if (device.m_sTransfer.find("retry_times") == std::string::npos) {
       device.m_sTransfer += ";retry_times=3";
     }
-    dataObj.Set(XwebLabel::TRANSFER, device.m_sTransfer);
+    dataObj.Set(XwebLabel::TRANSFER,
+                FillDoubleTcpTransferDefaultsForDisplay(device.m_sTransfer));
     dataObj.Set(XwebLabel::IS_COLLECT, device.m_iIsCollect);
     dataObj.Set(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval);
     dataObj.Set(XwebLabel::STATUS_RULE, device.m_sStatusRule);
@@ -635,7 +658,8 @@ void getDeviceListFromXboardHandler(const handy::HttpConnPtr &con) {
     }
 
     deviceObj.Set(XwebLabel::PROTOCOL, device.m_sProtocol);
-    deviceObj.Set(XwebLabel::TRANSFER, device.m_sTransfer);
+    deviceObj.Set(XwebLabel::TRANSFER,
+                  FillDoubleTcpTransferDefaultsForDisplay(device.m_sTransfer));
     deviceObj.Set(XwebLabel::STATUS_RULE, device.m_sStatusRule);
 
     respObj[XwebLabel::BOARDS].Add(deviceObj);
@@ -671,7 +695,8 @@ void getDeviceInfoFromXboardHandler(const handy::HttpConnPtr &con) {
     respObj.Set(XwebLabel::LIMIT_INTERVAL, device.m_iLimitInterval);
     respObj.Set(XwebLabel::STATUS_RULE, device.m_sStatusRule);
 
-    respObj.Set(XwebLabel::TRANSFER, device.m_sTransfer);
+    respObj.Set(XwebLabel::TRANSFER,
+                FillDoubleTcpTransferDefaultsForDisplay(device.m_sTransfer));
   }
 
   con.getResponse().body = Slice(respObj.ToString());
@@ -889,8 +914,10 @@ void newWebGetDeviceList(const handy::HttpConnPtr &con) {
     deviceObj.Set("display_name", device.m_sName);
     deviceObj.Set("template_name", device.m_sDeviceType);
     deviceObj.Set("alp_config", mapStrToJsonStr(device.m_sProtocol));
-    deviceObj.Set("tlp_config", mapStrToJsonStr(String::Replace(
-                                    device.m_sTransfer, "/dev/ttyS", "COM")));
+    deviceObj.Set("tlp_config",
+                  mapStrToJsonStr(String::Replace(
+                      FillDoubleTcpTransferDefaultsForDisplay(device.m_sTransfer),
+                      "/dev/ttyS", "COM")));
     deviceObj.Set("alp_additional_options",
                   mapStrToJsonStr(device.m_sStatusRule));
 
@@ -1243,8 +1270,10 @@ void newWebBatchDeviceEnable(const handy::HttpConnPtr &con) {
     deviceObj.Set("display_name", device.m_sName);
     deviceObj.Set("template_name", device.m_sDeviceType);
     deviceObj.Set("alp_config", mapStrToJsonStr(device.m_sProtocol));
-    deviceObj.Set("tlp_config", mapStrToJsonStr(String::Replace(
-                                    device.m_sTransfer, "/dev/ttyS", "COM")));
+    deviceObj.Set("tlp_config",
+                  mapStrToJsonStr(String::Replace(
+                      FillDoubleTcpTransferDefaultsForDisplay(device.m_sTransfer),
+                      "/dev/ttyS", "COM")));
     deviceObj.Set("alp_additional_options",
                   mapStrToJsonStr(device.m_sStatusRule));
 
@@ -1298,8 +1327,10 @@ void newWebBatchDeviceDisable(const handy::HttpConnPtr &con) {
     deviceObj.Set("display_name", device.m_sName);
     deviceObj.Set("template_name", device.m_sDeviceType);
     deviceObj.Set("alp_config", mapStrToJsonStr(device.m_sProtocol));
-    deviceObj.Set("tlp_config", mapStrToJsonStr(String::Replace(
-                                    device.m_sTransfer, "/dev/ttyS", "COM")));
+    deviceObj.Set("tlp_config",
+                  mapStrToJsonStr(String::Replace(
+                      FillDoubleTcpTransferDefaultsForDisplay(device.m_sTransfer),
+                      "/dev/ttyS", "COM")));
     deviceObj.Set("alp_additional_options",
                   mapStrToJsonStr(device.m_sStatusRule));
 
