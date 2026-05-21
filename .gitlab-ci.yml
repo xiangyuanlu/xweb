@@ -28,18 +28,19 @@ validate_environment:
     - .default_job
     - .push_only
   script:
-    - command -v git
-    - command -v cmake
-    - command -v make
-    - command -v gcc
-    - command -v g++
-    - command -v arm-linux-gcc
-    - command -v arm-linux-g++
-    - command -v arm-linux-strip
-    - command -v arm-linux-gnueabihf-gcc
-    - command -v arm-linux-gnueabihf-g++
-    - command -v arm-linux-gnueabihf-strip
-    - command -v uglifyjs
+    - |
+      missing=0
+      for tool in git cmake make gcc g++ strip arm-linux-gcc arm-linux-g++ arm-linux-strip arm-linux-gnueabihf-gcc arm-linux-gnueabihf-g++ arm-linux-gnueabihf-strip uglifyjs; do
+        if command -v "$tool"; then
+          :
+        else
+          echo "missing required tool: $tool"
+          missing=1
+        fi
+      done
+      if [ "$missing" -ne 0 ]; then
+        exit 1
+      fi
     - test -f CMakeLists.txt
     - test -d pkg/board
     - test -d pkg/xbox
