@@ -1,37 +1,125 @@
-before_script:
-    - export PATH=$PATH
-    - touch /etc/xbrother.env
-    - export ARCH=arm
-    - export CROSS_COMPILE=/opt/poky/1.7/sysroots/i686-pokysdk-linux/usr/bin/arm-poky-linux-gnueabi/arm-poky-linux-gnueabi-
-
 stages:
-    - test
-    - build
+  - validate
+  - build
+  - package
 
-test:
-    stage: test
-    except:
-        - tags
-        - triggers
-    script:
-        - git submodule foreach "git checkout ."
-        - git submodule update --init --recursive
-        - git submodule foreach "git checkout master && git pull"
-        - make x86
-        - make armv7l
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
 
-build:
-    stage: build
-    only:
-        - tags
-        - triggers
-    script:
-        - git submodule foreach "git checkout ."
-        - git submodule update --init --recursive
-        - git submodule foreach "git checkout master && git pull"
-        - make x86
-        - make armv7l
-    after_script:
-        - git for-each-ref --sort=creatordate --format='%(refname)' | grep refs/tags | sed -e 's:refs/tags/::g' > VERSION.txt
-        #- gopub -dir /publish_new/Modules// -file VERSION.txt
-        #- ls GITLAB_KE_BUILD/xboard/*.tgz GITLAB_KE_BUILD/xboard/*.md5 | xargs -i gopub -dir /publish_new/Modules/xboard/ -file {}
+variables:
+  GIT_DEPTH: "0"
+  GIT_SUBMODULE_STRATEGY: none
+  ARTIFACT_EXPIRE_IN: "14 days"
+  BUILD_JOBS: "8"
+
+.default_job:
+  before_script:
+    - set -euo pipefail
+    - export CI_VERSION="${CI_COMMIT_TAG:-$(git describe --tags --abbrev=0 2>/dev/null || echo "$CI_COMMIT_SHORT_SHA")}"
+    - echo "CI_VERSION=${CI_VERSION}"
+
+.push_only:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+
+validate_environment:
+  stage: validate
+  extends:
+    - .default_job
+    - .push_only
+  script:
+    - command -v git
+    - command -v cmake
+    - command -v make
+    - command -v gcc
+    - command -v g++
+    - command -v arm-linux-gcc
+    - command -v arm-linux-g++
+    - command -v arm-linux-strip
+    - command -v arm-linux-gnueabihf-gcc
+    - command -v arm-linux-gnueabihf-g++
+    - command -v arm-linux-gnueabihf-strip
+    - command -v uglifyjs
+    - test -f CMakeLists.txt
+    - test -d pkg/board
+    - test -d pkg/xbox
+    - test -d build/third_party
+    - test -d third_party/libs/amd64
+    - test -d third_party/libs/arm32
+
+.build_template:
+  stage: build
+  extends:
+    - .default_job
+    - .push_only
+  needs:
+    - validate_environment
+  script:
+    - rm -rf "ci_build/${TARGET_ARCH}" dist
+    - cmake -S . -B "ci_build/${TARGET_ARCH}" -DCMAKE_BUILD_TYPE=Release ${CMAKE_OPTIONS}
+    - cmake --build "ci_build/${TARGET_ARCH}" --target xweb -- -j"${BUILD_JOBS}"
+    - test -x dist/xweb
+    - ${STRIP_CMD:-true} dist/xweb
+    - mkdir -p "artifacts/${TARGET_ARCH}"
+    - install -m 0755 dist/xweb "artifacts/${TARGET_ARCH}/xweb"
+    - md5sum "artifacts/${TARGET_ARCH}/xweb" > "artifacts/${TARGET_ARCH}/xweb.md5"
+  artifacts:
+    name: "xweb-${CI_COMMIT_REF_SLUG}-${TARGET_ARCH}-${CI_COMMIT_SHORT_SHA}"
+    expire_in: "$ARTIFACT_EXPIRE_IN"
+    paths:
+      - "artifacts/${TARGET_ARCH}/"
+
+build_x86:
+  extends: .build_template
+  variables:
+    TARGET_ARCH: x86
+    CMAKE_OPTIONS: ""
+    STRIP_CMD: "strip"
+
+build_armv5:
+  extends: .build_template
+  variables:
+    TARGET_ARCH: armv5
+    CMAKE_OPTIONS: "-DCMAKE_C_COMPILER=arm-linux-gcc -DCMAKE_CXX_COMPILER=arm-linux-g++ -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=armv5"
+    STRIP_CMD: "arm-linux-strip"
+
+build_armv7l:
+  extends: .build_template
+  variables:
+    TARGET_ARCH: armv7l
+    CMAKE_OPTIONS: "-DCMAKE_C_COMPILER=arm-linux-gnueabihf-gcc -DCMAKE_CXX_COMPILER=arm-linux-gnueabihf-g++ -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=armv7l"
+    STRIP_CMD: "arm-linux-gnueabihf-strip"
+
+package_au02_xweb:
+  stage: package
+  extends:
+    - .default_job
+    - .push_only
+  needs:
+    - job: build_armv7l
+      artifacts: true
+  script:
+    - command -v uglifyjs
+    - rm -rf artifacts/packages www xweb
+    - cp -rf web_frontend www
+    - |
+      while IFS= read -r -d '' js_file; do
+        uglifyjs "$js_file" -m -o "$js_file"
+      done < <(find www -name "*.js" ! -name "*min*" ! -path "*My97DatePicker*" -print0)
+    - mkdir -p artifacts/packages
+    - mkdir -p xweb
+    - install -m 0755 artifacts/armv7l/xweb xweb/xweb
+    - mv www xweb/web_frontend
+    - cp -rf config xweb/config
+    - cp xweb/config/global/config.armv5.json xweb/config/global/config.json
+    - cp xweb/config/global/timezone.armv5.json xweb/config/global/timezone.json
+    - rm -f xweb/config/global/config.armv5.json xweb/config/global/timezone.armv5.json
+    - tar -czf "artifacts/packages/xweb-${CI_VERSION}-AU02-arm32.tar.gz" xweb
+    - md5sum "artifacts/packages/xweb-${CI_VERSION}-AU02-arm32.tar.gz" > "artifacts/packages/xweb-${CI_VERSION}-AU02-arm32.tar.gz.md5"
+    - rm -rf xweb
+  artifacts:
+    name: "xweb-au02-${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}"
+    expire_in: "$ARTIFACT_EXPIRE_IN"
+    paths:
+      - artifacts/packages/
