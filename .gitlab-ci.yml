@@ -10,7 +10,6 @@ workflow:
 variables:
   GIT_DEPTH: "0"
   GIT_SUBMODULE_STRATEGY: none
-  ARTIFACT_EXPIRE_IN: "14 days"
   BUILD_JOBS: "8"
 
 .default_job:
@@ -66,7 +65,7 @@ validate_environment:
     - md5sum "artifacts/${TARGET_ARCH}/xweb" > "artifacts/${TARGET_ARCH}/xweb.md5"
   artifacts:
     name: "xweb-${CI_COMMIT_REF_SLUG}-${TARGET_ARCH}-${CI_COMMIT_SHORT_SHA}"
-    expire_in: "$ARTIFACT_EXPIRE_IN"
+    expire_in: 14 days
     paths:
       - "artifacts/${TARGET_ARCH}/"
 
@@ -120,6 +119,6 @@ package_au02_xweb:
     - rm -rf xweb
   artifacts:
     name: "xweb-au02-${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}"
-    expire_in: "$ARTIFACT_EXPIRE_IN"
+    expire_in: 14 days
     paths:
       - artifacts/packages/
