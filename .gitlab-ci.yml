@@ -46,7 +46,7 @@ validate_environment:
     - test -f CMakeLists.txt
     - test -d pkg/board
     - test -d pkg/xbox
-    - test -d build/third_party
+    - test -d third_party/include
     - test -d third_party/libs/arm32
 
 .build_template:
