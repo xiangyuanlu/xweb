@@ -13,6 +13,8 @@ variables:
   BUILD_JOBS: "8"
 
 .default_job:
+  tags:
+    - xweb
   before_script:
     - set -euo pipefail
     - export CI_VERSION="${CI_COMMIT_TAG:-$(git describe --tags --abbrev=0 2>/dev/null || echo "$CI_COMMIT_SHORT_SHA")}"
