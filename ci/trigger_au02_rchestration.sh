@@ -32,7 +32,7 @@ curl --fail --show-error --silent \
   --form "variables[COMPONENT_PIPELINE_ID]=${CI_PIPELINE_ID:-}" \
   --form "variables[COMPONENT_PROJECT_PATH]=${CI_PROJECT_PATH:-}" \
   --form "variables[COMPONENT_PACKAGE_JOB]=package_au02_xweb" \
-  --form "variables[COMPONENT_PACKAGE_GLOB]=package/xweb-AU02-arm32-fragment.tar.gz" \
+  --form "variables[COMPONENT_PACKAGE_GLOB]=package/xweb-*.tar.gz" \
   --form "variables[COMPONENT_REF]=${CI_COMMIT_REF_NAME:-}" \
   --form "variables[COMPONENT_ARCH]=arm32" \
   --form "variables[COMPONENT_PRODUCT]=AU02" \
