@@ -17,9 +17,22 @@ project="${AU02_RCH_PROJECT}"
 
 trigger_url="${gitlab_url}/api/v4/projects/${project//\//%2F}/trigger/pipeline"
 
+shopt -s nullglob
+xweb_packages=(package/xweb-*.tar.gz)
+shopt -u nullglob
+
+if [ "${#xweb_packages[@]}" -ne 1 ]; then
+  echo "Expected exactly one xweb AU02 package, found ${#xweb_packages[@]}:" >&2
+  printf '  %s\n' "${xweb_packages[@]}" >&2
+  exit 1
+fi
+
+component_package_file_path="${xweb_packages[0]}"
+
 echo "Triggering au02_rchestration pipeline"
 echo "  project: ${project}"
 echo "  ref: ${ref_name}"
+echo "  package: ${component_package_file_path}"
 
 curl --fail --show-error --silent \
   --request POST \
@@ -33,6 +46,7 @@ curl --fail --show-error --silent \
   --form "variables[COMPONENT_PROJECT_PATH]=${CI_PROJECT_PATH:-}" \
   --form "variables[COMPONENT_PACKAGE_JOB]=package_au02_xweb" \
   --form "variables[COMPONENT_PACKAGE_GLOB]=package/xweb-*.tar.gz" \
+  --form "variables[COMPONENT_PACKAGE_FILE_PATH]=${component_package_file_path}" \
   --form "variables[COMPONENT_REF]=${CI_COMMIT_REF_NAME:-}" \
   --form "variables[COMPONENT_ARCH]=arm32" \
   --form "variables[COMPONENT_PRODUCT]=AU02" \
