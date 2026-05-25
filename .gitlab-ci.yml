@@ -125,6 +125,7 @@ package_au02_xweb:
     - rm -f xweb/config/global/config.armv5.json xweb/config/global/timezone.armv5.json
     - tar -czf "package/xweb-AU02-arm32-fragment.tar.gz" xweb
     - md5sum "package/xweb-AU02-arm32-fragment.tar.gz" > "package/xweb-AU02-arm32-fragment.tar.gz.md5"
+    - echo "COMPONENT_JOB_ID=${CI_JOB_ID}" > package/au02_trigger.env
     - rm -rf xweb
   artifacts:
     name: "xweb-au02-${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}"
