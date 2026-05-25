@@ -2,6 +2,7 @@ stages:
   - validate
   - build
   - package
+  - trigger
 
 workflow:
   rules:
@@ -11,6 +12,8 @@ variables:
   GIT_DEPTH: "0"
   GIT_SUBMODULE_STRATEGY: none
   BUILD_JOBS: "8"
+  AU02_RCH_PROJECT: zhangguoyang/au02_rchestration
+  AU02_RCH_REF: main
 
 .default_job:
   tags:
@@ -120,14 +123,25 @@ package_au02_xweb:
     - cp xweb/config/global/config.armv5.json xweb/config/global/config.json
     - cp xweb/config/global/timezone.armv5.json xweb/config/global/timezone.json
     - rm -f xweb/config/global/config.armv5.json xweb/config/global/timezone.armv5.json
-    - tar -czf "package/xweb-${CI_VERSION}-AU02-arm32.tar.gz" xweb
-    - md5sum "package/xweb-${CI_VERSION}-AU02-arm32.tar.gz" > "package/xweb-${CI_VERSION}-AU02-arm32.tar.gz.md5"
+    - tar -czf "package/xweb-AU02-arm32-fragment.tar.gz" xweb
+    - md5sum "package/xweb-AU02-arm32-fragment.tar.gz" > "package/xweb-AU02-arm32-fragment.tar.gz.md5"
     - rm -rf xweb
   artifacts:
     name: "xweb-au02-${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}"
     expire_in: 14 days
     paths:
       - package/
+
+trigger_au02_rchestration:
+  stage: trigger
+  extends:
+    - .default_job
+    - .push_only
+  needs:
+    - job: package_au02_xweb
+      artifacts: true
+  script:
+    - bash ci/trigger_au02_rchestration.sh
 
 .package_x86_reserved:
   stage: package
