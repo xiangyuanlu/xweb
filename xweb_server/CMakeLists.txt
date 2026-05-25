@@ -107,6 +107,11 @@ add_subdirectory(${XBOX_PATH}/io_passthrough io_passthrough.out)
 
 set(common_lib algorithm file json config time shell string tcp system http log transfer tty com serial_to_net io_passthrough)
 
+set(atomic_lib atomic)
+if(output_var MATCHES "x86_64")
+    set(atomic_lib)
+endif()
+
 foreach(src ${allSrc})
     if (${src} MATCHES "_test")
         continue()
@@ -131,7 +136,7 @@ handy_s
 dl
 pthread
 ${libprotobuf}
-atomic
+${atomic_lib}
 cinatra
 asio
 ${common_lib}

@@ -32,7 +32,9 @@ validate_environment:
   script:
     - |
       missing=0
-      for tool in git cmake make arm-linux-gcc arm-linux-g++ arm-linux-strip arm-linux-gnueabihf-gcc arm-linux-gnueabihf-g++ arm-linux-gnueabihf-strip uglifyjs; do
+      for tool in git cmake make gcc g++ strip \
+        arm-linux-gnueabihf-gcc arm-linux-gnueabihf-g++ arm-linux-gnueabihf-strip arm-linux-gnueabihf-ar arm-linux-gnueabihf-ranlib \
+        node npm uglifyjs; do
         if command -v "$tool"; then
           :
         else
@@ -43,6 +45,15 @@ validate_environment:
       if [ "$missing" -ne 0 ]; then
         exit 1
       fi
+      sysroot="$(arm-linux-gnueabihf-gcc -print-sysroot)"
+      test -n "$sysroot"
+      test -d "$sysroot"
+      test -f "$sysroot/usr/include/uuid/uuid.h"
+      test -f "$sysroot/usr/lib/libuuid.a"
+      test -f "$sysroot/usr/include/zlib.h"
+      test -f "$sysroot/usr/lib/libz.a"
+      test -f /usr/include/uuid/uuid.h
+      test -e /usr/lib64/libuuid.so || test -e /usr/lib/libuuid.so
     - test -f CMakeLists.txt
     - test -d pkg/board
     - test -d pkg/xbox
@@ -57,33 +68,33 @@ validate_environment:
   needs:
     - validate_environment
   script:
-    - rm -rf "ci_build/${TARGET_ARCH}" dist
-    - cmake -S . -B "ci_build/${TARGET_ARCH}" -DCMAKE_BUILD_TYPE=Release ${CMAKE_OPTIONS}
-    - cmake --build "ci_build/${TARGET_ARCH}" --target xweb -- -j"${BUILD_JOBS}"
+    - rm -rf "ci_build/${TARGET_PLATFORM}" "bin/${TARGET_PLATFORM}" dist
+    - cmake -S . -B "ci_build/${TARGET_PLATFORM}" -DCMAKE_BUILD_TYPE=Release ${CMAKE_OPTIONS}
+    - cmake --build "ci_build/${TARGET_PLATFORM}" --target xweb -- -j"${BUILD_JOBS}"
     - test -x dist/xweb
     - ${STRIP_CMD:-true} dist/xweb
-    - mkdir -p "artifacts/${TARGET_ARCH}"
-    - install -m 0755 dist/xweb "artifacts/${TARGET_ARCH}/xweb"
-    - md5sum "artifacts/${TARGET_ARCH}/xweb" > "artifacts/${TARGET_ARCH}/xweb.md5"
+    - mkdir -p "bin/${TARGET_PLATFORM}"
+    - install -m 0755 dist/xweb "bin/${TARGET_PLATFORM}/xweb"
+    - md5sum "bin/${TARGET_PLATFORM}/xweb" > "bin/${TARGET_PLATFORM}/xweb.md5"
   artifacts:
-    name: "xweb-${CI_COMMIT_REF_SLUG}-${TARGET_ARCH}-${CI_COMMIT_SHORT_SHA}"
+    name: "xweb-${CI_COMMIT_REF_SLUG}-${TARGET_PLATFORM}-${CI_COMMIT_SHORT_SHA}"
     expire_in: 14 days
     paths:
-      - "artifacts/${TARGET_ARCH}/"
+      - "bin/${TARGET_PLATFORM}/"
 
-build_armv5:
+build_arm32:
   extends: .build_template
   variables:
-    TARGET_ARCH: armv5
-    CMAKE_OPTIONS: "-DCMAKE_C_COMPILER=arm-linux-gcc -DCMAKE_CXX_COMPILER=arm-linux-g++ -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=armv5"
-    STRIP_CMD: "arm-linux-strip"
-
-build_armv7l:
-  extends: .build_template
-  variables:
-    TARGET_ARCH: armv7l
+    TARGET_PLATFORM: arm32
     CMAKE_OPTIONS: "-DCMAKE_C_COMPILER=arm-linux-gnueabihf-gcc -DCMAKE_CXX_COMPILER=arm-linux-gnueabihf-g++ -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=armv7l"
     STRIP_CMD: "arm-linux-gnueabihf-strip"
+
+build_x86:
+  extends: .build_template
+  variables:
+    TARGET_PLATFORM: x86
+    CMAKE_OPTIONS: "-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++"
+    STRIP_CMD: "strip"
 
 package_au02_xweb:
   stage: package
@@ -91,29 +102,39 @@ package_au02_xweb:
     - .default_job
     - .push_only
   needs:
-    - job: build_armv7l
+    - job: build_arm32
       artifacts: true
   script:
     - command -v uglifyjs
-    - rm -rf artifacts/packages www xweb
+    - rm -rf package www xweb
     - cp -rf web_frontend www
     - |
       while IFS= read -r -d '' js_file; do
         uglifyjs "$js_file" -m -o "$js_file"
       done < <(find www -name "*.js" ! -name "*min*" ! -path "*My97DatePicker*" -print0)
-    - mkdir -p artifacts/packages
+    - mkdir -p package
     - mkdir -p xweb
-    - install -m 0755 artifacts/armv7l/xweb xweb/xweb
+    - install -m 0755 bin/arm32/xweb xweb/xweb
     - mv www xweb/web_frontend
     - cp -rf config xweb/config
     - cp xweb/config/global/config.armv5.json xweb/config/global/config.json
     - cp xweb/config/global/timezone.armv5.json xweb/config/global/timezone.json
     - rm -f xweb/config/global/config.armv5.json xweb/config/global/timezone.armv5.json
-    - tar -czf "artifacts/packages/xweb-${CI_VERSION}-AU02-arm32.tar.gz" xweb
-    - md5sum "artifacts/packages/xweb-${CI_VERSION}-AU02-arm32.tar.gz" > "artifacts/packages/xweb-${CI_VERSION}-AU02-arm32.tar.gz.md5"
+    - tar -czf "package/xweb-${CI_VERSION}-AU02-arm32.tar.gz" xweb
+    - md5sum "package/xweb-${CI_VERSION}-AU02-arm32.tar.gz" > "package/xweb-${CI_VERSION}-AU02-arm32.tar.gz.md5"
     - rm -rf xweb
   artifacts:
     name: "xweb-au02-${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}"
     expire_in: 14 days
     paths:
-      - artifacts/packages/
+      - package/
+
+.package_x86_reserved:
+  stage: package
+  extends:
+    - .default_job
+  needs:
+    - job: build_x86
+      artifacts: true
+  script:
+    - echo "x86 package is reserved; implement packaging rules when the target package format is confirmed."
