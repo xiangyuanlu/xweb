@@ -3,6 +3,7 @@ stages:
   - build
   - package
   - trigger
+  - analysis
 
 workflow:
   rules:
@@ -12,6 +13,9 @@ variables:
   GIT_DEPTH: "0"
   GIT_SUBMODULE_STRATEGY: none
   BUILD_JOBS: "8"
+  RUN_SONAR: "true"
+  SONAR_HOST_URL: "http://192.168.33.179:9000"
+  BUILD_WRAPPER_CMD: "build-wrapper-linux-x86-64"
   AU02_RCH_PROJECT: zhangguoyang/au02_rchestration
   AU02_RCH_REF: main
 
@@ -37,7 +41,7 @@ validate_environment:
       missing=0
       for tool in git cmake make gcc g++ strip \
         arm-linux-gnueabihf-gcc arm-linux-gnueabihf-g++ arm-linux-gnueabihf-strip arm-linux-gnueabihf-ar arm-linux-gnueabihf-ranlib \
-        node npm uglifyjs; do
+        node npm uglifyjs sonar-scanner "${BUILD_WRAPPER_CMD}" cppcheck; do
         if command -v "$tool"; then
           :
         else
@@ -73,7 +77,13 @@ validate_environment:
   script:
     - rm -rf "ci_build/${TARGET_PLATFORM}" "bin/${TARGET_PLATFORM}" dist
     - cmake -S . -B "ci_build/${TARGET_PLATFORM}" -DCMAKE_BUILD_TYPE=Release ${CMAKE_OPTIONS}
-    - cmake --build "ci_build/${TARGET_PLATFORM}" --target xweb -- -j"${BUILD_JOBS}"
+    - |
+      build_cmd=(cmake --build "ci_build/${TARGET_PLATFORM}" --target xweb -- -j"${BUILD_JOBS}")
+      if [ "${RUN_SONAR}" = "true" ] && [ "${TARGET_PLATFORM}" = "arm32" ]; then
+        rm -rf "ci_build/${TARGET_PLATFORM}/bw-outputs"
+        build_cmd=("${BUILD_WRAPPER_CMD}" --out-dir "ci_build/${TARGET_PLATFORM}/bw-outputs" "${build_cmd[@]}")
+      fi
+      "${build_cmd[@]}"
     - test -x dist/xweb
     - ${STRIP_CMD:-true} dist/xweb
     - mkdir -p "bin/${TARGET_PLATFORM}"
@@ -84,6 +94,7 @@ validate_environment:
     expire_in: 14 days
     paths:
       - "bin/${TARGET_PLATFORM}/"
+      - "ci_build/${TARGET_PLATFORM}/bw-outputs/"
 
 build_arm32:
   extends: .build_template
@@ -143,6 +154,32 @@ trigger_au02_rchestration:
       artifacts: true
   script:
     - bash ci/trigger_au02_rchestration.sh
+
+sonar_scan:
+  stage: analysis
+  extends:
+    - .default_job
+    - .push_only
+  needs:
+    - job: build_arm32
+      artifacts: true
+  rules:
+    - if: '$RUN_SONAR == "false"'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - when: never
+  script:
+    - export LANG="${LANG:-en_US.UTF-8}"
+    - export LC_ALL="${LC_ALL:-en_US.UTF-8}"
+    - command -v sonar-scanner
+    - |
+      if [ -f ci_build/arm32/bw-outputs/build-wrapper-dump.json ]; then
+        sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' ci_build/arm32/bw-outputs/build-wrapper-dump.json | sort -u | while IFS= read -r captured_cwd; do
+          [ -n "${captured_cwd}" ] && mkdir -p "${captured_cwd}"
+        done
+      fi
+    - echo "Sonar scan is enabled"
+    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
 
 .package_x86_reserved:
   stage: package
