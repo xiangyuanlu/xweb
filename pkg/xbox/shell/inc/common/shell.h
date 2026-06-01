@@ -8,6 +8,7 @@ class Shell {
  public:
   //不带有结果
   static void ExecCmdWithoutResult(const string &cmd);
+  static void ExecSyncCmdWithoutResult(const string &path);
   //带有完整的结果
   static bool ExecCmdWithResultOriginal(const string &cmd, string &result);
   //将结果去掉换行符
