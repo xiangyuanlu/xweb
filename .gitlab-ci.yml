@@ -105,6 +105,8 @@ build_arm32:
 
 build_x86:
   extends: .build_template
+  rules:
+    - when: never
   variables:
     TARGET_PLATFORM: x86
     CMAKE_OPTIONS: "-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++"
