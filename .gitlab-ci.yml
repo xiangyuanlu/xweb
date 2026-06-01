@@ -7,7 +7,11 @@ stages:
 
 workflow:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_COMMIT_TAG =~ /^xweb-v/'
+    - if: '$CI_COMMIT_TAG =~ /^au02-xweb-v/'
+    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/collect_main"'
+    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/workflow_test"'
+    - when: never
 
 variables:
   GIT_DEPTH: "0"
@@ -27,15 +31,26 @@ variables:
     - export CI_VERSION="${CI_COMMIT_TAG:-$(git describe --tags --abbrev=0 2>/dev/null || echo "$CI_COMMIT_SHORT_SHA")}"
     - echo "CI_VERSION=${CI_VERSION}"
 
-.push_only:
+.branch_or_xweb_tag:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/collect_main"'
+    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/workflow_test"'
+    - if: '$CI_COMMIT_TAG =~ /^xweb-v/'
+    - if: '$CI_COMMIT_TAG =~ /^au02-xweb-v/'
+    - when: never
+
+.branch_or_au02_tag:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/collect_main"'
+    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/workflow_test"'
+    - if: '$CI_COMMIT_TAG =~ /^au02-xweb-v/'
+    - when: never
 
 validate_environment:
   stage: validate
   extends:
     - .default_job
-    - .push_only
+    - .branch_or_xweb_tag
   script:
     - |
       missing=0
@@ -71,7 +86,7 @@ validate_environment:
   stage: build
   extends:
     - .default_job
-    - .push_only
+    - .branch_or_xweb_tag
   needs:
     - validate_environment
   script:
@@ -103,20 +118,11 @@ build_arm32:
     CMAKE_OPTIONS: "-DCMAKE_C_COMPILER=arm-linux-gnueabihf-gcc -DCMAKE_CXX_COMPILER=arm-linux-gnueabihf-g++ -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=armv7l"
     STRIP_CMD: "arm-linux-gnueabihf-strip"
 
-build_x86:
-  extends: .build_template
-  rules:
-    - when: never
-  variables:
-    TARGET_PLATFORM: x86
-    CMAKE_OPTIONS: "-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++"
-    STRIP_CMD: "strip"
-
 package_au02_xweb:
   stage: package
   extends:
     - .default_job
-    - .push_only
+    - .branch_or_au02_tag
   needs:
     - job: build_arm32
       artifacts: true
@@ -150,7 +156,7 @@ trigger_au02_rchestration:
   stage: trigger
   extends:
     - .default_job
-    - .push_only
+    - .branch_or_au02_tag
   needs:
     - job: package_au02_xweb
       artifacts: true
@@ -161,14 +167,16 @@ sonar_scan:
   stage: analysis
   extends:
     - .default_job
-    - .push_only
   needs:
     - job: build_arm32
       artifacts: true
   rules:
     - if: '$RUN_SONAR == "false"'
       when: never
-    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/collect_main"'
+    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/workflow_test"'
+    - if: '$CI_COMMIT_TAG =~ /^xweb-v/'
+    - if: '$CI_COMMIT_TAG =~ /^au02-xweb-v/'
     - when: never
   script:
     - export LANG="${LANG:-en_US.UTF-8}"
@@ -182,13 +190,3 @@ sonar_scan:
       fi
     - echo "Sonar scan is enabled"
     - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
-
-.package_x86_reserved:
-  stage: package
-  extends:
-    - .default_job
-  needs:
-    - job: build_x86
-      artifacts: true
-  script:
-    - echo "x86 package is reserved; implement packaging rules when the target package format is confirmed."
