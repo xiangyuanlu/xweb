@@ -21,8 +21,8 @@ variables:
   RUN_SONAR: "true"
   SONAR_HOST_URL: "http://192.168.33.179:9000"
   BUILD_WRAPPER_CMD: "build-wrapper-linux-x86-64"
-  AU02_RCH_PROJECT: zhangguoyang/au02_rchestration
-  AU02_RCH_REF: main
+  AU02_PROJECT: cpp/au02
+  AU02_REF: feature/V3R4/collect_main_tmp
 
 .default_job:
   tags:
@@ -38,14 +38,10 @@ variables:
     - if: '$CI_COMMIT_BRANCH == "feature/V3R4/workflow_test"'
     - if: '$CI_COMMIT_BRANCH == "feature/V3R4/collect_main_tmp"'
     - if: '$CI_COMMIT_TAG =~ /^xweb-v/'
-    - if: '$CI_COMMIT_TAG =~ /^au02-xweb-v/'
     - when: never
 
 .branch_or_au02_tag:
   rules:
-    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/collect_main"'
-    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/workflow_test"'
-    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/collect_main_tmp"'
     - if: '$CI_COMMIT_TAG =~ /^au02-xweb-v/'
     - when: never
 
@@ -126,6 +122,8 @@ package_au02_xweb:
   extends:
     - .default_job
     - .branch_or_au02_tag
+  rules:
+    - when: never
   needs:
     - job: build_arm32
       artifacts: true
@@ -155,14 +153,11 @@ package_au02_xweb:
     paths:
       - package/
 
-trigger_au02_rchestration:
+trigger_au02_product:
   stage: trigger
   extends:
     - .default_job
     - .branch_or_au02_tag
-  needs:
-    - job: package_au02_xweb
-      artifacts: true
   script:
     - bash ci/trigger_au02_rchestration.sh
 
@@ -180,7 +175,6 @@ sonar_scan:
     - if: '$CI_COMMIT_BRANCH == "feature/V3R4/workflow_test"'
     - if: '$CI_COMMIT_BRANCH == "feature/V3R4/collect_main_tmp"'
     - if: '$CI_COMMIT_TAG =~ /^xweb-v/'
-    - if: '$CI_COMMIT_TAG =~ /^au02-xweb-v/'
     - when: never
   script:
     - export LANG="${LANG:-en_US.UTF-8}"
