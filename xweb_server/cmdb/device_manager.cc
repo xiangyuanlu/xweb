@@ -1045,7 +1045,7 @@ bool CmdbManager::NewDevices(const string &req_content,
 }
 
 //根据resource id，找到符合的设备列表，依次将设备的deleted设为YES
-bool CmdbManager::DeleteDevices(const std::vector<string> &vctReqResourceId, bool waitPushResource = false) {
+bool CmdbManager::DeleteDevices(const std::vector<string> &vctReqResourceId, bool waitPushResource) {
   std::list<S_Device> oldDevices;
   GetDeviceListByResourceId(vctReqResourceId, oldDevices);
   if (oldDevices.size() == 0) {
