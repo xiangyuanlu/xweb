@@ -6,14 +6,21 @@
 #include <fstream>
 #include <iostream>
 #include <vector>
-
+#include <fcntl.h>
+#include <unistd.h>
 #include "common/log.h"
 #include "common/string.h"
 
 using namespace std;
 
 void Shell::ExecCmdWithoutResult(const string &cmd) { system(cmd.c_str()); }
-
+void Shell::ExecSyncCmdWithoutResult(const string &path) {
+  int fd = open(path.c_str(), O_RDONLY);
+  if (fd >= 0) {
+    syncfs(fd);
+    close(fd);
+  }
+}
 bool Shell::ExecCmdWithResultOriginal(const string &cmd, string &result) {
   FILE *stream = NULL;
   stream = popen(cmd.c_str(), "r");  //以只读方式打开

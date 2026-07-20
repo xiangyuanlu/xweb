@@ -129,7 +129,7 @@ bool PassThrough::configMemoryToFile() {
     }
   }
   bool ret = root_obj.SaveFile(m_path);
-  Shell::ExecCmdWithoutResult("sync");
+  Shell::ExecSyncCmdWithoutResult(m_path);
   return true;
 }
 
