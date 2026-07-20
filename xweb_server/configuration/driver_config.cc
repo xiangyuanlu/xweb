@@ -357,7 +357,7 @@ void driverDeleteHandler(const HttpConnPtr &con) {
       vctResourceId.push_back(device.m_sResourceId);
     }
 
-    if (!cmdb->DeleteDevices(vctResourceId)) {
+    if (!cmdb->DeleteDevices(vctResourceId, true)) {
       Errorf("driverDeleteHandler DeleteDevices fail");
     }
 

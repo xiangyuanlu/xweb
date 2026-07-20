@@ -176,9 +176,12 @@ var lightDialog = {};
 	        //透明
 	        if(isIE && !!this.options.Transparent){
 	            //填充拖放对象
-	            with(this._Handle.appendChild(document.createElement("div")).style){
-	                width = height = "100%"; backgroundColor = "#fff"; filter = "alpha(opacity:0)"; fontSize = 0;
-	            }
+	            var transparentStyle = this._Handle.appendChild(document.createElement("div")).style;
+	            transparentStyle.width = "100%";
+	            transparentStyle.height = "100%";
+	            transparentStyle.backgroundColor = "#fff";
+	            transparentStyle.filter = "alpha(opacity:0)";
+	            transparentStyle.fontSize = 0;
 	        }
 	        //修正范围
 	        this.Repair();
