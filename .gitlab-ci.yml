@@ -1,190 +1,37 @@
+before_script:
+    - export PATH=$PATH
+    - touch /etc/xbrother.env
+    - export ARCH=arm
+    - export CROSS_COMPILE=/opt/poky/1.7/sysroots/i686-pokysdk-linux/usr/bin/arm-poky-linux-gnueabi/arm-poky-linux-gnueabi-
+
 stages:
-  - validate
-  - build
-  - package
-  - trigger
-  - analysis
+    - test
+    - build
 
-workflow:
-  rules:
-    - if: '$CI_COMMIT_TAG =~ /^xweb-v/'
-    - if: '$CI_COMMIT_TAG =~ /^au02-xweb-v/'
-    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/collect_main"'
-    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/workflow_test"'
-    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/collect_main_tmp"'
-    - when: never
+test:
+    stage: test
+    except:
+        - tags
+        - triggers
+    script:
+        - git submodule foreach "git checkout ."
+        - git submodule update --init --recursive
+        - git submodule foreach "git checkout master && git pull"
+        - make x86
+        - make armv7l
 
-variables:
-  GIT_DEPTH: "0"
-  GIT_SUBMODULE_STRATEGY: none
-  BUILD_JOBS: "8"
-  RUN_SONAR: "true"
-  SONAR_HOST_URL: "http://192.168.33.179:9000"
-  BUILD_WRAPPER_CMD: "build-wrapper-linux-x86-64"
-  AU02_PROJECT: cpp/au02
-  AU02_REF: feature/V3R4/collect_main_tmp
-
-.default_job:
-  tags:
-    - xweb
-  before_script:
-    - set -euo pipefail
-    - export CI_VERSION="${CI_COMMIT_TAG:-$(git describe --tags --abbrev=0 2>/dev/null || echo "$CI_COMMIT_SHORT_SHA")}"
-    - echo "CI_VERSION=${CI_VERSION}"
-
-.branch_or_xweb_tag:
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/collect_main"'
-    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/workflow_test"'
-    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/collect_main_tmp"'
-    - if: '$CI_COMMIT_TAG =~ /^xweb-v/'
-    - when: never
-
-.branch_or_au02_tag:
-  rules:
-    - if: '$CI_COMMIT_TAG =~ /^au02-xweb-v/'
-    - when: never
-
-validate_environment:
-  stage: validate
-  extends:
-    - .default_job
-    - .branch_or_xweb_tag
-  script:
-    - |
-      missing=0
-      for tool in git cmake make gcc g++ strip \
-        arm-linux-gnueabihf-gcc arm-linux-gnueabihf-g++ arm-linux-gnueabihf-strip arm-linux-gnueabihf-ar arm-linux-gnueabihf-ranlib \
-        node npm uglifyjs sonar-scanner "${BUILD_WRAPPER_CMD}" cppcheck; do
-        if command -v "$tool"; then
-          :
-        else
-          echo "missing required tool: $tool"
-          missing=1
-        fi
-      done
-      if [ "$missing" -ne 0 ]; then
-        exit 1
-      fi
-      sysroot="$(arm-linux-gnueabihf-gcc -print-sysroot)"
-      test -n "$sysroot"
-      test -d "$sysroot"
-      test -f "$sysroot/usr/include/uuid/uuid.h"
-      test -f "$sysroot/usr/lib/libuuid.a"
-      test -f "$sysroot/usr/include/zlib.h"
-      test -f "$sysroot/usr/lib/libz.a"
-      test -f /usr/include/uuid/uuid.h
-      test -e /usr/lib64/libuuid.so || test -e /usr/lib/libuuid.so
-    - test -f CMakeLists.txt
-    - test -d pkg/board
-    - test -d pkg/xbox
-    - test -d third_party/include
-    - test -d third_party/libs/arm32
-
-.build_template:
-  stage: build
-  extends:
-    - .default_job
-    - .branch_or_xweb_tag
-  needs:
-    - validate_environment
-  script:
-    - rm -rf "ci_build/${TARGET_PLATFORM}" "bin/${TARGET_PLATFORM}" dist
-    - cmake -S . -B "ci_build/${TARGET_PLATFORM}" -DCMAKE_BUILD_TYPE=Release ${CMAKE_OPTIONS}
-    - |
-      build_cmd=(cmake --build "ci_build/${TARGET_PLATFORM}" --target xweb -- -j"${BUILD_JOBS}")
-      if [ "${RUN_SONAR}" = "true" ] && [ "${TARGET_PLATFORM}" = "arm32" ]; then
-        rm -rf "ci_build/${TARGET_PLATFORM}/bw-outputs"
-        build_cmd=("${BUILD_WRAPPER_CMD}" --out-dir "ci_build/${TARGET_PLATFORM}/bw-outputs" "${build_cmd[@]}")
-      fi
-      "${build_cmd[@]}"
-    - test -x dist/xweb
-    - ${STRIP_CMD:-true} dist/xweb
-    - mkdir -p "bin/${TARGET_PLATFORM}"
-    - install -m 0755 dist/xweb "bin/${TARGET_PLATFORM}/xweb"
-    - md5sum "bin/${TARGET_PLATFORM}/xweb" > "bin/${TARGET_PLATFORM}/xweb.md5"
-  artifacts:
-    name: "xweb-${CI_COMMIT_REF_SLUG}-${TARGET_PLATFORM}-${CI_COMMIT_SHORT_SHA}"
-    expire_in: 14 days
-    paths:
-      - "bin/${TARGET_PLATFORM}/"
-      - "ci_build/${TARGET_PLATFORM}/bw-outputs/"
-
-build_arm32:
-  extends: .build_template
-  variables:
-    TARGET_PLATFORM: arm32
-    CMAKE_OPTIONS: "-DCMAKE_C_COMPILER=arm-linux-gnueabihf-gcc -DCMAKE_CXX_COMPILER=arm-linux-gnueabihf-g++ -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=armv7l"
-    STRIP_CMD: "arm-linux-gnueabihf-strip"
-
-package_au02_xweb:
-  stage: package
-  extends:
-    - .default_job
-    - .branch_or_au02_tag
-  rules:
-    - when: never
-  needs:
-    - job: build_arm32
-      artifacts: true
-  script:
-    - command -v uglifyjs
-    - rm -rf package www xweb
-    - cp -rf web_frontend www
-    - |
-      while IFS= read -r -d '' js_file; do
-        uglifyjs "$js_file" -m -o "$js_file"
-      done < <(find www -name "*.js" ! -name "*min*" ! -path "*My97DatePicker*" -print0)
-    - mkdir -p package
-    - mkdir -p xweb
-    - install -m 0755 bin/arm32/xweb xweb/xweb
-    - mv www xweb/web_frontend
-    - cp -rf config xweb/config
-    - cp xweb/config/global/config.armv5.json xweb/config/global/config.json
-    - cp xweb/config/global/timezone.armv5.json xweb/config/global/timezone.json
-    - rm -f xweb/config/global/config.armv5.json xweb/config/global/timezone.armv5.json
-    - tar -czf "package/xweb-AU02-arm32-fragment.tar.gz" xweb
-    - md5sum "package/xweb-AU02-arm32-fragment.tar.gz" > "package/xweb-AU02-arm32-fragment.tar.gz.md5"
-    - echo "COMPONENT_JOB_ID=${CI_JOB_ID}" > package/au02_trigger.env
-    - rm -rf xweb
-  artifacts:
-    name: "xweb-au02-${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}"
-    expire_in: 14 days
-    paths:
-      - package/
-
-trigger_au02_product:
-  stage: trigger
-  extends:
-    - .default_job
-    - .branch_or_au02_tag
-  script:
-    - bash ci/trigger_au02_rchestration.sh
-
-sonar_scan:
-  stage: analysis
-  extends:
-    - .default_job
-  needs:
-    - job: build_arm32
-      artifacts: true
-  rules:
-    - if: '$RUN_SONAR == "false"'
-      when: never
-    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/collect_main"'
-    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/workflow_test"'
-    - if: '$CI_COMMIT_BRANCH == "feature/V3R4/collect_main_tmp"'
-    - if: '$CI_COMMIT_TAG =~ /^xweb-v/'
-    - when: never
-  script:
-    - export LANG="${LANG:-en_US.UTF-8}"
-    - export LC_ALL="${LC_ALL:-en_US.UTF-8}"
-    - command -v sonar-scanner
-    - |
-      if [ -f ci_build/arm32/bw-outputs/build-wrapper-dump.json ]; then
-        sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' ci_build/arm32/bw-outputs/build-wrapper-dump.json | sort -u | while IFS= read -r captured_cwd; do
-          [ -n "${captured_cwd}" ] && mkdir -p "${captured_cwd}"
-        done
-      fi
-    - echo "Sonar scan is enabled"
-    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
+build:
+    stage: build
+    only:
+        - tags
+        - triggers
+    script:
+        - git submodule foreach "git checkout ."
+        - git submodule update --init --recursive
+        - git submodule foreach "git checkout master && git pull"
+        - make x86
+        - make armv7l
+    after_script:
+        - git for-each-ref --sort=creatordate --format='%(refname)' | grep refs/tags | sed -e 's:refs/tags/::g' > VERSION.txt
+        #- gopub -dir /publish_new/Modules// -file VERSION.txt
+        #- ls GITLAB_KE_BUILD/xboard/*.tgz GITLAB_KE_BUILD/xboard/*.md5 | xargs -i gopub -dir /publish_new/Modules/xboard/ -file {}
