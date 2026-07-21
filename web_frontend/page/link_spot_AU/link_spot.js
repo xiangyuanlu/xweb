@@ -193,15 +193,14 @@ require([
                         dataIndex: 'spot_type',
                         width: "30%",//当标题th的宽度
                         render: function render(text, index, record) {
-                            var curveBtn = ' <a class="p-control__a p-curve__a" href="javascript:void(0)">'+i18n.curve+'</a>';
                             if (["1","2"].indexOf(record.spot_type) > -1) {
-                                return curveBtn;
+                                return '-';
                             }
                             var mapper = record.mapper,
                                 value = record.input_value ? record.input_value : "",
                                 valueType = record.value_type;
                             if (mapper) {
-                                return vm.renderSelect(mapper, value) + '<a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>' + curveBtn;
+                                return vm.renderSelect(mapper, value) + '<a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>';
                             } else if (record.input_params && record.input_params.length != 0) {
                                 var _value = record.input_value || '';
                                 var obj = {};
@@ -248,47 +247,35 @@ require([
                                         }
                                     }
                                     if (temp[0] || temp[1]) {
-                                        return '<form id="' + record.resource_id + '" class="setting-form"><input data_resourceId="' + _value + '" class="p-control__input ' + _validation + '" type="text"  required/></form> <a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>' + curveBtn;
+                                        return '<form id="' + record.resource_id + '" class="setting-form"><input data_resourceId="' + _value + '" class="p-control__input ' + _validation + '" type="text"  required/></form> <a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>';
                                     }
                                 } else if (obj.rule_type && obj.tip) {
                                     _validation = vm.validation("resource_id" + record.resource_id, obj.rules, obj.tip, "true");
-                                    return '<form id="' + record.resource_id + '" class="setting-form"><input data_resourceId="' + _value + '" class="p-control__input ' + _validation + '" type="text"  required/></form><a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>' + curveBtn;
+                                    return '<form id="' + record.resource_id + '" class="setting-form"><input data_resourceId="' + _value + '" class="p-control__input ' + _validation + '" type="text"  required/></form><a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>';
                                 } else {
                                     if (valueType == "int") {
                                         _validation = "validate[custom[integer]]";
-                                        return '<form id="' + record.resource_id + '" class="setting-form"><input data_resourceId="' + _value + '" class="p-control__input ' + _validation + '" type="text"  required/></form><a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>' + curveBtn;
+                                        return '<form id="' + record.resource_id + '" class="setting-form"><input data_resourceId="' + _value + '" class="p-control__input ' + _validation + '" type="text"  required/></form><a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>';
                                     } else if (valueType == "float") {
                                         _validation = "validate[custom[number]]";
-                                        return '<form id="' + record.resource_id + '" class="setting-form"><input data_resourceId="' + _value + '" class="p-control__input ' + _validation + '" type="text"  required/></form><a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>' + curveBtn;
+                                        return '<form id="' + record.resource_id + '" class="setting-form"><input data_resourceId="' + _value + '" class="p-control__input ' + _validation + '" type="text"  required/></form><a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>';
                                     } else {
-                                        return '<input data_resourceId="' + _value + '" class="p-control__input" type="text" required/> <a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>' + curveBtn;
+                                        return '<input data_resourceId="' + _value + '" class="p-control__input" type="text" required/> <a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>';
                                     }
                                 }
                             } else {
                                 var _value = record.input_value || '';
                                 if (valueType == "int") {
                                     _validation = "validate[required,custom[integer]]";
-                                    return '<form id="' + record.resource_id + '" class="setting-form"><input data_resourceId="' + _value + '" class="p-control__input ' + _validation + '" type="text"  required/></form><a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>' + curveBtn;
+                                    return '<form id="' + record.resource_id + '" class="setting-form"><input data_resourceId="' + _value + '" class="p-control__input ' + _validation + '" type="text"  required/></form><a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>';
                                 } else if (valueType == "float") {
                                     _validation = "validate[required,custom[number]]";
-                                    return '<form id="' + record.resource_id + '" class="setting-form"><input data_resourceId="' + _value + '" class="p-control__input ' + _validation + '" type="text"  required/></form><a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>' + curveBtn;
+                                    return '<form id="' + record.resource_id + '" class="setting-form"><input data_resourceId="' + _value + '" class="p-control__input ' + _validation + '" type="text"  required/></form><a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>';
                                 }
-                                return '<input data_resourceId="' + _value + '" class="p-control__input" type="text" required/> <a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>' + curveBtn;
+                                return '<input data_resourceId="' + _value + '" class="p-control__input" type="text" required/> <a class="p-control__a" href="javascript: void(0)">' + i18n.submit + '</a>';
                             }
                         },
                         clickFn: function clickFn(text, index, record, ev) {
-                            if (ev.target.classList.contains("p-curve__a")) {
-                                var resId = record.resource_id || '';
-                                var spotName = encodeURIComponent(record.name || '');
-                                var unit = encodeURIComponent(record.unit || '');
-                                var iframeSrc = '../spot_curve/spot_curve.html?resId=' + resId + '&spotName=' + spotName + '&unit=' + unit;
-                                AlertDialog.boardBox({
-                                    title: i18n.curve,
-                                    detail: '<iframe src="' + iframeSrc + '"></iframe>',
-                                    size: [document.body.offsetWidth * 0.9, document.body.offsetHeight * 0.8]
-                                });
-                                return;
-                            }
                             if (!ev.target.classList.contains("p-control__a")) {
                                 return
                             }
@@ -477,7 +464,6 @@ require([
                                 var spot = {
                                     resource_id: item.resource_id,
                                     name: item.name,
-                                    unit: item.unit || '',
                                     value: '-',
                                     state: '-',
                                     time: '-',
@@ -553,9 +539,6 @@ require([
                                 _this.dataList[_index].substitute_value = j.substitute_value;
                                 _this.dataList[_index].substitute_time = j.substitute_time;
                                 _this.dataList[_index].reason = j?.reason || null;
-                                if (j.unit !== undefined && j.unit !== null) {
-                                    _this.dataList[_index].unit = j.unit;
-                                }
                             }
                         });
                         _this.tableInstance.update({dataSource: _this.dataList});
