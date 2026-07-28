@@ -19,19 +19,24 @@ void applyDeviceHandler(const handy::HttpConnPtr &con) {
   string rescIds = "";
   CJsonObject devJson;
   devJson.AddEmptySubArray(XwebLabel::DEVICES);
-  for (int i = 0; i < obj[XwebLabel::DEVICES].GetArraySize(); i++) {
+  int requestedCount = obj[XwebLabel::DEVICES].GetArraySize();
+  int notFoundCount = 0;
+  for (int i = 0; i < requestedCount; i++) {
     //日志RID信息
     std::string tmp;
     obj[XwebLabel::DEVICES][i].Get(XwebLabel::RESOURCE_ID, tmp);
     rescIds += tmp + " ";
     //对比数值
     S_Device dev;
-    CmdbManager::Instance()->GetDeviceByResourceId(tmp, dev);
+    if (!CmdbManager::Instance()->GetDeviceByResourceId(tmp, dev)) {
+      notFoundCount++;
+      continue;
+    }
 
-    int limit_interval;
-    std::string transfer_param;
-    std::string statu_rules;
-    std::string protocol_param;
+    int limit_interval = dev.m_iLimitInterval;
+    std::string transfer_param = dev.m_sTransfer;
+    std::string statu_rules = dev.m_sStatusRule;
+    std::string protocol_param = dev.m_sProtocol;
 
     obj[XwebLabel::DEVICES][i].Get(XwebLabel::LIMIT_INTERVAL, limit_interval);
     obj[XwebLabel::DEVICES][i].Get(XwebLabel::TRANSFER, transfer_param);
@@ -44,14 +49,20 @@ void applyDeviceHandler(const handy::HttpConnPtr &con) {
   content = String::Replace(devJson.ToString(), "com=COM", "com=/dev/ttyS");
 
   string msg;
+  int updatedCount = devJson[XwebLabel::DEVICES].GetArraySize();
 
-  if (devJson[XwebLabel::DEVICES].GetArraySize() > 0 && !CmdbManager::Instance()->UpdateDevices(content, msg, false)) {
+  if (updatedCount > 0 && !CmdbManager::Instance()->UpdateDevices(content, msg, false)) {
     respObj.SetFail(-99, msg);
     OpLog::Instance()->WriteOpLog("admin", "设备管理->设备",
                                   "批量应用参数",
                                   getClientIp(con), rescIds, "失败");
   } else {
-    respObj.SetSucceed();
+    CJsonObject dataObj;
+    dataObj.Set("requested_count", requestedCount);
+    dataObj.Set("updated_count", updatedCount);
+    dataObj.Set("skipped_count", requestedCount - updatedCount);
+    dataObj.Set("not_found_count", notFoundCount);
+    respObj.SetSucceedWithData(XwebLabel::DATA, dataObj);
     OpLog::Instance()->WriteOpLog("admin", "设备管理->设备",
                                   "批量应用参数",
                                   getClientIp(con), rescIds, "成功");

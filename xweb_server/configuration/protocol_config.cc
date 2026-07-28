@@ -167,28 +167,38 @@ void protocolImportHandler(const handy::HttpConnPtr &con) {
     auto targetDir = globalCfg["dir_protocol"] + "/" + protocolName;
     if (!File::Exist(targetDir))
       Shell::ExecCmdWithoutResult("mkdir " + targetDir);
-    // 3如果是导入的tar包
-    if (withCfg) {
-      //映射通信配置(validate_tlp_names中使用的是ke平台配置的写法
+    // 3映射并规范通信配置
+    if (withCfg || agent == "UniverseAgent") {
       CJsonObject transferObj;
       const std::map<std::string, std::string> transfersMap = {
           {"embedded-serial", "ComTransfer"},
           {"embedded-tcp", "TcpTransfer"},
           {"embedded-udp", "UdpTransfer"},
           {"embedded-tcpServer","TcpServerTransfer"},
+          {"embedded-udpServer", "LuaUdpServerTransfer"},
+          {"embedded-udp-server", "LuaUdpServerTransfer"},
+          {"embedded-udpserver", "LuaUdpServerTransfer"},
           {"unspecified", "VirtualTransfer"}};
       string transfer;
       for (int i = 0, n = transferList.GetArraySize(); i < n; i++) {
         transferList.Get(i, transfer);
-        try {
-          transferObj.Add(transfersMap.at(transfer));
-        } catch (const std::exception &e) {
-          Errorf("can not mapping transfer,%s ,use origin", e.what());
-          transferObj.Add(transfer);
+        if (withCfg) {
+          try {
+            transfer = transfersMap.at(transfer);
+          } catch (const std::exception &e) {
+            Errorf("can not mapping transfer,%s ,use origin", e.what());
+          }
         }
+        if (agent == "UniverseAgent" && transfer == "UdpServerTransfer") {
+          transfer = "LuaUdpServerTransfer";
+        }
+        transferObj.Add(transfer);
       }
       alpDriverObj.Replace("validate_tlp_names", transferObj);
+    }
 
+    // tar包包含驱动脚本和dsl文件
+    if (withCfg) {
       //驱动脚本和dsl文件
       Shell::ExecCmdWithoutResult("mv /tmp/main.gen.lua /tmp/main.dsl.json " +
                                   targetDir);

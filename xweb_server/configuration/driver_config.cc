@@ -237,6 +237,7 @@ void driverInfoHandler(const HttpConnPtr &con) {
       {"VirtualTransfer", "virtual_schema"},
       {"UdpTransfer", "udp_schema"},
       {"UdpServerTransfer", "udp_server_schema"},
+      {"LuaUdpServerTransfer", "lua_udp_server_schema"},
       {"IEC104Transfer", "iec104_tcp_schema"}};
 
   std::string pPath =
@@ -247,6 +248,9 @@ void driverInfoHandler(const HttpConnPtr &con) {
   alpJson.ParseFile(pPath);
   //文件不存在或受损 加载默认配置
   if (!schemaJson.ParseFile(schemaPath)) schemaJson.Parse(schemaDefault);
+
+  std::string agent;
+  alpJson.Get("tlp_driver_name", agent);
 
   dataObj.AddEmptySubArray("schema");
   //基本信息
@@ -273,7 +277,14 @@ void driverInfoHandler(const HttpConnPtr &con) {
     //从协议文件中获取协议所用到的transfer，加到transfer的schema中
     std::string key;
     alpJson["validate_tlp_names"].Get(i, key);
-    auto keyInMap = transferMap[key];
+    auto transferIt = transferMap.find(key);
+    if (transferIt == transferMap.end()) {
+      Errorf("unsupported transfer schema: %s", key.c_str());
+      continue;
+    }
+    const auto &keyInMap = transferIt->second;
+    const bool legacyLuaUdp =
+        agent == "UniverseAgent" && key == "UdpServerTransfer";
     if (key == "ComTransfer") {
       //动态获取comlist，插入com的schema中
       std::string res;
@@ -300,8 +311,21 @@ void driverInfoHandler(const HttpConnPtr &con) {
       }
     }
 
-    transferSchemaJson["schema"]["properties"]["transfer_items"]["anyOf"].Add(
-        schemaJson["transfers"][keyInMap]);
+    if (legacyLuaUdp) {
+      // 旧Lua协议仍声明为UdpServerTransfer。保留原transfer值以匹配已有设备，
+      // 仅替换为Lua UDP表单，保存source_ip后由Universe驱动升级到专用通信器。
+      CJsonObject legacyLuaUdpSchema =
+          schemaJson["transfers"]["lua_udp_server_schema"];
+      legacyLuaUdpSchema["properties"]["transfer"].Set(
+          "const", "UdpServerTransfer");
+      legacyLuaUdpSchema["properties"]["transfer"].Set(
+          "default", "UdpServerTransfer");
+      transferSchemaJson["schema"]["properties"]["transfer_items"]["anyOf"].Add(
+          legacyLuaUdpSchema);
+    } else {
+      transferSchemaJson["schema"]["properties"]["transfer_items"]["anyOf"].Add(
+          schemaJson["transfers"][keyInMap]);
+    }
   }
   if (transferSchemaJson["schema"]["properties"]["transfer_items"]["anyOf"]
           .GetArraySize() == 0) {
