@@ -325,54 +325,57 @@ require([
         var statusRuleArr = this.currentInfo.status_rule.split(";");
         _this.statusRuleObj = formatData(statusRuleArr);
       },
-      // 保存
-      completeEvent: async function completeEvent() {
-        // 校验schema的几个分段表单
+      validateForms: async function validateForms() {
         var validateArr = [];
-        var validateResult;
         for (let i = 0; i < this.schemaArr.length; i++) {
           validateArr.push(this.$refs["form" + i][0].$$uiFormRef.validate());
         }
-        await Promise.all(validateArr)
-          .then(function (value) {
-            validateResult = true;
-          })
-          .catch(function (err) {
-            validateResult = false;
-          });
-        if (!validateResult) {
-          return;
+        try {
+          await Promise.all(validateArr);
+          return true;
+        } catch (err) {
+          return false;
         }
-        var _this8 = this;
-        // obj临时对象包含所有分段表单的属性与值
-        const obj = {};
-        _this8.schemaArr.forEach(function (item) {
+      },
+      buildCurrentDeviceInfo: function buildCurrentDeviceInfo() {
+        var obj = {};
+        var protocolObj = cloneData(this.protocolObj);
+        var deviceInfo = cloneData(this.currentInfo);
+        this.schemaArr.forEach(function (item) {
           Object.assign(obj, item.formData);
         });
-        for(let key in _this8.protocolObj) {
-          if(obj.hasOwnProperty(key)) {
-            _this8.protocolObj[key] = obj[key];
+        for (let key in protocolObj) {
+          if (obj.hasOwnProperty(key)) {
+            protocolObj[key] = obj[key];
           }
         }
-        const protocolFormData = _this8.schemaArr.find(function(item) {
-          return item?.schema?.title === '协议参数'
+        const protocolFormData = this.schemaArr.find(function(item) {
+          return item?.schema?.title === '协议参数' || item?.schema?.title === i18n.protoParam;
         })?.formData;
         if (protocolFormData) {
           for (let key in protocolFormData) {
-            _this8.protocolObj[key] = protocolFormData[key]
+            protocolObj[key] = protocolFormData[key];
           }
         }
-        _this8.currentInfo.protocol = _this8.getStringFromObj(_this8.protocolObj);
-        _this8.currentInfo.name = obj.name;
-        _this8.currentInfo.device_id = obj.device_id.trim();
-        _this8.currentInfo.limit_interval = parseInt(obj.limit_interval);
-        _this8.currentInfo.transfer = _this8.getStringFromObj(
-          obj.transfer_items
-        );
-        _this8.currentInfo.status_rule = _this8.getStringFromObj(
-          obj.rule_items
-        );
-        var devices = [_this8.currentInfo];
+        deviceInfo.protocol = this.getStringFromObj(protocolObj);
+        deviceInfo.name = obj.name;
+        deviceInfo.device_id = obj.device_id.trim();
+        deviceInfo.limit_interval = parseInt(obj.limit_interval);
+        deviceInfo.transfer = this.getStringFromObj(obj.transfer_items);
+        deviceInfo.status_rule = this.getStringFromObj(obj.rule_items);
+        return {
+          deviceInfo: deviceInfo,
+          protocolObj: protocolObj,
+        };
+      },
+      // 保存
+      completeEvent: async function completeEvent() {
+        if (!(await this.validateForms())) {
+          return;
+        }
+        var _this8 = this;
+        var currentDeviceData = this.buildCurrentDeviceInfo();
+        var devices = [currentDeviceData.deviceInfo];
         var param = {
           devices: devices,
         };
@@ -383,7 +386,11 @@ require([
             if (json.error_code === "00") {
               simpleDialog.success(i18n.saveSuccess);
               _this8.saveDisabled = true;
+              _this8.currentInfo = currentDeviceData.deviceInfo;
               _this8.currentInfo.ci_type = 2;
+              _this8.protocolObj = currentDeviceData.protocolObj;
+              _this8.transferObj = formatData(_this8.currentInfo.transfer.split(";"));
+              _this8.statusRuleObj = formatData(_this8.currentInfo.status_rule.split(";"));
               if (parent && parent.parent) {
                 parent.parent.disabledOpenWindow = true;
                 parent.parent.vm.linktree.refreshLinkTree();
@@ -518,7 +525,7 @@ require([
         this.$refs.linktree.refreshLinkTree();
       },
       // 确认应用到其他
-      confirmApply() {
+      async confirmApply() {
         const checkedNodes = this.$refs.linktree.treeObj.getCheckedNodes();
         if (checkedNodes.length === 0) {
           simpleDialog.showBox({
@@ -536,41 +543,60 @@ require([
           })
           return
         }
+        if (!(await this.validateForms())) {
+          return
+        }
         let _self = this;
         const selectLimitInterval = $("#s_limit_interval").is(':checked');
         const selectTimeout = $("#s_timeout").is(':checked');
         const selectStatusRule = $("#s_status_rule").is(':checked');
         const selectConcurrency = $("#s_concurrency").is(':checked');
         const selectRetryTimes = $("#s_retry_times").is(':checked');
-        const resultIds = checkedNodes.filter(v => v.ci_type === '2').map(v => v.resource_id);
+        const resultIds = checkedNodes.filter(v => String(v.ci_type) === '2').map(v => v.resource_id);
+        if (resultIds.length === 0) {
+          simpleDialog.showBox({
+            boxType: 'error',
+            time: 2000,
+            text: i18n.applyTip
+          })
+          return
+        }
+        const currentDeviceInfo = this.buildCurrentDeviceInfo().deviceInfo;
+        const currentTransfer = formatData(currentDeviceInfo.transfer.split(';'));
+        const currentProtocol = formatData(currentDeviceInfo.protocol.split(';'));
+        if (selectConcurrency && !currentProtocol.hasOwnProperty('concurrency')) {
+          simpleDialog.warning(i18n.concurrencyUnavailable);
+          return
+        }
+        let concurrencySkippedCount = 0;
         // 选择的设备
         let devices = window.linkTreeData.filter(v => resultIds.includes(v.resource_id));
         devices = devices.map(function(item) {
+          item = cloneData(item);
           if (selectLimitInterval) {
-            item.limit_interval = _self.currentInfo.limit_interval;
+            item.limit_interval = currentDeviceInfo.limit_interval;
           }
           if (selectTimeout || selectRetryTimes) {
-            let currentTranfer = formatData(_self.currentInfo.transfer.split(';'));
             let formatTransfer = formatData(item.transfer.split(';'));
-            if (selectTimeout && formatTransfer.hasOwnProperty('timeout') && currentTranfer.hasOwnProperty('timeout')) {
-              formatTransfer.timeout = currentTranfer.timeout;
-              item.transfer = _self.getStringFromObj(formatTransfer);
+            if (selectTimeout && formatTransfer.hasOwnProperty('timeout') && currentTransfer.hasOwnProperty('timeout')) {
+              formatTransfer.timeout = currentTransfer.timeout;
             }
-            if (selectRetryTimes && formatTransfer.hasOwnProperty('retry_times') && currentTranfer.hasOwnProperty('retry_times')) {
-              formatTransfer.retry_times = currentTranfer.retry_times;
-              item.transfer = _self.getStringFromObj(formatTransfer);
+            if (selectRetryTimes && formatTransfer.hasOwnProperty('retry_times') && currentTransfer.hasOwnProperty('retry_times')) {
+              formatTransfer.retry_times = currentTransfer.retry_times;
             }
+            item.transfer = _self.getStringFromObj(formatTransfer);
           }
           if (selectConcurrency) {
-            let currentProtocol = formatData(_self.currentInfo.protocol.split(';'));
             let formatProtocol = formatData(item.protocol.split(';'));
-            if (formatProtocol.hasOwnProperty('concurrency') && currentProtocol.hasOwnProperty('concurrency')) {
+            if (formatProtocol.protocol === currentProtocol.protocol) {
               formatProtocol.concurrency = currentProtocol.concurrency;
               item.protocol = _self.getStringFromObj(formatProtocol);
+            } else {
+              concurrencySkippedCount++;
             }
           }
           if (selectStatusRule) {
-            item.status_rule = _self.currentInfo.status_rule;
+            item.status_rule = currentDeviceInfo.status_rule;
           }
           delete item.ci_type //与更新接口的请求参数格式一致
           return item;
@@ -583,8 +609,37 @@ require([
           .post(APPLY_DEVICE_URL, param)
           .then(function (json) {
             if (json.error_code === "00") {
-              simpleDialog.success(i18n.applySuccess);
-              _self.maskFlag = false;
+              const applyResult = json.data || {};
+              const hasApplyResult = typeof applyResult.updated_count === "number";
+              if (!hasApplyResult) {
+                simpleDialog.success(i18n.applySuccess);
+                _self.maskFlag = false;
+              } else {
+                const updatedCount = applyResult.updated_count;
+                const skippedCount = applyResult.skipped_count || 0;
+                const resultMessages = [];
+                if (updatedCount > 0) {
+                  resultMessages.push(i18n.applySuccessCount + updatedCount);
+                } else {
+                  resultMessages.push(i18n.applyNoChange);
+                }
+                if (concurrencySkippedCount > 0) {
+                  resultMessages.push(i18n.concurrencySkipped + concurrencySkippedCount);
+                } else if (skippedCount > 0) {
+                  resultMessages.push(i18n.applySkipped + skippedCount);
+                }
+                if (updatedCount > 0 && concurrencySkippedCount === 0 && skippedCount === 0) {
+                  simpleDialog.success(resultMessages.join("；"));
+                } else {
+                  simpleDialog.warning(resultMessages.join("；"));
+                }
+                if (updatedCount > 0) {
+                  _self.maskFlag = false;
+                }
+              }
+              if (parent && parent.parent && parent.parent.vm) {
+                parent.parent.vm.linktree.refreshLinkTree();
+              }
             } else {
               simpleDialog.error(json.error_msg);
             }
@@ -600,10 +655,18 @@ require([
   function formatData(arr) {
     var resultList = {};
     arr.forEach(function (j) {
-      var _arr = j.split("=");
-      resultList[_arr[0]] = _arr[1];
+      var separatorIndex = j.indexOf("=");
+      if (separatorIndex < 1) {
+        return;
+      }
+      var key = j.substring(0, separatorIndex);
+      var value = j.substring(separatorIndex + 1);
+      resultList[key] = value;
     });
     return resultList;
+  }
+  function cloneData(data) {
+    return JSON.parse(JSON.stringify(data));
   }
 
   let schemaPropTypesArr = ['oneOf', 'anyOf', 'allOf'];
