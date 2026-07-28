@@ -2,7 +2,11 @@
 
 #include <Poco/StreamCopier.h>
 
+#include <algorithm>
+#include <cctype>
+#include <cstdlib>
 #include <iostream>
+#include <limits.h>
 #include <sstream>
 #include <unordered_map>
 
@@ -23,6 +27,51 @@ using namespace handy;
 // using Poco::Net::HTTPClientSession;
 // using Poco::Net::HTTPRequest;
 // using Poco::Net::HTTPResponse;
+
+namespace {
+bool IsUnsafeUri(const string &uri) {
+  string lower_uri = uri;
+  std::transform(lower_uri.begin(), lower_uri.end(), lower_uri.begin(),
+                 [](unsigned char c) { return std::tolower(c); });
+
+  return uri.find("..") != string::npos || uri.find('\\') != string::npos ||
+         lower_uri.find("%2e") != string::npos ||
+         lower_uri.find("%2f") != string::npos ||
+         lower_uri.find("%5c") != string::npos ||
+         lower_uri.find("%00") != string::npos;
+}
+
+bool IsRoutePrefixMatch(const string &uri, const string &prefix) {
+  if (uri.compare(0, prefix.size(), prefix) != 0) {
+    return false;
+  }
+  if (prefix.empty() || prefix.back() == '/') {
+    return true;
+  }
+  return uri.size() == prefix.size() || uri[prefix.size()] == '/';
+}
+
+bool IsSafeStaticFilePath(const string &root, const string &fpath) {
+  char real_root[PATH_MAX] = {0};
+  char real_path[PATH_MAX] = {0};
+
+  if (realpath(root.c_str(), real_root) == nullptr ||
+      realpath(fpath.c_str(), real_path) == nullptr) {
+    return false;
+  }
+
+  string root_path(real_root);
+  string file_path(real_path);
+  if (file_path == root_path) {
+    return true;
+  }
+
+  if (!root_path.empty() && root_path.back() != '/') {
+    root_path += "/";
+  }
+  return file_path.compare(0, root_path.size(), root_path) == 0;
+}
+}  // namespace
 
 HttpCallBack decorate(const HttpCallBack &cb) {
   return [=](const HttpConnPtr &con) {
@@ -725,9 +774,10 @@ void XWebServer::onDefault() {
     //该校验没有使用到，谁需要用了再加上22-12-20
     // auto err = auth->CheckAuth(getClientIp(con), req.headers["cookie"]);
 
-    if (req.uri.find("..") != string::npos) {
+    if (IsUnsafeUri(req.uri)) {
       resp.setNotFound();
       con.sendResponse();
+      return;
     }
 
     try {
@@ -966,38 +1016,32 @@ void XWebServer::onDefault() {
 
       auto it = m_mapRouter.begin();
       for (; it != m_mapRouter.end(); it++) {
-        string::size_type idx = req.uri.find(it->first);
-        if ((idx != 0) &&
-            ((it->first != "/PacketCapture/") ||
-             (req.uri.find("/PacketCapture/") == std::string::npos)) &&
-            ((it->first != "/xboardError") ||
-             (req.uri.find("/xboardError") == std::string::npos))) {
+        if (!IsRoutePrefixMatch(req.uri, it->first)) {
           continue;
         }
 
         //查询是否是文件请求
         string filename;
         string fpath;
-        if (req.uri.find("/PacketCapture/") != std::string::npos ||
-            req.uri.find("/xboardError") != std::string::npos) {
-          fpath = req.uri;
-        } else {
-          filename = req.uri.substr(it->first.length());
-          fpath = it->second + "/" + filename;
-          if (filename == "") {
-            fpath = it->second;
-          }
+        filename = req.uri.substr(it->first.length());
+        fpath = it->second + "/" + filename;
+        if (filename == "") {
+          fpath = it->second;
         }
         if (!File::Exist(fpath)) {
           continue;
+        }
+        if (!IsSafeStaticFilePath(it->second, fpath)) {
+          resp.setNotFound();
+          con.sendResponse();
+          return;
         }
         // todo在此校验黑名单
         auto vec = String::Split(fpath, ".");
         if (!vec.empty() && vec.back() == "js") {
           resp.headers["Content-Type"] = "application/javascript";
         }
-        if (req.uri.find("/PacketCapture/") != std::string::npos ||
-            req.uri.find("/xboardError") != std::string::npos) {
+        if (it->first == "/PacketCapture/" || it->first == "/xboardError") {
           resp.headers["Cache-Control"] = "no-store";
         } else {
           resp.headers["Cache-Control"] = "max-age=604800";

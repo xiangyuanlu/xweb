@@ -23,7 +23,6 @@ var requirejs,require,define;(function(global){var req,s,head,baseElement,dataMa
             "tab": "js/component/tab/tab",
             'vue': 'js/plugin/vue/vue',
             'vue2': 'js/plugin/vue2/vue.min',
-            'echarts-v4':"js/plugin/echart/echarts.min",
             'vue-resource': 'js/plugin/vue/vue-resource.min',
             'fetch': 'js/plugin/fetch',
             'iScroll': 'js/plugin/iScroll/iscroll',
