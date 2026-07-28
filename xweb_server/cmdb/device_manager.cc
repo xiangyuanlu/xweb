@@ -1190,7 +1190,8 @@ bool CmdbManager::UpdateTransfer(const S_Device &reqDevice,
       oldDevice.m_sTransfer = reqDevice.m_sTransfer;
       break;
     }
-    if (mapReqTransfer["transfer"] == "UdpServerTransfer") {
+    if (mapReqTransfer["transfer"] == "UdpServerTransfer" ||
+        mapReqTransfer["transfer"] == "LuaUdpServerTransfer") {
       Errorf("new transfer is Udp Server, write direct");
       oldDevice.m_sTransfer = reqDevice.m_sTransfer;
       break;
