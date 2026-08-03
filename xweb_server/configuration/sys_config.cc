@@ -31,6 +31,19 @@ using namespace handy;
 static std::mutex g_backupStatusMtx;
 static std::string g_backupStatus;
 
+static void installSyswatchCronJob() {
+  Shell::ExecCmdWithoutResult("/bin/touch /xbrother/app/xtemplate/crond/root");
+  Shell::ExecCmdWithoutResult("sed -i '/check_syswatch.sh/d' /xbrother/app/xtemplate/crond/root");
+  Shell::ExecCmdWithoutResult(
+      "echo '0,15,30,45 * * * * /bin/sh /xbrother/app/check_syswatch.sh' >> "
+      "/xbrother/app/xtemplate/crond/root");
+}
+
+static void reloadRootCrontabForPro() {
+  if (System::GetMachineType() == "RBC02-PRO") {
+    Shell::ExecCmdWithoutResult("crontab -u root /xbrother/app/xtemplate/crond/root");
+  }
+}
 void snHandler(const handy::HttpConnPtr &con) {
   CJsonObject respObj, contentObj;
   respObj.AddEmptySubObject(XwebLabel::DATA);
@@ -1942,10 +1955,8 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
 
     strCmd = "sed -i '/sync_time.sh/d'  /xbrother/app/xtemplate/crond/root";
     Shell::ExecCmdWithoutResult(strCmd);
-    if (System::GetMachineType() == "RBC02-PRO") {
-      strCmd = "crontab -u root /xbrother/app/xtemplate/crond/root";
-      Shell::ExecCmdWithoutResult(strCmd);
-    }
+    installSyswatchCronJob();
+    reloadRootCrontabForPro();
 
     string autoUpdate = "0";
     strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate + "/g'  /xbrother/app/xtemplate/sync_time.sh";
@@ -1969,10 +1980,11 @@ void systemTimeSyncHandler(const handy::HttpConnPtr &con) {
           "/xbrother/app/xtemplate/crond/root";
 
       Shell::ExecCmdWithoutResult(strCmd);
-      if (System::GetMachineType() == "RBC02-PRO") {
-        strCmd = "crontab -u root /xbrother/app/xtemplate/crond/root";
-        Shell::ExecCmdWithoutResult(strCmd);
-      }
+      installSyswatchCronJob();
+      reloadRootCrontabForPro();
+    } else {
+      installSyswatchCronJob();
+      reloadRootCrontabForPro();
     }
     //立即同步
 #ifdef ARMV5_GLIBC
