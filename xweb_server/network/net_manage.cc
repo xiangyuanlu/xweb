@@ -1,5 +1,7 @@
 #include "net_manage.h"
 
+#include "interfaces_content.h"
+
 #include <absl/strings/str_replace.h>
 #include <absl/strings/str_split.h>
 #include <absl/strings/substitute.h>
@@ -331,6 +333,12 @@ int NetManager::WriteInterfacesFile(std::string interface_id, std::string gatewa
 
     content += ethr_cfg;
   }
+  const std::string filtered_content = StripAllowHotplugDirectives(content);
+  if (filtered_content.size() != content.size()) {
+    Errorf("WriteInterfacesFile: removed unsupported allow-hotplug directive");
+  }
+  content = filtered_content;
+
   Shell::ExecCmdWithoutResult("rm -f /etc/init.d/S30bond");
   Errorf("WriteInterfacesFile: writing interfaces file:\n%s", content.c_str());
 
